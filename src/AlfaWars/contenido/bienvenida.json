@@ -1,0 +1,13 @@
+{
+  // Guía de ejemplo. Los pasos con "destino" se crean con el botón "Grabar punto" dentro del juego.
+  "id": "bienvenida",
+  "titulo": "Bienvenida a Alfa Wars",
+  "descripcion": "Aprende a usar el panel y a crear tus propias guías.",
+  "autor": "La Jauría",
+  "pasos": [
+    { "texto": "Bienvenido a Alfa Wars.", "nota": "Arrastra el panel desde el título para moverlo. Pulsa Siguiente para continuar.", "tipo": "manual" },
+    { "texto": "Entra al juego con cualquier personaje.", "nota": "Arriba verás tu nombre y el número de mapa cuando Alfa Wars lo detecte.", "tipo": "manual" },
+    { "texto": "Camina hasta un sitio y pulsa 📍 Grabar punto.", "nota": "Se copia un paso listo para pegar en una guía (.json) en %APPDATA%\\AlfaWars\\guias.", "tipo": "manual" },
+    { "texto": "Reinicia Alfa Wars y elige tu guía en la lista.", "nota": "La flecha te apunta al destino y el paso avanza solo al llegar.", "tipo": "manual" }
+  ]
+}

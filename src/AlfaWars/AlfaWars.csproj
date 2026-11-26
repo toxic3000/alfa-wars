@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>AlfaWars</AssemblyName>
+    <RootNamespace>AlfaWars</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>Alfa Wars</Product>
+    <Company>toxic3000</Company>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="contenido\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+

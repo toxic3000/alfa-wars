@@ -1,0 +1,79 @@
+<Window x:Class="AlfaWars.Interfaz.Panel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Alfa Wars" Width="340" SizeToContent="Height"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="True" ResizeMode="NoResize"
+        FontFamily="Segoe UI" Foreground="#EDE6D6">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Oro" Color="#E0B04B"/>
+        <SolidColorBrush x:Key="Fondo" Color="#E6141018"/>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#EDE6D6"/>
+            <Setter Property="Background" Value="#3A2A44"/>
+            <Setter Property="BorderBrush" Value="#E0B04B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#5A3F6A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{StaticResource Fondo}" BorderBrush="{StaticResource Oro}" BorderThickness="1.5" CornerRadius="10" Padding="14">
+        <StackPanel>
+            <!-- Cabecera: arrastrar desde aquí -->
+            <DockPanel x:Name="Cabecera" Background="Transparent" MouseLeftButtonDown="Cabecera_Arrastrar" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Content="✕" Padding="6,0" Margin="0" Click="Cerrar_Click" ToolTip="Cerrar"/>
+                <Button DockPanel.Dock="Right" Content="—" Padding="6,0" Click="Plegar_Click" ToolTip="Plegar o desplegar"/>
+                <TextBlock Text="ALFA WARS" FontWeight="Black" FontSize="16" Foreground="{StaticResource Oro}" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Opacity="0.7" Margin="0,0,0,8"/>
+
+            <StackPanel x:Name="Cuerpo">
+                <ComboBox x:Name="ListaGuias" SelectionChanged="ListaGuias_Cambio" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Brújula propia: flecha que gira hacia el destino -->
+                    <Grid Width="56" Height="56" VerticalAlignment="Top">
+                        <Ellipse Stroke="{StaticResource Oro}" StrokeThickness="1.5" Fill="#22E0B04B"/>
+                        <Path x:Name="Flecha" Data="M 28,6 L 40,40 L 28,32 L 16,40 Z" Fill="{StaticResource Oro}"
+                              RenderTransformOrigin="0.5,0.5" Visibility="Hidden">
+                            <Path.RenderTransform><RotateTransform x:Name="Giro"/></Path.RenderTransform>
+                        </Path>
+                    </Grid>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock x:Name="Contador" FontSize="11" Foreground="{StaticResource Oro}"/>
+                        <TextBlock x:Name="TextoPaso" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                        <TextBlock x:Name="NotaPaso" TextWrapping="Wrap" FontSize="12" Opacity="0.75" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="Distancia" FontSize="12" Foreground="{StaticResource Oro}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="◀ Anterior" Click="Anterior_Click"/>
+                    <Button Content="Siguiente ▶" Click="Siguiente_Click"/>
+                    <Button Content="📍 Grabar punto" Click="Grabar_Click" ToolTip="Copia tu posición actual como un paso JSON"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

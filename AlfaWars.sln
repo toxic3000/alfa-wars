@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{126E4523-06AD-46CC-99F4-65D220A9B3E7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlfaWars", "src\AlfaWars\AlfaWars.csproj", "{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "instalador", "instalador", "{5F156B6A-8323-4748-9408-EB1552F17871}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlfaWars.Instalador", "instalador\AlfaWars.Instalador\AlfaWars.Instalador.csproj", "{AEAEF0D7-D435-4EC2-A6F1-74F9C9E638E2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AEAEF0D7-D435-4EC2-A6F1-74F9C9E638E2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AEAEF0D7-D435-4EC2-A6F1-74F9C9E638E2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AEAEF0D7-D435-4EC2-A6F1-74F9C9E638E2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AEAEF0D7-D435-4EC2-A6F1-74F9C9E638E2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9} = {126E4523-06AD-46CC-99F4-65D220A9B3E7}
+		{AEAEF0D7-D435-4EC2-A6F1-74F9C9E638E2} = {5F156B6A-8323-4748-9408-EB1552F17871}
+	EndGlobalSection
+EndGlobal
