@@ -1,3 +1,4 @@
+using AlfaWars.Api;
 using AlfaWars.Juego;
 
 namespace AlfaWars.Guias;
@@ -28,13 +29,19 @@ public sealed class MotorGuia
     }
 
     /// <summary>Se llama en cada lectura; devuelve true si el paso se cumplió y avanzó.</summary>
-    public bool Actualizar(EstadoJugador j)
+    public bool Actualizar(EstadoJugador? j, DatosCuenta? cuenta)
     {
         var p = Actual;
-        if (p is null || p.Tipo != "llegar") return false;
-        var r = Rumbo(j, p);
-        if (r is null || r.Value.distancia > p.Radio) return false;
+        if (p is null || !Cumplido(p, j, cuenta)) return false;
         Siguiente();
         return true;
     }
+
+    public static bool Cumplido(Paso p, EstadoJugador? j, DatosCuenta? cuenta) => p.Tipo switch
+    {
+        "llegar" => j is not null && Rumbo(j, p) is { } r && r.distancia <= p.Radio,
+        "logro" => cuenta is not null && p.Logro is int l && cuenta.LogrosHechos.Contains(l),
+        "objeto" => cuenta is not null && p.Objeto is int o && cuenta.Cantidad(o) >= p.Cantidad,
+        _ => false,
+    };
 }

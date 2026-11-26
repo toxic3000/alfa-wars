@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using AlfaWars.Api;
 using AlfaWars.Guias;
 using AlfaWars.Juego;
 
@@ -14,8 +15,10 @@ public partial class Panel : Window
     private readonly MotorGuia _motor = new();
     private readonly Progreso _progreso = Progreso.Cargar();
     private readonly DispatcherTimer _reloj = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private readonly DispatcherTimer _relojApi = new() { Interval = TimeSpan.FromSeconds(60) };
     private EstadoJugador? _jugador;
-    private bool _cargando;
+    private DatosCuenta? _cuenta;
+    private bool _cargando, _leyendoApi;
 
     public Panel()
     {
@@ -26,7 +29,34 @@ public partial class Panel : Window
         ListaGuias.ItemsSource = CargadorGuias.CargarTodas(Rutas.GuiasIncluidas, Rutas.GuiasUsuario);
         _reloj.Tick += (_, _) => Actualizar();
         _reloj.Start();
+        _relojApi.Tick += async (_, _) => await LeerApi();
+        _relojApi.Start();
+        Loaded += async (_, _) => await LeerApi();
         Pintar();
+    }
+
+    /// <summary>La API oficial se refresca cada pocos minutos; con leerla una vez por minuto basta.</summary>
+    private async Task LeerApi()
+    {
+        var clave = AlmacenClave.Cargar();
+        if (clave is null) { _cuenta = null; EstadoApi.Text = "API: sin clave (pulsa 🔑)"; return; }
+        if (_leyendoApi) return;
+        _leyendoApi = true;
+        try
+        {
+            _cuenta = await ClienteGw2.Leer(clave);
+            EstadoApi.Text = $"API: {_cuenta.Cuenta} · {_cuenta.LogrosHechos.Count} logros · act. {_cuenta.Fecha:HH:mm}";
+            if (_motor.Actualizar(_jugador, _cuenta)) { GuardarProgreso(); System.Media.SystemSounds.Asterisk.Play(); }
+            Pintar();
+        }
+        catch (Exception ex) { EstadoApi.Text = "API: " + ex.Message; }
+        finally { _leyendoApi = false; }
+    }
+
+    private async void Clave_Click(object s, RoutedEventArgs e)
+    {
+        new VentanaClave { Owner = this }.ShowDialog();
+        await LeerApi();
     }
 
     private void Actualizar()
@@ -38,7 +68,7 @@ public partial class Panel : Window
         Estado.Text = $"{_jugador.Personaje} · mapa {_jugador.MapaId}" + (_jugador.EnCombate ? " · en combate" : "");
 
         if (_jugador.Personaje != antes) RestaurarProgreso();
-        if (_motor.Actualizar(_jugador)) { GuardarProgreso(); System.Media.SystemSounds.Asterisk.Play(); }
+        if (_motor.Actualizar(_jugador, _cuenta)) { GuardarProgreso(); System.Media.SystemSounds.Asterisk.Play(); }
         Pintar();
     }
 
@@ -53,7 +83,15 @@ public partial class Panel : Window
         NotaPaso.Text = p.Nota ?? "";
 
         var r = _jugador is null ? null : MotorGuia.Rumbo(_jugador, p);
-        if (r is null)
+        if (p.Tipo is "logro" or "objeto")
+        {
+            Flecha.Visibility = r is null ? Visibility.Hidden : Visibility.Visible;
+            if (r is not null) Giro.Angle = r.Value.angulo;
+            Distancia.Text = _cuenta is null ? "Necesita la API key (🔑)"
+                : p.Tipo == "objeto" && p.Objeto is int o ? $"Tienes {_cuenta.Cantidad(o)} / {p.Cantidad}"
+                : "Pendiente según la API";
+        }
+        else if (r is null)
         {
             Flecha.Visibility = Visibility.Hidden;
             Distancia.Text = p.Mapa is uint m && _jugador is not null && m != _jugador.MapaId ? $"Viaja al mapa {m}" : "";
@@ -116,5 +154,5 @@ public partial class Panel : Window
 
     private void Cerrar_Click(object s, RoutedEventArgs e) => Close();
 
-    protected override void OnClosed(EventArgs e) { _reloj.Stop(); _enlace.Dispose(); base.OnClosed(e); }
+    protected override void OnClosed(EventArgs e) { _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose(); base.OnClosed(e); }
 }

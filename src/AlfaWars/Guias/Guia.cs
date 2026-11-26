@@ -22,8 +22,13 @@ public sealed class Paso
     public float[]? Destino { get; set; }
     /// <summary>Distancia en metros a la que el paso se da por cumplido.</summary>
     public float Radio { get; set; } = 8;
-    /// <summary>"llegar": avanza solo al llegar. "manual": espera a que el jugador pulse Siguiente.</summary>
+    /// <summary>"llegar": avanza al llegar. "manual": botón Siguiente.
+    /// "logro": avanza cuando la API marca hecho el logro <see cref="Logro"/>.
+    /// "objeto": avanza cuando tienes <see cref="Cantidad"/> del objeto <see cref="Objeto"/>.</summary>
     public string Tipo { get; set; } = "llegar";
+    public int? Logro { get; set; }
+    public int? Objeto { get; set; }
+    public int Cantidad { get; set; } = 1;
 }
 
 public static class CargadorGuias

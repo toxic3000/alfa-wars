@@ -40,9 +40,11 @@
             <DockPanel x:Name="Cabecera" Background="Transparent" MouseLeftButtonDown="Cabecera_Arrastrar" Margin="0,0,0,8">
                 <Button DockPanel.Dock="Right" Content="✕" Padding="6,0" Margin="0" Click="Cerrar_Click" ToolTip="Cerrar"/>
                 <Button DockPanel.Dock="Right" Content="—" Padding="6,0" Click="Plegar_Click" ToolTip="Plegar o desplegar"/>
+                <Button DockPanel.Dock="Right" Content="🔑" Padding="6,0" Click="Clave_Click" ToolTip="API key de Guild Wars 2"/>
                 <TextBlock Text="ALFA WARS" FontWeight="Black" FontSize="16" Foreground="{StaticResource Oro}" VerticalAlignment="Center"/>
             </DockPanel>
-            <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Opacity="0.7" Margin="0,0,0,8"/>
+            <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Opacity="0.7"/>
+            <TextBlock x:Name="EstadoApi" Text="API: sin clave (pulsa 🔑)" FontSize="11" Opacity="0.7" Margin="0,0,0,8"/>
 
             <StackPanel x:Name="Cuerpo">
                 <ComboBox x:Name="ListaGuias" SelectionChanged="ListaGuias_Cambio" Margin="0,0,0,10"/>

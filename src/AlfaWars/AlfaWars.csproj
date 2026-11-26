@@ -7,12 +7,16 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>AlfaWars</AssemblyName>
     <RootNamespace>AlfaWars</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>Alfa Wars</Product>
     <Company>toxic3000</Company>
   </PropertyGroup>
   <ItemGroup>
     <None Update="contenido\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+  </ItemGroup>
 </Project>
+
 

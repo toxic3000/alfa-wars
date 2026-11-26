@@ -35,7 +35,20 @@ Las guías son archivos `.json`. Pon las tuyas en `%APPDATA%\AlfaWars\guias`.
 | `mapa` | Id del mapa de GW2. Si no estás en ese mapa, el panel te lo dice. |
 | `destino` | Posición `[x, y, z]` en metros (la da *Grabar punto*). |
 | `radio` | A cuántos metros el paso se da por cumplido (8 por defecto). |
-| `tipo` | `llegar` (avanza solo) o `manual` (botón Siguiente). |
+| `tipo` | `llegar` (avanza al llegar), `manual` (botón Siguiente), `logro` o `objeto` (avanzan según la API). |
+| `logro` | Id del logro; el paso se cumple cuando la API lo marca como hecho. |
+| `objeto` + `cantidad` | Id del objeto y cuántos necesitas (cuenta personajes, banco, materiales e inventario compartido). |
+
+### Pasos con la API de GW2
+
+Pulsa **🔑** en el panel y pega una API key creada en [account.arena.net/applications](https://account.arena.net/applications) con los permisos `account`, `progression`, `inventories` y `characters`. La clave se guarda cifrada con tu usuario de Windows. Alfa Wars lee la API una vez por minuto (la API oficial se actualiza cada pocos minutos).
+
+```json
+{ "texto": "Junta 250 lingotes de hierro.", "tipo": "objeto", "objeto": 19683, "cantidad": 250 },
+{ "texto": "Completa el logro de la historia.", "tipo": "logro", "logro": 1 }
+```
+
+Los ids de logros y objetos se buscan en la wiki oficial de GW2 o en `https://api.guildwars2.com/v2/items?ids=...`.
 
 ## Construir
 
