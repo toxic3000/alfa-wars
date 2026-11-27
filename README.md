@@ -1,3 +1,5 @@
+<img src="marca/logo.png" width="96" alt="Alfa Wars">
+
 # Alfa Wars
 
 Guía paso a paso para **Guild Wars 2**, hecha desde cero por La Jauría.
@@ -14,7 +16,9 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
   - objetos que salen de reciclar otros o de cofres de premio;
   - el Bazar, con precio actual y lista de compras.
 - **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
-- **Panel en el juego**: muestra el siguiente paso de tu objetivo y la guía activa con flecha.
+- **Hoy**: Bóveda del Brujo diaria y semanal, cuenta atrás de los reinicios, jefes, mazmorras, cofres y artesanía diaria hechos, y tu lista de pendientes.
+- **Cuenta**: cartera completa, personajes con profesión y disciplinas, maestrías, armería legendaria, bazar y «¿dónde lo tengo?».
+- **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tu oro y el reinicio diario; con modo compacto.
 
 ## Instalar
 

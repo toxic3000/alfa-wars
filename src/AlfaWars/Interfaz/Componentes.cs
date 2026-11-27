@@ -26,7 +26,42 @@ public static class Textos
         ["Trinket"] = "Abalorio", ["Trophy"] = "Trofeo", ["UpgradeComponent"] = "Mejora", ["Weapon"] = "Arma",
     };
 
+    public static readonly Dictionary<string, (string nombre, string color)> Profesiones = new()
+    {
+        ["Guardian"] = ("Guardián", "#72C1D9"), ["Warrior"] = ("Guerrero", "#FFD166"), ["Engineer"] = ("Ingeniero", "#D09C59"),
+        ["Ranger"] = ("Guardabosques", "#8CDC82"), ["Thief"] = ("Ladrón", "#C08F95"), ["Elementalist"] = ("Elementalista", "#F68A87"),
+        ["Mesmer"] = ("Hipnotizador", "#B679D5"), ["Necromancer"] = ("Nigromante", "#52A76F"), ["Revenant"] = ("Retornado", "#D16E5A"),
+    };
+    public static readonly string[] ProfesionesPorId = { "", "Guardian", "Warrior", "Engineer", "Ranger", "Thief", "Elementalist", "Mesmer", "Necromancer", "Revenant" };
+
+    public static readonly Dictionary<string, string> Razas = new()
+    {
+        ["Asura"] = "Asura", ["Charr"] = "Charr", ["Human"] = "Humano", ["Norn"] = "Norn", ["Sylvari"] = "Sylvari",
+    };
+
+    public static readonly Dictionary<string, string> Disciplinas = new()
+    {
+        ["Armorsmith"] = "Forjador de armaduras", ["Artificer"] = "Artificiero", ["Chef"] = "Cocinero", ["Huntsman"] = "Cazador",
+        ["Jeweler"] = "Joyero", ["Leatherworker"] = "Peletero", ["Tailor"] = "Sastre", ["Weaponsmith"] = "Armero", ["Scribe"] = "Escriba",
+    };
+
+    public static readonly Dictionary<string, string> Expansiones = new()
+    {
+        ["GuildWars2"] = "Guild Wars 2", ["HeartOfThorns"] = "Heart of Thorns", ["PathOfFire"] = "Path of Fire",
+        ["EndOfDragons"] = "End of Dragons", ["SecretsOfTheObscure"] = "Secrets of the Obscure", ["JanthirWilds"] = "Janthir Wilds",
+        ["VisionsOfEternity"] = "Visions of Eternity",
+    };
+
+    public static readonly Dictionary<string, string> Regiones = new()
+    {
+        ["Central Tyria"] = "Tyria central", ["Heart of Thorns"] = "Heart of Thorns", ["Path of Fire"] = "Path of Fire",
+        ["Icebrood Saga"] = "Saga de la Progenie Gélida", ["End of Dragons"] = "End of Dragons",
+        ["Secrets of the Obscure"] = "Secrets of the Obscure", ["Janthir Wilds"] = "Janthir Wilds",
+    };
+
     public static string Tipo(string t) => Tipos.GetValueOrDefault(t, t);
+    public static string Profesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.nombre : p;
+    public static string ColorProfesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.color : "#8F998F";
     public static Brush Pincel(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
 }
 

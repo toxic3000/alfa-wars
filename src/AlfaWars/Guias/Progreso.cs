@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Text.Json;
 
 namespace AlfaWars.Guias;
@@ -16,6 +16,25 @@ public sealed class Progreso
     public double Opacidad { get; set; } = 0.95;
     public bool OcultarConMapa { get; set; } = true;
     public bool PanelPlegado { get; set; }
+    public bool PanelCompacto { get; set; }
+
+    // 0.2.2
+    public Dictionary<int, int> Cantidades { get; set; } = new();          // objetivo → cantidad deseada
+    public HashSet<string> PasosManuales { get; set; } = new();            // "objetivo:objeto" marcados a mano
+    public List<int> Favoritos { get; set; } = new();
+    public List<string> Recientes { get; set; } = new();
+    public List<Pendiente> Pendientes { get; set; } = new();
+    public double VentanaX { get; set; } = double.NaN;
+    public double VentanaY { get; set; } = double.NaN;
+    public double VentanaAncho { get; set; } = 1220;
+    public double VentanaAlto { get; set; } = 780;
+    public bool VentanaMaximizada { get; set; }
+    public string UltimaPestana { get; set; } = "Inicio";
+    public bool AsistenteVisto { get; set; }
+
+    public sealed class Pendiente { public string Texto { get; set; } = ""; public bool Hecho { get; set; } }
+
+    public int Cantidad(int objetivo) => Cantidades.TryGetValue(objetivo, out var n) && n > 0 ? n : 1;
 
     public sealed record Marca(string Guia, int Paso);
 
@@ -23,12 +42,19 @@ public sealed class Progreso
 
     public static Progreso Cargar()
     {
-        try { return JsonSerializer.Deserialize<Progreso>(File.ReadAllText(Ruta)) ?? new(); }
+        try { return JsonSerializer.Deserialize<Progreso>(File.ReadAllText(Ruta), Opciones) ?? new(); }
         catch { return new(); }
     }
 
     public void Guardar() =>
-        File.WriteAllText(Ruta, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        File.WriteAllText(Ruta, JsonSerializer.Serialize(this, Opciones));
+
+    // NaN (posición de ventana sin guardar) debe poder escribirse.
+    private static readonly JsonSerializerOptions Opciones = new()
+    {
+        WriteIndented = true,
+        NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
+    };
 }
 
 public static class Rutas

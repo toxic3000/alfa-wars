@@ -5,26 +5,68 @@ using System.Text.Json;
 
 namespace AlfaWars.Api;
 
+public sealed record Disciplina(string Nombre, int Nivel, bool Activa);
+public sealed record Personaje(string Nombre, string Profesion, string Raza, int Nivel, int Horas, List<Disciplina> Disciplinas);
+public sealed record TareaBoveda(string Titulo, string Pista, int Actual, int Total, int Aclamacion, bool Reclamada);
+public sealed record Boveda(int MetaActual, int MetaTotal, bool MetaReclamada, List<TareaBoveda> Tareas);
+public sealed record Maestria(string Region, int Ganados, int Gastados);
+public sealed record Moneda(int Id, string Nombre, string Icono, int Orden);
+
 /// <summary>Lo que sabemos de la cuenta según la API oficial (se refresca cada minuto).</summary>
 public sealed class DatosCuenta
 {
     public string Cuenta { get; init; } = "";
+    public string[] Expansiones { get; init; } = Array.Empty<string>();
+    public int NivelFractales { get; init; }
+    public int RangoWvw { get; init; }
+    public int HorasJugadas { get; init; }
+    public DateTime Creada { get; init; }
+
     public HashSet<int> LogrosHechos { get; init; } = new();
     /// <summary>Id de logro → (pasos hechos, pasos totales) para los que están empezados.</summary>
     public Dictionary<int, (int hechos, int total)> AvanceLogros { get; init; } = new();
     /// <summary>Id de logro → índices de sus pasos (bits) ya hechos.</summary>
     public Dictionary<int, HashSet<int>> PasosHechos { get; init; } = new();
+
     /// <summary>Id de objeto → cantidad total (personajes, banco, materiales e inventario compartido).</summary>
     public Dictionary<int, int> Objetos { get; init; } = new();
+    /// <summary>Id de objeto → dónde está y cuántos ("Banco", "Materiales", nombre del personaje…).</summary>
+    public Dictionary<int, List<(string lugar, int n)>> Ubicaciones { get; init; } = new();
+
+    public List<(int id, int valor)> Cartera { get; init; } = new();
+    public List<Personaje> Personajes { get; init; } = new();
+    public List<Maestria> Maestrias { get; init; } = new();
+    public int Legendarias { get; init; }
+
+    public Boveda? BovedaDiaria { get; init; }
+    public Boveda? BovedaSemanal { get; init; }
+    public string[] JefesHoy { get; init; } = Array.Empty<string>();
+    public string[] MazmorrasHoy { get; init; } = Array.Empty<string>();
+    public string[] IncursionesSemana { get; init; } = Array.Empty<string>();
+    public string[] CofresMapaHoy { get; init; } = Array.Empty<string>();
+    public string[] ArtesaniaHoy { get; init; } = Array.Empty<string>();
+
+    public int BazarOroPorRecoger { get; init; }
+    public int BazarObjetosPorRecoger { get; init; }
+    public int BazarCompras { get; init; }
+    public int BazarVentas { get; init; }
+
     public DateTime Fecha { get; init; } = DateTime.Now;
+    public List<string> Errores { get; init; } = new();
 
     public int Cantidad(int objeto) => Objetos.TryGetValue(objeto, out var n) ? n : 0;
+    public int Oro => Cartera.FirstOrDefault(c => c.id == 1).valor;
+
+    /// <summary>Nivel más alto de una disciplina entre todos los personajes.</summary>
+    public int MejorNivel(string disciplina) =>
+        Personajes.SelectMany(p => p.Disciplinas).Where(d => d.Nombre == disciplina).Select(d => d.Nivel).DefaultIfEmpty(0).Max();
 }
 
 /// <summary>Cliente propio de https://api.guildwars2.com/v2. Solo lectura.</summary>
 public sealed class ClienteGw2
 {
-    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(20) };
+    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
+    private static Dictionary<int, Moneda>? _monedas;
 
     /// <summary>Comprueba la clave y devuelve su nombre y permisos.</summary>
     public static async Task<(string nombre, string[] permisos)> Validar(string clave)
@@ -34,72 +76,197 @@ public sealed class ClienteGw2
         return (r.GetProperty("name").GetString() ?? "", r.GetProperty("permissions").EnumerateArray().Select(p => p.GetString()!).ToArray());
     }
 
+    /// <summary>Nombres e iconos de todas las monedas (público, se pide una vez).</summary>
+    public static async Task<Dictionary<int, Moneda>> Monedas()
+    {
+        if (_monedas is not null) return _monedas;
+        using var doc = await Pedir("currencies?ids=all&lang=es", null);
+        _monedas = doc.RootElement.EnumerateArray().Select(m => new Moneda(m.GetProperty("id").GetInt32(), m.GetProperty("name").GetString() ?? "",
+            m.GetProperty("icon").GetString() ?? "", m.GetProperty("order").GetInt32())).ToDictionary(m => m.Id);
+        return _monedas;
+    }
+
     public static async Task<DatosCuenta> Leer(string clave)
     {
         var (_, permisos) = await Validar(clave);
-        using var cuenta = await Pedir("account", clave);
+        bool P(string p) => permisos.Contains(p);
+        var errores = new List<string>();
 
+        // Cada petición es independiente: si una falla, el resto sigue.
+        async Task<JsonDocument?> Intentar(string ruta)
+        {
+            try { return await Pedir(ruta, clave); }
+            catch (Exception ex) { lock (errores) errores.Add($"{ruta}: {ex.Message}"); return null; }
+        }
+
+        var tCuenta = Intentar("account");
+        var tLogros = P("progression") ? Intentar("account/achievements") : Task.FromResult<JsonDocument?>(null);
+        var tBanco = P("inventories") ? Intentar("account/bank") : Task.FromResult<JsonDocument?>(null);
+        var tMateriales = P("inventories") ? Intentar("account/materials") : Task.FromResult<JsonDocument?>(null);
+        var tCompartido = P("inventories") ? Intentar("account/inventory") : Task.FromResult<JsonDocument?>(null);
+        var tPersonajes = P("characters") ? Intentar("characters?ids=all") : Task.FromResult<JsonDocument?>(null);
+        var tCartera = P("wallet") ? Intentar("account/wallet") : Task.FromResult<JsonDocument?>(null);
+        var tMaestrias = P("progression") ? Intentar("account/mastery/points") : Task.FromResult<JsonDocument?>(null);
+        var tLegendarias = P("inventories") && P("unlocks") ? Intentar("account/legendaryarmory") : Task.FromResult<JsonDocument?>(null);
+        var tBovedaD = P("progression") ? Intentar("account/wizardsvault/daily?lang=es") : Task.FromResult<JsonDocument?>(null);
+        var tBovedaS = P("progression") ? Intentar("account/wizardsvault/weekly?lang=es") : Task.FromResult<JsonDocument?>(null);
+        var tJefes = P("progression") ? Intentar("account/worldbosses") : Task.FromResult<JsonDocument?>(null);
+        var tMazmorras = P("progression") ? Intentar("account/dungeons") : Task.FromResult<JsonDocument?>(null);
+        var tIncursiones = P("progression") ? Intentar("account/raids") : Task.FromResult<JsonDocument?>(null);
+        var tCofres = P("progression") ? Intentar("account/mapchests") : Task.FromResult<JsonDocument?>(null);
+        var tArtesania = P("progression") ? Intentar("account/dailycrafting") : Task.FromResult<JsonDocument?>(null);
+        var tEntrega = P("tradingpost") ? Intentar("commerce/delivery") : Task.FromResult<JsonDocument?>(null);
+        var tCompras = P("tradingpost") ? Intentar("commerce/transactions/current/buys") : Task.FromResult<JsonDocument?>(null);
+        var tVentas = P("tradingpost") ? Intentar("commerce/transactions/current/sells") : Task.FromResult<JsonDocument?>(null);
+        await Task.WhenAll(tCuenta, tLogros, tBanco, tMateriales, tCompartido, tPersonajes, tCartera, tMaestrias, tLegendarias,
+            tBovedaD, tBovedaS, tJefes, tMazmorras, tIncursiones, tCofres, tArtesania, tEntrega, tCompras, tVentas);
+
+        // Logros
         var logros = new HashSet<int>();
         var avance = new Dictionary<int, (int, int)>();
         var pasosHechos = new Dictionary<int, HashSet<int>>();
-        if (permisos.Contains("progression"))
+        using (var doc = tLogros.Result)
+            if (doc is not null)
+                foreach (var a in doc.RootElement.EnumerateArray())
+                {
+                    int id = a.GetProperty("id").GetInt32();
+                    if (a.TryGetProperty("done", out var d) && d.GetBoolean()) logros.Add(id);
+                    int cur = a.TryGetProperty("current", out var c) ? c.GetInt32() : 0;
+                    int max = a.TryGetProperty("max", out var m) ? m.GetInt32() : 0;
+                    if (max > 0) avance[id] = (cur, max);
+                    if (a.TryGetProperty("bits", out var bs)) pasosHechos[id] = bs.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+                }
+
+        // Objetos y dónde están
+        var objetos = new Dictionary<int, int>();
+        var lugares = new Dictionary<int, List<(string, int)>>();
+        void Guardar(JsonElement lista, string lugar)
         {
-            using var doc = await Pedir("account/achievements", clave);
-            foreach (var a in doc.RootElement.EnumerateArray())
+            foreach (var o in lista.EnumerateArray())
             {
-                int id = a.GetProperty("id").GetInt32();
-                if (a.TryGetProperty("done", out var d) && d.GetBoolean()) logros.Add(id);
-                int cur = a.TryGetProperty("current", out var c) ? c.GetInt32() : 0;
-                int max = a.TryGetProperty("max", out var m) ? m.GetInt32() : 0;
-                if (max > 0) avance[id] = (cur, max);
-                if (a.TryGetProperty("bits", out var bs)) pasosHechos[id] = bs.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+                if (o.ValueKind != JsonValueKind.Object) continue; // huecos vacíos vienen como null
+                int id = o.GetProperty("id").GetInt32();
+                int n = o.TryGetProperty("count", out var c) ? c.GetInt32() : 1;
+                if (n <= 0) continue;
+                objetos[id] = objetos.GetValueOrDefault(id) + n;
+                var l = lugares.TryGetValue(id, out var x) ? x : lugares[id] = new();
+                int i = l.FindIndex(p => p.Item1 == lugar);
+                if (i >= 0) l[i] = (lugar, l[i].Item2 + n); else l.Add((lugar, n));
             }
         }
+        using (var d = tBanco.Result) if (d is not null) Guardar(d.RootElement, "Banco");
+        using (var d = tMateriales.Result) if (d is not null) Guardar(d.RootElement, "Almacén de materiales");
+        using (var d = tCompartido.Result) if (d is not null) Guardar(d.RootElement, "Inventario compartido");
 
-        var objetos = new Dictionary<int, int>();
-        if (permisos.Contains("inventories"))
-        {
-            foreach (var ruta in new[] { "account/bank", "account/materials", "account/inventory" })
-            {
-                using var doc = await Pedir(ruta, clave);
-                Sumar(doc.RootElement, objetos);
-            }
-            if (permisos.Contains("characters"))
-            {
-                using var doc = await Pedir("characters?ids=all", clave);
+        // Personajes (y sus bolsas)
+        var personajes = new List<Personaje>();
+        using (var doc = tPersonajes.Result)
+            if (doc is not null)
                 foreach (var pj in doc.RootElement.EnumerateArray())
+                {
+                    var nombre = pj.GetProperty("name").GetString() ?? "";
                     if (pj.TryGetProperty("bags", out var bolsas))
                         foreach (var b in bolsas.EnumerateArray())
                             if (b.ValueKind == JsonValueKind.Object && b.TryGetProperty("inventory", out var inv))
-                                Sumar(inv, objetos);
+                                Guardar(inv, nombre);
+                    var disc = pj.TryGetProperty("crafting", out var cr)
+                        ? cr.EnumerateArray().Select(x => new Disciplina(x.GetProperty("discipline").GetString() ?? "", x.GetProperty("rating").GetInt32(), x.GetProperty("active").GetBoolean())).ToList()
+                        : new();
+                    personajes.Add(new Personaje(nombre, pj.GetProperty("profession").GetString() ?? "", pj.GetProperty("race").GetString() ?? "",
+                        pj.GetProperty("level").GetInt32(), pj.GetProperty("age").GetInt32() / 3600, disc));
+                }
+
+        var cartera = new List<(int, int)>();
+        using (var d = tCartera.Result)
+            if (d is not null)
+                cartera = d.RootElement.EnumerateArray().Select(x => (x.GetProperty("id").GetInt32(), x.GetProperty("value").GetInt32())).ToList();
+
+        var maestrias = new List<Maestria>();
+        using (var d = tMaestrias.Result)
+            if (d is not null && d.RootElement.TryGetProperty("totals", out var tot))
+                maestrias = tot.EnumerateArray().Select(x => new Maestria(x.GetProperty("region").GetString() ?? "",
+                    x.GetProperty("earned").GetInt32(), x.GetProperty("spent").GetInt32())).ToList();
+
+        int legendarias;
+        using (var d = tLegendarias.Result) legendarias = d?.RootElement.GetArrayLength() ?? 0;
+
+        static Boveda? LeerBoveda(JsonDocument? d)
+        {
+            if (d is null) return null;
+            using (d)
+            {
+                var r = d.RootElement;
+                var tareas = r.GetProperty("objectives").EnumerateArray().Select(o => new TareaBoveda(
+                    o.GetProperty("title").GetString() ?? "", o.GetProperty("track").GetString() ?? "",
+                    o.GetProperty("progress_current").GetInt32(), o.GetProperty("progress_complete").GetInt32(),
+                    o.GetProperty("acclaim").GetInt32(), o.GetProperty("claimed").GetBoolean())).ToList();
+                return new Boveda(r.GetProperty("meta_progress_current").GetInt32(), r.GetProperty("meta_progress_complete").GetInt32(),
+                    r.GetProperty("meta_reward_claimed").GetBoolean(), tareas);
             }
         }
 
-        return new DatosCuenta
+        static string[] Lista(JsonDocument? d)
         {
-            Cuenta = cuenta.RootElement.GetProperty("name").GetString() ?? "",
+            if (d is null) return Array.Empty<string>();
+            using (d) return d.RootElement.EnumerateArray().Select(x => Bonito(x.GetString() ?? "")).ToArray();
+        }
+
+        int oroPorRecoger = 0, objPorRecoger = 0;
+        using (var d = tEntrega.Result)
+            if (d is not null)
+            {
+                oroPorRecoger = d.RootElement.GetProperty("coins").GetInt32();
+                objPorRecoger = d.RootElement.GetProperty("items").EnumerateArray().Sum(x => x.GetProperty("count").GetInt32());
+            }
+        int compras, ventas;
+        using (var d = tCompras.Result) compras = d?.RootElement.GetArrayLength() ?? 0;
+        using (var d = tVentas.Result) ventas = d?.RootElement.GetArrayLength() ?? 0;
+
+        var cuenta = tCuenta.Result;
+        var rc = cuenta?.RootElement;
+        var datos = new DatosCuenta
+        {
+            Cuenta = rc?.GetProperty("name").GetString() ?? "",
+            Expansiones = rc?.GetProperty("access").EnumerateArray().Select(x => x.GetString() ?? "").ToArray() ?? Array.Empty<string>(),
+            NivelFractales = rc is { } a1 && a1.TryGetProperty("fractal_level", out var fl) ? fl.GetInt32() : 0,
+            RangoWvw = rc is { } a2 && a2.TryGetProperty("wvw", out var w) && w.TryGetProperty("rank", out var wr) ? wr.GetInt32()
+                     : rc is { } a3 && a3.TryGetProperty("wvw_rank", out var wr2) ? wr2.GetInt32() : 0,
+            HorasJugadas = rc is { } a4 && a4.TryGetProperty("age", out var age) ? age.GetInt32() / 3600 : 0,
+            Creada = rc is { } a5 && a5.TryGetProperty("created", out var cre) ? cre.GetDateTime() : default,
             LogrosHechos = logros,
             AvanceLogros = avance,
             PasosHechos = pasosHechos,
             Objetos = objetos,
+            Ubicaciones = lugares,
+            Cartera = cartera,
+            Personajes = personajes,
+            Maestrias = maestrias,
+            Legendarias = legendarias,
+            BovedaDiaria = LeerBoveda(tBovedaD.Result),
+            BovedaSemanal = LeerBoveda(tBovedaS.Result),
+            JefesHoy = Lista(tJefes.Result),
+            MazmorrasHoy = Lista(tMazmorras.Result),
+            IncursionesSemana = Lista(tIncursiones.Result),
+            CofresMapaHoy = Lista(tCofres.Result),
+            ArtesaniaHoy = Lista(tArtesania.Result),
+            BazarOroPorRecoger = oroPorRecoger,
+            BazarObjetosPorRecoger = objPorRecoger,
+            BazarCompras = compras,
+            BazarVentas = ventas,
+            Errores = errores,
         };
+        cuenta?.Dispose();
+        foreach (var e in errores) Registro.Escribir("API " + e);
+        return datos;
     }
 
-    private static void Sumar(JsonElement lista, Dictionary<int, int> objetos)
-    {
-        foreach (var o in lista.EnumerateArray())
-        {
-            if (o.ValueKind != JsonValueKind.Object) continue; // huecos vacíos vienen como null
-            int id = o.GetProperty("id").GetInt32();
-            int n = o.TryGetProperty("count", out var c) ? c.GetInt32() : 1;
-            objetos[id] = objetos.GetValueOrDefault(id) + n;
-        }
-    }
+    /// <summary>"charged_quartz_crystal" → "Charged quartz crystal".</summary>
+    private static string Bonito(string id) => id.Length == 0 ? id : char.ToUpper(id[0]) + id[1..].Replace('_', ' ');
 
-    private static async Task<JsonDocument> Pedir(string ruta, string clave)
+    private static async Task<JsonDocument> Pedir(string ruta, string? clave)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
+        if (clave is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
         req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
         using var res = await Http.SendAsync(req);
         var cuerpo = await res.Content.ReadAsStringAsync();
@@ -135,5 +302,26 @@ public static class AlmacenClave
         File.WriteAllBytes(Ruta, System.Security.Cryptography.ProtectedData.Protect(
             System.Text.Encoding.UTF8.GetBytes(clave.Trim()), null,
             System.Security.Cryptography.DataProtectionScope.CurrentUser));
+    }
+}
+
+/// <summary>Registro de errores en %APPDATA%\AlfaWars\registro.txt (se recorta a 200 KB).</summary>
+public static class Registro
+{
+    private static readonly object Bloqueo = new();
+    public static string Ruta => Path.Combine(Guias.Rutas.Datos, "registro.txt");
+
+    public static void Escribir(string texto)
+    {
+        try
+        {
+            lock (Bloqueo)
+            {
+                if (File.Exists(Ruta) && new FileInfo(Ruta).Length > 200_000)
+                    File.WriteAllLines(Ruta, File.ReadAllLines(Ruta).TakeLast(500));
+                File.AppendAllText(Ruta, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {texto}{Environment.NewLine}");
+            }
+        }
+        catch { }
     }
 }

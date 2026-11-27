@@ -2,18 +2,21 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:i="clr-namespace:AlfaWars.Interfaz"
-        Title="Alfa Wars" Width="1180" Height="760" MinWidth="960" MinHeight="600"
+        Title="Alfa Wars" Width="1220" Height="780" MinWidth="1000" MinHeight="620"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Fondo}"
-        FontFamily="Segoe UI" Foreground="{StaticResource Texto}">
+        Icon="pack://application:,,,/AlfaWars;component/Interfaz/alfawars.ico"
+        FontFamily="Segoe UI" Foreground="{StaticResource Texto}" WindowStyle="None" ResizeMode="CanResize">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="56" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
     <Window.Resources>
         <i:ColorRareza x:Key="ColorRareza"/>
         <i:NombreRareza x:Key="NombreRareza"/>
         <i:ColorFuente x:Key="ColorFuente"/>
-        <BooleanToVisibilityConverter x:Key="BoolVis"/>
 
-        <!-- Fila de objeto de la enciclopedia -->
         <DataTemplate x:Key="FilaObjeto">
             <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Marca}" Foreground="{StaticResource Oro}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                 <Border DockPanel.Dock="Left" Width="34" Height="34" BorderThickness="1" Margin="0,0,10,0"
                         BorderBrush="{Binding Rareza, Converter={StaticResource ColorRareza}}">
                     <Image Source="{Binding Icono, TargetNullValue={x:Null}}"/>
@@ -27,16 +30,15 @@
             </DockPanel>
         </DataTemplate>
 
-        <!-- Nodo del árbol de ruta -->
         <HierarchicalDataTemplate x:Key="NodoArbol" ItemsSource="{Binding Hijos}">
-            <DockPanel Margin="0,3">
+            <DockPanel Margin="0,3" Background="Transparent" ToolTip="Doble clic: abrir su ficha">
                 <Image DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
                 <Border DockPanel.Dock="Right" CornerRadius="2" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center"
                         BorderThickness="1" BorderBrush="{Binding Fuente, Converter={StaticResource ColorFuente}}">
                     <TextBlock Text="{Binding Etiqueta}" FontSize="11" Foreground="{Binding Fuente, Converter={StaticResource ColorFuente}}"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock FontSize="13">
+                    <TextBlock FontSize="13" TextWrapping="Wrap" MaxWidth="460">
                         <Run Text="{Binding Nombre, Mode=OneWay}"/>
                         <Run Foreground="{StaticResource Tenue}" Text="{Binding Tienes, Mode=OneWay, StringFormat='  {0}'}"/><Run Foreground="{StaticResource Tenue}" Text="{Binding Necesitas, Mode=OneWay, StringFormat=' / {0}'}"/>
                     </TextBlock>
@@ -46,45 +48,65 @@
         </HierarchicalDataTemplate>
     </Window.Resources>
 
+    <Border BorderBrush="{StaticResource Borde}" BorderThickness="1" Background="{StaticResource Fondo}">
+    <Grid>
     <DockPanel>
-        <!-- Cabecera -->
+        <!-- ============ Cabecera con barra de título propia ============ -->
         <Border DockPanel.Dock="Top" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1">
             <StackPanel>
-                <DockPanel Margin="20,14,20,6">
-                    <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="8" Background="{StaticResource AcentoSuave}"
-                            BorderBrush="{StaticResource Acento}" BorderThickness="1.5">
-                        <TextBlock Text="🐺" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <TextBlock DockPanel.Dock="Left" Text="A L F A   W A R S" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" Margin="14,0,24,0"/>
-                    <Border DockPanel.Dock="Right" Width="300" Background="{StaticResource Fondo}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="3">
+                <DockPanel Height="56">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                        <Button Style="{StaticResource BotonTitulo}" Content="—" Click="Minimizar_Click" ToolTip="Minimizar"/>
+                        <Button Style="{StaticResource BotonTitulo}" Content="☐" Click="Maximizar_Click" ToolTip="Maximizar"/>
+                        <Button Style="{StaticResource BotonTitulo}" Content="✕" Click="CerrarVentana_Click" ToolTip="Cerrar (el panel del juego sigue abierto)"/>
+                    </StackPanel>
+                    <Image DockPanel.Dock="Left" Source="{StaticResource Logo}" Width="38" Height="38" Margin="18,0,12,0"/>
+                    <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,24,0">
+                        <TextBlock Text="A L F A   W A R S" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="La Jauría · Guild Wars 2" FontSize="10" Foreground="{StaticResource Tenue}"/>
+                    </StackPanel>
+                    <Border DockPanel.Dock="Right" Width="300" Height="34" Background="{StaticResource Fondo}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="3" Margin="0,0,16,0"
+                            WindowChrome.IsHitTestVisibleInChrome="True">
                         <Grid>
-                            <TextBlock Text="🔍  Buscar cualquier objeto…" Foreground="{StaticResource Tenue}" Margin="10,7" IsHitTestVisible="False"
-                                       x:Name="PistaBuscar"/>
-                            <TextBox x:Name="BuscarArriba" Background="Transparent" BorderThickness="0" TextChanged="BuscarArriba_Cambio"/>
+                            <TextBlock x:Name="PistaBuscar" Text="🔍  Buscar cualquier objeto…" Foreground="{StaticResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            <TextBox x:Name="BuscarArriba" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" TextChanged="BuscarArriba_Cambio"/>
                         </Grid>
                     </Border>
-                    <Border BorderBrush="{StaticResource Oro}" BorderThickness="2,0,0,0" Padding="12,2" Margin="0,0,20,0" Background="{StaticResource Fondo}">
-                        <StackPanel>
-                            <TextBlock x:Name="CabCuenta" Text="Sin API key" Foreground="{StaticResource Oro}" FontSize="13"/>
-                            <TextBlock x:Name="CabDetalle" Text="Pulsa Ajustes → API key para ver tu progreso" Foreground="{StaticResource Tenue}" FontSize="11"/>
-                        </StackPanel>
+                    <Border BorderBrush="{StaticResource Oro}" BorderThickness="2,0,0,0" Padding="12,4" Background="{StaticResource Fondo}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="320">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="CabOro" Foreground="{StaticResource Oro}" FontSize="13" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="CabReinicio" Foreground="{StaticResource Tenue}" FontSize="10" HorizontalAlignment="Right"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock x:Name="CabCuenta" Text="Sin API key" Foreground="{StaticResource Oro}" FontSize="13"/>
+                                <TextBlock x:Name="CabDetalle" Text="Ajustes → API key para ver tu progreso" Foreground="{StaticResource Tenue}" FontSize="10"/>
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
                 </DockPanel>
-                <StackPanel Orientation="Horizontal" Margin="12,0">
-                    <RadioButton x:Name="TabInicio" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabEnciclopedia" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabObjetivos" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabGuias" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabAjustes" Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
+                <StackPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
+                    <RadioButton x:Name="TabInicio" Tag="Inicio" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabHoy" Tag="Hoy" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabCuenta" Tag="Cuenta" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabObjetivos" Tag="Objetivos" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabGuias" Tag="Guias" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabAjustes" Tag="Ajustes" Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
                 </StackPanel>
             </StackPanel>
         </Border>
 
-        <!-- Pie -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0" Padding="20,8">
+        <!-- ============ Barra de estado ============ -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0" Padding="20,7">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" x:Name="PieVersion" Foreground="{StaticResource Tenue}" FontSize="12"/>
-                <TextBlock x:Name="PieEstado" Foreground="{StaticResource Tenue}" FontSize="12"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="PieApi" FontSize="12" Margin="0,0,18,0"/>
+                    <TextBlock x:Name="PieCatalogo" FontSize="12" Margin="0,0,18,0"/>
+                    <TextBlock x:Name="PieJuego" FontSize="12" Margin="0,0,18,0"/>
+                    <TextBlock x:Name="PieEstado" FontSize="12" Foreground="{StaticResource Tenue}"/>
+                </StackPanel>
             </DockPanel>
         </Border>
 
@@ -92,7 +114,7 @@
             <!-- ============ INICIO ============ -->
             <ScrollViewer x:Name="PagInicio" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
-                    <Border Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="22" CornerRadius="2">
+                    <Border Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="22">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="20,0,0,0">
                                 <Button Style="{StaticResource BotonPrincipal}" Content="▶  Ver mi ruta" Click="IrObjetivos_Click"/>
@@ -102,36 +124,48 @@
                                 <Image x:Name="InicioIcono"/>
                             </Border>
                             <StackPanel>
-                                <TextBlock Text="TU OBJETIVO" Foreground="{StaticResource Acento}" FontSize="11" FontWeight="Bold"/>
+                                <TextBlock Text="TU OBJETIVO" Style="{StaticResource Etiqueta}"/>
                                 <TextBlock x:Name="InicioTitulo" Text="Aún no sigues ningún objeto" FontSize="20" FontWeight="SemiBold" Margin="0,2,0,4"/>
-                                <TextBlock x:Name="InicioSub" Text="Busca en la Enciclopedia el objeto que quieres y Alfa Wars arma la ruta completa para conseguirlo." Foreground="{StaticResource Tenue}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="InicioSub" Style="{StaticResource TextoTenue}" FontSize="13" Text="Busca en la Enciclopedia el objeto que quieres y Alfa Wars arma la ruta completa para conseguirlo."/>
                                 <ProgressBar x:Name="InicioBarra" Margin="0,12,0,4" Maximum="1"/>
-                                <TextBlock x:Name="InicioSiguiente" Foreground="{StaticResource Texto}" FontSize="13" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="InicioSiguiente" FontSize="13" TextWrapping="Wrap"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
 
-                    <!-- Descarga del catálogo -->
-                    <Border x:Name="CajaCatalogo" Background="{StaticResource Tarjeta}" Padding="18" Margin="0,14,0,0" CornerRadius="2">
+                    <UniformGrid x:Name="InicioCifras" Columns="4" Margin="0,14,0,0"/>
+
+                    <Border x:Name="CajaCatalogo" Background="{StaticResource Tarjeta}" Padding="18" Margin="0,2,12,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" x:Name="BotonDescargar" Style="{StaticResource BotonPrincipal}" Content="⬇  Descargar enciclopedia" Click="Descargar_Click" VerticalAlignment="Center"/>
                             <StackPanel Margin="0,0,20,0">
-                                <TextBlock x:Name="CatTitulo" Text="La enciclopedia todavía no está en este equipo" FontSize="15" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="CatSub" Foreground="{StaticResource Tenue}" TextWrapping="Wrap"
-                                           Text="Se descarga una vez de la API oficial: todos los objetos, recetas, logros y colecciones del juego (unos 2 minutos)."/>
+                                <TextBlock x:Name="CatTitulo" FontSize="15" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="CatSub" Style="{StaticResource TextoTenue}"/>
                                 <ProgressBar x:Name="CatBarra" Margin="0,8,0,0" Maximum="1" Visibility="Collapsed"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
 
-                    <TextBlock Style="{StaticResource Seccion}" Text="Otras opciones"/>
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,18,0,8" Text="▍ Otras opciones"/>
                     <UniformGrid Columns="4">
+                        <i:Tesela Icono="☀" Titulo="Hoy" Texto="Bóveda del Brujo, jefes, reinicios y tus pendientes." Click="IrHoy_Click"/>
+                        <i:Tesela Icono="🛡" Titulo="Cuenta" Texto="Cartera, personajes, maestrías y bazar." Click="IrCuenta_Click"/>
                         <i:Tesela Icono="📖" Titulo="Enciclopedia" Texto="Todos los objetos del juego, aunque no los tengas." Click="IrEnciclopedia_Click"/>
                         <i:Tesela Icono="🎯" Titulo="Mis objetivos" Texto="Lo que sigues y lo que te falta para conseguirlo." Click="IrObjetivos_Click"/>
-                        <i:Tesela Icono="🧭" Titulo="Guías" Texto="Rutas paso a paso con flecha en el juego." Click="IrGuias_Click"/>
-                        <i:Tesela Icono="🔑" Titulo="API key" Texto="Conecta tu cuenta para ver inventario y logros." Click="Clave_Click"/>
                     </UniformGrid>
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,6,0,8" Text="▍ Búsquedas recientes y favoritos"/>
+                    <WrapPanel x:Name="InicioAccesos"/>
                 </StackPanel>
+            </ScrollViewer>
+
+            <!-- ============ HOY ============ -->
+            <ScrollViewer x:Name="PagHoy" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="HoyContenido"/>
+            </ScrollViewer>
+
+            <!-- ============ CUENTA ============ -->
+            <ScrollViewer x:Name="PagCuenta" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="CuentaContenido"/>
             </ScrollViewer>
 
             <!-- ============ ENCICLOPEDIA ============ -->
@@ -142,12 +176,22 @@
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <DockPanel>
-                    <TextBox DockPanel.Dock="Top" x:Name="Buscar" TextChanged="Buscar_Cambio" FontSize="14" Margin="0,0,0,8"/>
+                    <Border DockPanel.Dock="Top" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,8">
+                        <Grid>
+                            <TextBlock x:Name="PistaBuscar2" Text="🔍  Nombre del objeto…" Foreground="{StaticResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            <TextBox x:Name="Buscar" TextChanged="Buscar_Cambio" FontSize="14" Background="Transparent" BorderThickness="0"/>
+                        </Grid>
+                    </Border>
                     <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,8">
                         <ComboBox x:Name="FiltroTipo" Margin="0,0,4,0" SelectionChanged="Filtro_Cambio"/>
                         <ComboBox x:Name="FiltroRareza" Margin="4,0,0,0" SelectionChanged="Filtro_Cambio"/>
                     </UniformGrid>
-                    <TextBlock DockPanel.Dock="Top" x:Name="Resultados" Foreground="{StaticResource Tenue}" FontSize="12" Margin="2,0,0,6"/>
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <CheckBox x:Name="FiltroFabricar" Content="Lo que puedo fabricar" Click="Filtro_Click" Margin="0,0,16,0"/>
+                        <CheckBox x:Name="FiltroTengo" Content="Lo que tengo" Click="Filtro_Click" Margin="0,0,16,0"/>
+                        <CheckBox x:Name="FiltroFavoritos" Content="★ Favoritos" Click="Filtro_Click"/>
+                    </WrapPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="Resultados" Style="{StaticResource TextoTenue}" Margin="2,0,0,6"/>
                     <Border Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1">
                         <ListBox x:Name="Lista" ItemTemplate="{StaticResource FilaObjeto}" SelectionChanged="Lista_Cambio"
                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"/>
@@ -160,23 +204,36 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <DockPanel x:Name="Ficha" Visibility="Collapsed">
                             <DockPanel DockPanel.Dock="Top">
-                                <Border DockPanel.Dock="Left" Width="56" Height="56" BorderThickness="1.5" x:Name="FichaMarco" Margin="0,0,14,0">
+                                <Border DockPanel.Dock="Left" Width="56" Height="56" BorderThickness="1.5" x:Name="FichaMarco" Margin="0,0,14,0" VerticalAlignment="Top">
                                     <Image x:Name="FichaIcono"/>
                                 </Border>
                                 <StackPanel>
-                                    <TextBlock x:Name="FichaTipo" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Acento}"/>
+                                    <TextBlock x:Name="FichaTipo" Style="{StaticResource Etiqueta}"/>
                                     <TextBlock x:Name="FichaNombre" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="FichaDescripcion" Style="{StaticResource TextoTenue}" Margin="0,2,0,0"/>
                                     <WrapPanel x:Name="FichaChips" Margin="0,6,0,0"/>
                                 </StackPanel>
                             </DockPanel>
-                            <WrapPanel DockPanel.Dock="Top" Margin="0,14,0,0">
-                                <Button x:Name="BotonSeguir" Style="{StaticResource BotonPrincipal}" Content="🎯  Seguir este objetivo" Click="Seguir_Click" Margin="0,0,8,0"/>
-                                <Button Content="🌐  Abrir en la wiki" Click="Wiki_Click" Margin="0,0,8,0"/>
-                                <Button x:Name="BotonPrecios" Content="🪙  Calcular coste" Click="Precios_Click"/>
+                            <WrapPanel DockPanel.Dock="Top" Margin="0,12,0,0">
+                                <Button x:Name="BotonSeguir" Style="{StaticResource BotonPrincipal}" Content="🎯  Seguir este objetivo" Click="Seguir_Click" Margin="0,0,8,6"/>
+                                <Button x:Name="BotonFavorito" Content="☆  Favorito" Click="Favorito_Click" Margin="0,0,8,6"/>
+                                <Button Content="🌐  Wiki" Click="Wiki_Click" Margin="0,0,8,6"/>
+                                <Button Content="⧉  Código de chat" Click="Chat_Click" Margin="0,0,8,6" ToolTip="Copia el enlace del objeto para pegarlo en el chat del juego"/>
                             </WrapPanel>
-                            <TextBlock DockPanel.Dock="Top" x:Name="FichaCoste" Foreground="{StaticResource Oro}" Margin="0,10,0,0" TextWrapping="Wrap"/>
-                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,14,0,6" Text="▍ Cómo se consigue"/>
-                            <TreeView x:Name="Arbol" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource NodoArbol}">
+                            <Grid DockPanel.Dock="Top" Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="BAZAR" Style="{StaticResource Etiqueta}" Foreground="{StaticResource Oro}"/>
+                                    <TextBlock x:Name="FichaPrecio" FontSize="12" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="FichaCoste" FontSize="12" Foreground="{StaticResource Oro}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="DÓNDE LO TIENES" Style="{StaticResource Etiqueta}"/>
+                                    <TextBlock x:Name="FichaDonde" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,14,0,6" Text="▍ Cómo se consigue   (doble clic en un paso para abrirlo)"/>
+                            <TreeView x:Name="Arbol" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource NodoArbol}" MouseDoubleClick="Arbol_DobleClic">
                                 <TreeView.ItemContainerStyle>
                                     <Style TargetType="TreeViewItem">
                                         <Setter Property="IsExpanded" Value="True"/>
@@ -192,13 +249,13 @@
             <!-- ============ MIS OBJETIVOS ============ -->
             <Grid x:Name="PagObjetivos" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="340"/>
+                    <ColumnDefinition Width="320"/>
                     <ColumnDefinition Width="16"/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Lo que sigues" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" Foreground="{StaticResource Texto}"/>
-                    <TextBlock DockPanel.Dock="Top" x:Name="ObjVacio" Text="Todavía no sigues nada. Ve a la Enciclopedia y pulsa «Seguir este objetivo»." TextWrapping="Wrap" Foreground="{StaticResource Tenue}"/>
+                    <TextBlock DockPanel.Dock="Top" Text="Lo que sigues" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <TextBlock DockPanel.Dock="Top" x:Name="ObjVacio" Style="{StaticResource TextoTenue}" Text="Todavía no sigues nada. Ve a la Enciclopedia y pulsa «Seguir este objetivo»."/>
                     <ListBox x:Name="ListaObjetivos" SelectionChanged="ListaObjetivos_Cambio">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -220,15 +277,21 @@
                 <Border Grid.Column="2" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" Padding="20">
                     <DockPanel x:Name="DetalleObjetivo" Visibility="Hidden">
                         <DockPanel DockPanel.Dock="Top">
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                <Button Style="{StaticResource BotonPrincipal}" Content="📌 Mostrar en el panel" Click="Activar_Click" Margin="0,0,8,0"/>
-                                <Button Content="Dejar de seguir" Click="Quitar_Click"/>
+                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource BotonPrincipal}" Content="📌 En el panel" Click="Activar_Click" Margin="0,0,8,0"/>
+                                    <Button Content="Dejar de seguir" Click="Quitar_Click"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <TextBlock Text="Cantidad" Foreground="{StaticResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox x:Name="ObjCantidad" Width="70" TextAlignment="Center" LostFocus="Cantidad_Cambio" KeyDown="Cantidad_Tecla"/>
+                                </StackPanel>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock Text="TU RUTA" Foreground="{StaticResource Acento}" FontSize="11" FontWeight="Bold"/>
+                                <TextBlock Text="TU RUTA" Style="{StaticResource Etiqueta}"/>
                                 <TextBlock x:Name="ObjTitulo" FontSize="20" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="ObjResumen" Foreground="{StaticResource Tenue}"/>
-                                <TextBlock x:Name="ObjPatitas" FontSize="16" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="ObjResumen" Style="{StaticResource TextoTenue}"/>
+                                <TextBlock x:Name="ObjPatitas" FontSize="15" Margin="0,6,0,0"/>
                             </StackPanel>
                         </DockPanel>
                         <Grid Margin="0,12,0,0">
@@ -238,16 +301,26 @@
                                 <ColumnDefinition Width="2*"/>
                             </Grid.ColumnDefinitions>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,0,0,6" Text="▍ Pasos, en orden"/>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <RadioButton x:Name="PasosTodos" Style="{StaticResource Pestana}" Content="Todos" IsChecked="True" Checked="FiltroPasos_Cambio" FontSize="12"/>
+                                        <RadioButton x:Name="PasosComprar" Style="{StaticResource Pestana}" Content="Comprar" Checked="FiltroPasos_Cambio" FontSize="12"/>
+                                        <RadioButton x:Name="PasosFabricar" Style="{StaticResource Pestana}" Content="Fabricar" Checked="FiltroPasos_Cambio" FontSize="12"/>
+                                        <RadioButton x:Name="PasosColecciones" Style="{StaticResource Pestana}" Content="Colecciones" Checked="FiltroPasos_Cambio" FontSize="12"/>
+                                    </StackPanel>
+                                    <TextBlock Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" Text="▍ Pasos"/>
+                                </DockPanel>
+                                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource TextoTenue}" Margin="0,6,0,0" Text="Marca la casilla de un paso que la API no ve (por ejemplo, uno hecho en otra cuenta) para darlo por hecho."/>
                                 <ListBox x:Name="ListaPasos">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel>
-                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Numero}" Foreground="{StaticResource Acento}" FontWeight="Bold" Width="28"/>
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Hecho, Mode=OneWay}" Click="PasoManual_Click" Tag="{Binding}" Margin="0,2,8,0" VerticalAlignment="Top" ToolTip="Marcar como hecho"/>
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding Numero}" Foreground="{StaticResource Acento}" FontWeight="Bold" Width="34"/>
                                                 <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}" VerticalAlignment="Top"/>
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Texto}" TextWrapping="Wrap"/>
-                                                    <TextBlock Text="{Binding Nota}" FontSize="11" Foreground="{StaticResource Tenue}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Nota}" FontSize="11" Foreground="{Binding ColorNota}" TextWrapping="Wrap"/>
                                                 </StackPanel>
                                             </DockPanel>
                                         </DataTemplate>
@@ -255,7 +328,10 @@
                                 </ListBox>
                             </DockPanel>
                             <DockPanel Grid.Column="2">
-                                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,0,0,6" Text="▍ Lista de compras"/>
+                                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                    <Button DockPanel.Dock="Right" Content="⧉ Copiar" Padding="8,3" Click="CopiarCompra_Click" ToolTip="Copia la lista de compras al portapapeles"/>
+                                    <TextBlock Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" Text="▍ Lista de compras"/>
+                                </DockPanel>
                                 <TextBlock DockPanel.Dock="Bottom" x:Name="ObjCoste" Foreground="{StaticResource Oro}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                                 <ListBox x:Name="ListaCompra">
                                     <ListBox.ItemTemplate>
@@ -276,8 +352,8 @@
 
             <!-- ============ GUÍAS ============ -->
             <DockPanel x:Name="PagGuias" Visibility="Collapsed">
-                <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource Tenue}" TextWrapping="Wrap" Margin="0,0,0,12"
-                           Text="Guías paso a paso con flecha dentro del juego. Elige una y aparecerá en el panel flotante. Las tuyas van en %APPDATA%\AlfaWars\guias."/>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextoTenue}" FontSize="13" Margin="0,0,0,12"
+                           Text="Guías paso a paso con flecha dentro del juego. Doble clic para ponerla en el panel. Las tuyas van en %APPDATA%\AlfaWars\guias."/>
                 <ListBox x:Name="ListaGuias" MouseDoubleClick="UsarGuia_Click">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
@@ -294,31 +370,72 @@
 
             <!-- ============ AJUSTES ============ -->
             <ScrollViewer x:Name="PagAjustes" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+                <StackPanel MaxWidth="680" HorizontalAlignment="Left">
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,0,0,8" Text="▍ Cuenta"/>
                     <WrapPanel>
                         <Button Style="{StaticResource BotonPrincipal}" Content="🔑  API key de Guild Wars 2" Click="Clave_Click" Margin="0,0,8,0"/>
                         <Button Content="⟳  Actualizar ahora" Click="Actualizar_Click"/>
                     </WrapPanel>
 
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Panel flotante"/>
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Panel del juego"/>
                     <TextBlock Text="Opacidad" Foreground="{StaticResource Tenue}"/>
                     <Slider x:Name="Opacidad" Minimum="0.4" Maximum="1" ValueChanged="Opacidad_Cambio" Margin="0,4,0,10"/>
-                    <CheckBox x:Name="OcultarMapa" Foreground="{StaticResource Texto}" Content="Ocultar el panel cuando abro el mapa del juego" Click="OcultarMapa_Click"/>
+                    <CheckBox x:Name="OcultarMapa" Content="Ocultar el panel cuando abro el mapa del juego" Click="OcultarMapa_Click" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="Compacto" Content="Modo compacto: solo la flecha y el paso" Click="Compacto_Click"/>
+
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Windows"/>
+                    <CheckBox x:Name="ChkWindows" Content="Iniciar Alfa Wars con Windows" Click="IniciarWindows_Click"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Atajos de teclado"/>
                     <TextBlock Foreground="{StaticResource Tenue}" LineHeight="22">
                         Ctrl + Alt + A   abrir o cerrar esta ventana<LineBreak/>
-                        Ctrl + Alt + O   mostrar u ocultar el panel flotante<LineBreak/>
+                        Ctrl + Alt + O   mostrar u ocultar el panel del juego<LineBreak/>
                         Ctrl + Alt + →   siguiente paso de la guía<LineBreak/>
                         Ctrl + Alt + ←   paso anterior
                     </TextBlock>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Enciclopedia"/>
-                    <TextBlock x:Name="AjCatalogo" Foreground="{StaticResource Tenue}" Margin="0,0,0,8"/>
-                    <Button Content="⬇  Volver a descargar la enciclopedia" Click="Descargar_Click" HorizontalAlignment="Left"/>
+                    <TextBlock x:Name="AjCatalogo" Style="{StaticResource TextoTenue}" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <Button Content="⬇  Volver a descargar la enciclopedia" Click="Descargar_Click" Margin="0,0,8,0"/>
+                        <Button Content="📄  Abrir el registro de errores" Click="Registro_Click"/>
+                    </WrapPanel>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
     </DockPanel>
+
+    <!-- ============ Asistente de primer uso ============ -->
+    <Grid x:Name="Asistente" Background="#D0101310" Visibility="Collapsed">
+        <Border Width="560" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Acento}" BorderThickness="1" Padding="32" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <Image Source="{StaticResource Logo}" Width="84" Height="84" HorizontalAlignment="Left"/>
+                <TextBlock Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,14,0,4"/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Dos pasos y listo. Puedes cambiarlos cuando quieras en Ajustes."/>
+
+                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,18,0,8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="AsisClave" Content="🔑  Conectar" Click="Clave_Click" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock x:Name="AsisPaso1" Text="1 · Conecta tu cuenta" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource TextoTenue}" Text="Con una API key, Alfa Wars sabe lo que tienes y descuenta lo que ya hiciste."/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="AsisDescargar" Content="⬇  Descargar" Click="Descargar_Click" VerticalAlignment="Center"/>
+                        <StackPanel>
+                            <TextBlock x:Name="AsisPaso2" Text="2 · Descarga la enciclopedia" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource TextoTenue}" Text="Todos los objetos, recetas y colecciones del juego. Unos 3 minutos, solo una vez."/>
+                            <ProgressBar x:Name="AsisBarra" Maximum="1" Margin="0,6,0,0" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Button Style="{StaticResource BotonPrincipal}" Content="Empezar" HorizontalAlignment="Right" Margin="0,10,0,0" Click="CerrarAsistente_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+    </Grid>
+    </Border>
 </Window>

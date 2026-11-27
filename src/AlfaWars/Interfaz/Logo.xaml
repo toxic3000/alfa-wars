@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Logo de Alfa Wars: el lobo facetado de La Jauría con dos espadas cruzadas y una gema carmesí.
+         Lienzo de 400 x 400. -->
+    <DrawingGroup x:Key="DibujoLobo">
+        <!-- Espadas cruzadas detrás de la cabeza -->
+        <GeometryDrawing Brush="#9AA39A" Geometry="M 62,58 L 76,52 L 308,284 L 298,294 Z"/>
+        <GeometryDrawing Brush="#9AA39A" Geometry="M 338,58 L 324,52 L 92,284 L 102,294 Z"/>
+        <GeometryDrawing Brush="#5E665E" Geometry="M 286,270 L 312,296 L 330,278 L 334,282 L 306,310 L 302,306 L 318,290 L 292,264 Z"/>
+        <GeometryDrawing Brush="#5E665E" Geometry="M 114,270 L 88,296 L 70,278 L 66,282 L 94,310 L 98,306 L 82,290 L 108,264 Z"/>
+        <!-- Silueta del lobo -->
+        <GeometryDrawing Brush="#5FAE3A" Geometry="M 128,84 L 178,148 L 222,148 L 272,84 L 286,168 L 302,214 L 262,252 L 238,300 L 200,334 L 162,300 L 138,252 L 98,214 L 114,168 Z"/>
+        <!-- Facetas claras -->
+        <GeometryDrawing Brush="#7CCB4E" Geometry="M 128,84 L 178,148 L 114,168 Z"/>
+        <GeometryDrawing Brush="#7CCB4E" Geometry="M 272,84 L 222,148 L 286,168 Z"/>
+        <GeometryDrawing Brush="#8BE04E" Geometry="M 178,148 L 222,148 L 200,250 Z"/>
+        <GeometryDrawing Brush="#6DBE45" Geometry="M 114,168 L 178,148 L 200,250 L 138,252 L 98,214 Z"/>
+        <GeometryDrawing Brush="#6DBE45" Geometry="M 286,168 L 222,148 L 200,250 L 262,252 L 302,214 Z"/>
+        <!-- Facetas oscuras del hocico -->
+        <GeometryDrawing Brush="#4E9530" Geometry="M 138,252 L 200,250 L 200,334 L 162,300 Z"/>
+        <GeometryDrawing Brush="#559F35" Geometry="M 262,252 L 200,250 L 200,334 L 238,300 Z"/>
+        <!-- Gema carmesí en la frente (el toque de Guild Wars) -->
+        <GeometryDrawing Brush="#D9363E" Geometry="M 200,152 L 214,176 L 200,206 L 186,176 Z"/>
+        <GeometryDrawing Brush="#FF6A6A" Geometry="M 200,152 L 214,176 L 200,180 Z"/>
+        <!-- Ojos y nariz -->
+        <GeometryDrawing Brush="#151A16" Geometry="M 140,202 L 176,204 L 168,218 Z"/>
+        <GeometryDrawing Brush="#151A16" Geometry="M 260,202 L 224,204 L 232,218 Z"/>
+        <GeometryDrawing Brush="#151A16" Geometry="M 184,292 L 216,292 L 200,308 Z"/>
+    </DrawingGroup>
+
+    <!-- Logo completo con el marco redondeado -->
+    <DrawingImage x:Key="Logo">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#121512">
+                    <GeometryDrawing.Pen><Pen Brush="#5FAE3A" Thickness="18"/></GeometryDrawing.Pen>
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="9,9,382,382" RadiusX="70" RadiusY="70"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <StaticResource ResourceKey="DibujoLobo"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+
+    <!-- Solo el lobo, sin marco (cabeceras pequeñas) -->
+    <DrawingImage x:Key="LoboSolo" Drawing="{StaticResource DibujoLobo}"/>
+</ResourceDictionary>

@@ -22,6 +22,12 @@ public sealed class NodoRuta
     public int? Precio { get; set; }
     public List<NodoRuta> Hijos { get; } = new();
     public bool Hecho => Faltan <= 0;
+    /// <summary>Marcado a mano como hecho por el jugador.</summary>
+    public bool Manual { get; set; }
+    /// <summary>Ninguno de tus personajes tiene la disciplina o el nivel para fabricarlo.</summary>
+    public bool SinDisciplina { get; set; }
+    /// <summary>Clave estable para marcarlo a mano: id del objeto o texto del paso.</summary>
+    public string Clave => Id != 0 ? Id.ToString() : "t:" + (NombreAlt ?? "");
 
     public string Etiqueta => Fuente switch
     {
@@ -46,11 +52,14 @@ public sealed class GeneradorRuta
     private readonly Catalogo _cat;
     private readonly DatosCuenta? _cuenta;
     private readonly Dictionary<int, int> _reserva;
+    private readonly HashSet<string> _manuales;
 
-    public GeneradorRuta(Catalogo cat, DatosCuenta? cuenta)
+    /// <param name="manuales">Claves de nodos que el jugador marcó como hechos (ver <see cref="NodoRuta.Clave"/>).</param>
+    public GeneradorRuta(Catalogo cat, DatosCuenta? cuenta, IEnumerable<string>? manuales = null)
     {
         _cat = cat;
         _cuenta = cuenta;
+        _manuales = manuales?.ToHashSet() ?? new();
         // Copia del inventario: cada material que "usa" un nodo deja de estar libre para otro.
         _reserva = cuenta is null ? new() : new(cuenta.Objetos);
     }
@@ -63,6 +72,7 @@ public sealed class GeneradorRuta
         int usa = Math.Min(libres, cantidad);
         _reserva[id] = libres - usa;
         var n = new NodoRuta { Id = id, Objeto = _cat.Buscar(id), Necesitas = cantidad, Tienes = usa };
+        if (n.Faltan > 0 && _manuales.Contains(n.Clave)) { n.Tienes = n.Necesitas; n.Manual = true; n.Detalle = "Marcado a mano como hecho"; }
         if (n.Faltan <= 0) { n.Fuente = Fuente.Tienes; return n; }
 
         if (prof >= ProfundidadMax || !camino.Add(id)) { n.Fuente = Fuente.Desconocida; return n; }
@@ -75,6 +85,11 @@ public sealed class GeneradorRuta
                 n.Fuente = r.Forja ? Fuente.Forja : Fuente.Receta;
                 n.Detalle = r.Forja ? "Combínalo en la Forja Mística (León de Arco)"
                     : $"{(r.Disciplinas.Length > 3 ? "Cualquier disciplina" : string.Join(" / ", r.Disciplinas.Select(Traducir)))} · nivel {r.Nivel}" + (veces > 1 ? $" · {veces} veces" : "");
+                if (!r.Forja && _cuenta is { Personajes.Count: > 0 } && r.Disciplinas.Max(d => _cuenta.MejorNivel(d)) < r.Nivel)
+                {
+                    n.SinDisciplina = true;
+                    n.Detalle += " · ⚠ ningún personaje tiene este nivel";
+                }
                 foreach (var ing in r.Ingredientes)
                     n.Hijos.Add(Nodo(ing.Id, ing.Cantidad * veces, camino, prof + 1));
             }
@@ -117,8 +132,11 @@ public sealed class GeneradorRuta
             if (hecho)
                 h = new NodoRuta { Id = p.Id, Objeto = _cat.Buscar(p.Id), NombreAlt = p.Texto, Necesitas = 1, Tienes = 1, Fuente = Fuente.Tienes, Detalle = "Hecho en la colección" };
             else if (p.Id == 0 || _cat.Buscar(p.Id) is null)
+            {
                 // Paso sin objeto en la API: la propia colección dice qué hacer.
-                h = new NodoRuta { Id = p.Id, NombreAlt = p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1}", Necesitas = 1, Fuente = Fuente.Nota, Detalle = $"Paso {i + 1} de «{l.Nombre}»" };
+                h = new NodoRuta { Id = 0, NombreAlt = p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1} de «{l.Nombre}»", Necesitas = 1, Fuente = Fuente.Nota, Detalle = $"Paso {i + 1} de «{l.Nombre}»" };
+                if (_manuales.Contains(h.Clave)) { h.Tienes = 1; h.Manual = true; h.Fuente = Fuente.Tienes; h.Detalle = "Marcado a mano como hecho"; }
+            }
             else
             {
                 h = Nodo(p.Id, 1, camino, prof + 1);

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -7,10 +7,14 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>AlfaWars</AssemblyName>
     <RootNamespace>AlfaWars</RootNamespace>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
+    <ApplicationIcon>..\..\marca\alfawars.ico</ApplicationIcon>
     <Product>Alfa Wars</Product>
     <Company>toxic3000</Company>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\marca\alfawars.ico" Link="Interfaz\alfawars.ico" />
+  </ItemGroup>
   <ItemGroup>
     <None Update="contenido\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

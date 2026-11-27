@@ -1,4 +1,4 @@
-﻿<Application x:Class="AlfaWars.App"
+<Application x:Class="AlfaWars.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="Interfaz/Panel.xaml">
@@ -6,6 +6,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Interfaz/Tema.xaml"/>
+                <ResourceDictionary Source="Interfaz/Logo.xaml"/>
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

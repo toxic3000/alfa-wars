@@ -197,6 +197,31 @@ public sealed class Catalogo
         }
     }
 
+    /// <summary>Precio de compra (mejor oferta) y de venta (más barato) de un objeto, o null si no se vende.</summary>
+    public static async Task<(int compra, int venta)?> Precio(int id)
+    {
+        try
+        {
+            var (doc, _) = await Pedir($"commerce/prices/{id}", default);
+            using (doc)
+                return (doc.RootElement.GetProperty("buys").GetProperty("unit_price").GetInt32(),
+                        doc.RootElement.GetProperty("sells").GetProperty("unit_price").GetInt32());
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Descripción del objeto en español, pedida a la API al abrir su ficha.</summary>
+    public static async Task<string> Descripcion(int id)
+    {
+        try
+        {
+            var (doc, _) = await Pedir($"items/{id}?lang=es", default);
+            using (doc)
+                return doc.RootElement.TryGetProperty("description", out var d) ? Limpiar(d.GetString()) : "";
+        }
+        catch { return ""; }
+    }
+
     /// <summary>Precios de venta inmediata en el bazar (cobre) para una lista de objetos.</summary>
     public static async Task<Dictionary<int, int>> Precios(IEnumerable<int> ids)
     {

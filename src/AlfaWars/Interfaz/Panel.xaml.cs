@@ -34,7 +34,7 @@ public partial class Panel : Window
         Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
 
         AlfaWars.Estado.Catalogo = Catalogo.CargarCache();
-        AlfaWars.Estado.Cambio += () => { PintarObjetivo(); Opacity = _ajustes.Opacidad; };
+        AlfaWars.Estado.Cambio += () => { PintarObjetivo(); PintarCuenta(); AplicarCompacto(); Opacity = _ajustes.Opacidad; };
         AlfaWars.Estado.GuiaElegida += g => { _motor.Iniciar(g); GuardarProgreso(); Pintar(); };
         AlfaWars.Estado.PedirActualizar += LeerApi;
 
@@ -47,25 +47,71 @@ public partial class Panel : Window
             Opacity = _ajustes.Opacidad;
             RegistrarAtajos();
             if (AlfaWars.Estado.Catalogo is null) AbrirVentana(); // primera vez: que vea la bienvenida
+            AplicarCompacto();
             PintarObjetivo();
+            PintarCuenta();
             await LeerApi();
+            await ActualizarCatalogoSiViejo();
         };
         Pintar();
     }
 
     // ---------------- juego (MumbleLink) ----------------
 
+    /// <summary>Si la enciclopedia tiene más de 7 días, se descarga de nuevo en segundo plano.</summary>
+    private async Task ActualizarCatalogoSiViejo()
+    {
+        var cat = AlfaWars.Estado.Catalogo;
+        if (cat is null || DateTime.Now - cat.Fecha < TimeSpan.FromDays(7)) return;
+        try
+        {
+            Avisar("⟳ Actualizando la enciclopedia en segundo plano…");
+            AlfaWars.Estado.Catalogo = await Task.Run(() => Catalogo.Descargar(new Progress<(string, double)>(_ => { })));
+            AlfaWars.Estado.Avisar();
+            Avisar("✔ Enciclopedia actualizada");
+        }
+        catch (Exception ex) { Registro.Escribir("Actualizar enciclopedia: " + ex.Message); }
+    }
+
+    private void PintarCuenta()
+    {
+        var c = AlfaWars.Estado.Cuenta;
+        Oro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro);
+        Reinicio.Text = "⟳ " + AlfaWars.Estado.Duracion(AlfaWars.Estado.Reinicios().diario);
+    }
+
+    private void AplicarCompacto()
+    {
+        var v = _ajustes.PanelCompacto ? Visibility.Collapsed : Visibility.Visible;
+        Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = Botones.Visibility = Proximo.Visibility = ObjNota.Visibility = v;
+    }
+
+    private void Hecho_Click(object s, RoutedEventArgs e)
+    {
+        if (_ajustes.ObjetivoActivo is not int id || AlfaWars.Estado.Ruta(id) is not { } ruta) return;
+        var pasos = GeneradorRuta.Pasos(ruta);
+        if (pasos.Count == 0) return;
+        AlfaWars.Estado.MarcarManual(id, pasos[0].Nodo, true);
+        PasoCumplido();
+    }
+
+    private int _vueltas;
+
     private void Actualizar()
     {
         var antes = _jugador?.Personaje;
         _jugador = _enlace.Leer();
+        AlfaWars.Estado.Jugador = _jugador;
+        if (++_vueltas % 300 == 0) PintarCuenta(); // cada 30 s
 
         // Ocultar con el mapa abierto, si el jugador lo pidió.
         bool ocultar = _ocultoPorUsuario || (_ajustes.OcultarConMapa && _jugador?.MapaAbierto == true);
         Visibility = ocultar ? Visibility.Hidden : Visibility.Visible;
 
         if (_jugador is null) { Estado.Text = "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
-        Estado.Text = $"{_jugador.Personaje} · mapa {_jugador.MapaId}" + (_jugador.EnCombate ? " · ⚔ en combate" : "");
+        var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
+        Estado.Text = $"{_jugador.Personaje} · {Textos.Profesion(prof)} · mapa {_jugador.MapaId}" + (_jugador.EnCombate ? " · ⚔ en combate" : "");
+        Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
 
         if (_jugador.Personaje != antes) RestaurarProgreso();
         if (_motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
@@ -92,7 +138,7 @@ public partial class Panel : Window
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: quedan {d} pasos");
             Pintar();
         }
-        catch (Exception ex) { EstadoApi.Text = "API: " + ex.Message; }
+        catch (Exception ex) { EstadoApi.Text = "API: " + ex.Message; Registro.Escribir("API: " + ex.Message); }
         finally { _leyendoApi = false; }
     }
 
@@ -111,6 +157,7 @@ public partial class Panel : Window
         ObjIcono.Source = VentanaAlfa.Imagen(ruta.Icono);
         ObjBarra.Value = AlfaWars.Estado.Avance(ruta);
         ObjPaso.Text = ruta.Hecho ? "¡Conseguido! 🐺" : pasos.Count > 0 ? $"▶ {pasos[0].Texto}" : "";
+        BotonHecho.Visibility = ruta.Hecho || pasos.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         ObjNota.Text = ruta.Hecho ? "" : (pasos.Count > 0 ? pasos[0].Nota : "") + (pasos.Count > 1 ? $"\nDespués: {pasos[1].Texto}" : "");
     }
 
