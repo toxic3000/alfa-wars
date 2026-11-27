@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Instalar-AlfaWars</AssemblyName>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <Product>Alfa Wars</Product>
     <Company>toxic3000</Company>
   </PropertyGroup>
@@ -14,4 +14,5 @@
     <EmbeddedResource Include="carga.zip" LogicalName="carga.zip" />
   </ItemGroup>
 </Project>
+
 

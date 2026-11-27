@@ -1,0 +1,103 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using AlfaWars.Objetivos;
+
+namespace AlfaWars.Interfaz;
+
+public static class Textos
+{
+    public static readonly Dictionary<string, (string nombre, string color)> Rarezas = new()
+    {
+        ["Junk"] = ("Basura", "#9A9A9A"), ["Basic"] = ("Básico", "#E8EDE6"), ["Fine"] = ("Bueno", "#62A4DA"),
+        ["Masterwork"] = ("Obra maestra", "#3FB83A"), ["Rare"] = ("Raro", "#FCD00B"), ["Exotic"] = ("Exótico", "#FFA405"),
+        ["Ascended"] = ("Ascendido", "#FB3E8D"), ["Legendary"] = ("Legendario", "#B57BFF"),
+    };
+
+    public static readonly Dictionary<string, string> Tipos = new()
+    {
+        ["Armor"] = "Armadura", ["Back"] = "Espalda", ["Bag"] = "Bolsa", ["Consumable"] = "Consumible",
+        ["Container"] = "Contenedor", ["CraftingMaterial"] = "Material", ["Gathering"] = "Herramienta",
+        ["Gizmo"] = "Artilugio", ["JadeTechModule"] = "Módulo", ["Key"] = "Llave", ["MiniPet"] = "Miniatura",
+        ["PowerCore"] = "Núcleo", ["Relic"] = "Reliquia", ["Tool"] = "Herramienta", ["Trait"] = "Guía de rasgo",
+        ["Trinket"] = "Abalorio", ["Trophy"] = "Trofeo", ["UpgradeComponent"] = "Mejora", ["Weapon"] = "Arma",
+    };
+
+    public static string Tipo(string t) => Tipos.GetValueOrDefault(t, t);
+    public static Brush Pincel(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+}
+
+public sealed class ColorRareza : IValueConverter
+{
+    public object Convert(object v, Type t, object p, CultureInfo c) =>
+        Textos.Pincel(Textos.Rarezas.TryGetValue(v as string ?? "", out var r) ? r.color : "#E8EDE6");
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
+public sealed class NombreRareza : IValueConverter
+{
+    public object Convert(object v, Type t, object p, CultureInfo c) =>
+        Textos.Rarezas.TryGetValue(v as string ?? "", out var r) ? r.nombre : v ?? "";
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
+public sealed class ColorFuente : IValueConverter
+{
+    public object Convert(object v, Type t, object p, CultureInfo c) => Textos.Pincel(v is Fuente f ? f switch
+    {
+        Fuente.Tienes => "#8BE04E", Fuente.Receta => "#62A4DA", Fuente.Forja => "#B57BFF",
+        Fuente.Coleccion => "#E0B04B", Fuente.Reciclar => "#4BC0C0", Fuente.Bazar => "#FFA405", Fuente.Nota => "#3FB83A", _ => "#E0674B",
+    } : "#8F998F");
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
+/// <summary>Tarjeta clicable con icono, título y descripción (como las de Alfa Forever).</summary>
+public sealed class Tesela : Border
+{
+    public event RoutedEventHandler? Click;
+    public string Icono { set => _icono.Text = value; }
+    public string Titulo { set => _titulo.Text = value; }
+    public string Texto { set => _texto.Text = value; }
+
+    private readonly TextBlock _icono = new() { FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _titulo = new() { FontSize = 15, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock _texto = new() { FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
+
+    public Tesela()
+    {
+        Background = (Brush)Application.Current.Resources["Tarjeta"];
+        BorderBrush = (Brush)Application.Current.Resources["Borde"];
+        _texto.Foreground = (Brush)Application.Current.Resources["Tenue"];
+        BorderThickness = new Thickness(1);
+        Padding = new Thickness(16);
+        Margin = new Thickness(0, 0, 12, 12);
+        Cursor = Cursors.Hand;
+        var caja = new Border
+        {
+            Width = 36, Height = 36, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Top,
+            Background = (Brush)Application.Current.Resources["AcentoSuave"], Child = _icono,
+        };
+        var dock = new DockPanel();
+        DockPanel.SetDock(caja, Dock.Left);
+        dock.Children.Add(caja);
+        dock.Children.Add(new StackPanel { Children = { _titulo, _texto } });
+        Child = dock;
+        MouseEnter += (_, _) => BorderBrush = (Brush)Application.Current.Resources["Acento"];
+        MouseLeave += (_, _) => BorderBrush = (Brush)Application.Current.Resources["Borde"];
+        MouseLeftButtonUp += (s, e) => Click?.Invoke(this, new RoutedEventArgs());
+    }
+}
+
+/// <summary>Chip de texto pequeño con borde de color.</summary>
+public static class Chip
+{
+    public static Border Crear(string texto, string color) => new()
+    {
+        BorderBrush = Textos.Pincel(color), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(2),
+        Padding = new Thickness(7, 2, 7, 2), Margin = new Thickness(0, 0, 6, 4),
+        Child = new TextBlock { Text = texto, FontSize = 11, Foreground = Textos.Pincel(color) },
+    };
+}

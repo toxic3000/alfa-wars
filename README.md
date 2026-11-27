@@ -4,6 +4,18 @@ Guía paso a paso para **Guild Wars 2**, hecha desde cero por La Jauría.
 
 Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta con una flecha hacia el siguiente objetivo y avanza solo cuando llegas. **Solo lee** la posición que GW2 publica para programas externos (MumbleLink); nunca toca el juego ni automatiza nada, así que cumple las reglas de ArenaNet para herramientas de terceros.
 
+## Qué hace
+
+- **Enciclopedia completa**: todos los objetos del juego (más de 74.000), con buscador y filtros por tipo y rareza, aunque no los tengas.
+- **Rutas automáticas para cualquier objeto**: eliges un objeto y Alfa Wars arma solo el camino para conseguirlo, juntando:
+  - recetas de fabricación (de la API oficial), con disciplina y nivel;
+  - recetas de la Forja Mística (incluidas a mano para las legendarias de primera generación, porque la API no las publica);
+  - colecciones y logros, con las instrucciones de cada paso y cuáles ya hiciste;
+  - objetos que salen de reciclar otros o de cofres de premio;
+  - el Bazar, con precio actual y lista de compras.
+- **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
+- **Panel en el juego**: muestra el siguiente paso de tu objetivo y la guía activa con flecha.
+
 ## Instalar
 
 1. Descarga `Instalar-AlfaWars.exe` desde **Releases**.

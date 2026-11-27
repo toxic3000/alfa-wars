@@ -1,0 +1,39 @@
+{
+  // Recetas de la Forja Mística: la API oficial no las publica.
+  // Ids comprobados contra api.guildwars2.com el 27/11/2026.
+  "recetas": [
+    { "salida": 19626, "nota": "Don de la fortuna", "ingredientes": [[19675, 77], [19721, 250], [19672, 1], [19673, 1]] },
+    { "salida": 19674, "nota": "Don de la maestría", "ingredientes": [[19677, 1], [19678, 1], [19925, 250], [20797, 1]] },
+    { "salida": 19672, "nota": "Don del poder", "ingredientes": [[24357, 250], [24289, 250], [24351, 250], [24358, 250]] },
+    { "salida": 19673, "nota": "Don de la magia", "ingredientes": [[24295, 250], [24283, 250], [24300, 250], [24277, 250]] },
+
+    // Legendarias de primera generación: precursor + don propio + maestría + fortuna
+    { "salida": 30703, "ingredientes": [[29169, 1], [19647, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30704, "ingredientes": [[29185, 1], [19648, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30699, "ingredientes": [[29181, 1], [19655, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30698, "ingredientes": [[29180, 1], [19654, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30684, "ingredientes": [[29166, 1], [19625, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30687, "ingredientes": [[29167, 1], [19645, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30690, "ingredientes": [[29170, 1], [19649, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30685, "ingredientes": [[29172, 1], [19644, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30701, "ingredientes": [[29183, 1], [19658, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30695, "ingredientes": [[29176, 1], [19652, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30688, "ingredientes": [[29168, 1], [19646, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30692, "ingredientes": [[29173, 1], [19650, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30693, "ingredientes": [[29174, 1], [19651, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30700, "ingredientes": [[29182, 1], [19656, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30702, "ingredientes": [[29184, 1], [19662, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30697, "ingredientes": [[29179, 1], [19659, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30694, "ingredientes": [[29175, 1], [19661, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30686, "ingredientes": [[29178, 1], [19660, 1], [19674, 1], [19626, 1]] },
+    { "salida": 30696, "ingredientes": [[29177, 1], [19653, 1], [19674, 1], [19626, 1]] }
+  ],
+  // Objetos que no se fabrican ni se compran en el bazar: de dónde salen.
+  "fuentes": {
+    "19677": "Completa el 100 % del mapa del mundo central de Tyria (te da el Don de la exploración).",
+    "19678": "Termina la pista de recompensas «Don de la batalla» en Mundo contra Mundo.",
+    "20797": "Cómpralo a Miyani en la Forja Mística por 200 esquirlas de espíritu.",
+    "19925": "Cómpralas con karma o con laurel en los vendedores de esquirlas de obsidiana.",
+    "19675": "Se crean en la Forja Mística (varios intentos) o salen de recompensas de logros y pistas."
+  }
+}

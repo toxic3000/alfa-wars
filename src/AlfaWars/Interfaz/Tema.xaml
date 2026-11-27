@@ -1,0 +1,145 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Paleta de La Jauría (misma familia visual que Alfa Forever) -->
+    <Color x:Key="CFondo">#151A16</Color>
+    <SolidColorBrush x:Key="Fondo" Color="#151A16"/>
+    <SolidColorBrush x:Key="Fondo2" Color="#1C221D"/>
+    <SolidColorBrush x:Key="Tarjeta" Color="#202721"/>
+    <SolidColorBrush x:Key="TarjetaHover" Color="#28312A"/>
+    <SolidColorBrush x:Key="Borde" Color="#323B33"/>
+    <SolidColorBrush x:Key="Acento" Color="#8BE04E"/>
+    <SolidColorBrush x:Key="AcentoSuave" Color="#2A3D22"/>
+    <SolidColorBrush x:Key="Oro" Color="#E0B04B"/>
+    <SolidColorBrush x:Key="Texto" Color="#E8EDE6"/>
+    <SolidColorBrush x:Key="Tenue" Color="#8F998F"/>
+    <SolidColorBrush x:Key="Rojo" Color="#E0674B"/>
+
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Texto}"/></Style>
+
+    <!-- Botón principal (verde) -->
+    <Style x:Key="BotonPrincipal" TargetType="Button">
+        <Setter Property="Foreground" Value="#10200A"/>
+        <Setter Property="Background" Value="{StaticResource Acento}"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.85"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Botón secundario (borde) -->
+    <Style TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource Texto}"/>
+        <Setter Property="Background" Value="{StaticResource Tarjeta}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Borde}"/>
+        <Setter Property="Padding" Value="12,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource TarjetaHover}"/>
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Acento}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Pestañas superiores con subrayado verde -->
+    <Style x:Key="Pestana" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource Tenue}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid Background="Transparent">
+                        <ContentPresenter Margin="14,10" HorizontalAlignment="Center"/>
+                        <Border x:Name="linea" Height="2" VerticalAlignment="Bottom" Background="{StaticResource Acento}" Visibility="Hidden"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="linea" Property="Visibility" Value="Visible"/>
+                            <Setter Property="Foreground" Value="{StaticResource Texto}"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Texto}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="TextBox">
+        <Setter Property="Background" Value="{StaticResource Fondo2}"/>
+        <Setter Property="Foreground" Value="{StaticResource Texto}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Borde}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource Acento}"/>
+        <Setter Property="Padding" Value="8,6"/>
+    </Style>
+
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="#151A16"/>
+        <Setter Property="Padding" Value="8,5"/>
+    </Style>
+
+    <Style TargetType="ProgressBar">
+        <Setter Property="Height" Value="4"/>
+        <Setter Property="Background" Value="{StaticResource Borde}"/>
+        <Setter Property="Foreground" Value="{StaticResource Acento}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+    </Style>
+
+    <Style TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Border x:Name="b" Background="Transparent" BorderThickness="3,0,0,0" BorderBrush="Transparent" Padding="8,6">
+                        <ContentPresenter/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource TarjetaHover}"/></Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource AcentoSuave}"/>
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Acento}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Encabezado de sección: barrita verde + texto -->
+    <Style x:Key="Seccion" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Texto}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Margin" Value="10,16,0,8"/>
+    </Style>
+</ResourceDictionary>

@@ -10,6 +10,10 @@ public sealed class DatosCuenta
 {
     public string Cuenta { get; init; } = "";
     public HashSet<int> LogrosHechos { get; init; } = new();
+    /// <summary>Id de logro → (pasos hechos, pasos totales) para los que están empezados.</summary>
+    public Dictionary<int, (int hechos, int total)> AvanceLogros { get; init; } = new();
+    /// <summary>Id de logro → índices de sus pasos (bits) ya hechos.</summary>
+    public Dictionary<int, HashSet<int>> PasosHechos { get; init; } = new();
     /// <summary>Id de objeto → cantidad total (personajes, banco, materiales e inventario compartido).</summary>
     public Dictionary<int, int> Objetos { get; init; } = new();
     public DateTime Fecha { get; init; } = DateTime.Now;
@@ -36,12 +40,20 @@ public sealed class ClienteGw2
         using var cuenta = await Pedir("account", clave);
 
         var logros = new HashSet<int>();
+        var avance = new Dictionary<int, (int, int)>();
+        var pasosHechos = new Dictionary<int, HashSet<int>>();
         if (permisos.Contains("progression"))
         {
             using var doc = await Pedir("account/achievements", clave);
             foreach (var a in doc.RootElement.EnumerateArray())
-                if (a.TryGetProperty("done", out var d) && d.GetBoolean())
-                    logros.Add(a.GetProperty("id").GetInt32());
+            {
+                int id = a.GetProperty("id").GetInt32();
+                if (a.TryGetProperty("done", out var d) && d.GetBoolean()) logros.Add(id);
+                int cur = a.TryGetProperty("current", out var c) ? c.GetInt32() : 0;
+                int max = a.TryGetProperty("max", out var m) ? m.GetInt32() : 0;
+                if (max > 0) avance[id] = (cur, max);
+                if (a.TryGetProperty("bits", out var bs)) pasosHechos[id] = bs.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+            }
         }
 
         var objetos = new Dictionary<int, int>();
@@ -67,6 +79,8 @@ public sealed class ClienteGw2
         {
             Cuenta = cuenta.RootElement.GetProperty("name").GetString() ?? "",
             LogrosHechos = logros,
+            AvanceLogros = avance,
+            PasosHechos = pasosHechos,
             Objetos = objetos,
         };
     }

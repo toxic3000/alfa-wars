@@ -1,11 +1,16 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using AlfaWars.Api;
+using AlfaWars.Datos;
 using AlfaWars.Guias;
 using AlfaWars.Juego;
+using AlfaWars.Objetivos;
 
 namespace AlfaWars.Interfaz;
 
@@ -13,146 +18,247 @@ public partial class Panel : Window
 {
     private readonly EnlaceMumble _enlace = new();
     private readonly MotorGuia _motor = new();
-    private readonly Progreso _progreso = Progreso.Cargar();
+    private readonly Progreso _ajustes = AlfaWars.Estado.Ajustes;
     private readonly DispatcherTimer _reloj = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly DispatcherTimer _relojApi = new() { Interval = TimeSpan.FromSeconds(60) };
+    private readonly List<Guia> _guias = CargadorGuias.CargarTodas(Guias.Rutas.GuiasIncluidas, Guias.Rutas.GuiasUsuario);
+    private VentanaAlfa? _ventana;
     private EstadoJugador? _jugador;
-    private DatosCuenta? _cuenta;
-    private bool _cargando, _leyendoApi;
+    private bool _leyendoApi, _ocultoPorUsuario;
 
     public Panel()
     {
         InitializeComponent();
-        Left = _progreso.PanelX;
-        Top = _progreso.PanelY;
+        Left = _ajustes.PanelX;
+        Top = _ajustes.PanelY;
+        Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
 
-        ListaGuias.ItemsSource = CargadorGuias.CargarTodas(Rutas.GuiasIncluidas, Rutas.GuiasUsuario);
+        AlfaWars.Estado.Catalogo = Catalogo.CargarCache();
+        AlfaWars.Estado.Cambio += () => { PintarObjetivo(); Opacity = _ajustes.Opacidad; };
+        AlfaWars.Estado.GuiaElegida += g => { _motor.Iniciar(g); GuardarProgreso(); Pintar(); };
+        AlfaWars.Estado.PedirActualizar += LeerApi;
+
         _reloj.Tick += (_, _) => Actualizar();
         _reloj.Start();
         _relojApi.Tick += async (_, _) => await LeerApi();
         _relojApi.Start();
-        Loaded += async (_, _) => await LeerApi();
+        Loaded += async (_, _) =>
+        {
+            Opacity = _ajustes.Opacidad;
+            RegistrarAtajos();
+            if (AlfaWars.Estado.Catalogo is null) AbrirVentana(); // primera vez: que vea la bienvenida
+            PintarObjetivo();
+            await LeerApi();
+        };
         Pintar();
     }
 
-    /// <summary>La API oficial se refresca cada pocos minutos; con leerla una vez por minuto basta.</summary>
-    private async Task LeerApi()
-    {
-        var clave = AlmacenClave.Cargar();
-        if (clave is null) { _cuenta = null; EstadoApi.Text = "API: sin clave (pulsa 🔑)"; return; }
-        if (_leyendoApi) return;
-        _leyendoApi = true;
-        try
-        {
-            _cuenta = await ClienteGw2.Leer(clave);
-            EstadoApi.Text = $"API: {_cuenta.Cuenta} · {_cuenta.LogrosHechos.Count} logros · act. {_cuenta.Fecha:HH:mm}";
-            if (_motor.Actualizar(_jugador, _cuenta)) { GuardarProgreso(); System.Media.SystemSounds.Asterisk.Play(); }
-            Pintar();
-        }
-        catch (Exception ex) { EstadoApi.Text = "API: " + ex.Message; }
-        finally { _leyendoApi = false; }
-    }
-
-    private async void Clave_Click(object s, RoutedEventArgs e)
-    {
-        new VentanaClave { Owner = this }.ShowDialog();
-        await LeerApi();
-    }
+    // ---------------- juego (MumbleLink) ----------------
 
     private void Actualizar()
     {
         var antes = _jugador?.Personaje;
         _jugador = _enlace.Leer();
 
+        // Ocultar con el mapa abierto, si el jugador lo pidió.
+        bool ocultar = _ocultoPorUsuario || (_ajustes.OcultarConMapa && _jugador?.MapaAbierto == true);
+        Visibility = ocultar ? Visibility.Hidden : Visibility.Visible;
+
         if (_jugador is null) { Estado.Text = "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
-        Estado.Text = $"{_jugador.Personaje} · mapa {_jugador.MapaId}" + (_jugador.EnCombate ? " · en combate" : "");
+        Estado.Text = $"{_jugador.Personaje} · mapa {_jugador.MapaId}" + (_jugador.EnCombate ? " · ⚔ en combate" : "");
 
         if (_jugador.Personaje != antes) RestaurarProgreso();
-        if (_motor.Actualizar(_jugador, _cuenta)) { GuardarProgreso(); System.Media.SystemSounds.Asterisk.Play(); }
+        if (_motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
         Pintar();
     }
+
+    // ---------------- API ----------------
+
+    private async Task LeerApi()
+    {
+        var clave = AlmacenClave.Cargar();
+        if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "API: sin clave (☰ → Ajustes)"; AlfaWars.Estado.Avisar(); return; }
+        if (_leyendoApi) return;
+        _leyendoApi = true;
+        try
+        {
+            var antes = ObjetivoPasosPendientes();
+            AlfaWars.Estado.Cuenta = await ClienteGw2.Leer(clave);
+            var c = AlfaWars.Estado.Cuenta;
+            EstadoApi.Text = $"API: {c.Cuenta} · act. {c.Fecha:HH:mm}";
+            if (_motor.Actualizar(_jugador, c)) PasoCumplido();
+            AlfaWars.Estado.Avisar();
+            var despues = ObjetivoPasosPendientes();
+            if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: quedan {d} pasos");
+            Pintar();
+        }
+        catch (Exception ex) { EstadoApi.Text = "API: " + ex.Message; }
+        finally { _leyendoApi = false; }
+    }
+
+    // ---------------- objetivo activo ----------------
+
+    private int? ObjetivoPasosPendientes() =>
+        _ajustes.ObjetivoActivo is int id && AlfaWars.Estado.Ruta(id) is { } r ? GeneradorRuta.Pasos(r).Count : null;
+
+    private void PintarObjetivo()
+    {
+        var ruta = _ajustes.ObjetivoActivo is int id ? AlfaWars.Estado.Ruta(id) : null;
+        CajaObjetivo.Visibility = ruta is null ? Visibility.Collapsed : Visibility.Visible;
+        if (ruta is null) return;
+        var pasos = GeneradorRuta.Pasos(ruta);
+        ObjNombre.Text = ruta.Nombre;
+        ObjIcono.Source = VentanaAlfa.Imagen(ruta.Icono);
+        ObjBarra.Value = AlfaWars.Estado.Avance(ruta);
+        ObjPaso.Text = ruta.Hecho ? "¡Conseguido! 🐺" : pasos.Count > 0 ? $"▶ {pasos[0].Texto}" : "";
+        ObjNota.Text = ruta.Hecho ? "" : (pasos.Count > 0 ? pasos[0].Nota : "") + (pasos.Count > 1 ? $"\nDespués: {pasos[1].Texto}" : "");
+    }
+
+    // ---------------- guía ----------------
 
     private void Pintar()
     {
         var p = _motor.Actual;
-        if (_motor.Guia is null) { Contador.Text = ""; TextoPaso.Text = "Elige una guía para empezar."; NotaPaso.Text = ""; return; }
-        if (_motor.Terminada) { Contador.Text = "Guía completada"; TextoPaso.Text = "¡Bien hecho! 🐺"; NotaPaso.Text = ""; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
+        if (_motor.Guia is null)
+        {
+            TituloGuia.Text = "GUÍA"; Contador.Text = ""; BarraGuia.Value = 0;
+            TextoPaso.Text = "Elige una guía en ☰ → Guías"; NotaPaso.Text = ""; Proximo.Text = "";
+            return;
+        }
+        TituloGuia.Text = _motor.Guia.Titulo.ToUpperInvariant();
+        BarraGuia.Value = _motor.Indice / (double)_motor.Guia.Pasos.Count;
+        if (_motor.Terminada) { Contador.Text = "Completada"; TextoPaso.Text = "¡Guía completada! 🐺"; NotaPaso.Text = ""; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; Proximo.Text = ""; return; }
 
-        Contador.Text = $"Paso {_motor.Indice + 1} de {_motor.Guia.Pasos.Count}";
+        Contador.Text = $"{_motor.Indice + 1} / {_motor.Guia.Pasos.Count}";
         TextoPaso.Text = p!.Texto;
         NotaPaso.Text = p.Nota ?? "";
+        Proximo.Text = _motor.Indice + 1 < _motor.Guia.Pasos.Count ? $"Después: {_motor.Guia.Pasos[_motor.Indice + 1].Texto}" : "";
 
         var r = _jugador is null ? null : MotorGuia.Rumbo(_jugador, p);
-        if (p.Tipo is "logro" or "objeto")
+        var cuenta = AlfaWars.Estado.Cuenta;
+        Flecha.Visibility = r is null ? Visibility.Hidden : Visibility.Visible;
+        if (r is not null) Giro.Angle = r.Value.angulo;
+        bool cerca = r is not null && r.Value.distancia <= p.Radio * 3;
+        Anillo.Stroke = (Brush)FindResource(cerca ? "Acento" : "Borde");
+
+        Distancia.Text = p.Tipo switch
         {
-            Flecha.Visibility = r is null ? Visibility.Hidden : Visibility.Visible;
-            if (r is not null) Giro.Angle = r.Value.angulo;
-            Distancia.Text = _cuenta is null ? "Necesita la API key (🔑)"
-                : p.Tipo == "objeto" && p.Objeto is int o ? $"Tienes {_cuenta.Cantidad(o)} / {p.Cantidad}"
-                : "Pendiente según la API";
-        }
-        else if (r is null)
-        {
-            Flecha.Visibility = Visibility.Hidden;
-            Distancia.Text = p.Mapa is uint m && _jugador is not null && m != _jugador.MapaId ? $"Viaja al mapa {m}" : "";
-        }
-        else
-        {
-            Flecha.Visibility = Visibility.Visible;
-            Giro.Angle = r.Value.angulo;
-            Distancia.Text = $"{r.Value.distancia:0} m";
-        }
+            "logro" or "objeto" when cuenta is null => "Necesita la API key",
+            "objeto" when p.Objeto is int o => $"Tienes {cuenta!.Cantidad(o)} / {p.Cantidad}",
+            "logro" => "Pendiente según la API",
+            _ when r is not null => $"{r.Value.distancia:0} m" + (cerca ? " · ¡ya casi!" : ""),
+            _ when p.Mapa is uint m && _jugador is not null && m != _jugador.MapaId => $"Viaja al mapa {m}",
+            _ => "",
+        };
+    }
+
+    private void PasoCumplido()
+    {
+        GuardarProgreso();
+        System.Media.SystemSounds.Asterisk.Play();
+        Avisar("✔ Paso completado");
+        // Destello verde en el borde
+        var anim = new ColorAnimation((Color)FindResource("CFondo"), Color.FromRgb(0x8B, 0xE0, 0x4E), TimeSpan.FromMilliseconds(250)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) };
+        var pincel = new SolidColorBrush(Color.FromRgb(0x32, 0x3B, 0x33));
+        Marco.BorderBrush = pincel;
+        pincel.BeginAnimation(SolidColorBrush.ColorProperty, anim);
+    }
+
+    private void Avisar(string texto)
+    {
+        Aviso.Text = texto;
+        Aviso.Visibility = Visibility.Visible;
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        t.Tick += (_, _) => { t.Stop(); Aviso.Visibility = Visibility.Collapsed; };
+        t.Start();
     }
 
     private void RestaurarProgreso()
     {
-        if (_jugador is null || !_progreso.PorPersonaje.TryGetValue(_jugador.Personaje, out var marca)) return;
-        var guia = ((List<Guia>)ListaGuias.ItemsSource).FirstOrDefault(g => g.Id == marca.Guia);
-        if (guia is null) return;
-        _cargando = true;
-        ListaGuias.SelectedItem = guia;
-        _cargando = false;
-        _motor.Iniciar(guia, marca.Paso);
+        if (_jugador is null || !_ajustes.PorPersonaje.TryGetValue(_jugador.Personaje, out var marca)) return;
+        var guia = _guias.FirstOrDefault(g => g.Id == marca.Guia);
+        if (guia is not null) _motor.Iniciar(guia, marca.Paso);
     }
 
     private void GuardarProgreso()
     {
         if (_motor.Guia is null) return;
         var clave = string.IsNullOrEmpty(_jugador?.Personaje) ? "(sin personaje)" : _jugador!.Personaje;
-        _progreso.PorPersonaje[clave] = new Progreso.Marca(_motor.Guia.Id, _motor.Indice);
-        _progreso.Guardar();
+        _ajustes.PorPersonaje[clave] = new Progreso.Marca(_motor.Guia.Id, _motor.Indice);
+        _ajustes.Guardar();
     }
 
-    private void ListaGuias_Cambio(object sender, SelectionChangedEventArgs e)
-    {
-        if (_cargando || ListaGuias.SelectedItem is not Guia g) return;
-        _motor.Iniciar(g);
-        GuardarProgreso();
-        Pintar();
-    }
+    // ---------------- botones ----------------
 
     private void Anterior_Click(object s, RoutedEventArgs e) { _motor.Anterior(); GuardarProgreso(); Pintar(); }
     private void Siguiente_Click(object s, RoutedEventArgs e) { _motor.Siguiente(); GuardarProgreso(); Pintar(); }
+    private void Abrir_Click(object s, RoutedEventArgs e) => AbrirVentana();
+
+    private void AbrirVentana()
+    {
+        if (_ventana is null || !_ventana.IsLoaded) { _ventana = new VentanaAlfa(); _ventana.Show(); }
+        else if (_ventana.IsVisible && _ventana.IsActive) _ventana.Hide();
+        else { _ventana.Show(); _ventana.Activate(); }
+    }
 
     private void Grabar_Click(object s, RoutedEventArgs e)
     {
-        if (_jugador is null) { MessageBox.Show("Abre Guild Wars 2 y entra con un personaje.", "Alfa Wars"); return; }
+        if (_jugador is null) { Avisar("Entra al juego con un personaje para grabar."); return; }
         var c = CultureInfo.InvariantCulture;
-        var json = $"{{ \"texto\": \"\", \"mapa\": {_jugador.MapaId}, \"destino\": [{_jugador.X.ToString("0.0", c)}, {_jugador.Y.ToString("0.0", c)}, {_jugador.Z.ToString("0.0", c)}], \"radio\": 8 }},";
-        Clipboard.SetText(json);
-        Estado.Text = "Punto copiado al portapapeles";
+        Clipboard.SetText($"{{ \"texto\": \"\", \"mapa\": {_jugador.MapaId}, \"destino\": [{_jugador.X.ToString("0.0", c)}, {_jugador.Y.ToString("0.0", c)}, {_jugador.Z.ToString("0.0", c)}], \"radio\": 8 }},");
+        Avisar("📍 Punto copiado al portapapeles");
     }
 
     private void Cabecera_Arrastrar(object s, MouseButtonEventArgs e)
     {
+        if (e.ButtonState != MouseButtonState.Pressed) return;
         DragMove();
-        _progreso.PanelX = Left; _progreso.PanelY = Top; _progreso.Guardar();
+        _ajustes.PanelX = Left; _ajustes.PanelY = Top; _ajustes.Guardar();
     }
 
-    private void Plegar_Click(object s, RoutedEventArgs e) =>
-        Cuerpo.Visibility = Cuerpo.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+    private void Plegar_Click(object s, RoutedEventArgs e)
+    {
+        _ajustes.PanelPlegado = Cuerpo.Visibility == Visibility.Visible;
+        Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
+        BotonPlegar.Content = _ajustes.PanelPlegado ? "▸" : "▾";
+        _ajustes.Guardar();
+    }
 
-    private void Cerrar_Click(object s, RoutedEventArgs e) => Close();
+    private void Cerrar_Click(object s, RoutedEventArgs e) => Application.Current.Shutdown();
 
-    protected override void OnClosed(EventArgs e) { _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose(); base.OnClosed(e); }
+    // ---------------- atajos globales ----------------
+
+    [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint mods, uint vk);
+    [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    private const uint CtrlAlt = 0x0001 | 0x0002;
+
+    private void RegistrarAtajos()
+    {
+        var h = new WindowInteropHelper(this).Handle;
+        RegisterHotKey(h, 1, CtrlAlt, 0x41); // A
+        RegisterHotKey(h, 2, CtrlAlt, 0x4F); // O
+        RegisterHotKey(h, 3, CtrlAlt, 0x27); // →
+        RegisterHotKey(h, 4, CtrlAlt, 0x25); // ←
+        HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
+        {
+            if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY
+            switch (wp.ToInt32())
+            {
+                case 1: AbrirVentana(); break;
+                case 2: _ocultoPorUsuario = !_ocultoPorUsuario; break;
+                case 3: Siguiente_Click(this, new RoutedEventArgs()); break;
+                case 4: Anterior_Click(this, new RoutedEventArgs()); break;
+            }
+            manejado = true;
+            return IntPtr.Zero;
+        });
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        var h = new WindowInteropHelper(this).Handle;
+        for (int i = 1; i <= 4; i++) UnregisterHotKey(h, i);
+        _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose();
+        base.OnClosed(e);
+    }
 }

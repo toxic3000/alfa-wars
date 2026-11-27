@@ -10,6 +10,13 @@ public sealed class Progreso
     public double PanelX { get; set; } = 40;
     public double PanelY { get; set; } = 200;
 
+    // Objetivos (objetos que el jugador quiere conseguir) y ajustes del panel
+    public List<int> Objetivos { get; set; } = new();
+    public int? ObjetivoActivo { get; set; }
+    public double Opacidad { get; set; } = 0.95;
+    public bool OcultarConMapa { get; set; } = true;
+    public bool PanelPlegado { get; set; }
+
     public sealed record Marca(string Guia, int Paso);
 
     private static string Ruta => Path.Combine(Rutas.Datos, "progreso.json");
