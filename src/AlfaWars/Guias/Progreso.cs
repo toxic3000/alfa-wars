@@ -48,7 +48,21 @@ public sealed class Progreso
     public int? ExplorandoMapa { get; set; }
     public string UltimoPersonaje { get; set; } = "";
     public bool OfrecerExploracion { get; set; } = true;                               // al entrar en un mapa, ofrecer guiarte
-    public bool ExplorarAlEntrar { get; set; }                                         // … o empezar sola                                // al conseguir el activo, activar el siguiente
+    public bool ExplorarAlEntrar { get; set; }                                         // … o empezar sola
+
+    // 0.2.7 · oro y Bazar
+    public List<int> NoVender { get; set; } = new();                                   // objetos que no quieres que te sugiera vender
+    public List<Vigilado> Vigilados { get; set; } = new();                             // precios que sigues
+    public int AvisoGemas { get; set; }                                                // avisar si una gema cuesta menos de (cobre)
+    public long MargenMinimo { get; set; } = 500;                                      // beneficio mínimo al fabricar (cobre)
+    public bool FabricarTodas { get; set; }                                            // incluir recetas que tus personajes no pueden hacer
+
+    public sealed class Vigilado
+    {
+        public int Id { get; set; }
+        public int Bajo { get; set; }    // avisar si se puede comprar por menos de esto (cobre)
+        public int Sobre { get; set; }   // avisar si se puede vender por más de esto (cobre)
+    }                                // al conseguir el activo, activar el siguiente
 
     public sealed class Pendiente { public string Texto { get; set; } = ""; public bool Hecho { get; set; } }
 

@@ -1,0 +1,388 @@
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using AlfaWars.Comercio;
+using AlfaWars.Guias;
+using AlfaWars.Objetivos;
+using Microsoft.Win32;
+
+namespace AlfaWars.Interfaz;
+
+/// <summary>Pestaña Oro: valor de la cuenta, qué vender, fabricar para ganar, órdenes, precios vigilados, gemas y monedas.</summary>
+public partial class VentanaAlfa
+{
+    private string _seccionOro = "Resumen";
+    private Valoracion? _valoracion;
+    private List<Rentable>? _rentables;
+    private bool _verFlojos;
+
+    private static string M(long cobre) => GeneradorRuta.Moneda(cobre);
+
+    private void OroSeccion_Cambio(object s, RoutedEventArgs e)
+    {
+        if (s is RadioButton { Tag: string t }) { _seccionOro = t; _ = PintarOro(); }
+    }
+
+    /// <summary>Abre la pestaña Oro (atajo Ctrl + Alt + G).</summary>
+    public void IrAOro() { TabOro.IsChecked = true; Activate(); }
+
+    private async Task PintarOro()
+    {
+        if (OroContenido is null) return;
+        var p = OroContenido;
+        p.Children.Clear();
+        if (Estado.Catalogo is null) { p.Children.Add(Aviso("Descarga la enciclopedia primero (Inicio).")); return; }
+        bool necesitaCuenta = _seccionOro is "Resumen" or "Vender" or "Bazar" or "Gemas";
+        if (necesitaCuenta && Estado.Cuenta is null) { p.Children.Add(Aviso("Conecta tu API key (Ajustes) para ver tu oro, tus objetos y tus órdenes.")); return; }
+        OroEstado.Text = "Consultando el Bazar…";
+        try
+        {
+            switch (_seccionOro)
+            {
+                case "Resumen": await OroResumen(p); break;
+                case "Vender": await OroVender(p); break;
+                case "Fabricar": await OroFabricar(p); break;
+                case "Bazar": await OroBazar(p); break;
+                case "Seguimiento": await OroSeguimiento(p); break;
+                case "Gemas": await OroGemas(p); break;
+            }
+            OroEstado.Text = Bazar.UltimaActualizacion is DateTime f ? $"Precios del Bazar de las {f:HH:mm} (se renuevan cada 5 minutos) · comisión del Bazar: 15 %" : "";
+        }
+        catch (Exception ex) { OroEstado.Text = "No se pudo consultar: " + ex.Message; Api.Registro.Escribir("Oro: " + ex); }
+    }
+
+    // ---------------- resumen ----------------
+
+    private async Task OroResumen(StackPanel p)
+    {
+        _valoracion = await Analisis.Valorar();
+        if (_valoracion is not { } v) return;
+        var c = Estado.Cuenta!;
+        var semana = Historial.Diferencia(Historial.D.ValorCuenta, 7);
+        var cifras = new UniformGrid { Columns = 4 };
+        cifras.Children.Add(Cifra("VALOR DE TU CUENTA", M(v.Total), "oro + objetos si vendes ya", "#E0B04B"));
+        cifras.Children.Add(Cifra("ORO", M(v.Oro), Avisos.OroSesion is long s && s != 0 ? $"{(s > 0 ? "+" : "")}{M(Math.Abs(s))} en esta sesión" : "en la cartera", "#E0B04B"));
+        cifras.Children.Add(Cifra("SI VENDES YA", M(v.Rapido), $"a la venta: {M(v.Venta)} (ya sin el 15 %)", "#8BE04E"));
+        cifras.Children.Add(Cifra("ESTA SEMANA", semana is long d ? (d >= 0 ? "+" : "−") + M(Math.Abs(d)) : "—", semana is null ? "se calcula a partir de mañana" : "cambio del valor total", "#62A4DA"));
+        p.Children.Add(cifras);
+
+        if (c.BazarOroPorRecoger > 0 || c.BazarObjetosPorRecoger > 0)
+            p.Children.Add(Aviso($"Tienes por recoger en el Bazar: {M(c.BazarOroPorRecoger)} y {c.BazarObjetosPorRecoger} objetos."));
+
+        var dos = new UniformGrid { Columns = 2 };
+        var lugares = new StackPanel();
+        foreach (var (lugar, valor) in v.PorLugar)
+            lugares.Children.Add(FilaDoble(lugar, M(valor)));
+        lugares.Children.Add(new TextBlock { Text = $"{v.Ligados} objetos ligados o sin precio no cuentan.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        dos.Children.Add(Tarjeta("VALOR POR LUGAR (SI VENDES YA)", lugares));
+
+        var serie = new StackPanel();
+        foreach (var (fecha, valor) in Historial.D.ValorCuenta.Reverse().Take(10))
+            serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(valor)));
+        if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras Alfa Wars se guarda el valor de tu cuenta aquí.", Style = (Style)FindResource("TextoTenue") });
+        dos.Children.Add(Tarjeta("TU VALOR DÍA A DÍA", serie));
+        p.Children.Add(dos);
+
+        var cats = await Analisis.PorCategoriaDeMaterial(v);
+        var dup = Analisis.Duplicados(v);
+        var dos2 = new UniformGrid { Columns = 2 };
+        var mat = new StackPanel();
+        foreach (var (categoria, valor, n) in cats) mat.Children.Add(FilaDoble($"{categoria} ({n})", M(valor)));
+        if (mat.Children.Count == 0) mat.Children.Add(new TextBlock { Text = "Tu almacén de materiales está vacío.", Style = (Style)FindResource("TextoTenue") });
+        dos2.Children.Add(Tarjeta("ALMACÉN DE MATERIALES POR CATEGORÍA", mat));
+        var du = new StackPanel();
+        foreach (var x in dup.Take(8)) du.Children.Add(FilaObjeto(x.Objeto.Id, x.Objeto.Nombre, x.Lugares, ""));
+        if (du.Children.Count == 0) du.Children.Add(new TextBlock { Text = "Nada repartido: cada objeto está en un solo personaje.", Style = (Style)FindResource("TextoTenue") });
+        else du.Children.Add(new TextBlock { Text = $"{dup.Count} objetos están en varios personajes: júntalos en el banco para liberar huecos.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
+        dos2.Children.Add(Tarjeta("REPARTIDO ENTRE PERSONAJES", du));
+        p.Children.Add(dos2);
+
+        var top = new StackPanel();
+        foreach (var x in v.Objetos.Take(20)) top.Children.Add(FilaObjeto(x.Objeto.Id, $"{x.Objeto.Nombre} ×{x.Cantidad:N0}", x.Lugares, M(x.Rapido)));
+        var exportar = new Button { Content = "⬇ Exportar inventario valorado (CSV)", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 10, 0, 0) };
+        exportar.Click += (_, _) => ExportarCsv(v);
+        top.Children.Add(exportar);
+        p.Children.Add(Tarjeta("LO MÁS VALIOSO QUE TIENES", top));
+    }
+
+    private void ExportarCsv(Valoracion v)
+    {
+        var d = new SaveFileDialog { FileName = $"alfawars-inventario-{DateTime.Now:yyyy-MM-dd}.csv", Filter = "CSV|*.csv" };
+        if (d.ShowDialog(this) != true) return;
+        var sb = new StringBuilder("objeto;id;cantidad;oferta de compra (c);venta más barata (c);si vendes ya (c);a la venta (c);dónde\n");
+        foreach (var x in v.Objetos)
+            sb.Append($"\"{x.Objeto.Nombre}\";{x.Objeto.Id};{x.Cantidad};{x.Precio.Compra};{x.Precio.Venta};{x.Rapido};{x.Venta};\"{x.Lugares}\"\n");
+        File.WriteAllText(d.FileName, sb.ToString(), new UTF8Encoding(true));
+        PieEstado.Text = $"Inventario exportado: {d.FileName}";
+    }
+
+    // ---------------- qué vender ----------------
+
+    private async Task OroVender(StackPanel p)
+    {
+        _valoracion ??= await Analisis.Valorar();
+        if (_valoracion is not { } v) return;
+        var lista = Analisis.QueVender(v);
+        long total = lista.Sum(x => x.Valor.Rapido);
+        p.Children.Add(Aviso($"Si vendes lo de esta lista ganas ~{M(total)} ya mismo (o ~{M(lista.Sum(x => x.Valor.Venta))} poniéndolo a la venta). " +
+                             "No incluye lo que piden tus objetivos ni lo que marques como «No vender»."));
+        var filas = new StackPanel();
+        // Huecos: cada montón (hasta 250) fuera del almacén de materiales ocupa uno
+        int huecos = lista.Sum(x => (Estado.Cuenta!.Ubicaciones.GetValueOrDefault(x.Valor.Objeto.Id) ?? new())
+            .Where(l => l.lugar != "Almacén de materiales").Sum(l => (int)Math.Ceiling(l.n / 250.0)));
+        filas.Children.Add(new TextBlock { Text = huecos > 0 ? $"Venderlo todo libera ~{huecos} huecos en bolsas y banco (el almacén de materiales no ocupa sitio)." : "Casi todo está en el almacén de materiales: venderlo no libera bolsa.",
+            Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
+        string? lugarAnterior = null;
+        foreach (var x in lista.Take(150).OrderBy(x => x.Valor.Lugares.Split(" ×")[0]).ThenByDescending(x => x.Valor.Rapido))
+        {
+            var lugar = x.Valor.Lugares.Split(" ×")[0];
+            if (lugar != lugarAnterior)
+            {
+                filas.Children.Add(new TextBlock { Text = lugar.ToUpperInvariant(), Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 10, 0, 6) });
+                lugarAnterior = lugar;
+            }
+            var f = FilaObjeto(x.Valor.Objeto.Id, $"{x.Valor.Objeto.Nombre} ×{x.Sobran:N0}", $"{x.Motivo} · {x.Valor.Lugares}", M(x.Valor.Rapido));
+            var no = new Button { Content = "No vender", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+            var id = x.Valor.Objeto.Id;
+            no.Click += (_, _) => { A.NoVender.Add(id); A.Guardar(); _ = PintarOro(); };
+            var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Copiar el nombre para buscarlo en el Bazar", VerticalAlignment = VerticalAlignment.Center };
+            var nombre = x.Valor.Objeto.Nombre;
+            copiar.Click += (_, _) => { Clipboard.SetText(nombre); PieEstado.Text = $"Copiado: {nombre}"; };
+            DockPanel.SetDock(no, Dock.Right); DockPanel.SetDock(copiar, Dock.Right);
+            f.Children.Insert(0, no); f.Children.Insert(0, copiar);
+            filas.Children.Add(f);
+        }
+        p.Children.Add(Tarjeta($"QUÉ VENDER ({lista.Count})", filas));
+        if (A.NoVender.Count > 0)
+        {
+            var b = new Button { Content = $"Volver a sugerir los {A.NoVender.Count} que marcaste como «No vender»", HorizontalAlignment = HorizontalAlignment.Left };
+            b.Click += (_, _) => { A.NoVender.Clear(); A.Guardar(); _ = PintarOro(); };
+            p.Children.Add(b);
+        }
+    }
+
+    // ---------------- fabricar ----------------
+
+    private async Task OroFabricar(StackPanel p)
+    {
+        var opciones = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var todas = new CheckBox { Content = "Incluir recetas que tus personajes aún no pueden hacer", IsChecked = A.FabricarTodas, Margin = new Thickness(0, 0, 16, 0) };
+        var flojos = new CheckBox { Content = "Ver también mercados con poco movimiento", IsChecked = _verFlojos };
+        todas.Click += (_, _) => { A.FabricarTodas = todas.IsChecked == true; A.Guardar(); _rentables = null; _ = PintarOro(); };
+        flojos.Click += (_, _) => { _verFlojos = flojos.IsChecked == true; _ = PintarOro(); };
+        var margen = CajaPrecio((int)A.MargenMinimo, "Beneficio mínimo por receta (en plata)");
+        margen.LostFocus += (_, _) => { A.MargenMinimo = LeerPlata(margen.Text); A.Guardar(); _ = PintarOro(); };
+        var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 0) };
+        fila.Children.Add(new TextBlock { Text = "Beneficio mínimo (plata):", VerticalAlignment = VerticalAlignment.Center });
+        fila.Children.Add(margen);
+        opciones.Children.Add(todas); opciones.Children.Add(flojos); opciones.Children.Add(fila);
+        p.Children.Add(opciones);
+        p.Children.Add(new TextBlock { Text = "Beneficio = lo que te llevas al ponerlo a la venta (ya sin el 15 %) − lo que cuestan sus ingredientes comprados al instante.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
+
+        if (_rentables is null)
+        {
+            OroEstado.Text = "Calculando el beneficio de cada receta…";
+            _rentables = await Analisis.Rentables(A.FabricarTodas, new Progress<double>(x => OroEstado.Text = $"Consultando precios… {x:P0}"));
+        }
+        var lista = _rentables.Where(r => (_verFlojos || !r.MercadoFlojo) && r.Beneficio >= A.MargenMinimo).Take(60).ToList();
+        var conLoQueTienes = _rentables.Where(r => r.Puedes > 0 && !r.MercadoFlojo).Take(10).ToList();
+        if (conLoQueTienes.Count > 0)
+        {
+            var t = new StackPanel();
+            foreach (var r in conLoQueTienes)
+                t.Children.Add(FilaObjeto(r.Salida.Id, $"{r.Salida.Nombre}",
+                    $"{r.Disciplina} · puedes hacer {r.Puedes} con lo que tienes · " + (r.FrenteAVender > 0
+                        ? $"te da {M(r.FrenteAVender)} más que vender los materiales"
+                        : $"⚠ vender los materiales te da {M(-r.FrenteAVender)} más"), $"+{M(r.Beneficio)} c/u"));
+            p.Children.Add(Tarjeta("CON LO QUE YA TIENES", t));
+        }
+        var filas = new StackPanel();
+        foreach (var r in lista)
+        {
+            var f = FilaObjeto(r.Salida.Id, r.Salida.Nombre + (r.Receta.Cantidad > 1 ? $" ×{r.Receta.Cantidad}" : ""),
+                $"{r.Disciplina} · coste {M(r.Coste)} → te llevas {M(r.NetoVenta)} ({r.Margen:P0})" + (r.MercadoFlojo ? " · ⚠ poco movimiento" : ""), $"+{M(r.Beneficio)}");
+            var seguir = new Button { Content = "🎯", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Seguir como objetivo (lista de compras incluida)", VerticalAlignment = VerticalAlignment.Center };
+            var id = r.Salida.Id;
+            seguir.Click += (_, _) =>
+            {
+                if (!A.Objetivos.Contains(id)) { A.Objetivos.Add(id); A.Añadidos[id] = DateTime.Now; A.Modos[id] = ModoRuta.Comprar.ToString(); }
+                A.Guardar(); Estado.Avisar(); PieEstado.Text = $"Sigues «{r.Salida.Nombre}» en Mis objetivos";
+            };
+            DockPanel.SetDock(seguir, Dock.Right);
+            f.Children.Insert(0, seguir);
+            filas.Children.Add(f);
+        }
+        if (lista.Count == 0) filas.Children.Add(new TextBlock { Text = "Ninguna receta deja beneficio ahora mismo con estos filtros.", Style = (Style)FindResource("TextoTenue") });
+        p.Children.Add(Tarjeta($"LAS MÁS RENTABLES AHORA ({_rentables.Count(r => _verFlojos || !r.MercadoFlojo)} con beneficio)", filas));
+    }
+
+    // ---------------- órdenes e historial ----------------
+
+    private async Task OroBazar(StackPanel p)
+    {
+        List<Orden> ordenes; List<Transaccion> historial;
+        try { ordenes = await Bazar.Ordenes(); historial = await Bazar.Historial(); }
+        catch (InvalidOperationException ex) { p.Children.Add(Aviso(ex.Message)); return; }
+        await Bazar.Precios(ordenes.Select(o => o.Id).Concat(historial.Select(h => h.Id)));
+        var cat = Estado.Catalogo!;
+
+        var o = new StackPanel();
+        foreach (var x in ordenes.OrderByDescending(Bazar.Superada))
+        {
+            var pr = Bazar.Precio(x.Id);
+            string estado = Bazar.Superada(x) ? (x.Compra ? $"⚠ te superaron: la mejor oferta es {M(pr!.Compra)}" : $"⚠ hay quien vende a {M(pr!.Venta)}") : "✔ sigues siendo la mejor";
+            o.Children.Add(FilaObjeto(x.Id, $"{(x.Compra ? "Compras" : "Vendes")} {cat.Buscar(x.Id)?.Nombre} ×{x.Cantidad}", $"{estado} · desde el {x.Creada:dd/MM}", M((long)x.Precio * x.Cantidad)));
+        }
+        if (ordenes.Count == 0) o.Children.Add(new TextBlock { Text = "No tienes órdenes de compra ni de venta activas.", Style = (Style)FindResource("TextoTenue") });
+        p.Children.Add(Tarjeta($"TUS ÓRDENES ({ordenes.Count})", o));
+
+        var vendido = historial.Where(h => !h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
+        var comprado = historial.Where(h => h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
+        var res = new UniformGrid { Columns = 3 };
+        res.Children.Add(Cifra("VENDISTE (90 DÍAS)", M((long)(vendido * 0.85)), $"ya sin el 15 % · {historial.Count(h => !h.Compra)} ventas", "#8BE04E"));
+        res.Children.Add(Cifra("COMPRASTE (90 DÍAS)", M(comprado), $"{historial.Count(h => h.Compra)} compras", "#E0674B"));
+        res.Children.Add(Cifra("BALANCE", (vendido * 0.85 - comprado >= 0 ? "+" : "−") + M((long)Math.Abs(vendido * 0.85 - comprado)), "ventas − compras", "#E0B04B"));
+        p.Children.Add(res);
+
+        var dos = new UniformGrid { Columns = 2 };
+        foreach (var compra in new[] { false, true })
+        {
+            var t = new StackPanel();
+            foreach (var g in historial.Where(h => h.Compra == compra).GroupBy(h => h.Id).OrderByDescending(g => g.Sum(h => (long)h.Precio * h.Cantidad)).Take(10))
+                t.Children.Add(FilaObjeto(g.Key, $"{cat.Buscar(g.Key)?.Nombre} ×{g.Sum(h => h.Cantidad):N0}", $"última: {g.Max(h => h.Fecha):dd/MM}", M(g.Sum(h => (long)h.Precio * h.Cantidad))));
+            if (t.Children.Count == 0) t.Children.Add(new TextBlock { Text = "Nada en los últimos 90 días.", Style = (Style)FindResource("TextoTenue") });
+            dos.Children.Add(Tarjeta(compra ? "LO QUE MÁS COMPRAS" : "LO QUE MÁS VENDES", t));
+        }
+        p.Children.Add(dos);
+    }
+
+    // ---------------- precios vigilados ----------------
+
+    private async Task OroSeguimiento(StackPanel p)
+    {
+        p.Children.Add(Aviso("Añade objetos desde su ficha (Enciclopedia → «👁 Vigilar precio»). El panel del juego te avisa cuando lleguen al precio que pongas."));
+        var precios = await Bazar.Precios(A.Vigilados.Select(v => v.Id));
+        foreach (var x in precios.Values) Historial.AnotarPrecio(x);
+        Historial.Guardar();
+        var cat = Estado.Catalogo!;
+        var lista = new StackPanel();
+        foreach (var v in A.Vigilados.ToList())
+        {
+            var pr = precios.GetValueOrDefault(v.Id);
+            var serie = Historial.D.Precios.GetValueOrDefault(v.Id);
+            string tendencia = "";
+            if (serie is { Count: > 1 })
+            {
+                var semana = serie.Reverse().Take(7).Select(x => x.Value[1]).Where(x => x > 0).ToList();
+                tendencia = $" · media de la semana {M((long)semana.Average())}";
+                var ayer = serie.Reverse().Skip(1).First().Value[1];
+                if (pr is not null && ayer > 0 && Math.Abs(pr.Venta - ayer) > ayer * 0.15)
+                    tendencia += pr.Venta > ayer ? $" · 📈 sube {(pr.Venta - ayer) * 100 / ayer} % desde ayer" : $" · 📉 baja {(ayer - pr.Venta) * 100 / ayer} % desde ayer";
+            }
+            var f = FilaObjeto(v.Id, cat.Buscar(v.Id)?.Nombre ?? $"Objeto {v.Id}",
+                pr is null ? "sin precio" : $"compra {M(pr.Compra)} · venta {M(pr.Venta)} · margen de reventa {M(pr.Margen)}{tendencia}", "");
+            var bajo = CajaPrecio(v.Bajo, "Avisar si se vende por menos de… (en plata)");
+            var sobre = CajaPrecio(v.Sobre, "Avisar si te pagan más de… (en plata)");
+            bajo.LostFocus += (_, _) => { v.Bajo = LeerPlata(bajo.Text); A.Guardar(); };
+            sobre.LostFocus += (_, _) => { v.Sobre = LeerPlata(sobre.Text); A.Guardar(); };
+            var quitar = new Button { Content = "✕", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Dejar de vigilar" };
+            quitar.Click += (_, _) => { A.Vigilados.Remove(v); A.Guardar(); _ = PintarOro(); };
+            foreach (var el in new FrameworkElement[] { quitar, sobre, bajo }) { DockPanel.SetDock(el, Dock.Right); f.Children.Insert(0, el); }
+            lista.Children.Add(f);
+        }
+        if (A.Vigilados.Count == 0) lista.Children.Add(new TextBlock { Text = "Aún no vigilas ningún precio.", Style = (Style)FindResource("TextoTenue") });
+        else lista.Children.Add(new TextBlock { Text = "Las dos cajas: 📉 avísame si baja de… · 📈 avísame si me pagan más de… (en plata; 0 = sin aviso).", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        p.Children.Add(Tarjeta($"PRECIOS QUE VIGILAS ({A.Vigilados.Count})", lista));
+    }
+
+    private static TextBox CajaPrecio(int cobre, string ayuda) => new()
+    {
+        Text = cobre > 0 ? (cobre / 100.0).ToString("0.##") : "", Width = 70, Margin = new Thickness(6, 0, 0, 0), ToolTip = ayuda, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right,
+    };
+    private static int LeerPlata(string t) => double.TryParse(t.Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var x) ? (int)Math.Round(x * 100) : 0;
+
+    private void Vigilar_Click(object s, RoutedEventArgs e)
+    {
+        if (_seleccion is null) return;
+        if (A.Vigilados.RemoveAll(v => v.Id == _seleccion.Id) == 0) A.Vigilados.Add(new Progreso.Vigilado { Id = _seleccion.Id });
+        A.Guardar();
+        BotonVigilar.Content = A.Vigilados.Any(v => v.Id == _seleccion.Id) ? "👁  Vigilando" : "👁  Vigilar precio";
+        PieEstado.Text = A.Vigilados.Any(v => v.Id == _seleccion.Id) ? "Precio vigilado: pon el aviso en Oro → Precios que vigilas" : "Ya no vigilas ese precio";
+    }
+
+    // ---------------- gemas y monedas ----------------
+
+    private async Task OroGemas(StackPanel p)
+    {
+        var c = Estado.Cuenta!;
+        var conTuOro = await Bazar.OroAGemas(c.Oro);
+        var cifras = new UniformGrid { Columns = 4 };
+        if (conTuOro is { } g)
+        {
+            Historial.AnotarGemas(g.cobrePorGema);
+            cifras.Children.Add(Cifra("COMPRAR 1 GEMA", M(g.cobrePorGema), "con oro, ahora mismo", "#62A4DA"));
+            cifras.Children.Add(Cifra("CON TU ORO", $"{g.gemas:N0} gemas", $"cambiando tus {M(c.Oro)}", "#62A4DA"));
+        }
+        foreach (var n in new[] { 400, 2000 })
+            if (await Bazar.GemasAOro(n) is { } x) cifras.Children.Add(Cifra($"{n:N0} GEMAS → ORO", M(x.cobre), $"te pagan {M(x.cobrePorGema)} por gema", "#E0B04B"));
+        p.Children.Add(cifras);
+
+        var aviso = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
+        var caja = CajaPrecio(A.AvisoGemas, "Avisarme si 1 gema cuesta menos de… (en plata)");
+        caja.LostFocus += (_, _) => { A.AvisoGemas = LeerPlata(caja.Text); A.Guardar(); };
+        DockPanel.SetDock(caja, Dock.Right);
+        aviso.Children.Add(caja);
+        aviso.Children.Add(new TextBlock { Text = "Avisarme en el juego cuando 1 gema cueste menos de (plata):", VerticalAlignment = VerticalAlignment.Center });
+        p.Children.Add(Tarjeta("AVISO DE GEMAS", aviso));
+
+        var serie = new StackPanel();
+        foreach (var (fecha, cobre) in Historial.D.Gemas.Reverse().Take(10)) serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(cobre)));
+        if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras esta vista se guarda el precio de la gema.", Style = (Style)FindResource("TextoTenue") });
+        var monedas = new StackPanel();
+        var pedidas = A.Objetivos.Select(Estado.Ruta).OfType<NodoRuta>().SelectMany(r => GeneradorRuta.CosteVendedores(r).Keys).ToHashSet();
+        foreach (var m in (await Analisis.ValorMonedas()).Where(m => m.CobrePorUnidad > 0).Take(12))
+            monedas.Children.Add(FilaDoble($"{m.Nombre} ({m.Tienes:N0})" + (pedidas.Contains(m.Moneda) ? " · la pide un objetivo" : " · te sobra"),
+                $"≈ {M((long)(m.CobrePorUnidad * m.Tienes))}", $"comprando «{m.MejorCompra}» y vendiéndolo"));
+        if (monedas.Children.Count == 0) monedas.Children.Add(new TextBlock { Text = "Ninguna moneda de tu cartera tiene una equivalencia clara.", Style = (Style)FindResource("TextoTenue") });
+        monedas.Children.Add(new TextBlock { Text = "Estimado con los precios de vendedores de la wiki: comprueba el precio del vendedor en el juego antes de gastar. "
+            + "El karma no aparece porque sus precios en la wiki no son fiables.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        var dos = new UniformGrid { Columns = 2 };
+        dos.Children.Add(Tarjeta("PRECIO DE LA GEMA DÍA A DÍA", serie));
+        dos.Children.Add(Tarjeta("TUS MONEDAS EN ORO (ESTIMADO)", monedas));
+        p.Children.Add(dos);
+    }
+
+    // ---------------- piezas ----------------
+
+    private DockPanel FilaObjeto(int id, string titulo, string detalle, string derecha)
+    {
+        var o = Estado.Catalogo?.Buscar(id);
+        var f = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent };
+        var der = new TextBlock { Text = derecha, Foreground = (Brush)FindResource("Oro"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        DockPanel.SetDock(der, Dock.Right);
+        f.Children.Add(der);
+        var img = new Image { Source = Imagen(o?.Icono ?? ""), Width = 28, Height = 28, Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
+        img.MouseLeftButtonUp += (_, _) => AbrirFicha(id);
+        DockPanel.SetDock(img, Dock.Left);
+        f.Children.Add(img);
+        var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        textos.Children.Add(new TextBlock { Text = titulo, Foreground = o is null ? (Brush)FindResource("Texto") : (Brush)new ColorRareza().Convert(o.Rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
+        if (detalle.Length > 0) textos.Children.Add(new TextBlock { Text = detalle, FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
+        f.Children.Add(textos);
+        return f;
+    }
+
+    private DockPanel FilaDoble(string izquierda, string derecha, string? ayuda = null)
+    {
+        var f = new DockPanel { Margin = new Thickness(0, 0, 0, 5), ToolTip = ayuda };
+        var d = new TextBlock { Text = derecha, Foreground = (Brush)FindResource("Oro") };
+        DockPanel.SetDock(d, Dock.Right);
+        f.Children.Add(d);
+        f.Children.Add(new TextBlock { Text = izquierda, TextTrimming = TextTrimming.CharacterEllipsis });
+        return f;
+    }
+}

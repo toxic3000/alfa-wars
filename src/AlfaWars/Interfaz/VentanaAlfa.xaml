@@ -90,6 +90,7 @@
                     <RadioButton x:Name="TabHoy" Tag="Hoy" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabCuenta" Tag="Cuenta" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabLogros" Tag="Logros" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabOro" Tag="Oro" Style="{StaticResource Pestana}" Content="◉  Oro" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabObjetivos" Tag="Objetivos" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabGuias" Tag="Guias" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
@@ -268,6 +269,22 @@
                 </Grid>
             </Grid>
 
+            <!-- ============ ORO ============ -->
+            <DockPanel x:Name="PagOro" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" x:Name="OroSecciones" Margin="0,0,0,10">
+                    <RadioButton Tag="Resumen" GroupName="Oro" Style="{StaticResource Pestana}" Content="Resumen" IsChecked="True" Checked="OroSeccion_Cambio"/>
+                    <RadioButton Tag="Vender" GroupName="Oro" Style="{StaticResource Pestana}" Content="Qué vender" Checked="OroSeccion_Cambio"/>
+                    <RadioButton Tag="Fabricar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Fabricar para ganar" Checked="OroSeccion_Cambio"/>
+                    <RadioButton Tag="Bazar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Tus órdenes e historial" Checked="OroSeccion_Cambio"/>
+                    <RadioButton Tag="Seguimiento" GroupName="Oro" Style="{StaticResource Pestana}" Content="Precios que vigilas" Checked="OroSeccion_Cambio"/>
+                    <RadioButton Tag="Gemas" GroupName="Oro" Style="{StaticResource Pestana}" Content="Gemas y monedas" Checked="OroSeccion_Cambio"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Top" x:Name="OroEstado" Style="{StaticResource TextoTenue}" Margin="2,0,0,8"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="OroContenido"/>
+                </ScrollViewer>
+            </DockPanel>
+
             <!-- ============ ENCICLOPEDIA ============ -->
             <Grid x:Name="PagEnciclopedia" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
@@ -319,6 +336,7 @@
                                 <Button x:Name="BotonFavorito" Content="☆  Favorito" Click="Favorito_Click" Margin="0,0,8,6"/>
                                 <Button Content="🌐  Wiki" Click="Wiki_Click" Margin="0,0,8,6"/>
                                 <Button Content="⧉  Código de chat" Click="Chat_Click" Margin="0,0,8,6" ToolTip="Copia el enlace del objeto para pegarlo en el chat del juego"/>
+                                <Button x:Name="BotonVigilar" Content="👁  Vigilar precio" Click="Vigilar_Click" Margin="0,0,8,6" ToolTip="Avisarme cuando cambie su precio"/>
                             </WrapPanel>
                             <Grid DockPanel.Dock="Top" Margin="0,6,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
@@ -326,6 +344,7 @@
                                     <TextBlock Text="BAZAR" Style="{StaticResource Etiqueta}" Foreground="{StaticResource Oro}"/>
                                     <TextBlock x:Name="FichaPrecio" FontSize="12" TextWrapping="Wrap"/>
                                     <TextBlock x:Name="FichaCoste" FontSize="12" Foreground="{StaticResource Oro}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="FichaMercado" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource Tenue}" Margin="0,4,0,0"/>
                                     <TextBlock x:Name="FichaVendedores" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
@@ -641,7 +660,8 @@
                         Ctrl + Alt + ←   paso anterior<LineBreak/>
                         Ctrl + Alt + H   marcar como hecho el paso de tu objetivo<LineBreak/>
                         Ctrl + Alt + J   marcar como hecho el corazón o desafío que exploras<LineBreak/>
-                        Ctrl + Alt + R   reordenar la exploración desde donde estás
+                        Ctrl + Alt + R   reordenar la exploración desde donde estás<LineBreak/>
+                        Ctrl + Alt + G   abrir la pestaña Oro
                     </TextBlock>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Enciclopedia"/>

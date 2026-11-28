@@ -1,0 +1,207 @@
+using System.IO;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text.Json;
+using AlfaWars.Api;
+using AlfaWars.Datos;
+using AlfaWars.Guias;
+
+namespace AlfaWars.Comercio;
+
+/// <summary>Precio en el Bazar: la mejor oferta de compra, la venta más barata y cuántos hay de cada lado.</summary>
+public sealed record PrecioBazar(int Id, int Compra, int Venta, int Demanda, int Oferta, DateTime Fecha)
+{
+    /// <summary>Lo que te llevas si vendes ya a la mejor oferta (menos el 15 % de comisión).</summary>
+    public long NetoRapido(int n) => (long)Math.Floor(Compra * 0.85) * n;
+    /// <summary>Lo que te llevas si pones a la venta al precio más barato (menos el 15 %).</summary>
+    public long NetoVenta(int n) => (long)Math.Floor(Venta * 0.85) * n;
+    /// <summary>Beneficio de comprar con orden y revender al precio más bajo, por unidad.</summary>
+    public int Margen => (int)Math.Floor(Venta * 0.85) - Compra;
+    public bool PocaDemanda => Demanda < 50;
+}
+
+public sealed record Orden(int Id, int Precio, int Cantidad, DateTime Creada, bool Compra);
+public sealed record Transaccion(int Id, int Precio, int Cantidad, DateTime Fecha, bool Compra);
+
+/// <summary>Cliente del Bazar: precios en lotes de 200 con caché de 5 minutos, órdenes, historial y cambio de gemas.</summary>
+public static class Bazar
+{
+    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
+    private static readonly Dictionary<int, PrecioBazar> _precios = new();
+    private static readonly SemaphoreSlim Turno = new(4);
+    public static readonly TimeSpan Validez = TimeSpan.FromMinutes(5);
+
+    public static PrecioBazar? Precio(int id) => _precios.GetValueOrDefault(id);
+    public static DateTime? UltimaActualizacion => _precios.Count == 0 ? null : _precios.Values.Max(p => p.Fecha);
+
+    /// <summary>Pide los precios que falten o estén viejos (lotes de 200, 4 a la vez). Lo que no se vende queda con 0.</summary>
+    public static async Task<Dictionary<int, PrecioBazar>> Precios(IEnumerable<int> ids, IProgress<double>? avance = null)
+    {
+        var lista = ids.Where(i => i > 0).Distinct().ToList();
+        var pedir = lista.Where(i => !_precios.TryGetValue(i, out var p) || DateTime.Now - p.Fecha > Validez).ToList();
+        int hechos = 0;
+        var lotes = pedir.Chunk(200).ToList();
+        await Task.WhenAll(lotes.Select(async lote =>
+        {
+            await Turno.WaitAsync();
+            try
+            {
+                using var res = await Http.GetAsync("commerce/prices?ids=" + string.Join(',', lote));
+                var ahora = DateTime.Now;
+                lock (_precios) foreach (var i in lote) _precios[i] = new PrecioBazar(i, 0, 0, 0, 0, ahora); // no se vende
+                if (res.IsSuccessStatusCode || (int)res.StatusCode == 206)
+                {
+                    using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+                    lock (_precios)
+                        foreach (var p in doc.RootElement.EnumerateArray())
+                        {
+                            var b = p.GetProperty("buys"); var s = p.GetProperty("sells");
+                            int id = p.GetProperty("id").GetInt32();
+                            _precios[id] = new PrecioBazar(id, b.GetProperty("unit_price").GetInt32(), s.GetProperty("unit_price").GetInt32(),
+                                b.GetProperty("quantity").GetInt32(), s.GetProperty("quantity").GetInt32(), ahora);
+                        }
+                }
+            }
+            catch (Exception ex) { Registro.Escribir("Bazar (precios): " + ex.Message); }
+            finally { Turno.Release(); avance?.Report(Interlocked.Increment(ref hechos) / (double)Math.Max(1, lotes.Count)); }
+        }));
+        // También alimentan la caché que usan las rutas
+        foreach (var i in lista) if (_precios.TryGetValue(i, out var p)) Estado.Precios[i] = p.Venta;
+        return lista.Where(_precios.ContainsKey).ToDictionary(i => i, i => _precios[i]);
+    }
+
+    /// <summary>Las órdenes más cercanas de compra y de venta de un objeto (profundidad del mercado).</summary>
+    public static async Task<(List<(int precio, int cantidad)> compras, List<(int precio, int cantidad)> ventas)> Profundidad(int id)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await Http.GetStringAsync($"commerce/listings/{id}"));
+            static List<(int, int)> Leer(JsonElement e) => e.EnumerateArray().Take(6).Select(x => (x.GetProperty("unit_price").GetInt32(), x.GetProperty("quantity").GetInt32())).ToList();
+            return (Leer(doc.RootElement.GetProperty("buys")), Leer(doc.RootElement.GetProperty("sells")));
+        }
+        catch { return (new(), new()); }
+    }
+
+    // ---------------- cuenta (necesita la API key con permiso tradingpost) ----------------
+
+    private static async Task<JsonDocument> PedirCuenta(string ruta)
+    {
+        var clave = AlmacenClave.Cargar() ?? throw new InvalidOperationException("Falta la API key");
+        using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
+        req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
+        using var res = await Http.SendAsync(req);
+        if ((int)res.StatusCode == 403) throw new InvalidOperationException("Tu API key no tiene el permiso «tradingpost».");
+        res.EnsureSuccessStatusCode();
+        return JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+    }
+
+    public static async Task<List<Orden>> Ordenes()
+    {
+        var r = new List<Orden>();
+        foreach (var (ruta, compra) in new[] { ("commerce/transactions/current/buys", true), ("commerce/transactions/current/sells", false) })
+        {
+            using var doc = await PedirCuenta(ruta);
+            r.AddRange(doc.RootElement.EnumerateArray().Select(o => new Orden(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
+                o.GetProperty("quantity").GetInt32(), o.GetProperty("created").GetDateTime(), compra)));
+        }
+        return r;
+    }
+
+    /// <summary>Lo que compraste y vendiste en los últimos 90 días.</summary>
+    public static async Task<List<Transaccion>> Historial()
+    {
+        var r = new List<Transaccion>();
+        foreach (var (ruta, compra) in new[] { ("commerce/transactions/history/buys", true), ("commerce/transactions/history/sells", false) })
+        {
+            using var doc = await PedirCuenta(ruta + "?page_size=200");
+            r.AddRange(doc.RootElement.EnumerateArray().Select(o => new Transaccion(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
+                o.GetProperty("quantity").GetInt32(), o.GetProperty("purchased").GetDateTime(), compra)));
+        }
+        return r.OrderByDescending(t => t.Fecha).ToList();
+    }
+
+    /// <summary>Una orden propia que ya no es la mejor (te superaron).</summary>
+    public static bool Superada(Orden o) => Precio(o.Id) is { } p && (o.Compra ? p.Compra > o.Precio : p.Venta > 0 && p.Venta < o.Precio);
+
+    // ---------------- gemas ----------------
+
+    /// <summary>Cuántas gemas te dan por un oro dado, y a cuánto sale cada gema (cobre).</summary>
+    public static async Task<(int gemas, int cobrePorGema)?> OroAGemas(long cobre)
+    {
+        if (cobre <= 0) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(await Http.GetStringAsync($"commerce/exchange/coins?quantity={cobre}"));
+            return (doc.RootElement.GetProperty("quantity").GetInt32(), doc.RootElement.GetProperty("coins_per_gem").GetInt32());
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Cuánto oro (cobre) te dan por unas gemas, y a cuánto se paga cada gema.</summary>
+    public static async Task<(long cobre, int cobrePorGema)?> GemasAOro(int gemas)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(await Http.GetStringAsync($"commerce/exchange/gems?quantity={gemas}"));
+            return (doc.RootElement.GetProperty("quantity").GetInt64(), doc.RootElement.GetProperty("coins_per_gem").GetInt32());
+        }
+        catch { return null; }
+    }
+}
+
+/// <summary>Historial local (en tu PC) del valor de la cuenta, el cambio de gemas y los precios que vigilas.</summary>
+public static class Historial
+{
+    private static string Ruta => Path.Combine(Rutas.Datos, "historial-oro.json");
+    private static Datos? _d;
+
+    public sealed class Datos
+    {
+        public SortedDictionary<string, long> ValorCuenta { get; set; } = new();     // fecha → cobre
+        public SortedDictionary<string, int> Gemas { get; set; } = new();            // fecha → cobre por gema (comprando)
+        public Dictionary<int, SortedDictionary<string, int[]>> Precios { get; set; } = new(); // id → fecha → [compra, venta]
+    }
+
+    public static Datos D
+    {
+        get
+        {
+            if (_d is not null) return _d;
+            try { _d = JsonSerializer.Deserialize<Datos>(File.ReadAllText(Ruta)) ?? new(); } catch { _d = new(); }
+            return _d;
+        }
+    }
+
+    private static string Hoy => DateTime.Now.ToString("yyyy-MM-dd");
+
+    public static void Guardar()
+    {
+        try
+        {
+            foreach (var s in D.Precios.Values) while (s.Count > 90) s.Remove(s.Keys.First());
+            while (D.ValorCuenta.Count > 365) D.ValorCuenta.Remove(D.ValorCuenta.Keys.First());
+            while (D.Gemas.Count > 365) D.Gemas.Remove(D.Gemas.Keys.First());
+            File.WriteAllText(Ruta, JsonSerializer.Serialize(D));
+        }
+        catch (Exception ex) { Registro.Escribir("historial-oro.json: " + ex.Message); }
+    }
+
+    public static void AnotarValor(long cobre) { D.ValorCuenta[Hoy] = cobre; Guardar(); }
+    public static void AnotarGemas(int cobrePorGema) { D.Gemas[Hoy] = cobrePorGema; Guardar(); }
+
+    public static void AnotarPrecio(PrecioBazar p)
+    {
+        var s = D.Precios.TryGetValue(p.Id, out var x) ? x : D.Precios[p.Id] = new();
+        s[Hoy] = new[] { p.Compra, p.Venta };
+    }
+
+    /// <summary>Cuánto cambió un valor respecto a hace unos días (null si no hay datos de entonces).</summary>
+    public static long? Diferencia(SortedDictionary<string, long> serie, int dias)
+    {
+        if (serie.Count < 2) return null;
+        var limite = DateTime.Now.AddDays(-dias).ToString("yyyy-MM-dd");
+        var antes = serie.Where(x => string.CompareOrdinal(x.Key, limite) <= 0).Select(x => (long?)x.Value).LastOrDefault() ?? serie.First().Value;
+        return serie.Last().Value - antes;
+    }
+}

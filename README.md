@@ -19,6 +19,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 - **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
 - **Hoy**: Bóveda del Brujo diaria y semanal, cuenta atrás de los reinicios, jefes, mazmorras, cofres y artesanía diaria hechos, y tu lista de pendientes.
 - **Logros**: tus puntos de logro, los que tienes casi, colecciones en curso, las 360 categorías del juego y la ficha de cada logro; cualquier logro se puede seguir como objetivo.
+- **Oro**: valor de tu cuenta, qué vender (sin tocar lo de tus objetivos), recetas que dejan beneficio, tus órdenes e historial del Bazar, precios que vigilas con aviso en el juego, y gemas y monedas.
 - **Cuenta**: cartera completa, personajes con profesión y disciplinas, maestrías, armería legendaria, bazar y «¿dónde lo tengo?».
 - **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tu oro y el reinicio diario; con modo compacto.
 

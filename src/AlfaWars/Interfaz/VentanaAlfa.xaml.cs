@@ -131,6 +131,7 @@ public partial class VentanaAlfa : Window
         PagHoy.Visibility = Vis(TabHoy);
         PagCuenta.Visibility = Vis(TabCuenta);
         PagLogros.Visibility = Vis(TabLogros);
+        PagOro.Visibility = Vis(TabOro);
         PagEnciclopedia.Visibility = Vis(TabEnciclopedia);
         PagObjetivos.Visibility = Vis(TabObjetivos);
         PagGuias.Visibility = Vis(TabGuias);
@@ -142,6 +143,7 @@ public partial class VentanaAlfa : Window
         if (TabObjetivos.IsChecked == true) _ = PintarSugerencias();
         if (TabGuias.IsChecked == true) _ = PintarMapas();
         if (TabLogros.IsChecked == true) PintarLogros();
+        if (TabOro.IsChecked == true) _ = PintarOro();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -235,7 +237,9 @@ public partial class VentanaAlfa : Window
         InicioCifras.Children.Clear();
         var c = Estado.Cuenta;
         var (diario, semanal) = Estado.Reinicios();
-        InicioCifras.Children.Add(Cifra("ORO", c is null ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la API key" : "en la cartera", "#E0B04B"));
+        var valor = Comercio.Historial.D.ValorCuenta.LastOrDefault();
+        InicioCifras.Children.Add(Cifra("ORO", c is null ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la API key"
+            : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}", "#E0B04B"));
         InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : "", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), "objetos que sigues", "#B57BFF"));
@@ -387,6 +391,9 @@ public partial class VentanaAlfa : Window
             : cuenta.Ubicaciones.TryGetValue(f.Id, out var donde) ? string.Join("\n", donde.Select(d => $"{d.lugar}: {d.n:N0}")) : "No lo tienes.";
         BotonSeguir.Content = A.Objetivos.Contains(f.Id) ? "✔  Ya lo sigues" : "🎯  Seguir este objetivo";
         BotonFavorito.Content = A.Favoritos.Contains(f.Id) ? "★  Favorito" : "☆  Favorito";
+        BotonVigilar.Content = A.Vigilados.Any(v => v.Id == f.Id) ? "👁  Vigilando" : "👁  Vigilar precio";
+        BotonVigilar.IsEnabled = cat.Buscar(f.Id) is { Ligado: false };
+        FichaMercado.Text = "";
 
         if (!nueva) return;
         FichaDescripcion.Text = ""; FichaPrecio.Text = "Consultando…"; FichaCoste.Text = "";
@@ -400,6 +407,15 @@ public partial class VentanaAlfa : Window
         if (_seleccion?.Id != id) return;
         FichaDescripcion.Text = d;
         FichaPrecio.Text = p is { } pr ? $"Venta más barata: {GeneradorRuta.Moneda(pr.venta)}\nMejor oferta de compra: {GeneradorRuta.Moneda(pr.compra)}" : "No se vende en el Bazar.";
+        if (p is not null && (await Comercio.Bazar.Precios(new[] { id })).GetValueOrDefault(id) is { } bz && _seleccion?.Id == id)
+        {
+            var (ordenesCompra, ordenesVenta) = await Comercio.Bazar.Profundidad(id);
+            FichaMercado.Text = $"Piden {bz.Demanda:N0} · ofrecen {bz.Oferta:N0}" + (bz.PocaDemanda ? " · ⚠ poca demanda" : "")
+                + $"\nReventa (comprar con orden y vender): {(bz.Margen >= 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(bz.Margen))} por unidad"
+                + $"\nSi lo vendes ya te llevas {GeneradorRuta.Moneda(bz.NetoRapido(1))}; a la venta, {GeneradorRuta.Moneda(bz.NetoVenta(1))} (ya sin el 15 %)"
+                + (ordenesCompra.Count > 0 ? "\nÓrdenes de compra: " + string.Join(" · ", ordenesCompra.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "")
+                + (ordenesVenta.Count > 0 ? "\nA la venta: " + string.Join(" · ", ordenesVenta.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "");
+        }
         FichaCoste.Text = coste > 0 ? $"Lo que te falta, por la ruta más barata: ~{GeneradorRuta.Moneda(coste)}" : "";
         await Estado.PedirPrecios(GeneradorRuta.Recorrer(ruta!).Select(n => n.Id));
         await Estado.CompletarVendedores(GeneradorRuta.Recorrer(ruta!).Where(n => n.Faltan > 0).Select(n => n.Id));
@@ -514,10 +530,20 @@ public partial class VentanaAlfa : Window
             c.precio is int p ? GeneradorRuta.Moneda((long)p * c.faltan) : "—",
             c.precio is int u ? $"{GeneradorRuta.Moneda(u)} cada uno" : "Sin precio en el Bazar", c.nodo)).ToList();
         long vendOro = GeneradorRuta.CosteVendedores(ruta).GetValueOrDefault(1);
+        var bz = await Comercio.Bazar.Precios(compra.Select(c => c.nodo.Id));
+        long conOrdenes = compra.Sum(c => bz.TryGetValue(c.nodo.Id, out var x) && x.Compra > 0 ? (long)x.Compra * c.faltan : (long)(c.precio ?? 0) * c.faltan);
         ObjCoste.Text = total + vendOro > 0
             ? $"Bazar: ~{GeneradorRuta.Moneda(total)}" + (vendOro > 0 ? $" · vendedores: {GeneradorRuta.Moneda(vendOro)}" : "")
               + $"\nTotal en oro: ~{GeneradorRuta.Moneda(total + vendOro)}" + (Estado.Cuenta is { } cu ? $" · tienes {GeneradorRuta.Moneda(cu.Oro)}" + (cu.Oro >= total + vendOro ? " ✔" : $" (faltan {GeneradorRuta.Moneda(total + vendOro - cu.Oro)})") : "")
             : "Nada que pagar en oro.";
+        if (_valoracion is { } val && total + vendOro > 0)
+        {
+            long sobra = Comercio.Analisis.QueVender(val).Sum(x => x.Valor.Rapido);
+            ObjCoste.Text += $"\nVendiendo lo que te sobra (Oro → Qué vender) sacarías ~{GeneradorRuta.Moneda(sobra)}: " +
+                (sobra + (Estado.Cuenta?.Oro ?? 0) >= total + vendOro ? "con eso y tu oro te alcanza ✔" : "aún no te alcanzaría");
+        }
+        if (total > conOrdenes && conOrdenes > 0)
+            ObjCoste.Text += $"\nCon órdenes de compra: ~{GeneradorRuta.Moneda(conOrdenes)} (ahorras ~{GeneradorRuta.Moneda(total - conOrdenes)}, pero hay que esperar)";
         PintarPasos();
     }
 
@@ -795,6 +821,8 @@ public partial class VentanaAlfa : Window
         reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), "lunes 07:30 UTC", "#62A4DA"));
         reinicios.Children.Add(Cifra("JEFES DEL MUNDO", c is null ? "—" : c.JefesHoy.Length.ToString(), "hechos hoy", "#E0B04B"));
         reinicios.Children.Add(Cifra("COFRES DE MAPA", c is null ? "—" : c.CofresMapaHoy.Length.ToString(), "hechos hoy", "#B57BFF"));
+        reinicios.Columns = 5;
+        reinicios.Children.Add(Cifra("ORO DE LA SESIÓN", Comercio.Avisos.OroSesion is long os ? (os >= 0 ? "+" : "−") + GeneradorRuta.Moneda(Math.Abs(os)) : "—", "desde que abriste Alfa Wars", "#E0B04B"));
         p.Children.Add(reinicios);
 
         if (c is null) { p.Children.Add(Aviso("Conecta tu API key (Ajustes) para ver la Bóveda del Brujo y lo que ya hiciste hoy.")); }
@@ -905,7 +933,8 @@ public partial class VentanaAlfa : Window
             var s = new StackPanel();
             s.Children.Add(new TextBlock { Text = pj.Nombre, FontSize = 15, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             s.Children.Add(new TextBlock { Text = $"{Textos.Profesion(pj.Profesion)} · {Textos.Razas.GetValueOrDefault(pj.Raza, pj.Raza)} · nivel {pj.Nivel}", Foreground = Textos.Pincel(col), FontSize = 12, TextWrapping = TextWrapping.Wrap });
-            s.Children.Add(new TextBlock { Text = $"{pj.Horas:N0} h jugadas", Foreground = (Brush)FindResource("Tenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6) });
+            s.Children.Add(new TextBlock { Text = $"{pj.Horas:N0} h jugadas" + (_valoracion?.PorLugar.TryGetValue(pj.Nombre, out var vp) == true ? $" · lleva ≈ {GeneradorRuta.Moneda(vp)}" : ""),
+                Foreground = (Brush)FindResource("Tenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6) });
             foreach (var d in pj.Disciplinas.OrderByDescending(d => d.Nivel))
                 s.Children.Add(new TextBlock { Text = $"{(d.Activa ? "⚒" : "·")} {Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}", FontSize = 11, Foreground = (Brush)FindResource(d.Activa ? "Texto" : "Tenue") });
             pjs.Children.Add(new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(col), BorderThickness = new Thickness(0, 3, 0, 0), Child = s });

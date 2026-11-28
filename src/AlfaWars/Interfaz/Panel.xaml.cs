@@ -93,7 +93,8 @@ public partial class Panel : Window
     private void PintarCuenta()
     {
         var c = AlfaWars.Estado.Cuenta;
-        Oro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro);
+        Oro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro)
+            + (Comercio.Avisos.OroSesion is long s && s != 0 ? $"  ({(s > 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(s))} hoy)" : "");
         Reinicio.Text = "⟳ " + AlfaWars.Estado.Duracion(AlfaWars.Estado.Reinicios().diario);
     }
 
@@ -169,6 +170,7 @@ public partial class Panel : Window
             await AlfaWars.Estado.CompletarVendedores();
             AlfaWars.Estado.AnotarHistorial();
             foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); System.Media.SystemSounds.Exclamation.Play(); }
+            foreach (var aviso in await Comercio.Avisos.Revisar()) { Avisar(aviso); System.Media.SystemSounds.Asterisk.Play(); }
             var despues = ObjetivoPasosPendientes();
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: quedan {d} pasos");
             Pintar();
@@ -403,6 +405,7 @@ public partial class Panel : Window
         RegisterHotKey(h, 5, CtrlAlt, 0x48); // H: paso del objetivo hecho
         RegisterHotKey(h, 6, CtrlAlt, 0x4A); // J: punto de exploración hecho
         RegisterHotKey(h, 7, CtrlAlt, 0x52); // R: reordenar la exploración desde aquí
+        RegisterHotKey(h, 8, CtrlAlt, 0x47); // G: pestaña Oro
         HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
         {
             if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY
@@ -415,6 +418,7 @@ public partial class Panel : Window
                 case 5: Hecho_Click(this, new RoutedEventArgs()); break;
                 case 6: ExpHecho_Click(this, new RoutedEventArgs()); break;
                 case 7: ExpRecalcular_Click(this, new RoutedEventArgs()); break;
+                case 8: if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana(); _ventana?.IrAOro(); break;
             }
             manejado = true;
             return IntPtr.Zero;
@@ -424,7 +428,7 @@ public partial class Panel : Window
     protected override void OnClosed(EventArgs e)
     {
         var h = new WindowInteropHelper(this).Handle;
-        for (int i = 1; i <= 7; i++) UnregisterHotKey(h, i);
+        for (int i = 1; i <= 8; i++) UnregisterHotKey(h, i);
         _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose();
         base.OnClosed(e);
     }
