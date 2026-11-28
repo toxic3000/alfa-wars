@@ -9,7 +9,15 @@ public sealed record EstadoJugador(
     uint Tick, uint MapaId,
     float X, float Y, float Z,          // posición del personaje, en metros
     float MiraX, float MiraZ,           // hacia dónde mira la cámara
-    string Personaje, int Profesion, bool EnCombate, bool MapaAbierto);
+    string Personaje, int Profesion, bool EnCombate, bool MapaAbierto,
+    float ContX = 0, float ContY = 0,     // posición en el mapa del continente (las mismas coordenadas que la API)
+    uint MapaTipo = 0, byte Montura = 0)
+{
+    /// <summary>Metros por unidad de continente (1 unidad = 24 pulgadas).</summary>
+    public const float MetrosPorUnidad = 0.6096f;
+    /// <summary>Mapas de mundo abierto (PvE) donde tiene sentido explorar: tipo 5 = público.</summary>
+    public bool MundoAbierto => MapaTipo is 5 or 15 or 16;
+}
 
 /// <summary>Lector propio del bloque "MumbleLink" de Guild Wars 2. Solo lee, nunca escribe ni toca el juego.</summary>
 public sealed class EnlaceMumble : IDisposable
@@ -52,7 +60,9 @@ public sealed class EnlaceMumble : IDisposable
             v.ReadSingle(568), v.ReadSingle(576),
             nombre, prof,
             EnCombate: (estadoUi & 0x40) != 0,
-            MapaAbierto: (estadoUi & 0x01) != 0);
+            MapaAbierto: (estadoUi & 0x01) != 0,
+            ContX: v.ReadSingle(ctx + 60), ContY: v.ReadSingle(ctx + 64),
+            MapaTipo: v.ReadUInt32(ctx + 32), Montura: v.ReadByte(ctx + 84));
     }
 
     private static string LeerTexto(MemoryMappedViewAccessor v, long inicio, int caracteres)

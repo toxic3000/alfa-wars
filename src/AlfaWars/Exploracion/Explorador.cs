@@ -1,0 +1,132 @@
+using AlfaWars.Guias;
+using AlfaWars.Juego;
+
+namespace AlfaWars.Exploracion;
+
+/// <summary>La exploración en curso: qué mapa, en qué orden, qué falta. El progreso se guarda por personaje y mapa.</summary>
+public static class Explorador
+{
+    private static Progreso A => Estado.Ajustes;
+
+    public static MapaInfo? Mapa { get; private set; }
+    public static List<Punto> Ruta { get; private set; } = new();
+    private static readonly HashSet<string> _saltados = new();
+
+    public static bool Activo => Mapa is not null;
+
+    /// <summary>Personaje para el que se guarda el progreso (el del juego o el último que se vio).</summary>
+    public static string Personaje
+    {
+        get
+        {
+            var p = Estado.Jugador?.Personaje;
+            if (!string.IsNullOrEmpty(p)) { if (A.UltimoPersonaje != p) { A.UltimoPersonaje = p; A.Guardar(); } return p; }
+            return string.IsNullOrEmpty(A.UltimoPersonaje) ? "(sin personaje)" : A.UltimoPersonaje;
+        }
+    }
+
+    public static HashSet<string> Hechos(int mapa, string? personaje = null)
+    {
+        var k = $"{personaje ?? Personaje}|{mapa}";
+        return A.Explorados.TryGetValue(k, out var h) ? h : A.Explorados[k] = new();
+    }
+
+    public static bool Incluido(TipoPunto t) => !A.TiposOcultos.Contains(t.ToString());
+
+    public static Punto? Actual => Ruta.FirstOrDefault(p => !Hechos(Mapa!.Id).Contains(p.Clave) && !_saltados.Contains(p.Clave));
+    public static Punto? Despues => Ruta.Where(p => !Hechos(Mapa!.Id).Contains(p.Clave) && !_saltados.Contains(p.Clave)).Skip(1).FirstOrDefault();
+
+    public static (int hechos, int total) Cuenta(int mapa, IEnumerable<Punto> puntos)
+    {
+        var h = Hechos(mapa);
+        var lista = puntos.Where(p => Incluido(p.Tipo)).ToList();
+        return (lista.Count(p => h.Contains(p.Clave)), lista.Count);
+    }
+
+    public static event Action? Cambio;
+
+    /// <summary>Empieza (o sigue) la exploración de un mapa, ordenando desde donde estás si estás en él.</summary>
+    public static async Task Iniciar(MapaInfo m)
+    {
+        var puntos = await Mapas.Puntos(m);
+        Mapa = m;
+        A.ExplorandoMapa = m.Id; A.Guardar();
+        _saltados.Clear();
+        Recalcular(puntos);
+    }
+
+    /// <summary>Vuelve a ordenar lo que falta desde tu posición actual.</summary>
+    public static void Recalcular(IReadOnlyList<Punto>? puntos = null)
+    {
+        if (Mapa is null) return;
+        var todos = puntos ?? Ruta;
+        var h = Hechos(Mapa.Id);
+        var j = Estado.Jugador;
+        (float, float)? desde = j is not null && j.MapaId == Mapa.Id ? (j.ContX, j.ContY) : null;
+        var pendientes = todos.Where(p => Incluido(p.Tipo) && !h.Contains(p.Clave)).ToList();
+        Ruta = Mapas.Ordenar(pendientes, desde).Concat(todos.Where(p => Incluido(p.Tipo) && h.Contains(p.Clave))).ToList();
+        // Ruta guarda también los hechos (al final) para poder deshacer
+        _todos = todos.ToList();
+        Cambio?.Invoke();
+    }
+
+    private static List<Punto> _todos = new();
+    public static IReadOnlyList<Punto> Todos => _todos;
+
+    public static void Terminar() { Mapa = null; Ruta = new(); A.ExplorandoMapa = null; A.Guardar(); Cambio?.Invoke(); }
+
+    public static void Marcar(Punto p, bool hecho)
+    {
+        if (Mapa is null) return;
+        var h = Hechos(Mapa.Id);
+        if (hecho) h.Add(p.Clave); else h.Remove(p.Clave);
+        A.Guardar();
+        Cambio?.Invoke();
+    }
+
+    public static void MarcarEn(int mapa, Punto p, bool hecho)
+    {
+        var h = Hechos(mapa);
+        if (hecho) h.Add(p.Clave); else h.Remove(p.Clave);
+        A.Guardar();
+        if (Mapa?.Id == mapa) Cambio?.Invoke();
+    }
+
+    public static void Saltar() { if (Actual is { } p) { _saltados.Add(p.Clave); Cambio?.Invoke(); } }
+    public static void Hecho() { if (Actual is { } p) Marcar(p, true); }
+
+    public static void Reiniciar(int mapa)
+    {
+        Hechos(mapa).Clear();
+        A.Guardar();
+        _saltados.Clear();
+        if (Mapa?.Id == mapa) Recalcular(_todos);
+    }
+
+    /// <summary>
+    /// Se llama con cada lectura del juego: marca los puntos que se descubren al llegar si estás encima.
+    /// Devuelve los que se acaban de marcar (para avisar).
+    /// </summary>
+    public static List<Punto> Actualizar(EstadoJugador j)
+    {
+        var nuevos = new List<Punto>();
+        if (Mapa is null || j.MapaId != Mapa.Id) return nuevos;
+        var h = Hechos(Mapa.Id);
+        foreach (var p in Ruta)
+            if (!h.Contains(p.Clave) && (p.SeDescubreAlLlegar || p.Tipo == TipoPunto.Vista) && Mapas.Cerca(j, p))
+            {
+                h.Add(p.Clave);
+                nuevos.Add(p);
+            }
+        if (nuevos.Count > 0) { A.Guardar(); Cambio?.Invoke(); }
+        return nuevos;
+    }
+
+    /// <summary>Al arrancar: retoma la exploración que dejaste a medias.</summary>
+    public static async Task Retomar()
+    {
+        if (A.ExplorandoMapa is not int id) return;
+        var lista = await Mapas.Lista();
+        if (lista.FirstOrDefault(m => m.Id == id) is { } m) await Iniciar(m);
+    }
+}

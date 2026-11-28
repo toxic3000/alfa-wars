@@ -1,90 +1,434 @@
+using System.IO;
 ﻿using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
-// Instalador propio de Alfa Wars: instala por usuario, sin permisos de administrador.
-const string Nombre = "Alfa Wars";
-var destino = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AlfaWars");
-var exe = Path.Combine(destino, "AlfaWars.exe");
-var accesoMenu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), $"{Nombre}.lnk");
-var accesoEscritorio = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"{Nombre}.lnk");
-const string ClaveDesinstalar = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AlfaWars";
-var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
+namespace AlfaWars.Instalador;
 
-Console.Title = $"Instalar {Nombre}";
-Console.ForegroundColor = ConsoleColor.Yellow;
-Console.WriteLine($"\n  ALFA WARS {version} · guía para Guild Wars 2\n");
-Console.ResetColor();
-
-try
+/// <summary>Lo que hace el instalador, sin ventana (la ventana y el modo silencioso lo usan igual).</summary>
+public static class Motor
 {
-    if (args.Contains("/desinstalar")) { Desinstalar(); return 0; }
+    public const string Nombre = "Alfa Wars";
+    public const string ClaveDesinstalar = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AlfaWars";
+    public static string Version => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
+    public static string CarpetaPorDefecto => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "AlfaWars");
+    public static string AccesoMenu => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), $"{Nombre}.lnk");
+    public static string AccesoEscritorio => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"{Nombre}.lnk");
+    public static string Datos => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AlfaWars");
 
-    foreach (var p in Process.GetProcessesByName("AlfaWars")) { p.Kill(); p.WaitForExit(3000); }
-
-    using var carga = Assembly.GetExecutingAssembly().GetManifestResourceStream("carga.zip")
-        ?? throw new InvalidOperationException("Este instalador no trae la aplicación dentro. Constrúyelo con construir.ps1.");
-
-    Console.WriteLine($"  Instalando en {destino} ...");
-    if (Directory.Exists(destino)) Directory.Delete(destino, true);
-    Directory.CreateDirectory(destino);
-    using (var zip = new ZipArchive(carga)) zip.ExtractToDirectory(destino, true);
-
-    // Copia del instalador para poder desinstalar desde Windows.
-    File.Copy(Environment.ProcessPath!, Path.Combine(destino, "Desinstalar-AlfaWars.exe"), true);
-
-    CrearAcceso(accesoMenu, exe);
-    CrearAcceso(accesoEscritorio, exe);
-
-    using (var k = Registry.CurrentUser.CreateSubKey(ClaveDesinstalar))
+    /// <summary>Versión y carpeta de la instalación que ya hay (o null).</summary>
+    public static (string version, string carpeta)? Instalada()
     {
-        k.SetValue("DisplayName", Nombre);
-        k.SetValue("DisplayVersion", version);
-        k.SetValue("Publisher", "toxic3000");
-        k.SetValue("DisplayIcon", exe);
-        k.SetValue("InstallLocation", destino);
-        k.SetValue("UninstallString", $"\"{Path.Combine(destino, "Desinstalar-AlfaWars.exe")}\" /desinstalar");
-        k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
+        using var k = Registry.CurrentUser.OpenSubKey(ClaveDesinstalar);
+        if (k?.GetValue("InstallLocation") is not string c || !File.Exists(Path.Combine(c, "AlfaWars.exe"))) return null;
+        return ((k.GetValue("DisplayVersion") as string) ?? "?", c);
     }
 
-    Console.ForegroundColor = ConsoleColor.Green;
-    Console.WriteLine("  ¡Listo! Alfa Wars quedó instalado. Abriéndolo...");
-    Console.ResetColor();
-    Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = destino });
-    Thread.Sleep(1500);
-    return 0;
-}
-catch (Exception ex)
-{
-    Console.ForegroundColor = ConsoleColor.Red;
-    Console.WriteLine($"  Error: {ex.Message}");
-    Console.ResetColor();
-    Console.WriteLine("  Pulsa una tecla para salir.");
-    Console.ReadKey();
-    return 1;
+    /// <summary>¿Está Guild Wars 2 instalado? (solo para avisar; no hace falta para instalar).</summary>
+    public static bool HayGuildWars2()
+    {
+        foreach (var raiz in new[] { Registry.LocalMachine, Registry.CurrentUser })
+            foreach (var ruta in new[] { @"SOFTWARE\ArenaNet\Guild Wars 2", @"SOFTWARE\WOW6432Node\ArenaNet\Guild Wars 2" })
+                using (var k = raiz.OpenSubKey(ruta)) if (k is not null) return true;
+        // Lista de programas instalados de Windows
+        foreach (var raiz in new[] { Registry.LocalMachine, Registry.CurrentUser })
+            foreach (var ruta in new[] { @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" })
+            {
+                using var lista = raiz.OpenSubKey(ruta);
+                if (lista is null) continue;
+                foreach (var n in lista.GetSubKeyNames())
+                    using (var k = lista.OpenSubKey(n))
+                        if ((k?.GetValue("DisplayName") as string)?.Contains("Guild Wars 2", StringComparison.OrdinalIgnoreCase) == true) return true;
+            }
+        return new[] { @"C:\Program Files\Guild Wars 2", @"C:\Program Files (x86)\Guild Wars 2", @"C:\Program Files (x86)\Steam\steamapps\common\Guild Wars 2" }
+            .Any(d => File.Exists(Path.Combine(d, "Gw2-64.exe")));
+    }
+
+    public sealed record Opciones(string Carpeta, bool Escritorio, bool Menu, bool ConWindows);
+
+    /// <summary>Instala o actualiza. Si algo falla, deja la versión anterior como estaba.</summary>
+    public static void Instalar(Opciones o, IProgress<(double, string)> avance)
+    {
+        avance.Report((0.02, "Cerrando Alfa Wars si está abierto…"));
+        foreach (var p in Process.GetProcessesByName("AlfaWars")) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+
+        using var carga = Assembly.GetExecutingAssembly().GetManifestResourceStream("carga.zip")
+            ?? throw new InvalidOperationException("Este instalador no trae la aplicación dentro. Constrúyelo con construir.ps1.");
+
+        var destino = o.Carpeta;
+        var respaldo = destino.TrimEnd('\\') + ".anterior";
+        if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true);
+        bool habia = Directory.Exists(destino);
+        if (habia) { avance.Report((0.06, "Guardando la versión anterior por si algo falla…")); Directory.Move(destino, respaldo); }
+
+        try
+        {
+            Directory.CreateDirectory(destino);
+            using (var zip = new ZipArchive(carga))
+            {
+                var entradas = zip.Entries.Where(e => e.Name.Length > 0).ToList();
+                for (int i = 0; i < entradas.Count; i++)
+                {
+                    var e = entradas[i];
+                    var ruta = Path.GetFullPath(Path.Combine(destino, e.FullName));
+                    if (!ruta.StartsWith(Path.GetFullPath(destino), StringComparison.OrdinalIgnoreCase)) continue; // nada fuera de la carpeta
+                    Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
+                    e.ExtractToFile(ruta, true);
+                    avance.Report((0.1 + 0.75 * (i + 1) / entradas.Count, $"Copiando {e.Name}…"));
+                }
+            }
+            var exe = Path.Combine(destino, "AlfaWars.exe");
+
+            avance.Report((0.88, "Creando accesos directos…"));
+            File.Copy(Environment.ProcessPath!, Path.Combine(destino, "Desinstalar-AlfaWars.exe"), true);
+            if (o.Menu) CrearAcceso(AccesoMenu, exe); else Borrar(AccesoMenu);
+            if (o.Escritorio) CrearAcceso(AccesoEscritorio, exe); else Borrar(AccesoEscritorio);
+
+            avance.Report((0.94, "Registrando en Windows…"));
+            using (var k = Registry.CurrentUser.CreateSubKey(ClaveDesinstalar))
+            {
+                k.SetValue("DisplayName", Nombre);
+                k.SetValue("DisplayVersion", Version);
+                k.SetValue("Publisher", "toxic3000 · La Jauría");
+                k.SetValue("DisplayIcon", exe);
+                k.SetValue("InstallLocation", destino);
+                k.SetValue("UninstallString", $"\"{Path.Combine(destino, "Desinstalar-AlfaWars.exe")}\" /desinstalar");
+                k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
+            }
+            using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
+                if (o.ConWindows) run.SetValue("AlfaWars", $"\"{exe}\""); else run.DeleteValue("AlfaWars", false);
+
+            if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true);
+            avance.Report((1, "Listo"));
+        }
+        catch
+        {
+            // Volver a dejarlo todo como estaba
+            try { if (Directory.Exists(destino)) Directory.Delete(destino, true); } catch { }
+            if (habia && Directory.Exists(respaldo)) Directory.Move(respaldo, destino);
+            throw;
+        }
+    }
+
+    public static void Desinstalar(bool borrarDatos)
+    {
+        foreach (var p in Process.GetProcessesByName("AlfaWars")) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+        var carpeta = Instalada()?.carpeta ?? CarpetaPorDefecto;
+        Borrar(AccesoMenu); Borrar(AccesoEscritorio);
+        Registry.CurrentUser.DeleteSubKeyTree(ClaveDesinstalar, false);
+        using (var run = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)) run?.DeleteValue("AlfaWars", false);
+        if (borrarDatos && Directory.Exists(Datos)) Directory.Delete(Datos, true);
+        // El desinstalador vive dentro de la carpeta: se borra cuando se cierra.
+        Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 >nul & rmdir /s /q \"{carpeta}\"") { CreateNoWindow = true, UseShellExecute = false });
+    }
+
+    private static void Borrar(string f) { try { File.Delete(f); } catch { } }
+
+    private static void CrearAcceso(string ruta, string objetivo)
+    {
+        var tipo = Type.GetTypeFromProgID("WScript.Shell")!;
+        dynamic shell = Activator.CreateInstance(tipo)!;
+        dynamic acceso = shell.CreateShortcut(ruta);
+        acceso.TargetPath = objetivo;
+        acceso.WorkingDirectory = Path.GetDirectoryName(objetivo);
+        acceso.Description = "Alfa Wars · guía para Guild Wars 2";
+        acceso.Save();
+    }
 }
 
-void Desinstalar()
+public static class Programa
 {
-    foreach (var p in Process.GetProcessesByName("AlfaWars")) { p.Kill(); p.WaitForExit(3000); }
-    File.Delete(accesoMenu);
-    File.Delete(accesoEscritorio);
-    Registry.CurrentUser.DeleteSubKeyTree(ClaveDesinstalar, false);
-    // El desinstalador vive dentro de la carpeta: se borra después de cerrarse.
-    Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 >nul & rmdir /s /q \"{destino}\"")
-        { CreateNoWindow = true, UseShellExecute = false });
-    Console.WriteLine("  Alfa Wars se desinstaló. Tus guías y progreso siguen en %APPDATA%\\AlfaWars.");
-    Thread.Sleep(1500);
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        // Modo sin ventana (para pruebas y para instalar desde un script)
+        if (args.Contains("/silencioso"))
+        {
+            try
+            {
+                if (args.Contains("/desinstalar")) Motor.Desinstalar(false);
+                else Motor.Instalar(new Motor.Opciones(Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto, true, true, false), new Progress<(double, string)>());
+                return 0;
+            }
+            catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
+        }
+        var app = new Application();
+        var v = new Asistente(args.Contains("/desinstalar"));
+        if (args.SkipWhile(a => a != "/capturas").Skip(1).FirstOrDefault() is string carpeta) v.Capturas = carpeta;
+        return app.Run(v);
+    }
 }
 
-static void CrearAcceso(string ruta, string objetivo)
+/// <summary>El asistente: Bienvenida → Opciones → Instalando → Listo (o la pantalla de desinstalar).</summary>
+public sealed class Asistente : Window
 {
-    var tipo = Type.GetTypeFromProgID("WScript.Shell")!;
-    dynamic shell = Activator.CreateInstance(tipo)!;
-    dynamic acceso = shell.CreateShortcut(ruta);
-    acceso.TargetPath = objetivo;
-    acceso.WorkingDirectory = Path.GetDirectoryName(objetivo);
-    acceso.Description = "Alfa Wars · guía para Guild Wars 2";
-    acceso.Save();
+    private static readonly Brush Fondo = Pincel("#151A16"), Fondo2 = Pincel("#1C221D"), Tarjeta = Pincel("#202721"), Borde = Pincel("#323B33"),
+        Acento = Pincel("#8BE04E"), Texto = Pincel("#E8EDE6"), Tenue = Pincel("#8F998F"), Rojo = Pincel("#E0674B");
+
+    private readonly ContentControl _pagina = new();
+    private readonly Button _atras = Boton("Atrás", false), _siguiente = Boton("Siguiente", true), _cancelar = Boton("Cancelar", false);
+    private readonly TextBlock _paso = new() { Foreground = Tenue, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+    private readonly bool _desinstalar;
+    private int _actual;
+    private string _carpeta = Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto;
+    private readonly CheckBox _escritorio = Casilla("Crear un acceso directo en el escritorio", true);
+    private readonly CheckBox _menu = Casilla("Crear un acceso en el menú Inicio", true);
+    private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows", false);
+    private readonly CheckBox _abrir = Casilla("Abrir Alfa Wars ahora", true);
+    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis ajustes, objetivos y la enciclopedia descargada", false);
+    private readonly ProgressBar _barra = new() { Height = 6, Maximum = 1, Foreground = Pincel("#8BE04E"), Background = Pincel("#323B33"), BorderThickness = new Thickness(0) };
+    private readonly TextBlock _estado = new() { Foreground = Pincel("#8F998F"), Margin = new Thickness(0, 10, 0, 0) };
+    private string? _error;
+    public string? Capturas { get; set; }
+
+    public Asistente(bool desinstalar)
+    {
+        _desinstalar = desinstalar;
+        Title = desinstalar ? "Desinstalar Alfa Wars" : $"Instalar Alfa Wars {Motor.Version}";
+        Width = 640; Height = 470; ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Background = Fondo; Foreground = Texto; FontFamily = new FontFamily("Segoe UI");
+        try { Icon = new BitmapImage(new Uri("pack://application:,,,/logo.png")); } catch { }
+
+        // Cabecera con el logo
+        var cabecera = new DockPanel { Background = Fondo2, Height = 84 };
+        var logo = new Image { Width = 52, Height = 52, Margin = new Thickness(22, 0, 14, 0) };
+        try { logo.Source = new BitmapImage(new Uri("pack://application:,,,/logo.png")); } catch { }
+        DockPanel.SetDock(logo, Dock.Left);
+        cabecera.Children.Add(logo);
+        var titulos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        titulos.Children.Add(new TextBlock { Text = "A L F A   W A R S", FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Texto });
+        titulos.Children.Add(new TextBlock { Text = $"Guía para Guild Wars 2 · versión {Motor.Version} · La Jauría", FontSize = 12, Foreground = Tenue });
+        cabecera.Children.Add(titulos);
+        var linea = new Border { Height = 2, Background = Acento, HorizontalAlignment = HorizontalAlignment.Left, Width = 90 };
+
+        // Pie con botones
+        var pie = new DockPanel { Background = Fondo2, Height = 62, LastChildFill = false };
+        _paso.Margin = new Thickness(22, 0, 0, 0);
+        DockPanel.SetDock(_paso, Dock.Left);
+        pie.Children.Add(_paso);
+        foreach (var b in new[] { _cancelar, _siguiente, _atras }) { DockPanel.SetDock(b, Dock.Right); pie.Children.Add(b); }
+        _cancelar.Margin = new Thickness(8, 0, 22, 0);
+        _atras.Click += (_, _) => Ir(_actual - 1);
+        _siguiente.Click += (_, _) => Siguiente();
+        _cancelar.Click += (_, _) => Close();
+
+        var raiz = new DockPanel { Background = Fondo };
+        DockPanel.SetDock(cabecera, Dock.Top); DockPanel.SetDock(linea, Dock.Top); DockPanel.SetDock(pie, Dock.Bottom);
+        raiz.Children.Add(cabecera); raiz.Children.Add(linea); raiz.Children.Add(pie);
+        _pagina.Margin = new Thickness(30, 22, 30, 10);
+        raiz.Children.Add(_pagina);
+        Content = raiz;
+        Ir(0);
+        Loaded += async (_, _) => { if (Capturas is not null) await HacerCapturas(); };
+    }
+
+    // ---------------- páginas ----------------
+
+    private void Ir(int n)
+    {
+        _actual = n;
+        if (_desinstalar) { PaginaDesinstalar(n); return; }
+        _atras.Visibility = n is 1 ? Visibility.Visible : Visibility.Hidden;
+        _cancelar.Visibility = n < 2 ? Visibility.Visible : Visibility.Hidden;
+        _siguiente.IsEnabled = true;
+        _paso.Text = $"Paso {Math.Min(n + 1, 4)} de 4";
+        switch (n)
+        {
+            case 0: _pagina.Content = Bienvenida(); _siguiente.Content = "Siguiente"; break;
+            case 1: _pagina.Content = Opciones(); _siguiente.Content = Motor.Instalada() is null ? "Instalar" : "Actualizar"; break;
+            case 2: _pagina.Content = Instalando(); _siguiente.Content = "…"; _siguiente.IsEnabled = false; break;
+            default: _pagina.Content = Listo(); _siguiente.Content = "Finalizar"; break;
+        }
+    }
+
+    private async void Siguiente()
+    {
+        if (_desinstalar) { await PasoDesinstalar(); return; }
+        if (_actual == 3) { Finalizar(); return; }
+        Ir(_actual + 1);
+        if (_actual == 2) await InstalarAhora();
+    }
+
+    private UIElement Bienvenida()
+    {
+        var s = Pila();
+        s.Children.Add(Titulo("Bienvenido"));
+        s.Children.Add(Parrafo("Este asistente instala Alfa Wars en tu equipo. Solo tarda unos segundos y no pide permisos de administrador."));
+        var ya = Motor.Instalada();
+        s.Children.Add(Aviso(ya is null ? "Instalación nueva." : $"Ya tienes Alfa Wars {ya.Value.version}. Se actualizará a la {Motor.Version} y conservarás tus ajustes, objetivos y enciclopedia.", Acento));
+        if (!Motor.HayGuildWars2())
+            s.Children.Add(Aviso("No encontré Guild Wars 2 en este equipo. Alfa Wars se instala igual; el panel del juego se activa cuando abras GW2.", Pincel("#E0B04B")));
+        s.Children.Add(Parrafo("Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial. No toca el juego ni automatiza nada."));
+        return s;
+    }
+
+    private UIElement Opciones()
+    {
+        var s = Pila();
+        s.Children.Add(Titulo("Opciones"));
+        s.Children.Add(new TextBlock { Text = "Carpeta de instalación", Foreground = Tenue, Margin = new Thickness(0, 0, 0, 4) });
+        var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 16) };
+        var cambiar = Boton("Cambiar…", false);
+        cambiar.Margin = new Thickness(8, 0, 0, 0);
+        DockPanel.SetDock(cambiar, Dock.Right);
+        var texto = new TextBox { Text = _carpeta, IsReadOnly = true, Background = Fondo2, Foreground = Texto, BorderBrush = Borde, Padding = new Thickness(8, 6, 8, 6) };
+        cambiar.Click += (_, _) =>
+        {
+            var d = new OpenFolderDialog { Title = "Elige dónde instalar Alfa Wars" };
+            if (d.ShowDialog(this) == true) { _carpeta = Path.Combine(d.FolderName, "AlfaWars"); texto.Text = _carpeta; }
+        };
+        fila.Children.Add(cambiar); fila.Children.Add(texto);
+        s.Children.Add(fila);
+        s.Children.Add(_escritorio); s.Children.Add(_menu); s.Children.Add(_conWindows);
+        return s;
+    }
+
+    private UIElement Instalando()
+    {
+        var s = Pila();
+        s.Children.Add(Titulo(Motor.Instalada() is null ? "Instalando…" : "Actualizando…"));
+        s.Children.Add(Parrafo("No cierres esta ventana."));
+        s.Children.Add(new Border { Height = 20 });
+        s.Children.Add(_barra);
+        s.Children.Add(_estado);
+        return s;
+    }
+
+    private UIElement Listo()
+    {
+        var s = Pila();
+        if (_error is not null)
+        {
+            s.Children.Add(Titulo("No se pudo instalar"));
+            s.Children.Add(Aviso(_error, Rojo));
+            s.Children.Add(Parrafo("Tu versión anterior quedó tal como estaba. Cierra Alfa Wars si está abierto y vuelve a intentarlo."));
+            _abrir.IsChecked = false; _abrir.Visibility = Visibility.Collapsed;
+            return s;
+        }
+        s.Children.Add(Titulo("¡Listo! 🐺"));
+        s.Children.Add(Parrafo($"Alfa Wars {Motor.Version} quedó instalado."));
+        s.Children.Add(Aviso("Para empezar: abre Alfa Wars, conecta tu API key y descarga la enciclopedia (el asistente te guía).", Acento));
+        s.Children.Add(Parrafo("· Pon Guild Wars 2 en «ventana sin bordes» para ver el panel encima del juego.\n· Ctrl + Alt + A abre la ventana de Alfa Wars en cualquier momento."));
+        s.Children.Add(new Border { Height = 8 });
+        s.Children.Add(_abrir);
+        return s;
+    }
+
+    private async Task InstalarAhora()
+    {
+        var o = new Motor.Opciones(_carpeta, _escritorio.IsChecked == true, _menu.IsChecked == true, _conWindows.IsChecked == true);
+        var avance = new Progress<(double v, string t)>(p => { _barra.Value = p.v; _estado.Text = p.t; });
+        try { await Task.Run(() => Motor.Instalar(o, avance)); }
+        catch (UnauthorizedAccessException) { _error = "Windows no deja escribir en esa carpeta. Elige otra (por ejemplo, la que viene por defecto)."; }
+        catch (IOException ex) { _error = "Algún archivo está en uso: " + ex.Message; }
+        catch (Exception ex) { _error = ex.Message; }
+        Ir(3);
+    }
+
+    private void Finalizar()
+    {
+        if (_error is null && _abrir.IsChecked == true)
+        {
+            var exe = Path.Combine(_carpeta, "AlfaWars.exe");
+            try { Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = _carpeta }); } catch { }
+        }
+        Close();
+    }
+
+    // ---------------- desinstalar ----------------
+
+    private void PaginaDesinstalar(int n)
+    {
+        _atras.Visibility = Visibility.Hidden;
+        _paso.Text = "";
+        var s = Pila();
+        if (n == 0)
+        {
+            s.Children.Add(Titulo("Desinstalar Alfa Wars"));
+            s.Children.Add(Parrafo("Se quitarán el programa, los accesos directos y el inicio con Windows."));
+            s.Children.Add(_borrarDatos);
+            s.Children.Add(Parrafo("Si no marcas la casilla, tus ajustes y objetivos se quedan por si vuelves a instalarlo."));
+            _siguiente.Content = "Desinstalar";
+        }
+        else
+        {
+            s.Children.Add(Titulo(_error is null ? "Alfa Wars se desinstaló" : "No se pudo desinstalar"));
+            s.Children.Add(_error is null ? Parrafo("Gracias por probarlo. ¡Nos vemos en Tyria! 🐺") : Aviso(_error, Rojo));
+            _siguiente.Content = "Cerrar";
+            _cancelar.Visibility = Visibility.Hidden;
+        }
+        _pagina.Content = s;
+    }
+
+    private async Task PasoDesinstalar()
+    {
+        if (_actual == 1) { Close(); return; }
+        try { await Task.Run(() => Motor.Desinstalar(_borrarDatos.IsChecked == true)); } catch (Exception ex) { _error = ex.Message; }
+        Ir(1);
+    }
+
+    // ---------------- capturas para revisar el diseño ----------------
+
+    private async Task HacerCapturas()
+    {
+        Directory.CreateDirectory(Capturas!);
+        for (int i = 0; i < 4; i++)
+        {
+            if (i == 2) { _pagina.Content = Instalando(); _barra.Value = 0.6; _estado.Text = "Copiando AlfaWars.exe…"; }
+            else if (i == 3) { _pagina.Content = Listo(); }
+            else Ir(i);
+            await Task.Delay(400);
+            UpdateLayout();
+            var bmp = new RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render((Visual)Content);
+            var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(bmp));
+            using var f = File.Create(Path.Combine(Capturas!, $"instalador-{i + 1}.png"));
+            enc.Save(f);
+        }
+        Close();
+    }
+
+    // ---------------- piezas ----------------
+
+    private static StackPanel Pila() => new();
+    private static TextBlock Titulo(string t) => new() { Text = t, FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Texto, Margin = new Thickness(0, 0, 0, 10) };
+    private static TextBlock Parrafo(string t) => new() { Text = t, Foreground = Tenue, FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6), LineHeight = 20 };
+    private static Border Aviso(string t, Brush color) => new()
+    {
+        Background = Tarjeta, BorderBrush = color, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(0, 8, 0, 8),
+        Child = new TextBlock { Text = t, Foreground = Texto, TextWrapping = TextWrapping.Wrap, FontSize = 13 },
+    };
+    private static CheckBox Casilla(string t, bool marcada) => new()
+    {
+        Content = new TextBlock { Text = t, Foreground = Texto, FontSize = 13 }, IsChecked = marcada, Margin = new Thickness(0, 0, 0, 10), VerticalContentAlignment = VerticalAlignment.Center,
+    };
+
+    private static Button Boton(string t, bool principal)
+    {
+        var b = new Button { Content = t, Width = 112, Height = 34, Margin = new Thickness(8, 0, 0, 0), Cursor = System.Windows.Input.Cursors.Hand, FontWeight = principal ? FontWeights.SemiBold : FontWeights.Normal };
+        var plantilla = new ControlTemplate(typeof(Button));
+        var borde = new FrameworkElementFactory(typeof(Border));
+        borde.SetValue(Border.BackgroundProperty, principal ? Pincel("#8BE04E") : Pincel("#202721"));
+        borde.SetValue(Border.BorderBrushProperty, principal ? Pincel("#8BE04E") : Pincel("#323B33"));
+        borde.SetValue(Border.BorderThicknessProperty, new Thickness(1));
+        borde.SetValue(Border.CornerRadiusProperty, new CornerRadius(3));
+        var contenido = new FrameworkElementFactory(typeof(ContentPresenter));
+        contenido.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        contenido.SetValue(VerticalAlignmentProperty, VerticalAlignment.Center);
+        borde.AppendChild(contenido);
+        plantilla.VisualTree = borde;
+        var desactivado = new Trigger { Property = IsEnabledProperty, Value = false };
+        desactivado.Setters.Add(new Setter(OpacityProperty, 0.4));
+        plantilla.Triggers.Add(desactivado);
+        b.Template = plantilla;
+        b.Foreground = principal ? Pincel("#10200A") : Pincel("#E8EDE6");
+        return b;
+    }
+
+    private static SolidColorBrush Pincel(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
 }

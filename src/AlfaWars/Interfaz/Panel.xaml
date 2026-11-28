@@ -43,6 +43,14 @@
                     </DockPanel>
                 </Border>
 
+                <!-- Oferta de explorar el mapa al que acabas de entrar -->
+                <Border x:Name="CajaOferta" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="1" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="▶ Explorar" Padding="8,3" Click="Explorar_Click" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="OfertaTexto" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
                 <!-- Guía con flecha -->
                 <Border Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="10">
                     <StackPanel>
@@ -78,6 +86,12 @@
                     <Button Content="◀ Anterior" Click="Anterior_Click" Margin="0,0,4,0" Padding="4,5"/>
                     <Button Content="Siguiente ▶" Click="Siguiente_Click" Margin="2,0" Padding="4,5"/>
                     <Button Content="📍 Grabar" Click="Grabar_Click" Margin="4,0,0,0" Padding="4,5" ToolTip="Copia tu posición como paso de guía"/>
+                </UniformGrid>
+                <UniformGrid x:Name="BotonesExplorar" Columns="4" Margin="0,8,0,0" Visibility="Collapsed">
+                    <Button Content="✔ Hecho" Click="ExpHecho_Click" Margin="0,0,3,0" Padding="2,5" ToolTip="Corazón, desafío o maestría completado (Ctrl+Alt+J)"/>
+                    <Button Content="⤼ Saltar" Click="ExpSaltar_Click" Margin="3,0" Padding="2,5" ToolTip="Dejarlo para el final (Ctrl+Alt+→)"/>
+                    <Button Content="⟳ Desde aquí" Click="ExpRecalcular_Click" Margin="3,0" Padding="2,5" ToolTip="Reordenar desde donde estás (Ctrl+Alt+R)"/>
+                    <Button Content="⧉ Chat" Click="ExpChat_Click" Margin="3,0,0,0" Padding="2,5" ToolTip="Copiar el código del punto de ruta más cercano"/>
                 </UniformGrid>
                 <TextBlock x:Name="Aviso" FontSize="11" Foreground="{StaticResource Acento}" Margin="0,6,0,0" Visibility="Collapsed"/>
             </StackPanel>

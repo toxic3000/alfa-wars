@@ -1,19 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
     <AssemblyName>Instalar-AlfaWars</AssemblyName>
-    <Version>0.2.4</Version>
+    <RootNamespace>AlfaWars.Instalador</RootNamespace>
+    <StartupObject>AlfaWars.Instalador.Programa</StartupObject>
+    <Version>0.2.5</Version>
     <ApplicationIcon>..\..\marca\alfawars.ico</ApplicationIcon>
     <Product>Alfa Wars</Product>
     <Company>toxic3000</Company>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="..\..\marca\logo.png" Link="logo.png" />
+  </ItemGroup>
   <!-- construir.ps1 deja aquí el zip con la app publicada; se mete dentro del .exe -->
   <ItemGroup Condition="Exists('carga.zip')">
     <EmbeddedResource Include="carga.zip" LogicalName="carga.zip" />
   </ItemGroup>
 </Project>
-
-

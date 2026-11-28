@@ -11,6 +11,7 @@ using AlfaWars.Datos;
 using AlfaWars.Guias;
 using AlfaWars.Juego;
 using AlfaWars.Objetivos;
+using AlfaWars.Exploracion;
 
 namespace AlfaWars.Interfaz;
 
@@ -50,6 +51,8 @@ public partial class Panel : Window
             AplicarCompacto();
             PintarObjetivo();
             PintarCuenta();
+            try { await Mapas.Lista(); await Explorador.Retomar(); } catch (Exception ex) { Registro.Escribir("Mapas: " + ex.Message); }
+            Explorador.Cambio += Pintar;
             await LeerApi();
             await ActualizarCatalogoSiViejo();
         };
@@ -83,7 +86,9 @@ public partial class Panel : Window
     private void AplicarCompacto()
     {
         var v = _ajustes.PanelCompacto ? Visibility.Collapsed : Visibility.Visible;
-        Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = Botones.Visibility = Proximo.Visibility = ObjNota.Visibility = v;
+        Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = Proximo.Visibility = ObjNota.Visibility = v;
+        Botones.Visibility = _ajustes.PanelCompacto || Explorador.Activo ? Visibility.Collapsed : Visibility.Visible;
+        BotonesExplorar.Visibility = !_ajustes.PanelCompacto && Explorador.Activo ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void Hecho_Click(object s, RoutedEventArgs e)
@@ -114,6 +119,17 @@ public partial class Panel : Window
         Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
 
         if (_jugador.Personaje != antes) RestaurarProgreso();
+        RevisarMapa();
+        foreach (var punto in Explorador.Actualizar(_jugador))
+        {
+            Avisar($"✔ {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre}");
+            System.Media.SystemSounds.Asterisk.Play();
+            if (Explorador.Mapa is { } m && Explorador.Actual is null)
+            {
+                Avisar($"🏆 ¡{m.Nombre} explorado!");
+                System.Media.SystemSounds.Exclamation.Play();
+            }
+        }
         if (_motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
         Pintar();
     }
@@ -169,8 +185,86 @@ public partial class Panel : Window
 
     // ---------------- guía ----------------
 
+    private uint _mapaVisto;
+    private MapaInfo? _ofrecido;
+
+    /// <summary>Al entrar en un mapa de mundo abierto: ofrecer (o empezar) su guía de exploración.</summary>
+    private void RevisarMapa()
+    {
+        if (_jugador is null || _jugador.MapaId == _mapaVisto) return;
+        _mapaVisto = _jugador.MapaId;
+        var m = Mapas.Buscar(_jugador.MapaId);
+        _ofrecido = null;
+        CajaOferta.Visibility = Visibility.Collapsed;
+        if (m is null || Explorador.Mapa?.Id == m.Id) return;
+        if (_ajustes.ExplorarAlEntrar) { _ = Explorador.Iniciar(m); return; }
+        if (!_ajustes.OfrecerExploracion) return;
+        _ofrecido = m;
+        OfertaTexto.Text = $"{m.Nombre} (nv. {m.NivelMin}–{m.NivelMax}). ¿Te guío para explorarlo?";
+        CajaOferta.Visibility = Visibility.Visible;
+    }
+
+    private async void Explorar_Click(object s, RoutedEventArgs e)
+    {
+        if (_ofrecido is null) return;
+        CajaOferta.Visibility = Visibility.Collapsed;
+        await Explorador.Iniciar(_ofrecido);
+    }
+
+    private void ExpHecho_Click(object s, RoutedEventArgs e) { Explorador.Hecho(); PasoCumplido(); }
+    private void ExpSaltar_Click(object s, RoutedEventArgs e) => Explorador.Saltar();
+    private void ExpRecalcular_Click(object s, RoutedEventArgs e) { Explorador.Recalcular(); Avisar("⟳ Ruta reordenada desde aquí"); }
+
+    private void ExpChat_Click(object s, RoutedEventArgs e)
+    {
+        if (_jugador is null || Explorador.Mapa is null) return;
+        var wp = Explorador.Todos.Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null)
+            .MinBy(p => (p.X - _jugador.ContX) * (p.X - _jugador.ContX) + (p.Y - _jugador.ContY) * (p.Y - _jugador.ContY));
+        if (wp is null) return;
+        Clipboard.SetText(wp.Chat!);
+        Avisar($"⧉ Copiado: {wp.Nombre} {wp.Chat}");
+    }
+
+    /// <summary>Pinta la exploración en la caja de la guía. Devuelve false si no hay exploración activa.</summary>
+    private bool PintarExploracion()
+    {
+        BotonesExplorar.Visibility = Explorador.Activo && !_ajustes.PanelCompacto ? Visibility.Visible : Visibility.Collapsed;
+        Botones.Visibility = Explorador.Activo || _ajustes.PanelCompacto ? Visibility.Collapsed : Visibility.Visible;
+        if (Explorador.Mapa is not { } m) return false;
+        var (hechos, total) = Explorador.Cuenta(m.Id, Explorador.Todos);
+        TituloGuia.Text = $"EXPLORAR · {m.Nombre.ToUpperInvariant()}";
+        Contador.Text = $"{hechos} / {total}";
+        BarraGuia.Value = total == 0 ? 0 : hechos / (double)total;
+        var p = Explorador.Actual;
+        if (p is null)
+        {
+            TextoPaso.Text = $"¡{m.Nombre} explorado! 🐺"; NotaPaso.Text = "Elige otro mapa en ☰ → Guías.";
+            Distancia.Text = ""; Proximo.Text = ""; Flecha.Visibility = Visibility.Hidden;
+            return true;
+        }
+        TextoPaso.Text = $"{p.Icono} {p.Nombre}";
+        NotaPaso.Text = Punto.NombreTipo(p.Tipo) + (p.Nivel > 0 ? $" · nivel {p.Nivel}" : "")
+            + (p.SeDescubreAlLlegar || p.Tipo == TipoPunto.Vista ? " · se marca solo al llegar" : " · pulsa «Hecho» al terminarlo");
+        var sig = Explorador.Despues;
+        Proximo.Text = sig is null ? "" : $"Después: {sig.Icono} {sig.Nombre}";
+        if (_jugador is null || _jugador.MapaId != m.Id)
+        {
+            Flecha.Visibility = Visibility.Hidden;
+            Distancia.Text = _jugador is null ? "Entra al juego" : $"Viaja a {m.Nombre}";
+            return true;
+        }
+        var (metros, ang) = Mapas.Rumbo(_jugador, p);
+        Flecha.Visibility = Visibility.Visible;
+        Giro.Angle = ang;
+        bool cerca = metros <= p.Radio * EstadoJugador.MetrosPorUnidad * 3;
+        Anillo.Stroke = (Brush)FindResource(cerca ? "Acento" : "Borde");
+        Distancia.Text = $"{metros:0} m" + (cerca ? " · ¡ya casi!" : "");
+        return true;
+    }
+
     private void Pintar()
     {
+        if (PintarExploracion()) return;
         var p = _motor.Actual;
         if (_motor.Guia is null)
         {
@@ -293,6 +387,8 @@ public partial class Panel : Window
         RegisterHotKey(h, 3, CtrlAlt, 0x27); // →
         RegisterHotKey(h, 4, CtrlAlt, 0x25); // ←
         RegisterHotKey(h, 5, CtrlAlt, 0x48); // H: paso del objetivo hecho
+        RegisterHotKey(h, 6, CtrlAlt, 0x4A); // J: punto de exploración hecho
+        RegisterHotKey(h, 7, CtrlAlt, 0x52); // R: reordenar la exploración desde aquí
         HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
         {
             if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY
@@ -300,9 +396,11 @@ public partial class Panel : Window
             {
                 case 1: AbrirVentana(); break;
                 case 2: _ocultoPorUsuario = !_ocultoPorUsuario; break;
-                case 3: Siguiente_Click(this, new RoutedEventArgs()); break;
+                case 3: if (Explorador.Activo) Explorador.Saltar(); else Siguiente_Click(this, new RoutedEventArgs()); break;
                 case 4: Anterior_Click(this, new RoutedEventArgs()); break;
                 case 5: Hecho_Click(this, new RoutedEventArgs()); break;
+                case 6: ExpHecho_Click(this, new RoutedEventArgs()); break;
+                case 7: ExpRecalcular_Click(this, new RoutedEventArgs()); break;
             }
             manejado = true;
             return IntPtr.Zero;
@@ -312,7 +410,7 @@ public partial class Panel : Window
     protected override void OnClosed(EventArgs e)
     {
         var h = new WindowInteropHelper(this).Handle;
-        for (int i = 1; i <= 5; i++) UnregisterHotKey(h, i);
+        for (int i = 1; i <= 7; i++) UnregisterHotKey(h, i);
         _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose();
         base.OnClosed(e);
     }

@@ -40,7 +40,15 @@ public sealed class Progreso
     public bool CompartirInventario { get; set; } = true;
     public string ModoPorDefecto { get; set; } = "Barato";
     public List<int> Conseguidos { get; set; } = new();                               // objetivos ya conseguidos
-    public bool PasarAlSiguiente { get; set; } = true;                                // al conseguir el activo, activar el siguiente
+    public bool PasarAlSiguiente { get; set; } = true;
+
+    // 0.2.5 · exploración
+    public Dictionary<string, HashSet<string>> Explorados { get; set; } = new();     // "personaje|mapa" → puntos hechos
+    public List<string> TiposOcultos { get; set; } = new();                            // tipos de punto que no quieres en la ruta
+    public int? ExplorandoMapa { get; set; }
+    public string UltimoPersonaje { get; set; } = "";
+    public bool OfrecerExploracion { get; set; } = true;                               // al entrar en un mapa, ofrecer guiarte
+    public bool ExplorarAlEntrar { get; set; }                                         // … o empezar sola                                // al conseguir el activo, activar el siguiente
 
     public sealed class Pendiente { public string Texto { get; set; } = ""; public bool Hecho { get; set; } }
 

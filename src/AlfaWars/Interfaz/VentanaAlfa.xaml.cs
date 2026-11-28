@@ -139,6 +139,7 @@ public partial class VentanaAlfa : Window
         if (TabHoy.IsChecked == true) PintarHoy();
         if (TabCuenta.IsChecked == true) PintarCuenta();
         if (TabObjetivos.IsChecked == true) _ = PintarSugerencias();
+        if (TabGuias.IsChecked == true) _ = PintarMapas();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 

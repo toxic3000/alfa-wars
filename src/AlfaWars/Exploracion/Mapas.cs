@@ -1,0 +1,204 @@
+using System.IO;
+using System.Net.Http;
+using System.Text.Json;
+using AlfaWars.Api;
+using AlfaWars.Guias;
+
+namespace AlfaWars.Exploracion;
+
+public enum TipoPunto { PuntoRuta, Interes, Vista, Corazon, Desafio, Maestria }
+
+/// <summary>Un mapa jugable con lo que cuenta para completarlo.</summary>
+public sealed record MapaInfo(int Id, string Nombre, string Region, int Continente, int Planta, int RegionId, int NivelMin, int NivelMax, string Tipo);
+
+/// <summary>Un punto a descubrir o completar, en coordenadas del continente (las de la API).</summary>
+public sealed record Punto(TipoPunto Tipo, int Id, string Nombre, float X, float Y, int Nivel = 0, string? Chat = null)
+{
+    public string Clave => $"{(int)Tipo}:{Id}";
+
+    /// <summary>Puntos de ruta, de interés y vistas se descubren al llegar; corazones, desafíos y maestrías hay que hacerlos.</summary>
+    public bool SeDescubreAlLlegar => Tipo is TipoPunto.PuntoRuta or TipoPunto.Interes;
+
+    /// <summary>A qué distancia (unidades de continente) cuenta como «has llegado».</summary>
+    public float Radio => Tipo switch
+    {
+        TipoPunto.Corazon => 60,    // los corazones son zonas grandes
+        TipoPunto.Vista => 6,       // las vistas hay que escalarlas
+        TipoPunto.Desafio or TipoPunto.Maestria => 10,
+        _ => 18,
+    };
+
+    public string Icono => Tipo switch
+    {
+        TipoPunto.PuntoRuta => "◆", TipoPunto.Interes => "◇", TipoPunto.Vista => "▲",
+        TipoPunto.Corazon => "♥", TipoPunto.Desafio => "✦", _ => "✧",
+    };
+
+    public static string NombreTipo(TipoPunto t, bool plural = false) => t switch
+    {
+        TipoPunto.PuntoRuta => plural ? "Puntos de ruta" : "Punto de ruta",
+        TipoPunto.Interes => plural ? "Puntos de interés" : "Punto de interés",
+        TipoPunto.Vista => plural ? "Vistas" : "Vista",
+        TipoPunto.Corazon => plural ? "Corazones" : "Corazón",
+        TipoPunto.Desafio => plural ? "Desafíos de héroe" : "Desafío de héroe",
+        _ => plural ? "Puntos de maestría" : "Punto de maestría",
+    };
+}
+
+/// <summary>Mapas y sus puntos, de la API oficial. La lista se guarda 7 días; cada mapa, 30 días (se pide al usarlo).</summary>
+public static class Mapas
+{
+    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(60) };
+    private static string Carpeta => Directory.CreateDirectory(Path.Combine(Rutas.Datos, "mapas")).FullName;
+    private static List<MapaInfo>? _lista;
+    private static readonly Dictionary<int, List<Punto>> _puntos = new();
+
+    private static readonly JsonSerializerOptions Json = new() { IncludeFields = true };
+
+    /// <summary>Todos los mapas de mundo abierto con algo que explorar.</summary>
+    public static async Task<List<MapaInfo>> Lista()
+    {
+        if (_lista is not null) return _lista;
+        var f = Path.Combine(Carpeta, "lista.json");
+        if (File.Exists(f) && DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromDays(7))
+        {
+            try { return _lista = JsonSerializer.Deserialize<List<MapaInfo>>(await File.ReadAllTextAsync(f)) ?? new(); } catch { }
+        }
+        using var doc = JsonDocument.Parse(await Http.GetStringAsync("maps?ids=all&lang=es"));
+        var lista = new List<MapaInfo>();
+        foreach (var m in doc.RootElement.EnumerateArray())
+        {
+            var tipo = m.GetProperty("type").GetString() ?? "";
+            if (tipo != "Public" || !m.TryGetProperty("region_id", out var reg)) continue; // solo mundo abierto
+            lista.Add(new MapaInfo(m.GetProperty("id").GetInt32(), m.GetProperty("name").GetString() ?? "",
+                m.TryGetProperty("region_name", out var rn) ? rn.GetString() ?? "" : "",
+                m.GetProperty("continent_id").GetInt32(), m.GetProperty("default_floor").GetInt32(), reg.GetInt32(),
+                m.GetProperty("min_level").GetInt32(), m.GetProperty("max_level").GetInt32(), tipo));
+        }
+        // El mismo mapa aparece varias veces (versiones de historia): se queda uno por nombre y región.
+        lista = lista.GroupBy(m => (m.Nombre, m.Region)).Select(g => g.OrderBy(m => m.Id).First())
+            .OrderBy(m => m.Continente).ThenBy(m => m.Region).ThenBy(m => m.NivelMin).ThenBy(m => m.Nombre).ToList();
+        await File.WriteAllTextAsync(f, JsonSerializer.Serialize(lista));
+        return _lista = lista;
+    }
+
+    public static MapaInfo? Buscar(uint id) => _lista?.FirstOrDefault(m => m.Id == id);
+
+    /// <summary>Los puntos de un mapa si ya están en el PC (sin pedir nada a la API); si no, null.</summary>
+    public static List<Punto>? PuntosEnCache(int id)
+    {
+        if (_puntos.TryGetValue(id, out var p)) return p;
+        var f = Path.Combine(Carpeta, $"{id}.json");
+        if (!File.Exists(f)) return null;
+        try { return _puntos[id] = JsonSerializer.Deserialize<List<Punto>>(File.ReadAllText(f)) ?? new(); } catch { return null; }
+    }
+
+    /// <summary>Los puntos de un mapa (se piden a la API la primera vez y se guardan).</summary>
+    public static async Task<List<Punto>> Puntos(MapaInfo m)
+    {
+        if (_puntos.TryGetValue(m.Id, out var p)) return p;
+        var f = Path.Combine(Carpeta, $"{m.Id}.json");
+        if (File.Exists(f) && DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromDays(30))
+        {
+            try { return _puntos[m.Id] = JsonSerializer.Deserialize<List<Punto>>(await File.ReadAllTextAsync(f)) ?? new(); } catch { }
+        }
+        var lista = new List<Punto>();
+        try
+        {
+            using var doc = JsonDocument.Parse(await Http.GetStringAsync($"continents/{m.Continente}/floors/{m.Planta}/regions/{m.RegionId}/maps/{m.Id}?lang=es"));
+            var r = doc.RootElement;
+            static (float, float) Xy(JsonElement e) => ((float)e.GetProperty("coord")[0].GetDouble(), (float)e.GetProperty("coord")[1].GetDouble());
+            foreach (var poi in r.GetProperty("points_of_interest").EnumerateObject().Select(x => x.Value))
+            {
+                var t = poi.GetProperty("type").GetString() switch { "waypoint" => TipoPunto.PuntoRuta, "landmark" => TipoPunto.Interes, "vista" => TipoPunto.Vista, _ => (TipoPunto?)null };
+                if (t is null) continue;
+                var (x, y) = Xy(poi);
+                lista.Add(new Punto(t.Value, poi.GetProperty("id").GetInt32(), poi.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "", x, y, 0,
+                    poi.TryGetProperty("chat_link", out var cl) ? cl.GetString() : null));
+            }
+            foreach (var t in r.GetProperty("tasks").EnumerateObject().Select(x => x.Value))
+            {
+                var (x, y) = Xy(t);
+                lista.Add(new Punto(TipoPunto.Corazon, t.GetProperty("id").GetInt32(), t.GetProperty("objective").GetString() ?? "", x, y, t.GetProperty("level").GetInt32(),
+                    t.TryGetProperty("chat_link", out var cl) ? cl.GetString() : null));
+            }
+            int i = 0;
+            foreach (var d in r.GetProperty("skill_challenges").EnumerateArray())
+            {
+                var (x, y) = Xy(d);
+                lista.Add(new Punto(TipoPunto.Desafio, ++i, "Desafío de héroe", x, y));
+            }
+            if (r.TryGetProperty("mastery_points", out var mp))
+                foreach (var d in mp.EnumerateArray())
+                {
+                    var (x, y) = Xy(d);
+                    lista.Add(new Punto(TipoPunto.Maestria, d.GetProperty("id").GetInt32(), "Punto de maestría", x, y));
+                }
+            // Las vistas (y algún punto) vienen sin nombre: se numeran.
+            foreach (var g in lista.Where(p => p.Nombre.Length == 0).GroupBy(p => p.Tipo).ToList())
+            {
+                int n = 0;
+                foreach (var sinNombre in g.ToList())
+                    lista[lista.IndexOf(sinNombre)] = sinNombre with { Nombre = $"{Punto.NombreTipo(sinNombre.Tipo)} {++n}" };
+            }
+            await File.WriteAllTextAsync(f, JsonSerializer.Serialize(lista));
+        }
+        catch (Exception ex) { Registro.Escribir($"Mapa {m.Id}: {ex.Message}"); }
+        return _puntos[m.Id] = lista;
+    }
+
+    // ---------------- recorrido ----------------
+
+    /// <summary>
+    /// Ordena los puntos para recorrer el mapa sin dar vueltas: primero el vecino más cercano desde donde empiezas
+    /// y luego 2-opt (quita los cruces del camino).
+    /// </summary>
+    public static List<Punto> Ordenar(IReadOnlyList<Punto> puntos, (float x, float y)? desde)
+    {
+        if (puntos.Count <= 2) return puntos.ToList();
+        var pendientes = puntos.ToList();
+        var inicio = desde ?? (pendientes.FirstOrDefault(p => p.Tipo == TipoPunto.PuntoRuta) is { } wp ? (wp.X, wp.Y) : (pendientes[0].X, pendientes[0].Y));
+        var ruta = new List<Punto>();
+        var (cx, cy) = inicio;
+        while (pendientes.Count > 0)
+        {
+            var sig = pendientes.MinBy(p => D2(cx, cy, p.X, p.Y))!;
+            ruta.Add(sig); pendientes.Remove(sig);
+            (cx, cy) = (sig.X, sig.Y);
+        }
+        // 2-opt: si invertir un tramo acorta el camino, se invierte (pocas vueltas: es rápido y suficiente)
+        for (int vuelta = 0, mejoras = 1; vuelta < 8 && mejoras > 0; vuelta++)
+        {
+            mejoras = 0;
+            for (int i = 0; i < ruta.Count - 2; i++)
+                for (int j = i + 2; j < ruta.Count - 1; j++)
+                {
+                    double antes = D(ruta[i], ruta[i + 1]) + D(ruta[j], ruta[j + 1]);
+                    double despues = D(ruta[i], ruta[j]) + D(ruta[i + 1], ruta[j + 1]);
+                    if (despues + 0.01 < antes) { ruta.Reverse(i + 1, j - i); mejoras++; }
+                }
+        }
+        return ruta;
+    }
+
+    private static double D(Punto a, Punto b) => Math.Sqrt(D2(a.X, a.Y, b.X, b.Y));
+    private static double D2(float ax, float ay, float bx, float by) => (ax - bx) * (ax - bx) + (ay - by) * (ay - by);
+
+    /// <summary>Largo del recorrido en metros (para estimar el tiempo).</summary>
+    public static double Metros(IReadOnlyList<Punto> ruta) =>
+        Enumerable.Range(0, Math.Max(0, ruta.Count - 1)).Sum(i => D(ruta[i], ruta[i + 1])) * Juego.EstadoJugador.MetrosPorUnidad;
+
+    /// <summary>Distancia (metros) y ángulo (grados, 0 = de frente, + = derecha) desde el jugador hasta un punto.</summary>
+    public static (float metros, double angulo) Rumbo(Juego.EstadoJugador j, Punto p)
+    {
+        float dx = p.X - j.ContX, dy = p.Y - j.ContY;   // en el continente, y crece hacia el sur
+        float metros = MathF.Sqrt(dx * dx + dy * dy) * Juego.EstadoJugador.MetrosPorUnidad;
+        double ang = (Math.Atan2(dx, -dy) - Math.Atan2(j.MiraX, j.MiraZ)) * 180 / Math.PI;
+        while (ang > 180) ang -= 360;
+        while (ang < -180) ang += 360;
+        return (metros, ang);
+    }
+
+    public static bool Cerca(Juego.EstadoJugador j, Punto p) =>
+        D2(j.ContX, j.ContY, p.X, p.Y) <= p.Radio * p.Radio;
+}
