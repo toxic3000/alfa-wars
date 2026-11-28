@@ -114,11 +114,11 @@ Foco: antes de saltar a la 0.3.0, asentar lo construido. Pruebas automáticas, t
 100. Versión 0.2.9 publicada en GitHub con su instalador
 
 ## Mediciones
-| | Antes | Ahora |
+| | Antes (0.2.8) | 0.2.9 |
 |---|---|---|
-| Panel visible | esperaba a la enciclopedia | 0,5 s |
-| Enciclopedia cargada | ~0,7 s bloqueando | 1,0 s en segundo plano |
-| Memoria (comprimido) | 333 MB | 332 MB |
-| Memoria sin comprimir el ejecutable | — | 239 MB (instalador de 157 MB en vez de 69 MB) |
+| Panel visible | esperaba a la enciclopedia | 0,4 s |
+| Enciclopedia cargada | ~0,7 s bloqueando | 0,95 s en segundo plano |
+| Memoria a los 15 s | 333 MB | **238 MB** |
+| Instalador | 69 MB | 157 MB |
 
-La compresión del ejecutable cuesta unos 90 MB de memoria a cambio de ahorrar 88 MB de descarga. Se mantiene comprimido hasta decidirlo.
+Decisión: el ejecutable va **sin comprimir**. Comprimido pesaba 69 MB, pero al abrirse se descomprime en memoria y usaba ~94 MB más; para un programa que va abierto junto al juego, pesa más la memoria.

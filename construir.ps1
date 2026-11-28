@@ -17,9 +17,10 @@ Write-Host '0/2 Pasando las pruebas automáticas...'
 & $dotnet test (Join-Path $raiz 'pruebas\AlfaWars.Pruebas') -c Release --nologo -v q
 if ($LASTEXITCODE) { throw 'Hay pruebas que fallan: no se genera el instalador' }
 
-Write-Host '1/2 Publicando la aplicación (un solo archivo, comprimido)...'
+# Sin comprimir a propósito: comprimido pesa 69 MB pero usa ~90 MB más de memoria al estar abierto junto al juego.
+Write-Host '1/2 Publicando la aplicación (un solo archivo, sin comprimir para usar menos memoria)...'
 & $dotnet publish $app -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
-    -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $salidaApp
+    -p:IncludeNativeLibrariesForSelfExtract=true -o $salidaApp
 if ($LASTEXITCODE) { throw 'Falló la publicación de la app' }
 Get-ChildItem $salidaApp -Filter *.pdb | Remove-Item
 
