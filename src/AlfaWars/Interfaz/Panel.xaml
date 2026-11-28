@@ -20,7 +20,8 @@
             <Border Height="2" Background="{StaticResource Acento}" HorizontalAlignment="Left" Width="48"/>
 
             <StackPanel x:Name="Cuerpo" Margin="12,8,12,12">
-                <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Foreground="{StaticResource Tenue}"/>
+                <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Foreground="{StaticResource Tenue}" Cursor="Hand"
+                           ToolTip="Ver el equipo y la build de este personaje" MouseLeftButtonUp="Personaje_Click"/>
                 <TextBlock x:Name="EstadoApi" Text="API: sin clave" FontSize="11" Foreground="{StaticResource Tenue}"/>
                 <DockPanel x:Name="FilaOro" Margin="0,2,0,8">
                     <TextBlock DockPanel.Dock="Right" x:Name="Reinicio" FontSize="11" Foreground="{StaticResource Tenue}" ToolTip="Tiempo hasta el reinicio diario"/>

@@ -357,6 +357,14 @@ public partial class Panel : Window
     private void Siguiente_Click(object s, RoutedEventArgs e) { _motor.Siguiente(); GuardarProgreso(); Pintar(); }
     private void Abrir_Click(object s, RoutedEventArgs e) => AbrirVentana();
 
+    private void Personaje_Click(object s, MouseButtonEventArgs e)
+    {
+        if (_jugador is null || string.IsNullOrEmpty(_jugador.Personaje)) return;
+        if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana();
+        _ventana?.AbrirPersonaje(_jugador.Personaje);
+        _ventana?.Activate();
+    }
+
     private void AbrirVentana()
     {
         if (_ventana is null || !_ventana.IsLoaded) { _ventana = new VentanaAlfa(); _ventana.Show(); }

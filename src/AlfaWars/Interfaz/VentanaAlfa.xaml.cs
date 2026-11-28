@@ -131,6 +131,7 @@ public partial class VentanaAlfa : Window
         PagHoy.Visibility = Vis(TabHoy);
         PagCuenta.Visibility = Vis(TabCuenta);
         PagLogros.Visibility = Vis(TabLogros);
+        PagPersonajes.Visibility = Vis(TabPersonajes);
         PagOro.Visibility = Vis(TabOro);
         PagEnciclopedia.Visibility = Vis(TabEnciclopedia);
         PagObjetivos.Visibility = Vis(TabObjetivos);
@@ -143,6 +144,7 @@ public partial class VentanaAlfa : Window
         if (TabObjetivos.IsChecked == true) _ = PintarSugerencias();
         if (TabGuias.IsChecked == true) _ = PintarMapas();
         if (TabLogros.IsChecked == true) PintarLogros();
+        if (TabPersonajes.IsChecked == true) _ = PintarPersonajes();
         if (TabOro.IsChecked == true) _ = PintarOro();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -151,6 +153,7 @@ public partial class VentanaAlfa : Window
     private void IrObjetivos_Click(object s, RoutedEventArgs e) => TabObjetivos.IsChecked = true;
     private void IrHoy_Click(object s, RoutedEventArgs e) => TabHoy.IsChecked = true;
     private void IrLogros_Click(object s, RoutedEventArgs e) => TabLogros.IsChecked = true;
+    private void IrPersonajes_Click(object s, RoutedEventArgs e) => TabPersonajes.IsChecked = true;
     private void IrCuenta_Click(object s, RoutedEventArgs e) => TabCuenta.IsChecked = true;
 
     private void Clave_Click(object s, RoutedEventArgs e)
@@ -937,7 +940,11 @@ public partial class VentanaAlfa : Window
                 Foreground = (Brush)FindResource("Tenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6) });
             foreach (var d in pj.Disciplinas.OrderByDescending(d => d.Nivel))
                 s.Children.Add(new TextBlock { Text = $"{(d.Activa ? "⚒" : "·")} {Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}", FontSize = 11, Foreground = (Brush)FindResource(d.Activa ? "Texto" : "Tenue") });
-            pjs.Children.Add(new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(col), BorderThickness = new Thickness(0, 3, 0, 0), Child = s });
+            var tarjetaPj = new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(col), BorderThickness = new Thickness(0, 3, 0, 0), Child = s,
+                Cursor = Cursors.Hand, ToolTip = "Ver su equipo y su build" };
+            var nombrePj = pj.Nombre;
+            tarjetaPj.MouseLeftButtonUp += (_, _) => AbrirPersonaje(nombrePj);
+            pjs.Children.Add(tarjetaPj);
         }
         p.Children.Add(Titulo("PERSONAJES"));
         p.Children.Add(pjs);

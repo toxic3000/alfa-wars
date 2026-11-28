@@ -1,0 +1,302 @@
+using System.Text;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using AlfaWars.Personajes;
+
+namespace AlfaWars.Interfaz;
+
+public sealed record PersonajeVM(Ficha Ficha, string Titulo, string Detalle, string Extra, Brush Color);
+
+/// <summary>Pestaña Personajes: equipo, estadísticas, build, plantillas, oficios y comparar.</summary>
+public partial class VentanaAlfa
+{
+    private List<Ficha> _fichas = new();
+    private Ficha? _fichaPj;
+    private Dictionary<int, JsonElement> _objPj = new(), _statsPj = new(), _specsPj = new(), _rasgosPj = new(), _habsPj = new(), _titulosPj = new();
+    private string? _compararCon;
+
+    private static readonly string[] OrdenRanuras =
+    {
+        "Helm", "Shoulders", "Coat", "Gloves", "Leggings", "Boots", "Backpack", "Amulet", "Accessory1", "Accessory2", "Ring1", "Ring2",
+        "WeaponA1", "WeaponA2", "WeaponB1", "WeaponB2", "Relic", "HelmAquatic", "WeaponAquaticA", "WeaponAquaticB", "Sickle", "Axe", "Pick", "FishingRod",
+    };
+
+    private async void PjActualizar_Click(object s, RoutedEventArgs e) => await PintarPersonajes(true);
+
+    /// <summary>Abre la pestaña Personajes en ese personaje (desde Cuenta o el panel).</summary>
+    public void AbrirPersonaje(string nombre)
+    {
+        _compararCon = null;
+        TabPersonajes.IsChecked = true;
+        if (PjLista.ItemsSource is List<PersonajeVM> l) PjLista.SelectedItem = l.FirstOrDefault(v => v.Ficha.Nombre == nombre);
+        else _pjPendiente = nombre;
+    }
+    private string? _pjPendiente;
+
+    private async Task PintarPersonajes(bool forzar = false)
+    {
+        if (Estado.Cuenta is null) { PjContenido.Children.Clear(); PjContenido.Children.Add(Aviso("Conecta tu API key (Ajustes) para ver tus personajes.")); return; }
+        PjResumen.Text = "Leyendo tus personajes…";
+        try
+        {
+            _fichas = await Fichas.Leer(forzar);
+            var ids = _fichas.SelectMany(f => f.Equipo.SelectMany(p => p.Mejoras.Concat(p.Infusiones).Append(p.Id))).ToList();
+            _objPj = await Fichas.Detalles("items", ids);
+            var prefijos = _fichas.SelectMany(f => f.Equipo).Select(p => Prefijo(p)).OfType<int>();
+            _statsPj = await Fichas.Detalles("itemstats", prefijos);
+            _specsPj = await Fichas.Detalles("specializations", _fichas.SelectMany(f => f.Builds.SelectMany(b => b.Especializaciones.Select(x => x.Id))));
+            _rasgosPj = await Fichas.Detalles("traits", _fichas.SelectMany(f => f.Builds.SelectMany(b => b.Especializaciones.SelectMany(x => x.Rasgos))));
+            _habsPj = await Fichas.Detalles("skills", _fichas.SelectMany(f => f.Builds.SelectMany(b => b.Habilidades.OfType<int>())));
+            _titulosPj = await Fichas.Detalles("titles", _fichas.Where(f => f.Titulo is int).Select(f => f.Titulo!.Value));
+        }
+        catch (Exception ex) { PjResumen.Text = "No se pudieron leer: " + ex.Message; return; }
+
+        var enJuego = Estado.Jugador?.Personaje;
+        var lista = _fichas.OrderByDescending(f => f.Nombre == enJuego).ThenByDescending(f => f.Horas).Select(f =>
+        {
+            string elite = Elite(f) is string el ? $" · {el}" : "";
+            return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + f.Nombre, $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
+                $"{f.Horas:N0} h · RA {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {f.HuecosTotales - f.HuecosUsados} huecos libres",
+                Textos.Pincel(Textos.ColorProfesion(f.Profesion)));
+        }).ToList();
+        var antes = (PjLista.SelectedItem as PersonajeVM)?.Ficha.Nombre ?? _pjPendiente;
+        _pjPendiente = null;
+        PjLista.ItemsSource = lista;
+        PjResumen.Text = $"{lista.Count} personajes · {lista.Sum(v => v.Ficha.Horas):N0} h en total · {lista.Sum(v => v.Ficha.Muertes):N0} muertes";
+        PjLista.SelectedItem = lista.FirstOrDefault(v => v.Ficha.Nombre == antes) ?? lista.FirstOrDefault();
+    }
+
+    /// <summary>El prefijo de una pieza: el elegido (si es seleccionable) o el que trae el objeto.</summary>
+    private int? Prefijo(Pieza p) => p.Prefijo ?? (_objPj.TryGetValue(p.Id, out var o) && o.TryGetProperty("details", out var d)
+        && d.TryGetProperty("infix_upgrade", out var ix) && ix.TryGetProperty("id", out var id) ? id.GetInt32() : null);
+
+    /// <summary>Especialización de élite de la build activa (si la lleva).</summary>
+    private string? Elite(Ficha f) => f.BuildActiva?.Especializaciones
+        .Where(x => _specsPj.TryGetValue(x.Id, out var s) && s.TryGetProperty("elite", out var e) && e.GetBoolean())
+        .Select(x => Fichas.Nombre(_specsPj, x.Id)).FirstOrDefault();
+
+    private void PjLista_Cambio(object s, SelectionChangedEventArgs e)
+    {
+        if (PjLista.SelectedItem is PersonajeVM v) { _fichaPj = v.Ficha; PintarFicha(v.Ficha); }
+    }
+
+    private void PintarFicha(Ficha f)
+    {
+        var p = PjContenido;
+        p.Children.Clear();
+        var color = Textos.ColorProfesion(f.Profesion);
+        var atrib = Fichas.AtributosEquipo(f, _objPj);
+        var rarezas = Fichas.Rarezas(f, _objPj);
+
+        // Cabecera
+        var cab = new StackPanel();
+        cab.Children.Add(new TextBlock { Text = f.Nombre + (f.Nombre == Estado.Jugador?.Personaje ? "  📍 jugando ahora" : ""), FontSize = 22, FontWeight = FontWeights.SemiBold });
+        cab.Children.Add(new TextBlock { Text = $"{Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " · " + el : "")} · {Textos.Razas.GetValueOrDefault(f.Raza, f.Raza)} · nivel {f.Nivel}", Foreground = Textos.Pincel(color), FontSize = 14 });
+        var linea = new List<string>();
+        if (f.Titulo is int t && Fichas.Nombre(_titulosPj, t) is { Length: > 0 } tn) linea.Add($"«{tn}»");
+        linea.Add($"creado el {f.Creado:dd/MM/yyyy} ({(DateTime.Now - f.Creado).TotalDays / 365:0.#} años)");
+        cab.Children.Add(new TextBlock { Text = string.Join(" · ", linea), Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
+        var gremio = new TextBlock { Style = (Style)FindResource("TextoTenue") };
+        cab.Children.Add(gremio);
+        if (f.Gremio is string g) _ = Task.Run(async () => await Fichas.Gremio(g)).ContinueWith(r => Dispatcher.Invoke(() => gremio.Text = r.Result is string n ? $"Gremio: {n}" : ""));
+        var borde = new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(color), BorderThickness = new Thickness(3, 0, 0, 0), Child = cab };
+        p.Children.Add(borde);
+
+        // Cifras
+        string[] importantes = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1").ToArray();
+        int asc = importantes.Count(r => rarezas.GetValueOrDefault(r) is "Ascended" or "Legendary");
+        int leg = importantes.Count(r => rarezas.GetValueOrDefault(r) == "Legendary");
+        var cifras = new UniformGrid { Columns = 5 };
+        cifras.Children.Add(Cifra("RESISTENCIA A LA AGONÍA", atrib.GetValueOrDefault("AgonyResistance").ToString(), "para fractales altos hace falta 150+", "#B57BFF"));
+        cifras.Children.Add(Cifra("ASCENDIDO O MEJOR", $"{asc} / {importantes.Length}", leg > 0 ? $"{leg} legendarias" : "armadura, abalorios y arma", "#FB3E8D"));
+        cifras.Children.Add(Cifra("HORAS", f.Horas.ToString("N0"), $"{f.Muertes:N0} muertes", "#62A4DA"));
+        cifras.Children.Add(Cifra("BOLSAS", $"{f.HuecosTotales - f.HuecosUsados} libres", $"{f.HuecosUsados} de {f.HuecosTotales} ocupados", f.HuecosTotales - f.HuecosUsados < 10 ? "#E0674B" : "#8BE04E"));
+        cifras.Children.Add(Cifra("OFICIOS", f.Disciplinas.Count(d => d.Activa).ToString(), string.Join(", ", f.Disciplinas.Where(d => d.Activa).Select(d => $"{Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}")), "#E0B04B"));
+        p.Children.Add(cifras);
+
+        var dos = new UniformGrid { Columns = 2 };
+        dos.Children.Add(Tarjeta(TituloEquipo(f), PanelEquipo(f)));
+        var der = new StackPanel();
+        der.Children.Add(Tarjeta("ESTADÍSTICAS DEL EQUIPO", PanelAtributos(f, atrib)));
+        der.Children.Add(Tarjeta("BUILD ACTIVA", PanelBuild(f)));
+        dos.Children.Add(der);
+        p.Children.Add(dos);
+
+        var tres = new UniformGrid { Columns = 2 };
+        tres.Children.Add(Tarjeta("PLANTILLAS", PanelPlantillas(f)));
+        tres.Children.Add(Tarjeta("MEJORAR A ASCENDIDO", PanelMejorar(f, rarezas)));
+        p.Children.Add(tres);
+        p.Children.Add(Tarjeta("COMPARAR CON OTRO PERSONAJE", PanelComparar(f, atrib)));
+    }
+
+    private string TituloEquipo(Ficha f)
+    {
+        var nombre = f.PlantillasEquipo.FirstOrDefault(t => t.tab == f.PlantillaEquipo).nombre;
+        return $"EQUIPO PUESTO · PLANTILLA {f.PlantillaEquipo}" + (string.IsNullOrWhiteSpace(nombre) ? "" : $" «{nombre.ToUpperInvariant()}»");
+    }
+
+    private UIElement PanelEquipo(Ficha f)
+    {
+        var s = new StackPanel();
+        var puesto = f.Puesto.GroupBy(x => x.Ranura).ToDictionary(g => g.Key, g => g.First());
+        foreach (var ranura in OrdenRanuras.Where(puesto.ContainsKey))
+        {
+            var pz = puesto[ranura];
+            var o = _objPj.GetValueOrDefault(pz.Id);
+            string nombre = o.ValueKind == JsonValueKind.Object ? o.GetProperty("name").GetString() ?? "" : $"Objeto {pz.Id}";
+            string rareza = o.ValueKind == JsonValueKind.Object ? o.GetProperty("rarity").GetString() ?? "" : "";
+            var partes = new List<string> { Fichas.NombreRanura(ranura) };
+            if (Prefijo(pz) is int pr && Fichas.Nombre(_statsPj, pr) is { Length: > 0 } pn) partes.Add(pn);
+            partes.AddRange(pz.Mejoras.Select(m => Fichas.Nombre(_objPj, m)).Where(x => x.Length > 0));
+            if (pz.Infusiones.Length > 0) partes.Add($"{pz.Infusiones.Length} infusión(es)");
+            if (pz.Ubicacion.Contains("Legendary")) partes.Add("armería legendaria");
+            var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
+            var id = pz.Id;
+            fila.MouseLeftButtonUp += (_, _) => AbrirFicha(id);
+            var img = new Image { Source = Imagen(o.ValueKind == JsonValueKind.Object && o.TryGetProperty("icon", out var ic) ? ic.GetString() ?? "" : ""), Width = 30, Height = 30, Margin = new Thickness(0, 0, 10, 0) };
+            DockPanel.SetDock(img, Dock.Left);
+            fila.Children.Add(img);
+            var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            t.Children.Add(new TextBlock { Text = nombre, Foreground = (Brush)new ColorRareza().Convert(rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
+            t.Children.Add(new TextBlock { Text = string.Join(" · ", partes), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
+            fila.Children.Add(t);
+            s.Children.Add(fila);
+        }
+        if (s.Children.Count == 0) s.Children.Add(new TextBlock { Text = "No lleva nada puesto.", Style = (Style)FindResource("TextoTenue") });
+        return s;
+    }
+
+    private UIElement PanelAtributos(Ficha f, Dictionary<string, int> atrib)
+    {
+        var s = new StackPanel();
+        int max = Math.Max(1, atrib.Where(x => x.Key != "AgonyResistance").Select(x => x.Value).DefaultIfEmpty(1).Max());
+        foreach (var (a, n) in atrib.Where(x => x.Key != "AgonyResistance").OrderByDescending(x => x.Value))
+        {
+            var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 5) };
+            var valor = new TextBlock { Text = $"+{n:N0}", Width = 60, TextAlignment = TextAlignment.Right };
+            DockPanel.SetDock(valor, Dock.Right);
+            var nombre = new TextBlock { Text = Fichas.NombreAtributo(a), Width = 150 };
+            DockPanel.SetDock(nombre, Dock.Left);
+            fila.Children.Add(valor); fila.Children.Add(nombre);
+            fila.Children.Add(new ProgressBar { Maximum = max, Value = n, Height = 6, VerticalAlignment = VerticalAlignment.Center });
+            s.Children.Add(fila);
+        }
+        s.Children.Add(new TextBlock { Text = "Suma de prefijos e infusiones de lo que lleva puesto (armadura, abalorios y arma A). No incluye runas, rasgos ni comida: la API los da como texto.",
+            Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        return s;
+    }
+
+    private UIElement PanelBuild(Ficha f)
+    {
+        var s = new StackPanel();
+        var b = f.BuildActiva;
+        if (b is null) { s.Children.Add(new TextBlock { Text = "Sin build.", Style = (Style)FindResource("TextoTenue") }); return s; }
+        s.Children.Add(new TextBlock { Text = $"Plantilla {b.Plantilla}" + (b.Nombre.Length > 0 ? $" «{b.Nombre}»" : ""), Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
+        foreach (var e in b.Especializaciones)
+        {
+            var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+            var img = new Image { Source = Imagen(Fichas.Icono(_specsPj, e.Id)), Width = 30, Height = 30, Margin = new Thickness(0, 0, 10, 0) };
+            DockPanel.SetDock(img, Dock.Left);
+            fila.Children.Add(img);
+            var t = new StackPanel();
+            t.Children.Add(new TextBlock { Text = Fichas.Nombre(_specsPj, e.Id), FontWeight = FontWeights.SemiBold });
+            var rasgos = new WrapPanel();
+            foreach (var r in e.Rasgos.Where(r => r > 0))
+            {
+                var rp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 10, 0), ToolTip = TextoRasgo(r) };
+                rp.Children.Add(new Image { Source = Imagen(Fichas.Icono(_rasgosPj, r)), Width = 18, Height = 18, Margin = new Thickness(0, 0, 4, 0) });
+                rp.Children.Add(new TextBlock { Text = Fichas.Nombre(_rasgosPj, r), FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
+                rasgos.Children.Add(rp);
+            }
+            t.Children.Add(rasgos);
+            fila.Children.Add(t);
+            s.Children.Add(fila);
+        }
+        var habs = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        string[] tipo = { "Curación", "Utilidad", "Utilidad", "Utilidad", "Élite" };
+        for (int i = 0; i < b.Habilidades.Length; i++)
+        {
+            if (b.Habilidades[i] is not int h) continue;
+            var hp = new StackPanel { Margin = new Thickness(0, 0, 8, 4), Width = 72, ToolTip = $"{tipo[Math.Min(i, 4)]}: {Fichas.Nombre(_habsPj, h)}" };
+            hp.Children.Add(new Image { Source = Imagen(Fichas.Icono(_habsPj, h)), Width = 36, Height = 36 });
+            hp.Children.Add(new TextBlock { Text = Fichas.Nombre(_habsPj, h), FontSize = 10, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Foreground = (Brush)FindResource("Tenue") });
+            habs.Children.Add(hp);
+        }
+        s.Children.Add(habs);
+        var copiar = new Button { Content = "⧉ Copiar la build como texto", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+        copiar.Click += (_, _) => { Clipboard.SetText(TextoBuild(f, b)); PieEstado.Text = "Build copiada al portapapeles"; };
+        s.Children.Add(copiar);
+        return s;
+    }
+
+    private string TextoRasgo(int id) =>
+        _rasgosPj.TryGetValue(id, out var r) && r.TryGetProperty("description", out var d) ? $"{Fichas.Nombre(_rasgosPj, id)}\n{d.GetString()}" : Fichas.Nombre(_rasgosPj, id);
+
+    private string TextoBuild(Ficha f, Build b)
+    {
+        var sb = new StringBuilder($"{f.Nombre} · {Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " (" + el + ")" : "")}\n");
+        foreach (var e in b.Especializaciones)
+            sb.Append($"{Fichas.Nombre(_specsPj, e.Id)}: {string.Join(", ", e.Rasgos.Where(r => r > 0).Select(r => Fichas.Nombre(_rasgosPj, r)))}\n");
+        sb.Append("Habilidades: " + string.Join(", ", b.Habilidades.OfType<int>().Select(h => Fichas.Nombre(_habsPj, h))) + "\n");
+        sb.Append("Equipo: " + string.Join(", ", f.Puesto.Select(Prefijo).OfType<int>().Select(x => Fichas.Nombre(_statsPj, x)).Where(x => x.Length > 0).GroupBy(x => x).Select(g => $"{g.Key} ×{g.Count()}")));
+        return sb.ToString();
+    }
+
+    private UIElement PanelPlantillas(Ficha f)
+    {
+        var s = new StackPanel();
+        s.Children.Add(new TextBlock { Text = "Builds", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 4) });
+        foreach (var b in f.Builds)
+            s.Children.Add(new TextBlock { Text = $"{(b.Activa ? "▶" : "·")} {b.Plantilla}. " + (b.Nombre.Length > 0 ? b.Nombre
+                    : b.Especializaciones.Count == 0 ? "(vacía)" : string.Join(" / ", b.Especializaciones.Select(x => Fichas.Nombre(_specsPj, x.Id)))),
+                Foreground = (Brush)FindResource(b.Activa ? "Texto" : "Tenue"), Margin = new Thickness(0, 0, 0, 3) });
+        s.Children.Add(new TextBlock { Text = "Equipo", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 8, 0, 4) });
+        foreach (var (tab, nombre) in f.PlantillasEquipo)
+            s.Children.Add(new TextBlock { Text = $"{(tab == f.PlantillaEquipo ? "▶" : "·")} {tab}. {(string.IsNullOrWhiteSpace(nombre) ? "(sin nombre)" : nombre)} · {f.Equipo.Count(p => p.Plantillas.Contains(tab))} piezas",
+                Foreground = (Brush)FindResource(tab == f.PlantillaEquipo ? "Texto" : "Tenue"), Margin = new Thickness(0, 0, 0, 3) });
+        return s;
+    }
+
+    private UIElement PanelMejorar(Ficha f, Dictionary<string, string> rarezas)
+    {
+        var s = new StackPanel();
+        var faltan = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1")
+            .Where(r => rarezas.GetValueOrDefault(r) is not ("Ascended" or "Legendary")).ToList();
+        if (faltan.Count == 0) { s.Children.Add(new TextBlock { Text = "Todo ascendido o legendario. ✔", Foreground = (Brush)FindResource("Acento") }); return s; }
+        foreach (var r in faltan)
+            s.Children.Add(new TextBlock { Text = $"○ {Fichas.NombreRanura(r)} · ahora {Textos.Rarezas.GetValueOrDefault(rarezas.GetValueOrDefault(r, "")).nombre ?? "vacío"}", Margin = new Thickness(0, 0, 0, 3) });
+        s.Children.Add(new TextBlock { Text = "Busca la pieza ascendida en la Enciclopedia y síguela como objetivo para tener su ruta.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        return s;
+    }
+
+    private UIElement PanelComparar(Ficha f, Dictionary<string, int> atrib)
+    {
+        var s = new StackPanel();
+        var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = _fichas.Where(x => x.Nombre != f.Nombre).Select(x => x.Nombre).ToList() };
+        combo.SelectedItem = _compararCon;
+        var resultado = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
+        void Pintar()
+        {
+            resultado.Children.Clear();
+            if (combo.SelectedItem is not string otro || _fichas.FirstOrDefault(x => x.Nombre == otro) is not { } o) return;
+            _compararCon = otro;
+            var b = Fichas.AtributosEquipo(o, _objPj);
+            foreach (var a in atrib.Keys.Union(b.Keys).OrderBy(x => x == "AgonyResistance" ? 0 : 1).ThenByDescending(x => atrib.GetValueOrDefault(x)))
+            {
+                int x1 = atrib.GetValueOrDefault(a), x2 = b.GetValueOrDefault(a), d = x1 - x2;
+                resultado.Children.Add(FilaDoble($"{Fichas.NombreAtributo(a)}: {x1:N0} frente a {x2:N0}", d == 0 ? "=" : d > 0 ? $"+{d:N0}" : $"{d:N0}"));
+            }
+            int h1 = f.Horas, h2 = o.Horas;
+            resultado.Children.Add(FilaDoble($"Horas: {h1:N0} frente a {h2:N0}", h1 - h2 >= 0 ? $"+{h1 - h2:N0}" : $"{h1 - h2:N0}"));
+        }
+        combo.SelectionChanged += (_, _) => Pintar();
+        s.Children.Add(combo);
+        s.Children.Add(resultado);
+        Pintar();
+        return s;
+    }
+}
