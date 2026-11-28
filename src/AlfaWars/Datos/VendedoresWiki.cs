@@ -42,7 +42,7 @@ public static class VendedoresWiki
     private static HttpClient CrearHttp()
     {
         var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        h.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.2.4 (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
+        h.DefaultRequestHeaders.UserAgent.ParseAdd($"AlfaWars/{AlfaWars.App.VersionCorta} (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
         return h;
     }
 

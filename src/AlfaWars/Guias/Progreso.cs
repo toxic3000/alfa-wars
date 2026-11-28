@@ -82,6 +82,11 @@ public sealed class Progreso
 
     // 0.3.1
     public bool NombresEnIngles { get; set; }
+
+    // 0.3.2
+    public bool OcultarCargando { get; set; } = true;
+    public bool EscalaSegunJuego { get; set; } = true;          // el panel sigue el tamaño de interfaz del juego
+    public string? PerfilCompetitivo { get; set; }              // perfil que se pone solo en PvP y McM
     public bool NotificarWindows { get; set; } = true;           // avisos de eventos también como notificación de Windows
     public bool SonidoEventos { get; set; } = true;
     public bool IconoBandeja { get; set; } = true;

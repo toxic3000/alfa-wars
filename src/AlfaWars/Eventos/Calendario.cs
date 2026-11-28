@@ -37,7 +37,7 @@ public static class Calendario
     private static HttpClient CrearHttp()
     {
         var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        h.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.3.1 (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
+        h.DefaultRequestHeaders.UserAgent.ParseAdd($"AlfaWars/{AlfaWars.App.VersionCorta} (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
         return h;
     }
 
@@ -204,6 +204,9 @@ public static class Calendario
         IdDeChat(chat) is int id && _puntos?.TryGetValue(id, out var x) == true ? x : null;
 
     /// <summary>Nombre en español de un mapa a partir de su nombre en inglés (para los grupos de la wiki).</summary>
+    /// <summary>Si ese nombre en inglés es un mapa conocido de la API.</summary>
+    public static bool MapaPorNombre(string ingles) => _mapasEs?.ContainsKey(ingles) == true;
+
     public static string MapaEs(string ingles) => _mapasEs?.GetValueOrDefault(ingles) ?? ingles;
 
     public static async Task CargarNombres()

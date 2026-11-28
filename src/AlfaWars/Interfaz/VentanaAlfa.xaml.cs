@@ -1222,7 +1222,7 @@ public partial class VentanaAlfa : Window
         try
         {
             using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.3.0 (diagnostico)");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd($"AlfaWars/{AlfaWars.App.VersionCorta} (diagnostico)");
             await http.GetStringAsync("https://wiki.guildwars2.com/api.php?action=query&meta=siteinfo&format=json");
             lineas.Add($"✔ Wiki de GW2 responde ({sw.ElapsedMilliseconds} ms)");
         }

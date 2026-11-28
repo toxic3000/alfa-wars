@@ -92,11 +92,19 @@ public partial class Panel
             var cuando = new TextBlock { Text = t, Width = 48, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(enCurso ? "#8BE04E" : "#E0B04B") };
             DockPanel.SetDock(cuando, Dock.Left);
             fila.Children.Add(cuando);
-            var donde = Calendario.Lugar(o.Fase.Chat) is { } l ? l.mapa : Calendario.MapaEs(o.Grupo.Nombre);
-            fila.Children.Add(new TextBlock { Text = $"{Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} · {donde}", FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = o.Fase.Chat is null ? null : $"{o.Fase.Chat} (clic en la caja: pestaña Eventos)" });
+            var donde = DondeEs(o);
+            fila.Children.Add(new TextBlock { Text = Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles) + (donde.Length > 0 ? $" · {donde}" : ""), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = o.Fase.Chat is null ? null : $"{o.Fase.Chat} (clic en la caja: pestaña Eventos)" });
             ListaEventos.Children.Add(fila);
         }
         if (lista.Count == 0) ListaEventos.Children.Add(new TextBlock { Text = "Nada en las próximas 3 horas.", FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
+    }
+
+    /// <summary>Mapa del evento: el del punto de ruta, o el del grupo si es un mapa con nombre oficial; nunca «World bosses».</summary>
+    internal static string DondeEs(Ocurrencia o)
+    {
+        if (Calendario.Lugar(o.Fase.Chat) is { } l) return l.mapa;
+        var mapa = Calendario.MapaEs(o.Grupo.Nombre);
+        return mapa != o.Grupo.Nombre || Calendario.MapaPorNombre(o.Grupo.Nombre) ? mapa : "";
     }
 
     private void Eventos_Click(object s, System.Windows.Input.MouseButtonEventArgs e)
@@ -114,7 +122,6 @@ public partial class Panel
         Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = _ajustes.PanelVerEstado && !compacto ? Visibility.Visible : Visibility.Collapsed;
         CajaGuia.Visibility = _ajustes.PanelVerGuia || Explorador_Activo ? Visibility.Visible : Visibility.Collapsed;
         if (!_ajustes.PanelVerObjetivo) CajaObjetivo.Visibility = Visibility.Collapsed;
-        Width = Math.Clamp(_ajustes.PanelAncho, 260, 600);
         int iEv = Cuerpo.Children.IndexOf(CajaEventos), iRef = Cuerpo.Children.IndexOf(_ajustes.EventosArriba ? CajaObjetivo : Aviso);
         if (_ajustes.EventosArriba ? iEv > iRef : iEv != iRef - 1)
         {
@@ -122,8 +129,11 @@ public partial class Panel
             Cuerpo.Children.Insert(Cuerpo.Children.IndexOf(_ajustes.EventosArriba ? CajaObjetivo : Aviso), CajaEventos);
             CajaEventos.Margin = _ajustes.EventosArriba ? new Thickness(0, 0, 0, 8) : new Thickness(0, 8, 0, 0);
         }
-        double e = Math.Clamp(_ajustes.PanelEscala, 0.7, 1.6);
+        double e = Math.Clamp(_ajustes.PanelEscala * (_ajustes.EscalaSegunJuego ? _jugador?.EscalaUi ?? _escalaJuego : 1), 0.6, 1.9);
+        _escalaJuego = _jugador?.EscalaUi ?? _escalaJuego;
         Marco.LayoutTransform = Math.Abs(e - 1) < 0.01 ? Transform.Identity : new ScaleTransform(e, e);
+        // La escala agranda la ventana entera: el contenido conserva su ancho y no se aprieta
+        Width = Math.Clamp(_ajustes.PanelAncho, 260, 600) * e;
         Candado.Visibility = _ajustes.PanelBloqueado ? Visibility.Visible : Visibility.Collapsed;
         Desvanecer(!IsMouseOver);
         AplicarAtravesable();
@@ -191,6 +201,8 @@ public partial class Panel
         m.Items.Add(Opcion("Ocultar si Guild Wars 2 no está en primer plano", _ajustes.OcultarSinJuego, () => _ajustes.OcultarSinJuego = !_ajustes.OcultarSinJuego));
         m.Items.Add(Opcion("Ocultar en combate", _ajustes.OcultarEnCombate, () => _ajustes.OcultarEnCombate = !_ajustes.OcultarEnCombate));
         m.Items.Add(Opcion("Ocultar con el mapa abierto", _ajustes.OcultarConMapa, () => _ajustes.OcultarConMapa = !_ajustes.OcultarConMapa));
+        m.Items.Add(Opcion("Ocultar en las pantallas de carga", _ajustes.OcultarCargando, () => _ajustes.OcultarCargando = !_ajustes.OcultarCargando));
+        m.Items.Add(Opcion("Tamaño según la interfaz del juego", _ajustes.EscalaSegunJuego, () => _ajustes.EscalaSegunJuego = !_ajustes.EscalaSegunJuego));
         m.Items.Add(Opcion("Sonidos", _ajustes.Sonidos, () => _ajustes.Sonidos = !_ajustes.Sonidos));
         m.Items.Add(Opcion("Sonido en los avisos de eventos", _ajustes.SonidoEventos, () => _ajustes.SonidoEventos = !_ajustes.SonidoEventos));
         m.Items.Add(Opcion("Notificación de Windows si el juego no está delante", _ajustes.NotificarWindows, () => _ajustes.NotificarWindows = !_ajustes.NotificarWindows));
@@ -293,6 +305,14 @@ public partial class Panel
         var guardar = new MenuItem { Header = "Guardar lo actual como «Mío»" };
         guardar.Click += (_, _) => { _ajustes.Perfiles["Mío"] = _ajustes.PerfilActual(); _ajustes.PerfilActivo = "Mío"; _ajustes.Guardar(); Avisar("✔ Perfil «Mío» guardado"); };
         m.Items.Add(guardar);
+        var auto = new MenuItem { Header = "Perfil automático en PvP y McM" };
+        foreach (var n in new string?[] { null }.Concat(_ajustes.Perfiles.Keys))
+        {
+            var i = new MenuItem { Header = n ?? "Ninguno", IsCheckable = true, IsChecked = _ajustes.PerfilCompetitivo == n };
+            i.Click += (_, _) => { _ajustes.PerfilCompetitivo = n; _ajustes.Guardar(); _competitivoAntes = null; };
+            auto.Items.Add(i);
+        }
+        m.Items.Add(auto);
         if (_ajustes.PerfilActivo is string activo && _ajustes.Perfiles.ContainsKey(activo))
         {
             var sobre = new MenuItem { Header = $"Actualizar «{activo}» con lo actual" };
@@ -377,6 +397,94 @@ public partial class Panel
         catch (Exception ex) { Api.Registro.Escribir("Notificación: " + ex.Message); }
     }
 
+    // ---------------- 0.3.2: lo que el juego cuenta ----------------
+
+    private double _escalaJuego = 1;
+    private bool? _competitivoAntes;
+    private Guias.Progreso.PerfilPanel? _perfilAntes;
+    private string? _perfilActivoAntes;
+    private bool _chatAntes;
+
+    /// <summary>Reacciona a cambios del juego: tamaño de la interfaz, modo competitivo y chat abierto.</summary>
+    private void RevisarJuego()
+    {
+        var j = _jugador;
+        if (j is null) return;
+        if (_ajustes.EscalaSegunJuego && Math.Abs(j.EscalaUi - _escalaJuego) > 0.01) AplicarPanel();
+
+        // Mientras escribes en el chat del juego, los atajos se sueltan: así nunca te roban una tecla
+        if (j.EscribiendoChat != _chatAntes) { _chatAntes = j.EscribiendoChat; ActivarAtajos(!j.EscribiendoChat); }
+
+        // Perfil automático en PvP / McM
+        bool comp = EsCompetitivo(j);
+        if (_competitivoAntes == comp) return;
+        bool primera = _competitivoAntes is null;
+        _competitivoAntes = comp;
+        if (_ajustes.PerfilCompetitivo is not string nombre || !_ajustes.Perfiles.TryGetValue(nombre, out var perfil)) return;
+        if (comp)
+        {
+            _perfilAntes = _ajustes.PerfilActual(); _perfilActivoAntes = _ajustes.PerfilActivo;
+            _ajustes.AplicarPerfil(perfil); _ajustes.PerfilActivo = nombre;
+            AlfaWars.Estado.Avisar(); Avisar($"⚔ Modo competitivo: perfil «{nombre}»");
+        }
+        else if (!primera && _perfilAntes is not null)
+        {
+            _ajustes.AplicarPerfil(_perfilAntes); _ajustes.PerfilActivo = _perfilActivoAntes; _perfilAntes = null;
+            AlfaWars.Estado.Avisar(); Avisar("🌿 De vuelta al mundo abierto: tu perfil de antes");
+        }
+    }
+
+    internal static bool EsCompetitivo(Juego.EstadoJugador j) => j.Competitivo || j.MapaTipo is 2 or 6 or 8 or 9 or 10 or 11 or 12 or 18;
+
+    // ---- atajos que respetan tu teclado ----
+
+    internal static readonly (int id, uint vk, string tecla)[] Atajos =
+    {
+        (1, 0x41, "A"), (2, 0x4F, "O"), (3, 0x27, "→"), (4, 0x25, "←"), (5, 0x48, "H"), (6, 0x4A, "J"),
+        (7, 0x52, "R"), (8, 0x47, "G"), (9, 0x54, "T"), (10, 0x45, "E"), (11, 0x43, "C"),
+    };
+
+    private readonly HashSet<int> _atajosChocan = new();
+    private bool _atajosActivos;
+
+    [DllImport("user32.dll")] private static extern IntPtr GetKeyboardLayout(uint hilo);
+    [DllImport("user32.dll")] private static extern uint MapVirtualKeyEx(uint code, uint tipo, IntPtr layout);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int ToUnicodeEx(uint vk, uint scan, byte[] estado, [Out] char[] buffer, int tam, uint flags, IntPtr layout);
+
+    /// <summary>
+    /// En los teclados españoles y latinos AltGr = Ctrl+Alt: si Ctrl+Alt+tecla escribe un carácter (€, @…),
+    /// registrar ese atajo se lo robaría a todos los programas. Se comprueba con la distribución de teclado actual.
+    /// </summary>
+    internal static bool EscribeCaracter(uint vk, IntPtr layout)
+    {
+        var estado = new byte[256];
+        estado[0x11] = 0x80; estado[0x12] = 0x80;   // Ctrl y Alt pulsadas
+        estado[0xA2] = 0x80; estado[0xA5] = 0x80;   // Ctrl izquierdo y Alt derecho (AltGr)
+        var buf = new char[8];
+        uint scan = MapVirtualKeyEx(vk, 0, layout);
+        int n = ToUnicodeEx(vk, scan, estado, buf, buf.Length, 0x4, layout);   // 0x4: no tocar el estado del teclado
+        return n > 0 && !char.IsControl(buf[0]);
+    }
+
+    private void ActivarAtajos(bool activar)
+    {
+        var h = new WindowInteropHelper(this).Handle;
+        if (h == IntPtr.Zero || activar == _atajosActivos) return;
+        _atajosActivos = activar;
+        if (!activar) { foreach (var a in Atajos) UnregisterHotKey(h, a.id); return; }
+        // La distribución del teclado de la ventana activa (normalmente el juego); si no hay, la nuestra
+        uint hilo = GetWindowThreadProcessId(GetForegroundWindow(), out _);
+        var layout = GetKeyboardLayout(hilo);
+        if (layout == IntPtr.Zero) layout = GetKeyboardLayout(0);
+        _atajosChocan.Clear();
+        foreach (var a in Atajos)
+        {
+            if (EscribeCaracter(a.vk, layout)) { _atajosChocan.Add(a.id); continue; }
+            RegisterHotKey(h, a.id, CtrlAlt, a.vk);
+        }
+    }
+
     // ---------------- atravesable ----------------
 
     [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr h, int i);
@@ -415,6 +523,8 @@ public partial class Panel
     {
         GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
         if (pid == PidPropio) return true;
+        // El juego publica su número de proceso y si tiene el foco: es lo más fiable (sirve aunque el exe tenga otro nombre)
+        if (_jugador is { ProcesoId: > 0 } j) return pid == j.ProcesoId || j.JuegoConFoco;
         if (pid != _pidVisto)
         {
             _pidVisto = pid;
@@ -427,8 +537,9 @@ public partial class Panel
     internal static bool EsProcesoJuego(string nombre) => nombre.StartsWith("Gw2", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Reglas para ocultar el panel (todas opcionales salvo Ctrl+Alt+O).</summary>
-    internal static bool DebeOcultarse(Guias.Progreso a, bool ocultoPorUsuario, Juego.EstadoJugador? j, bool juegoDelante) =>
+    internal static bool DebeOcultarse(Guias.Progreso a, bool ocultoPorUsuario, Juego.EstadoJugador? j, bool juegoDelante, bool cargando = false) =>
         ocultoPorUsuario
+        || (a.OcultarCargando && cargando)
         || (a.OcultarConMapa && j?.MapaAbierto == true)
         || (a.OcultarEnCombate && j?.EnCombate == true)
         || (a.OcultarSinJuego && j is not null && !juegoDelante);

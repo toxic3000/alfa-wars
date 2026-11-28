@@ -119,7 +119,7 @@ public partial class Panel : Window
         var v = _ajustes.PanelCompacto ? Visibility.Collapsed : Visibility.Visible;
         Proximo.Visibility = ObjNota.Visibility = v;
         Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = _ajustes.PanelVerEstado ? v : Visibility.Collapsed;
-        Botones.Visibility = _ajustes.PanelCompacto || Explorador.Activo ? Visibility.Collapsed : Visibility.Visible;
+        Botones.Visibility = _ajustes.PanelCompacto || Explorador.Activo || !_ajustes.PanelVerGuia ? Visibility.Collapsed : Visibility.Visible;
         BotonesExplorar.Visibility = !_ajustes.PanelCompacto && Explorador.Activo ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -141,12 +141,13 @@ public partial class Panel : Window
         AlfaWars.Estado.Jugador = _jugador;
         if (++_vueltas % 300 == 0) PintarCuenta(); // cada 30 s
 
-        // Ocultar con el mapa abierto, si el jugador lo pidió.
-        bool ocultar = DebeOcultarse(_ajustes, _ocultoPorUsuario, _jugador, _jugador is null || JuegoDelante());
+        // Ocultar con el mapa abierto, en carga, etc., según los ajustes.
+        bool ocultar = DebeOcultarse(_ajustes, _ocultoPorUsuario, _jugador, _jugador is null || JuegoDelante(), _enlace.Cargando);
         Visibility = ocultar ? Visibility.Hidden : Visibility.Visible;
         PintarEventos();
+        RevisarJuego();
 
-        if (_jugador is null) { Estado.Text = "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
+        if (_jugador is null) { Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
         var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
         Estado.Text = $"{_jugador.Personaje} · {Textos.Profesion(prof)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
         Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
@@ -270,7 +271,7 @@ public partial class Panel : Window
     private bool PintarExploracion()
     {
         BotonesExplorar.Visibility = Explorador.Activo && !_ajustes.PanelCompacto ? Visibility.Visible : Visibility.Collapsed;
-        Botones.Visibility = Explorador.Activo || _ajustes.PanelCompacto ? Visibility.Collapsed : Visibility.Visible;
+        Botones.Visibility = Explorador.Activo || _ajustes.PanelCompacto || !_ajustes.PanelVerGuia ? Visibility.Collapsed : Visibility.Visible;
         if (Explorador.Mapa is not { } m) return false;
         var (hechos, total) = Explorador.Cuenta(m.Id, Explorador.Todos);
         TituloGuia.Text = $"EXPLORAR · {m.Nombre.ToUpperInvariant()}";
@@ -423,17 +424,9 @@ public partial class Panel : Window
     private void RegistrarAtajos()
     {
         var h = new WindowInteropHelper(this).Handle;
-        RegisterHotKey(h, 1, CtrlAlt, 0x41); // A
-        RegisterHotKey(h, 2, CtrlAlt, 0x4F); // O
-        RegisterHotKey(h, 3, CtrlAlt, 0x27); // →
-        RegisterHotKey(h, 4, CtrlAlt, 0x25); // ←
-        RegisterHotKey(h, 5, CtrlAlt, 0x48); // H: paso del objetivo hecho
-        RegisterHotKey(h, 6, CtrlAlt, 0x4A); // J: punto de exploración hecho
-        RegisterHotKey(h, 7, CtrlAlt, 0x52); // R: reordenar la exploración desde aquí
-        RegisterHotKey(h, 8, CtrlAlt, 0x47); // G: pestaña Oro
-        RegisterHotKey(h, 9, CtrlAlt, 0x54); // T: panel atravesable
-        RegisterHotKey(h, 10, CtrlAlt, 0x45); // E: pestaña Eventos
-        RegisterHotKey(h, 11, CtrlAlt, 0x43); // C: copiar el punto de ruta del próximo evento
+        ActivarAtajos(true);
+        var chocan = Atajos.Where(a => _atajosChocan.Contains(a.id)).Select(a => $"Ctrl+Alt+{a.tecla}").ToList();
+        if (chocan.Count > 0) Avisar($"⌨ {string.Join(", ", chocan)} escriben un carácter con tu teclado (AltGr): desactivados para no robártelo");
         HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
         {
             if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY
@@ -459,7 +452,7 @@ public partial class Panel : Window
     protected override void OnClosed(EventArgs e)
     {
         var h = new WindowInteropHelper(this).Handle;
-        for (int i = 1; i <= 11; i++) UnregisterHotKey(h, i);
+        ActivarAtajos(false);
         _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose(); _bandeja?.Dispose();
         base.OnClosed(e);
     }

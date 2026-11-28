@@ -5,6 +5,9 @@ namespace AlfaWars;
 
 public partial class App : Application
 {
+    /// <summary>Versión de la app (p. ej. 0.3.2) para mostrarla y para identificarse ante la wiki y la API.</summary>
+    public static string VersionCorta => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0";
+
     private System.Threading.Mutex? _unica;
     public App()
     {

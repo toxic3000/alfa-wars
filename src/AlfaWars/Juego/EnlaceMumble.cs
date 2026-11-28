@@ -11,67 +11,136 @@ public sealed record EstadoJugador(
     float MiraX, float MiraZ,           // hacia dónde mira la cámara
     string Personaje, int Profesion, bool EnCombate, bool MapaAbierto,
     float ContX = 0, float ContY = 0,     // posición en el mapa del continente (las mismas coordenadas que la API)
-    uint MapaTipo = 0, byte Montura = 0)
+    uint MapaTipo = 0, byte Montura = 0,
+    bool JuegoConFoco = true,            // el propio juego dice si tiene el foco
+    bool Competitivo = false,            // PvP o McM
+    bool EscribiendoChat = false,        // hay un cuadro de texto activo en el juego
+    uint ProcesoId = 0,                  // proceso del cliente que escribe el enlace
+    int TamanoUi = 1,                    // 0 pequeña, 1 normal, 2 grande, 3 más grande
+    bool Comandante = false,
+    int Especializacion = 0)
 {
     /// <summary>Metros por unidad de continente (1 unidad = 24 pulgadas).</summary>
     public const float MetrosPorUnidad = 0.6096f;
     /// <summary>Mapas de mundo abierto (PvE) donde tiene sentido explorar: tipo 5 = público.</summary>
     public bool MundoAbierto => MapaTipo is 5 or 15 or 16;
+    /// <summary>Escala del panel que acompaña al tamaño de la interfaz elegido en el juego.</summary>
+    public double EscalaUi => TamanoUi switch { 0 => 0.9, 2 => 1.1, 3 => 1.2, _ => 1.0 };
 }
 
-/// <summary>Lector propio del bloque "MumbleLink" de Guild Wars 2. Solo lee, nunca escribe ni toca el juego.</summary>
+/// <summary>
+/// Lector propio del bloque "MumbleLink" de Guild Wars 2. Solo lee, nunca escribe ni toca el juego.
+/// Disposición (la estándar de Mumble + el contexto de GW2):
+/// 0 versión · 4 tick · 8 posición · 20 frente · 44 nombre · 556 cámara · 568 frente cámara · 592 identidad (JSON) · 1104 largo del contexto · 1108 contexto.
+/// Contexto: 28 mapa · 32 tipo de mapa · 48 estado de la interfaz · 60/64 posición en el continente · 80 proceso · 84 montura.
+/// </summary>
 public sealed class EnlaceMumble : IDisposable
 {
-    private const int Tamano = 5460;
+    public const int Tamano = 5460;
+    private const int PosIdentidad = 592, Contexto = 1108;
+    private readonly string _nombre;
+    private readonly Func<DateTime> _reloj;
+    private readonly byte[] _bloque = new byte[Contexto + 256];
+    private readonly byte[] _identidadVista = new byte[512];
     private MemoryMappedFile? _archivo;
     private MemoryMappedViewAccessor? _vista;
     private uint _ultimoTick;
     private DateTime _ultimoCambio = DateTime.MinValue;
+    private Identidad _identidad = new("", 0, 0, 1, false);
+
+    /// <param name="nombre">GW2 usa «MumbleLink»; con el argumento -mumble del juego puede ser otro.</param>
+    public EnlaceMumble(string nombre = "MumbleLink", Func<DateTime>? reloj = null)
+    {
+        _nombre = string.IsNullOrWhiteSpace(nombre) ? "MumbleLink" : nombre;
+        _reloj = reloj ?? (() => DateTime.UtcNow);
+    }
+
+    /// <summary>El juego dejó de actualizar el enlace pero su proceso sigue vivo: pantalla de carga (o juego congelado).</summary>
+    public bool Cargando { get; private set; }
+
+    /// <summary>El último estado bueno leído (sigue disponible durante las pantallas de carga).</summary>
+    public EstadoJugador? Ultimo { get; private set; }
 
     public EstadoJugador? Leer()
     {
         try
         {
-            _archivo ??= MemoryMappedFile.CreateOrOpen("MumbleLink", Tamano, MemoryMappedFileAccess.ReadWrite);
+            _archivo ??= MemoryMappedFile.CreateOrOpen(_nombre, Tamano, MemoryMappedFileAccess.ReadWrite);
             _vista ??= _archivo.CreateViewAccessor(0, Tamano, MemoryMappedFileAccess.Read);
         }
         catch { return null; }
 
-        var v = _vista;
-        uint tick = v.ReadUInt32(4);
+        _vista.ReadArray(0, _bloque, 0, _bloque.Length);   // una sola lectura por vuelta
+        uint tick = BitConverter.ToUInt32(_bloque, 4);
+        Cargando = false;
         if (tick == 0) return null;
-        if (tick != _ultimoTick) { _ultimoTick = tick; _ultimoCambio = DateTime.UtcNow; }
-        else if (DateTime.UtcNow - _ultimoCambio > TimeSpan.FromSeconds(2)) return null; // juego cerrado o cargando
-
-        string nombre = ""; int prof = 0;
-        try
+        var ahora = _reloj();
+        if (tick != _ultimoTick) { _ultimoTick = tick; _ultimoCambio = ahora; }
+        else if (ahora - _ultimoCambio > TimeSpan.FromSeconds(2))
         {
-            using var doc = JsonDocument.Parse(LeerTexto(v, 592, 256));
-            nombre = doc.RootElement.GetProperty("name").GetString() ?? "";
-            prof = doc.RootElement.GetProperty("profession").GetInt32();
+            Cargando = Ultimo is { ProcesoId: > 0 } u && ProcesoVivo(u.ProcesoId);
+            return null; // juego cerrado o cargando
         }
-        catch { }
 
-        const int ctx = 1108;
-        uint estadoUi = v.ReadUInt32(ctx + 48);
-        return new EstadoJugador(
-            tick, v.ReadUInt32(ctx + 28),
-            v.ReadSingle(8), v.ReadSingle(12), v.ReadSingle(16),
-            v.ReadSingle(568), v.ReadSingle(576),
-            nombre, prof,
-            EnCombate: (estadoUi & 0x40) != 0,
-            MapaAbierto: (estadoUi & 0x01) != 0,
-            ContX: v.ReadSingle(ctx + 60), ContY: v.ReadSingle(ctx + 64),
-            MapaTipo: v.ReadUInt32(ctx + 32), Montura: v.ReadByte(ctx + 84));
+        // La identidad (JSON) solo cambia al cambiar de personaje o de mapa: se interpreta solo entonces.
+        if (!_bloque.AsSpan(PosIdentidad, 512).SequenceEqual(_identidadVista))
+        {
+            _bloque.AsSpan(PosIdentidad, 512).CopyTo(_identidadVista);
+            _identidad = LeerIdentidad(Texto(_bloque, PosIdentidad, 256));
+        }
+        return Ultimo = Interpretar(_bloque, _identidad);
     }
 
-    private static string LeerTexto(MemoryMappedViewAccessor v, long inicio, int caracteres)
+    internal sealed record Identidad(string Nombre, int Profesion, int Especializacion, int TamanoUi, bool Comandante);
+
+    internal static Identidad LeerIdentidad(string json)
     {
-        var bytes = new byte[caracteres * 2];
-        v.ReadArray(inicio, bytes, 0, bytes.Length);
-        var s = Encoding.Unicode.GetString(bytes);
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var r = doc.RootElement;
+            int Entero(string p, int def) => r.TryGetProperty(p, out var x) && x.TryGetInt32(out var n) ? n : def;
+            return new Identidad(r.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "", Entero("profession", 0), Entero("spec", 0), Entero("uisz", 1),
+                r.TryGetProperty("commander", out var c) && c.ValueKind == JsonValueKind.True);
+        }
+        catch { return new Identidad("", 0, 0, 1, false); }
+    }
+
+    /// <summary>Convierte el bloque leído en el estado del jugador (internal para las pruebas).</summary>
+    internal static EstadoJugador Interpretar(byte[] b, Identidad id)
+    {
+        float F(int o) => BitConverter.ToSingle(b, o);
+        uint U(int o) => BitConverter.ToUInt32(b, o);
+        uint ui = U(Contexto + 48);
+        return new EstadoJugador(
+            U(4), U(Contexto + 28),
+            F(8), F(12), F(16),
+            F(568), F(576),
+            id.Nombre, id.Profesion,
+            EnCombate: (ui & 0x40) != 0,
+            MapaAbierto: (ui & 0x01) != 0,
+            ContX: F(Contexto + 60), ContY: F(Contexto + 64),
+            MapaTipo: U(Contexto + 32), Montura: b[Contexto + 84],
+            JuegoConFoco: (ui & 0x08) != 0,
+            Competitivo: (ui & 0x10) != 0,
+            EscribiendoChat: (ui & 0x20) != 0,
+            ProcesoId: U(Contexto + 80),
+            TamanoUi: Math.Clamp(id.TamanoUi, 0, 3),
+            Comandante: id.Comandante,
+            Especializacion: id.Especializacion);
+    }
+
+    private static string Texto(byte[] b, int inicio, int caracteres)
+    {
+        var s = Encoding.Unicode.GetString(b, inicio, caracteres * 2);
         int fin = s.IndexOf('\0');
         return fin >= 0 ? s[..fin] : s;
+    }
+
+    private static bool ProcesoVivo(uint pid)
+    {
+        try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); return !p.HasExited; }
+        catch { return false; }
     }
 
     public void Dispose() { _vista?.Dispose(); _archivo?.Dispose(); }
