@@ -18,7 +18,8 @@ public sealed class NodoRuta
     public Objeto? Objeto { get; init; }
     public string? NombreAlt { get; init; }
     public string Nombre => Objeto?.Nombre ?? NombreAlt ?? $"Objeto {Id}";
-    public string Icono => Objeto?.Icono ?? "";
+    public string? IconoAlt { get; init; }
+    public string Icono => Objeto?.Icono ?? IconoAlt ?? "";
     public int Necesitas { get; init; }
     public int Tienes { get; set; }
     public int Faltan => Necesitas - Tienes;
@@ -97,6 +98,25 @@ public sealed class GeneradorRuta
     }
 
     public NodoRuta Generar(int id, int cantidad = 1) => Nodo(id, cantidad, new HashSet<int>(), 0);
+
+    /// <summary>Ruta para completar un logro o colección: sus pasos, y lo que haga falta para cada objeto que pide.</summary>
+    public NodoRuta GenerarLogro(int logroId)
+    {
+        var l = _cat.LogroPorId.GetValueOrDefault(logroId);
+        var icono = l is { Icono.Length: > 0 } ? l.Icono : _cat.CategoriaDe.GetValueOrDefault(logroId)?.Icono ?? "";
+        var n = new NodoRuta { Id = 0, NombreAlt = l?.Nombre ?? $"Logro {logroId}", IconoAlt = icono, Necesitas = 1 };
+        if (l is null) { n.Fuente = Fuente.Desconocida; return n; }
+        if (_cuenta?.LogrosHechos.Contains(logroId) == true) { n.Tienes = 1; n.Fuente = Fuente.Tienes; n.Detalle = "Logro completado"; return n; }
+        Coleccion(n, l, null, new HashSet<int>(), 0);
+        if (l.Pedidos.Length == 0)
+        {
+            // Logro sin pasos con objeto: el progreso es un contador (p. ej. «derrota 500 enemigos»)
+            var av = _cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
+            n.Hijos.Add(new NodoRuta { Id = 0, NombreAlt = l.Descripcion.Length > 0 ? l.Requisito : l.Texto, Necesitas = 1, Fuente = Fuente.Nota,
+                Detalle = av is { total: > 0 } a ? $"Llevas {a.hechos} de {a.total}" : "Según el requisito del logro", Profundidad = 1 });
+        }
+        return n;
+    }
 
     // ---------------- costes (para decidir fabricar o comprar) ----------------
 

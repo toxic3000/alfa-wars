@@ -18,6 +18,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
   - el Bazar, con precio actual y lista de compras.
 - **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
 - **Hoy**: Bóveda del Brujo diaria y semanal, cuenta atrás de los reinicios, jefes, mazmorras, cofres y artesanía diaria hechos, y tu lista de pendientes.
+- **Logros**: tus puntos de logro, los que tienes casi, colecciones en curso, las 360 categorías del juego y la ficha de cada logro; cualquier logro se puede seguir como objetivo.
 - **Cuenta**: cartera completa, personajes con profesión y disciplinas, maestrías, armería legendaria, bazar y «¿dónde lo tengo?».
 - **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tu oro y el reinicio diario; con modo compacto.
 
@@ -84,7 +85,7 @@ Requiere el SDK de .NET 8.
 .\construir.ps1
 ```
 
-Deja el instalador en `paquetes\Instalar-AlfaWars.exe`.
+Deja el instalador en `paquetes\Instalar-AlfaWars.exe`. El instalador es la propia app: al llamarse «Instalar-…» se abre como asistente y se copia a sí misma.
 
 ## Estructura
 

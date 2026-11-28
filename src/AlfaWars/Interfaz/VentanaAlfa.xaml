@@ -89,6 +89,7 @@
                     <RadioButton x:Name="TabInicio" Tag="Inicio" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabHoy" Tag="Hoy" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabCuenta" Tag="Cuenta" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabLogros" Tag="Logros" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabObjetivos" Tag="Objetivos" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabGuias" Tag="Guias" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
@@ -147,7 +148,8 @@
                     </Border>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,18,0,8" Text="▍ Otras opciones"/>
-                    <UniformGrid Columns="4">
+                    <UniformGrid Columns="5">
+                        <i:Tesela Icono="🏆" Titulo="Logros" Texto="Lo que tienes casi, colecciones y tus puntos." Click="IrLogros_Click"/>
                         <i:Tesela Icono="☀" Titulo="Hoy" Texto="Bóveda del Brujo, jefes, reinicios y tus pendientes." Click="IrHoy_Click"/>
                         <i:Tesela Icono="🛡" Titulo="Cuenta" Texto="Cartera, personajes, maestrías y bazar." Click="IrCuenta_Click"/>
                         <i:Tesela Icono="📖" Titulo="Enciclopedia" Texto="Todos los objetos del juego, aunque no los tengas." Click="IrEnciclopedia_Click"/>
@@ -167,6 +169,104 @@
             <ScrollViewer x:Name="PagCuenta" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="CuentaContenido"/>
             </ScrollViewer>
+
+            <!-- ============ LOGROS ============ -->
+            <Grid x:Name="PagLogros" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <UniformGrid x:Name="LogrosCifras" Columns="4"/>
+                <Grid Grid.Row="1" Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="270"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="360"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <!-- Categorías -->
+                    <Border Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1">
+                        <ListBox x:Name="ListaCategorias" SelectionChanged="Categoria_Cambio">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Grupo}" Visibility="{Binding VisGrupo}" Style="{StaticResource Etiqueta}" Margin="0,8,0,4"/>
+                                        <DockPanel>
+                                            <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Cuenta}" Foreground="{Binding ColorCuenta}" FontSize="11" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Nombre}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                    <!-- Lista de logros -->
+                    <DockPanel Grid.Column="2">
+                        <Border DockPanel.Dock="Top" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,6">
+                            <Grid>
+                                <TextBlock x:Name="PistaLogro" Text="🔍  Buscar logro…" Foreground="{StaticResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                <TextBox x:Name="BuscarLogro" Background="Transparent" BorderThickness="0" TextChanged="BuscarLogro_Cambio"/>
+                            </Grid>
+                        </Border>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <CheckBox x:Name="LogOcultarHechos" Content="Ocultar completados" Click="FiltroLogros_Click" Margin="0,0,12,4"/>
+                            <CheckBox x:Name="LogConObjeto" Content="Dan un objeto" Click="FiltroLogros_Click" Margin="0,0,12,4"/>
+                        </WrapPanel>
+                        <TextBlock DockPanel.Dock="Top" x:Name="LogrosResumen" Style="{StaticResource TextoTenue}" Margin="2,0,0,6"/>
+                        <Border Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1">
+                            <ListBox x:Name="ListaLogros" SelectionChanged="Logro_Cambio" VirtualizingPanel.IsVirtualizing="True">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <Image DockPanel.Dock="Left" Width="30" Height="30" Margin="0,0,10,0" Source="{Binding Icono, TargetNullValue={x:Null}}" VerticalAlignment="Top"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Marca}" Foreground="{Binding ColorMarca}" FontSize="12" VerticalAlignment="Top" Margin="6,0,0,0"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Nombre}" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Detalle}" FontSize="11" Foreground="{StaticResource Tenue}" TextTrimming="CharacterEllipsis"/>
+                                                <ProgressBar Value="{Binding Avance, Mode=OneWay}" Maximum="1" Height="3" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </DockPanel>
+                    <!-- Ficha del logro -->
+                    <Border Grid.Column="4" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" Padding="18">
+                        <Grid>
+                            <TextBlock x:Name="LogroVacio" Text="Elige un logro para ver qué pide y cómo vas." Foreground="{StaticResource Tenue}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                            <ScrollViewer x:Name="LogroFicha" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Image DockPanel.Dock="Left" x:Name="LogroIcono" Width="52" Height="52" Margin="0,0,14,0" VerticalAlignment="Top"/>
+                                        <StackPanel>
+                                            <TextBlock x:Name="LogroCategoria" Style="{StaticResource Etiqueta}"/>
+                                            <TextBlock x:Name="LogroNombre" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <WrapPanel x:Name="LogroChips" Margin="0,6,0,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock x:Name="LogroTexto" Style="{StaticResource TextoTenue}" FontSize="13" Margin="0,10,0,0"/>
+                                    <TextBlock x:Name="LogroRequisito" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                    <ProgressBar x:Name="LogroBarra" Maximum="1" Margin="0,10,0,2"/>
+                                    <TextBlock x:Name="LogroAvance" Style="{StaticResource TextoTenue}"/>
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <Button x:Name="BotonSeguirLogro" Style="{StaticResource BotonPrincipal}" Content="🎯  Seguir como objetivo" Click="SeguirLogro_Click" Margin="0,0,8,6"/>
+                                        <Button Content="🌐  Wiki" Click="WikiLogro_Click" Margin="0,0,8,6"/>
+                                    </WrapPanel>
+                                    <TextBlock x:Name="LogroTituloPremios" Text="RECOMPENSAS" Style="{StaticResource Etiqueta}" Margin="0,8,0,6"/>
+                                    <WrapPanel x:Name="LogroPremios"/>
+                                    <TextBlock x:Name="LogroTituloPrevios" Text="ANTES NECESITAS" Style="{StaticResource Etiqueta}" Margin="0,10,0,6"/>
+                                    <StackPanel x:Name="LogroPrevios"/>
+                                    <TextBlock x:Name="LogroTituloPasos" Text="PASOS" Style="{StaticResource Etiqueta}" Margin="0,10,0,6"/>
+                                    <StackPanel x:Name="LogroPasos"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
 
             <!-- ============ ENCICLOPEDIA ============ -->
             <Grid x:Name="PagEnciclopedia" Visibility="Collapsed">

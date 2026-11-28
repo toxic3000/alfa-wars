@@ -1,0 +1,301 @@
+using System.Globalization;
+using System.Net.Http;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using AlfaWars.Datos;
+using AlfaWars.Objetivos;
+
+namespace AlfaWars.Interfaz;
+
+public sealed record CategoriaVM(int Id, string Nombre, string Icono, string Cuenta, Brush ColorCuenta, string Grupo)
+{
+    public Visibility VisGrupo => Grupo.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+}
+public sealed record LogroVM(Logro Logro, string Nombre, string Detalle, string Icono, double Avance, string Marca, Brush ColorMarca);
+
+/// <summary>Pestaña Logros: categorías, progreso de la cuenta, ficha y seguir como objetivo.</summary>
+public partial class VentanaAlfa
+{
+    private const int CasiCompletados = -1, ColeccionesEnCurso = -2, LogrosQueSigues = -3;
+    private Logro? _logroFicha;
+    private bool _logrosPintados;
+
+    // ---------------- progreso ----------------
+
+    private static bool Hecho(Logro l) => Estado.Cuenta?.LogrosHechos.Contains(l.Id) == true;
+
+    private static double AvanceDe(Logro l)
+    {
+        if (Hecho(l)) return 1;
+        var av = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
+        return av is { total: > 0 } a ? Math.Clamp(a.hechos / (double)a.total, 0, 1) : 0;
+    }
+
+    /// <summary>Puntos de logro ganados (completados enteros + niveles alcanzados de los empezados).</summary>
+    private static int PuntosGanados(Logro l)
+    {
+        if (l.Niveles is null || l.PuntosNivel is null) return 0;
+        if (Hecho(l)) return l.Puntos;
+        int actual = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id).hechos ?? 0;
+        return l.Niveles.Zip(l.PuntosNivel).Where(t => actual >= t.First).Sum(t => t.Second);
+    }
+
+    /// <summary>Lo que se cuenta como «logro» para el progreso (sin diarios ni repetibles).</summary>
+    private static bool Cuenta(Logro l) => !l.Diario && !l.Repetible && l.Nombre.Length > 0;
+
+    // ---------------- pintar ----------------
+
+    private void PintarLogros()
+    {
+        var cat = Estado.Catalogo;
+        if (cat is null) { LogrosResumen.Text = "Descarga la enciclopedia primero."; return; }
+        if (cat.Categorias.Count == 0) { LogrosResumen.Text = "Actualizando la enciclopedia para traer las categorías de logros…"; return; }
+
+        var validos = cat.Logros.Where(Cuenta).ToList();
+        var cuenta = Estado.Cuenta;
+        LogrosCifras.Children.Clear();
+        if (cuenta is null)
+            LogrosCifras.Children.Add(Cifra("TU PROGRESO", "—", "Conecta la API key para ver tus logros", "#E0B04B"));
+        else
+        {
+            int hechos = validos.Count(Hecho);
+            int puntos = cat.Logros.Sum(PuntosGanados);
+            int colecciones = validos.Count(l => l.Coleccion && Hecho(l));
+            int casi = validos.Count(l => !Hecho(l) && AvanceDe(l) >= 0.75);
+            LogrosCifras.Children.Add(Cifra("PUNTOS DE LOGRO", $"≈ {puntos:N0}", "según la API", "#E0B04B"));
+            LogrosCifras.Children.Add(Cifra("LOGROS", $"{hechos:N0} / {validos.Count:N0}", "completados", "#8BE04E"));
+            LogrosCifras.Children.Add(Cifra("COLECCIONES", $"{colecciones:N0} / {validos.Count(l => l.Coleccion):N0}", "completadas", "#B57BFF"));
+            LogrosCifras.Children.Add(Cifra("CASI LOS TIENES", casi.ToString("N0"), "al 75 % o más", "#62A4DA"));
+        }
+
+        if (!_logrosPintados || ListaCategorias.ItemsSource is null)
+        {
+            var lista = new List<CategoriaVM>
+            {
+                new(CasiCompletados, "★ Casi completados", "", "", Brushes.Transparent, "PARA TI"),
+                new(ColeccionesEnCurso, "📚 Colecciones en curso", "", "", Brushes.Transparent, ""),
+                new(LogrosQueSigues, "🎯 Los que sigues", "", "", Brushes.Transparent, ""),
+            };
+            var verde = Textos.Pincel("#8BE04E"); var tenue = (Brush)FindResource("Tenue");
+            foreach (var g in cat.Grupos.OrderBy(g => g.Orden))
+            {
+                bool primero = true;
+                foreach (var c in g.Categorias.Select(id => cat.Categorias.FirstOrDefault(x => x.Id == id)).OfType<CategoriaLogro>().OrderBy(c => c.Orden))
+                {
+                    var ls = c.Logros.Select(cat.LogroPorId.GetValueOrDefault).OfType<Logro>().Where(Cuenta).ToList();
+                    if (ls.Count == 0) continue;
+                    int h = ls.Count(Hecho);
+                    lista.Add(new CategoriaVM(c.Id, c.Nombre, c.Icono, cuenta is null ? ls.Count.ToString() : $"{h}/{ls.Count}",
+                        h == ls.Count && cuenta is not null ? verde : tenue, primero ? g.Nombre.ToUpperInvariant() : ""));
+                    primero = false;
+                }
+            }
+            ListaCategorias.ItemsSource = lista;
+            _logrosPintados = true;
+            if (ListaCategorias.SelectedItem is null) ListaCategorias.SelectedIndex = 0;
+        }
+        else FiltrarLogros();
+    }
+
+    private void Categoria_Cambio(object s, SelectionChangedEventArgs e)
+    {
+        if (ListaCategorias.SelectedItem is null) return;
+        if (BuscarLogro.Text.Length > 0) BuscarLogro.Text = "";
+        else FiltrarLogros();
+    }
+
+    private void BuscarLogro_Cambio(object s, TextChangedEventArgs e)
+    {
+        PistaLogro.Visibility = BuscarLogro.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
+        FiltrarLogros();
+    }
+
+    private void FiltroLogros_Click(object s, RoutedEventArgs e) => FiltrarLogros();
+
+    private void FiltrarLogros()
+    {
+        var cat = Estado.Catalogo;
+        if (cat is null) return;
+        var t = BuscarLogro.Text.Trim();
+        IEnumerable<Logro> q;
+        string titulo;
+        if (t.Length >= 2)
+        {
+            var cmp = CultureInfo.InvariantCulture.CompareInfo;
+            q = cat.Logros.Where(l => Cuenta(l) && cmp.IndexOf(l.Nombre, t, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+            titulo = $"Resultados de «{t}»";
+        }
+        else if (ListaCategorias.SelectedItem is CategoriaVM c)
+        {
+            titulo = c.Nombre;
+            q = c.Id switch
+            {
+                CasiCompletados => cat.Logros.Where(l => Cuenta(l) && !Hecho(l) && AvanceDe(l) is > 0 and < 1).OrderByDescending(AvanceDe).Take(80),
+                ColeccionesEnCurso => cat.Logros.Where(l => Cuenta(l) && l.Coleccion && !Hecho(l) && AvanceDe(l) > 0).OrderByDescending(AvanceDe),
+                LogrosQueSigues => A.Objetivos.Where(o => o < 0).Select(o => cat.LogroPorId.GetValueOrDefault(-o)).OfType<Logro>(),
+                _ => (cat.Categorias.FirstOrDefault(x => x.Id == c.Id)?.Logros ?? Array.Empty<int>()).Select(cat.LogroPorId.GetValueOrDefault).OfType<Logro>().Where(Cuenta),
+            };
+        }
+        else return;
+
+        if (LogOcultarHechos.IsChecked == true) q = q.Where(l => !Hecho(l));
+        if (LogConObjeto.IsChecked == true) q = q.Where(l => l.Recompensas.Length > 0);
+        var verde = Textos.Pincel("#8BE04E"); var oro = Textos.Pincel("#E0B04B");
+        var lista = q.Take(400).Select(l =>
+        {
+            double av = AvanceDe(l);
+            var a = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
+            string marca = Hecho(l) ? "✔" : a is { total: > 0 } x ? $"{x.hechos}/{x.total}" : l.Puntos > 0 ? $"{l.Puntos} PL" : "";
+            string icono = l.Icono.Length > 0 ? l.Icono : cat.CategoriaDe.GetValueOrDefault(l.Id)?.Icono ?? "";
+            string detalle = (l.Coleccion ? "Colección · " : "") + (l.Descripcion.Length > 0 ? l.Requisito : l.Texto);
+            return new LogroVM(l, l.Nombre, detalle, icono, av, marca, Hecho(l) ? verde : oro);
+        }).ToList();
+        var antes = _logroFicha?.Id;
+        ListaLogros.ItemsSource = lista;
+        LogrosResumen.Text = $"{titulo} · {lista.Count} logros" + (lista.Count >= 400 ? " (afina la búsqueda)" : "");
+        if (antes is int id && lista.FirstOrDefault(v => v.Logro.Id == id) is { } sel) ListaLogros.SelectedItem = sel;
+    }
+
+    private void Logro_Cambio(object s, SelectionChangedEventArgs e)
+    {
+        if (ListaLogros.SelectedItem is LogroVM v) MostrarLogro(v.Logro);
+    }
+
+    /// <summary>Abre la ficha de un logro (desde la lista, una ficha de objeto o un objetivo).</summary>
+    public void AbrirLogro(int id)
+    {
+        if (Estado.Catalogo?.LogroPorId.GetValueOrDefault(id) is not { } l) return;
+        TabLogros.IsChecked = true;
+        MostrarLogro(l);
+    }
+
+    private void MostrarLogro(Logro l)
+    {
+        var cat = Estado.Catalogo!;
+        _logroFicha = l;
+        LogroVacio.Visibility = Visibility.Collapsed;
+        LogroFicha.Visibility = Visibility.Visible;
+        var categoria = cat.CategoriaDe.GetValueOrDefault(l.Id);
+        LogroIcono.Source = Imagen(l.Icono.Length > 0 ? l.Icono : categoria?.Icono ?? "");
+        LogroCategoria.Text = categoria is null ? "LOGRO" : $"{categoria.Grupo.ToUpperInvariant()} · {categoria.Nombre.ToUpperInvariant()}";
+        LogroNombre.Text = l.Nombre;
+        LogroTexto.Text = l.Texto;
+        LogroTexto.Visibility = l.Texto.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        LogroRequisito.Text = l.Requisito;
+
+        LogroChips.Children.Clear();
+        if (Hecho(l)) LogroChips.Children.Add(Chip.Crear("Completado", "#8BE04E"));
+        if (l.Coleccion) LogroChips.Children.Add(Chip.Crear("Colección", "#B57BFF"));
+        if (l.Puntos > 0) LogroChips.Children.Add(Chip.Crear($"{l.Puntos} puntos de logro", "#E0B04B"));
+        if (l.Repetible) LogroChips.Children.Add(Chip.Crear("Repetible", "#62A4DA"));
+        if (l.Oculto) LogroChips.Children.Add(Chip.Crear("Oculto", "#8F998F"));
+        if (Estado.Cuenta is null) LogroChips.Children.Add(Chip.Crear("Sin API key: no sé cómo vas", "#8F998F"));
+
+        double av = AvanceDe(l);
+        var a = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
+        LogroBarra.Value = av;
+        LogroAvance.Text = Hecho(l) ? "¡Completado!" : a is { total: > 0 } x ? $"Llevas {x.hechos} de {x.total} ({av:P0})"
+            : Estado.Cuenta is null ? "" : "Aún no lo has empezado";
+        if (l.Niveles is { Length: > 1 } n && l.PuntosNivel is { } pn)
+            LogroAvance.Text += " · niveles: " + string.Join(" → ", n.Zip(pn).Select(z => $"{z.First} ({z.Second} PL)"));
+
+        bool siguiendo = A.Objetivos.Contains(-l.Id);
+        BotonSeguirLogro.Content = siguiendo ? "✔  Ya lo sigues" : "🎯  Seguir como objetivo";
+        BotonSeguirLogro.IsEnabled = !Hecho(l);
+
+        // Recompensas
+        LogroPremios.Children.Clear();
+        foreach (var o in l.Recompensas.Select(cat.Buscar).OfType<Objeto>())
+        {
+            var b = new Button { Content = o.Nombre, Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(0, 0, 6, 6),
+                Foreground = (Brush)new ColorRareza().Convert(o.Rareza, null!, null!, null!), ToolTip = "Abrir su ficha" };
+            b.Click += (_, _) => AbrirFicha(o.Id);
+            LogroPremios.Children.Add(b);
+        }
+        foreach (var p in l.OtrosPremios ?? Array.Empty<string>())
+        {
+            var partes = p.Split(':', 2);
+            string texto = partes[0] switch
+            {
+                "Monedas" => "🪙 " + GeneradorRuta.Moneda(int.TryParse(partes[1], out var c) ? c : 0),
+                "Maestría" => "Punto de maestría" + (partes[1].Length > 0 ? $" ({Textos.Regiones.GetValueOrDefault(partes[1], partes[1])})" : ""),
+                "Title" or "Título" => "Un título",
+                _ => p,
+            };
+            LogroPremios.Children.Add(Chip.Crear(texto, "#E0B04B"));
+        }
+        LogroTituloPremios.Visibility = LogroPremios.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Requisitos previos
+        LogroPrevios.Children.Clear();
+        foreach (var pid in l.Previos ?? Array.Empty<int>())
+        {
+            var previo = cat.LogroPorId.GetValueOrDefault(pid);
+            var t = new TextBlock { Text = (previo is not null && Hecho(previo) ? "✔ " : "○ ") + (previo?.Nombre ?? $"Logro {pid}"), Margin = new Thickness(0, 0, 0, 4),
+                Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline, Foreground = (Brush)FindResource("Texto") };
+            t.MouseLeftButtonUp += (_, _) => AbrirLogro(pid);
+            LogroPrevios.Children.Add(t);
+        }
+        LogroTituloPrevios.Visibility = LogroPrevios.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Pasos (bits)
+        LogroPasos.Children.Clear();
+        var hechos = Estado.Cuenta?.PasosHechos.GetValueOrDefault(l.Id);
+        for (int i = 0; i < l.Pedidos.Length; i++)
+        {
+            var p = l.Pedidos[i];
+            bool ok = Hecho(l) || hechos?.Contains(i) == true;
+            var o = p.Id > 0 ? cat.Buscar(p.Id) : null;
+            var f = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+            var marca = new TextBlock { Text = ok ? "✔" : "○", Width = 20, Foreground = Textos.Pincel(ok ? "#8BE04E" : "#8F998F") };
+            DockPanel.SetDock(marca, Dock.Left);
+            f.Children.Add(marca);
+            if (o is not null)
+            {
+                var img = new Image { Source = Imagen(o.Icono), Width = 22, Height = 22, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Top };
+                DockPanel.SetDock(img, Dock.Left);
+                f.Children.Add(img);
+                f.Cursor = Cursors.Hand; f.Background = Brushes.Transparent; f.ToolTip = "Abrir su ficha";
+                f.MouseLeftButtonUp += (_, _) => AbrirFicha(o.Id);
+            }
+            var textos = new StackPanel();
+            textos.Children.Add(new TextBlock { Text = o?.Nombre ?? (p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1}"), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource(ok ? "Tenue" : "Texto") });
+            if (o is not null && p.Texto.Length > 0) textos.Children.Add(new TextBlock { Text = p.Texto, FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Tenue") });
+            f.Children.Add(textos);
+            LogroPasos.Children.Add(f);
+        }
+        LogroTituloPasos.Text = l.Pedidos.Length == 0 ? "" : $"PASOS ({(hechos?.Count ?? 0) + (Hecho(l) ? l.Pedidos.Length - (hechos?.Count ?? 0) : 0)} de {l.Pedidos.Length})";
+        LogroTituloPasos.Visibility = l.Pedidos.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SeguirLogro_Click(object s, RoutedEventArgs e)
+    {
+        if (_logroFicha is null) return;
+        int clave = -_logroFicha.Id;
+        if (!A.Objetivos.Contains(clave)) { A.Objetivos.Add(clave); A.Añadidos[clave] = DateTime.Now; }
+        A.ObjetivoActivo = clave;
+        A.Guardar();
+        Estado.Avisar();
+        TabObjetivos.IsChecked = true;
+        ListaObjetivos.SelectedItem = ((List<ObjetivoVM>)ListaObjetivos.ItemsSource).FirstOrDefault(o => o.Id == clave);
+    }
+
+    private static readonly HttpClient HttpWiki = new() { Timeout = TimeSpan.FromSeconds(15) };
+
+    /// <summary>La wiki está en inglés: se pide el nombre en inglés a la API para abrir la página exacta.</summary>
+    private async void WikiLogro_Click(object s, RoutedEventArgs e)
+    {
+        if (_logroFicha is null) return;
+        string nombre = _logroFicha.Nombre;
+        try
+        {
+            using var doc = JsonDocument.Parse(await HttpWiki.GetStringAsync($"https://api.guildwars2.com/v2/achievements/{_logroFicha.Id}?lang=en"));
+            nombre = doc.RootElement.GetProperty("name").GetString() ?? nombre;
+        }
+        catch { }
+        Abrir($"https://wiki.guildwars2.com/index.php?search={Uri.EscapeDataString(nombre)}");
+    }
+}

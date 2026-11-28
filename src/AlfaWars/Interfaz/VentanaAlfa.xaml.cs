@@ -130,6 +130,7 @@ public partial class VentanaAlfa : Window
         PagInicio.Visibility = Vis(TabInicio);
         PagHoy.Visibility = Vis(TabHoy);
         PagCuenta.Visibility = Vis(TabCuenta);
+        PagLogros.Visibility = Vis(TabLogros);
         PagEnciclopedia.Visibility = Vis(TabEnciclopedia);
         PagObjetivos.Visibility = Vis(TabObjetivos);
         PagGuias.Visibility = Vis(TabGuias);
@@ -140,12 +141,14 @@ public partial class VentanaAlfa : Window
         if (TabCuenta.IsChecked == true) PintarCuenta();
         if (TabObjetivos.IsChecked == true) _ = PintarSugerencias();
         if (TabGuias.IsChecked == true) _ = PintarMapas();
+        if (TabLogros.IsChecked == true) PintarLogros();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void IrEnciclopedia_Click(object s, RoutedEventArgs e) => TabEnciclopedia.IsChecked = true;
     private void IrObjetivos_Click(object s, RoutedEventArgs e) => TabObjetivos.IsChecked = true;
     private void IrHoy_Click(object s, RoutedEventArgs e) => TabHoy.IsChecked = true;
+    private void IrLogros_Click(object s, RoutedEventArgs e) => TabLogros.IsChecked = true;
     private void IrCuenta_Click(object s, RoutedEventArgs e) => TabCuenta.IsChecked = true;
 
     private void Clave_Click(object s, RoutedEventArgs e)
@@ -354,7 +357,14 @@ public partial class VentanaAlfa : Window
         var cuenta = Estado.Cuenta;
         FichaChips.Children.Clear();
         if (cat.RecetasDe.TryGetValue(f.Id, out var rs)) FichaChips.Children.Add(rs.Any(r => r.Forja) ? Chip.Crear("Forja Mística", "#B57BFF") : Chip.Crear("Se fabrica", "#62A4DA"));
-        if (cat.LogrosQueDan.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Premio de colección", "#E0B04B"));
+        if (cat.LogrosQueDan.TryGetValue(f.Id, out var dan))
+        {
+            var l = dan.OrderByDescending(x => x.Pedidos.Length).First();
+            var chip = Chip.Crear($"Premio de «{l.Nombre}» ›", "#E0B04B");
+            chip.Cursor = Cursors.Hand; chip.ToolTip = "Abrir el logro";
+            chip.MouseLeftButtonUp += (_, _) => AbrirLogro(l.Id);
+            FichaChips.Children.Add(chip);
+        }
         if (cat.Vendedores.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Lo vende un vendedor", "#4BC0C0"));
         FichaVendedores.Text = cat.Vendedores.TryGetValue(f.Id, out var ventas)
             ? "Vendedores: " + string.Join(" · ", ventas.Take(3).Select(v => $"{v.Vendedor} ({TextoPrecio(v)})")) : "";
@@ -477,6 +487,7 @@ public partial class VentanaAlfa : Window
         _pintandoObjetivo = true;
         ObjTitulo.Text = ruta.Nombre;
         ObjCantidad.Text = A.Cantidad(o.Id).ToString();
+        ObjCantidad.IsEnabled = o.Id > 0;   // un logro se completa una vez
         var modo = Estado.Modo(o.Id);
         ModoBarato.IsChecked = modo == ModoRuta.Barato;
         ModoFabricar.IsChecked = modo == ModoRuta.Fabricar;

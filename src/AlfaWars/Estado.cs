@@ -58,7 +58,10 @@ public static class Estado
         var r = new Dictionary<ModoRuta, long>();
         if (Catalogo is null) return r;
         foreach (var m in Enum.GetValues<ModoRuta>())
-            r[m] = GeneradorRuta.OroRestante(new GeneradorRuta(Catalogo, Cuenta, Manuales(id), Precios, m).Generar(id, Ajustes.Cantidad(id)));
+        {
+            var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(id), Precios, m);
+            r[m] = GeneradorRuta.OroRestante(id < 0 ? g.GenerarLogro(-id) : g.Generar(id, Ajustes.Cantidad(id)));
+        }
         return r;
     }
 
@@ -92,7 +95,8 @@ public static class Estado
             foreach (var o in Ajustes.Objetivos)
             {
                 var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), Ajustes.CompartirInventario ? reserva : null);
-                _rutas[o] = g.Generar(o, Ajustes.Cantidad(o));
+                // Los logros se guardan como objetivos con id negativo
+                _rutas[o] = o < 0 ? g.GenerarLogro(-o) : g.Generar(o, Ajustes.Cantidad(o));
                 _faltanPrecios.UnionWith(g.PreciosQueFaltan);
             }
             return _rutas[id];
@@ -176,6 +180,12 @@ public static class Estado
     /// <summary>Porcentaje hecho de un árbol de ruta (por nodos cumplidos).</summary>
     public static double Avance(NodoRuta raiz)
     {
+        // Un logro seguido como objetivo: su avance es el de la API (p. ej. 993 de 1000), no el de los pasos.
+        if (raiz.Id == 0 && raiz.Logro is { } l && Cuenta is { } c)
+        {
+            if (c.LogrosHechos.Contains(l.Id)) return 1;
+            if (c.AvanceLogros.TryGetValue(l.Id, out var a) && a.total > 0) return Math.Clamp(a.hechos / (double)a.total, 0, 1);
+        }
         var todos = GeneradorRuta.Recorrer(raiz).ToList();
         return todos.Count == 0 ? 0 : todos.Count(n => n.Hecho) / (double)todos.Count;
     }

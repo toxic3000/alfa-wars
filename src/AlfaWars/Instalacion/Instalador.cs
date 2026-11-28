@@ -8,7 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
-namespace AlfaWars.Instalador;
+namespace AlfaWars.Instalacion;
 
 /// <summary>Lo que hace el instalador, sin ventana (la ventana y el modo silencioso lo usan igual).</summary>
 public static class Motor
@@ -55,13 +55,10 @@ public static class Motor
     public static void Instalar(Opciones o, IProgress<(double, string)> avance)
     {
         avance.Report((0.02, "Cerrando Alfa Wars si está abierto…"));
-        foreach (var p in Process.GetProcessesByName("AlfaWars")) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
-
-        using var carga = Assembly.GetExecutingAssembly().GetManifestResourceStream("carga.zip")
-            ?? throw new InvalidOperationException("Este instalador no trae la aplicación dentro. Constrúyelo con construir.ps1.");
+        CerrarOtros();
 
         var destino = o.Carpeta;
-        var respaldo = destino.TrimEnd('\\') + ".anterior";
+        var respaldo = destino.TrimEnd('\\', '/') + ".anterior";
         if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true);
         bool habia = Directory.Exists(destino);
         if (habia) { avance.Report((0.06, "Guardando la versión anterior por si algo falla…")); Directory.Move(destino, respaldo); }
@@ -69,23 +66,22 @@ public static class Motor
         try
         {
             Directory.CreateDirectory(destino);
-            using (var zip = new ZipArchive(carga))
+            // El instalador ES la app: se copia a sí mismo y saca de dentro las guías y datos incluidos.
+            avance.Report((0.15, "Copiando Alfa Wars…"));
+            File.Copy(Environment.ProcessPath!, Path.Combine(destino, "AlfaWars.exe"), true);
+            var asm = Assembly.GetExecutingAssembly();
+            var recursos = asm.GetManifestResourceNames().Where(n => n.StartsWith("contenido/")).ToList();
+            var carpetaContenido = Directory.CreateDirectory(Path.Combine(destino, "contenido")).FullName;
+            for (int i = 0; i < recursos.Count; i++)
             {
-                var entradas = zip.Entries.Where(e => e.Name.Length > 0).ToList();
-                for (int i = 0; i < entradas.Count; i++)
-                {
-                    var e = entradas[i];
-                    var ruta = Path.GetFullPath(Path.Combine(destino, e.FullName));
-                    if (!ruta.StartsWith(Path.GetFullPath(destino), StringComparison.OrdinalIgnoreCase)) continue; // nada fuera de la carpeta
-                    Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
-                    e.ExtractToFile(ruta, true);
-                    avance.Report((0.1 + 0.75 * (i + 1) / entradas.Count, $"Copiando {e.Name}…"));
-                }
+                using var origen = asm.GetManifestResourceStream(recursos[i])!;
+                using var archivo = File.Create(Path.Combine(carpetaContenido, recursos[i]["contenido/".Length..]));
+                origen.CopyTo(archivo);
+                avance.Report((0.6 + 0.25 * (i + 1) / recursos.Count, $"Copiando {recursos[i]["contenido/".Length..]}…"));
             }
             var exe = Path.Combine(destino, "AlfaWars.exe");
 
             avance.Report((0.88, "Creando accesos directos…"));
-            File.Copy(Environment.ProcessPath!, Path.Combine(destino, "Desinstalar-AlfaWars.exe"), true);
             if (o.Menu) CrearAcceso(AccesoMenu, exe); else Borrar(AccesoMenu);
             if (o.Escritorio) CrearAcceso(AccesoEscritorio, exe); else Borrar(AccesoEscritorio);
 
@@ -97,7 +93,7 @@ public static class Motor
                 k.SetValue("Publisher", "toxic3000 · La Jauría");
                 k.SetValue("DisplayIcon", exe);
                 k.SetValue("InstallLocation", destino);
-                k.SetValue("UninstallString", $"\"{Path.Combine(destino, "Desinstalar-AlfaWars.exe")}\" /desinstalar");
+                k.SetValue("UninstallString", $"\"{exe}\" /desinstalar");
                 k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
             }
             using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
@@ -117,7 +113,7 @@ public static class Motor
 
     public static void Desinstalar(bool borrarDatos)
     {
-        foreach (var p in Process.GetProcessesByName("AlfaWars")) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+        CerrarOtros();
         var carpeta = Instalada()?.carpeta ?? CarpetaPorDefecto;
         Borrar(AccesoMenu); Borrar(AccesoEscritorio);
         Registry.CurrentUser.DeleteSubKeyTree(ClaveDesinstalar, false);
@@ -128,6 +124,13 @@ public static class Motor
     }
 
     private static void Borrar(string f) { try { File.Delete(f); } catch { } }
+
+    /// <summary>Cierra Alfa Wars si está abierto (menos este mismo proceso, que puede ser la app desinstalándose).</summary>
+    private static void CerrarOtros()
+    {
+        foreach (var p in Process.GetProcessesByName("AlfaWars"))
+            if (p.Id != Environment.ProcessId) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+    }
 
     private static void CrearAcceso(string ruta, string objetivo)
     {
@@ -141,26 +144,36 @@ public static class Motor
     }
 }
 
-public static class Programa
+/// <summary>Decide al arrancar si Alfa Wars se abre como instalador o desinstalador.</summary>
+public static class ModoInstalador
 {
-    [STAThread]
-    public static int Main(string[] args)
+    /// <summary>
+    /// Instalador si el .exe se llama «Instalar-…» o recibe /instalar; desinstalador con /desinstalar.
+    /// Devuelve true si se encargó del arranque (la app normal no debe abrirse).
+    /// </summary>
+    public static bool Arrancar(string[] args)
     {
-        // Modo sin ventana (para pruebas y para instalar desde un script)
+        bool desinstalar = args.Contains("/desinstalar");
+        bool instalar = args.Contains("/instalar") || Path.GetFileName(Environment.ProcessPath ?? "").StartsWith("Instalar", StringComparison.OrdinalIgnoreCase);
+        if (!desinstalar && !instalar) return false;
         if (args.Contains("/silencioso"))
         {
+            int codigo = 0;
             try
             {
-                if (args.Contains("/desinstalar")) Motor.Desinstalar(false);
+                if (desinstalar) Motor.Desinstalar(false);
                 else Motor.Instalar(new Motor.Opciones(Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto, true, true, false), new Progress<(double, string)>());
-                return 0;
             }
-            catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }
+            catch (Exception ex) { Console.Error.WriteLine(ex.Message); codigo = 1; }
+            Application.Current.Shutdown(codigo);
+            return true;
         }
-        var app = new Application();
-        var v = new Asistente(args.Contains("/desinstalar"));
+        var v = new Asistente(desinstalar);
         if (args.SkipWhile(a => a != "/capturas").Skip(1).FirstOrDefault() is string carpeta) v.Capturas = carpeta;
-        return app.Run(v);
+        Application.Current.ShutdownMode = ShutdownMode.OnMainWindowClose;
+        Application.Current.MainWindow = v;
+        v.Show();
+        return true;
     }
 }
 
@@ -192,12 +205,12 @@ public sealed class Asistente : Window
         Title = desinstalar ? "Desinstalar Alfa Wars" : $"Instalar Alfa Wars {Motor.Version}";
         Width = 640; Height = 470; ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Fondo; Foreground = Texto; FontFamily = new FontFamily("Segoe UI");
-        try { Icon = new BitmapImage(new Uri("pack://application:,,,/logo.png")); } catch { }
+        if (Application.Current.TryFindResource("Logo") is ImageSource icono) Icon = icono;
 
         // Cabecera con el logo
         var cabecera = new DockPanel { Background = Fondo2, Height = 84 };
         var logo = new Image { Width = 52, Height = 52, Margin = new Thickness(22, 0, 14, 0) };
-        try { logo.Source = new BitmapImage(new Uri("pack://application:,,,/logo.png")); } catch { }
+        logo.Source = Application.Current.TryFindResource("Logo") as ImageSource;
         DockPanel.SetDock(logo, Dock.Left);
         cabecera.Children.Add(logo);
         var titulos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };

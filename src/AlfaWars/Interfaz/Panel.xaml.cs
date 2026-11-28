@@ -47,7 +47,11 @@ public partial class Panel : Window
         {
             Opacity = _ajustes.Opacidad;
             RegistrarAtajos();
-            if (AlfaWars.Estado.Catalogo is null) AbrirVentana(); // primera vez: que vea la bienvenida
+            if (AlfaWars.Estado.Catalogo is null)
+            {
+                if (Catalogo.HayCache) _ = ActualizarCatalogo("⟳ Esta versión trae datos nuevos: actualizando la enciclopedia…");
+                else AbrirVentana(); // primera vez: que vea la bienvenida
+            }
             AplicarCompacto();
             PintarObjetivo();
             PintarCuenta();
@@ -66,14 +70,24 @@ public partial class Panel : Window
     {
         var cat = AlfaWars.Estado.Catalogo;
         if (cat is null || DateTime.Now - cat.Fecha < TimeSpan.FromDays(7)) return;
+        await ActualizarCatalogo("⟳ Actualizando la enciclopedia en segundo plano…");
+    }
+
+    private bool _descargando;
+
+    private async Task ActualizarCatalogo(string aviso)
+    {
+        if (_descargando) return;
+        _descargando = true;
         try
         {
-            Avisar("⟳ Actualizando la enciclopedia en segundo plano…");
+            Avisar(aviso);
             AlfaWars.Estado.Catalogo = await Task.Run(() => Catalogo.Descargar(new Progress<(string, double)>(_ => { })));
             AlfaWars.Estado.Avisar();
             Avisar("✔ Enciclopedia actualizada");
         }
         catch (Exception ex) { Registro.Escribir("Actualizar enciclopedia: " + ex.Message); }
+        finally { _descargando = false; }
     }
 
     private void PintarCuenta()

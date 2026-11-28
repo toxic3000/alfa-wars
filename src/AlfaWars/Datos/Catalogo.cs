@@ -20,18 +20,41 @@ public sealed record Venta(string Vendedor, Precio[] Coste)
 }
 public sealed record Pedido(int Id, string Texto);
 /// <summary>Logro o colección. <see cref="Pedidos"/> son sus pasos (bits), en orden: objeto a conseguir (Id) o solo texto (Id 0).</summary>
-public sealed record Logro(int Id, string Nombre, string Descripcion, int[] Recompensas, Pedido[] Pedidos, int Pasos);
+public sealed record Logro(int Id, string Nombre, string Descripcion, int[] Recompensas, Pedido[] Pedidos, int Pasos,
+    string Texto = "", string Tipo = "", string[]? Flags = null, int[]? Niveles = null, int[]? PuntosNivel = null,
+    string Icono = "", int[]? Previos = null, string[]? OtrosPremios = null)
+{
+    /// <summary>Puntos de logro que da completarlo entero.</summary>
+    public int Puntos => PuntosNivel?.Sum() ?? 0;
+    public bool Coleccion => Tipo == "ItemSet";
+    public bool Repetible => Flags?.Contains("Repeatable") == true;
+    public bool Oculto => Flags?.Contains("Hidden") == true;
+    public bool Diario => Flags?.Contains("Daily") == true || Flags?.Contains("Weekly") == true || Flags?.Contains("Monthly") == true;
+
+    /// <summary>El requisito con la cifra puesta: la API deja un hueco («Mata a  sierpes») donde va el número del último nivel.</summary>
+    public string Requisito => Niveles is { Length: > 0 } n && Descripcion.Contains("  ")
+        ? Descripcion.Replace("  ", $" {n[^1]:N0} ") : Descripcion;
+}
+
+/// <summary>Categoría de logros (p. ej. «Amanecer», «Explorador») y el grupo al que pertenece.</summary>
+public sealed record CategoriaLogro(int Id, string Nombre, string Descripcion, string Icono, int Orden, int[] Logros, string Grupo = "");
+public sealed record GrupoLogro(string Id, string Nombre, int Orden, int[] Categorias);
 
 /// <summary>Enciclopedia completa de GW2 (objetos, recetas y logros) descargada de la API oficial y guardada en caché.</summary>
 public sealed class Catalogo
 {
-    public const int VersionCache = 3;
+    public const int VersionCache = 4;
     public int Version { get; set; } = VersionCache;
     public DateTime Fecha { get; set; }
     public string Idioma { get; set; } = "es";
     public List<Objeto> Objetos { get; set; } = new();
     public List<Receta> Recetas { get; set; } = new();
     public List<Logro> Logros { get; set; } = new();
+    public List<CategoriaLogro> Categorias { get; set; } = new();
+    public List<GrupoLogro> Grupos { get; set; } = new();
+
+    [JsonIgnore] public Dictionary<int, Logro> LogroPorId { get; private set; } = new();
+    [JsonIgnore] public Dictionary<int, CategoriaLogro> CategoriaDe { get; private set; } = new();
 
     [JsonIgnore] public Dictionary<int, Objeto> PorId { get; private set; } = new();
     [JsonIgnore] public Dictionary<int, List<Receta>> RecetasDe { get; private set; } = new();
@@ -63,6 +86,10 @@ public sealed class Catalogo
         CargarForja();
         VendedoresWiki.Aplicar(this);   // lo ya consultado a demanda manda sobre los datos incluidos
         RecetasDe = Recetas.GroupBy(r => r.Salida).ToDictionary(g => g.Key, g => g.ToList());
+        LogroPorId = Logros.GroupBy(l => l.Id).ToDictionary(g => g.Key, g => g.First());
+        CategoriaDe = new();
+        foreach (var cat in Categorias)
+            foreach (var l in cat.Logros) CategoriaDe.TryAdd(l, cat);
         SeUsaPara = Recetas.SelectMany(r => r.Ingredientes.Select(i => (i.Id, r.Salida)))
             .GroupBy(x => x.Item1).ToDictionary(g => g.Key, g => g.Select(x => x.Item2).Distinct().ToList());
         LogrosQueDan = new();
@@ -134,6 +161,8 @@ public sealed class Catalogo
 
     private static string RutaCache => Path.Combine(Rutas.Datos, "catalogo-es.json.gz");
     public static bool HayCache => File.Exists(RutaCache);
+    /// <summary>Hay una enciclopedia guardada, pero de una versión anterior de Alfa Wars (hay que volver a bajarla).</summary>
+    public static bool CacheAnticuada => HayCache && CargarCache() is null;
 
     public static Catalogo? CargarCache()
     {
@@ -200,9 +229,41 @@ public sealed class Catalogo
                 x.TryGetProperty("type", out var t) && t.GetString() == "Item" && x.TryGetProperty("id", out var bid) ? bid.GetInt32() : 0,
                 x.TryGetProperty("text", out var tx) ? tx.GetString() ?? "" : "")).ToArray();
             int pasos = e.TryGetProperty("tiers", out var tiers) && tiers.GetArrayLength() > 0 ? tiers[tiers.GetArrayLength() - 1].GetProperty("count").GetInt32() : bits.Count;
+            var otros = e.TryGetProperty("rewards", out var r2)
+                ? r2.EnumerateArray().Where(x => x.GetProperty("type").GetString() != "Item").Select(x => x.GetProperty("type").GetString() switch
+                {
+                    "Coins" => "Monedas:" + x.GetProperty("count").GetInt32(),
+                    "Mastery" => "Maestría:" + (x.TryGetProperty("region", out var rg) ? rg.GetString() : ""),
+                    "Title" => "Título:" + x.GetProperty("id").GetInt32(),
+                    var t => t ?? "",
+                }).ToArray() : Array.Empty<string>();
             c.Logros.Add(new Logro(e.GetProperty("id").GetInt32(), e.GetProperty("name").GetString() ?? "",
-                e.TryGetProperty("requirement", out var rq) ? rq.GetString() ?? "" : "", premios, pedidos, pasos));
+                e.TryGetProperty("requirement", out var rq) ? rq.GetString() ?? "" : "", premios, pedidos, pasos,
+                Texto: e.TryGetProperty("description", out var ds) ? Limpiar(ds.GetString()) : "",
+                Tipo: e.TryGetProperty("type", out var tp) ? tp.GetString() ?? "" : "",
+                Flags: e.TryGetProperty("flags", out var fl) ? fl.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() : null,
+                Niveles: e.TryGetProperty("tiers", out var ti) ? ti.EnumerateArray().Select(x => x.GetProperty("count").GetInt32()).ToArray() : null,
+                PuntosNivel: e.TryGetProperty("tiers", out var tp2) ? tp2.EnumerateArray().Select(x => x.GetProperty("points").GetInt32()).ToArray() : null,
+                Icono: e.TryGetProperty("icon", out var ic) ? ic.GetString() ?? "" : "",
+                Previos: e.TryGetProperty("prerequisites", out var pr) ? pr.EnumerateArray().Select(x => x.GetInt32()).ToArray() : null,
+                OtrosPremios: otros.Length > 0 ? otros : null));
         });
+
+        progreso.Report(("Categorías de logros", 0.5));
+        var (gdoc, _) = await Pedir("achievements/groups?ids=all&lang=es", ct);
+        using (gdoc)
+            c.Grupos = gdoc.RootElement.EnumerateArray().Select(g => new GrupoLogro(g.GetProperty("id").GetString() ?? "", g.GetProperty("name").GetString() ?? "",
+                g.GetProperty("order").GetInt32(),
+                g.GetProperty("categories").EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Number ? x.GetInt32() : x.GetProperty("id").GetInt32()).ToArray())).ToList();
+        var grupoDe = c.Grupos.SelectMany(g => g.Categorias.Select(id => (id, g.Nombre))).GroupBy(x => x.id).ToDictionary(x => x.Key, x => x.First().Nombre);
+        var (cdoc, _) = await Pedir("achievements/categories?ids=all&lang=es", ct);
+        using (cdoc)
+            c.Categorias = cdoc.RootElement.EnumerateArray().Select(k => new CategoriaLogro(k.GetProperty("id").GetInt32(), k.GetProperty("name").GetString() ?? "",
+                k.TryGetProperty("description", out var d) ? d.GetString() ?? "" : "", k.TryGetProperty("icon", out var i) ? i.GetString() ?? "" : "",
+                k.GetProperty("order").GetInt32(),
+                // Según el esquema, cada logro viene como número o como objeto { "id": … }
+                k.GetProperty("achievements").EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Number ? x.GetInt32() : x.GetProperty("id").GetInt32()).ToArray(),
+                grupoDe.GetValueOrDefault(k.GetProperty("id").GetInt32(), ""))).ToList();
 
         progreso.Report(("Guardando", 1));
         c.Guardar();
