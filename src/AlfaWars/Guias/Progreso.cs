@@ -80,6 +80,61 @@ public sealed class Progreso
     public bool PanelVerEstado { get; set; } = true;
     public bool Sonidos { get; set; } = true;
 
+    // 0.3.1
+    public bool NombresEnIngles { get; set; }
+    public bool NotificarWindows { get; set; } = true;           // avisos de eventos también como notificación de Windows
+    public bool SonidoEventos { get; set; } = true;
+    public bool IconoBandeja { get; set; } = true;
+    public double PanelAncho { get; set; } = 360;
+    public bool PanelDesvanecer { get; set; }                     // más transparente cuando el ratón no está encima
+    public bool EventosArriba { get; set; }                       // la caja de eventos antes que la guía
+    public bool PanelVerBoveda { get; set; } = true;
+    public bool PanelVerPendientes { get; set; } = true;
+    public bool PanelVerSesion { get; set; } = true;
+    public string? PerfilActivo { get; set; }
+    public Dictionary<string, PerfilPanel> Perfiles { get; set; } = new();
+    public Dictionary<string, double[]> PosicionPorPantalla { get; set; } = new();   // "ancho x alto" → [x, y]
+
+    /// <summary>Un perfil guardado del panel (qué se ve, tamaño, ancho…).</summary>
+    public sealed class PerfilPanel
+    {
+        public bool VerEstado { get; set; } = true;
+        public bool VerObjetivo { get; set; } = true;
+        public bool VerGuia { get; set; } = true;
+        public bool VerEventos { get; set; } = true;
+        public bool VerBoveda { get; set; } = true;
+        public bool VerPendientes { get; set; } = true;
+        public bool VerSesion { get; set; } = true;
+        public bool Compacto { get; set; }
+        public bool EventosArriba { get; set; }
+        public double Escala { get; set; } = 1;
+        public double Ancho { get; set; } = 360;
+        public double Opacidad { get; set; } = 0.95;
+    }
+
+    public PerfilPanel PerfilActual() => new()
+    {
+        VerEstado = PanelVerEstado, VerObjetivo = PanelVerObjetivo, VerGuia = PanelVerGuia, VerEventos = PanelVerEventos, VerBoveda = PanelVerBoveda,
+        VerPendientes = PanelVerPendientes, VerSesion = PanelVerSesion, Compacto = PanelCompacto, EventosArriba = EventosArriba, Escala = PanelEscala, Ancho = PanelAncho, Opacidad = Opacidad,
+    };
+
+    public void AplicarPerfil(PerfilPanel p)
+    {
+        PanelVerEstado = p.VerEstado; PanelVerObjetivo = p.VerObjetivo; PanelVerGuia = p.VerGuia; PanelVerEventos = p.VerEventos; PanelVerBoveda = p.VerBoveda;
+        PanelVerPendientes = p.VerPendientes; PanelVerSesion = p.VerSesion; PanelCompacto = p.Compacto; EventosArriba = p.EventosArriba;
+        PanelEscala = p.Escala; PanelAncho = p.Ancho; Opacidad = p.Opacidad;
+    }
+
+    /// <summary>Perfiles de ejemplo la primera vez.</summary>
+    public void PerfilesIniciales()
+    {
+        if (Perfiles.Count > 0) return;
+        Perfiles["Completo"] = new PerfilPanel();
+        Perfiles["Raid / jefes"] = new PerfilPanel { VerGuia = false, VerObjetivo = false, VerBoveda = false, VerPendientes = false, EventosArriba = true, Escala = 0.9, Ancho = 300 };
+        Perfiles["Explorar"] = new PerfilPanel { VerEventos = false, VerBoveda = false, VerPendientes = false, VerSesion = false };
+        Perfiles["Mínimo"] = new PerfilPanel { VerEstado = false, VerObjetivo = false, VerBoveda = false, VerPendientes = false, VerSesion = false, Compacto = true, Escala = 0.85, Ancho = 280, Opacidad = 0.8 };
+    }
+
     public sealed class Vigilado
     {
         public int Id { get; set; }

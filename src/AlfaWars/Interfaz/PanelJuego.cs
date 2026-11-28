@@ -68,16 +68,19 @@ public partial class Panel
             var id = $"{o.Clave}@{o.InicioUtc:O}";
             if (o.InicioUtc <= ahora || !_avisados.Add(id)) continue;
             var donde = Calendario.Lugar(o.Fase.Chat) is { } l ? $" · {l.mapa}" : "";
-            Avisar($"⏰ {o.Fase.Nombre} en {Math.Max(1, (int)Math.Ceiling((o.InicioUtc - ahora).TotalMinutes))} min{donde}");
-            Sonar(true);
+            var texto = $"{Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} en {Math.Max(1, (int)Math.Ceiling((o.InicioUtc - ahora).TotalMinutes))} min{donde}";
+            Avisar("⏰ " + texto);
+            if (_ajustes.SonidoEventos) Sonar(true);
+            if (_ajustes.NotificarWindows && (Visibility != Visibility.Visible || !JuegoDelante())) Notificar("Alfa Wars · evento", texto + (o.Fase.Chat is null ? "" : $"\nPunto de ruta: {o.Fase.Chat} (Ctrl+Alt+C lo copia)"));
         }
+        PintarExtras();
         if (CajaEventos.Visibility != Visibility.Visible) return;
 
         var grupos = Calendario.Grupos.Where(g => hayFav || g.Id is "core-wb" or "core-hwb");
         var lista = Calendario.Proximos(ahora, 3, grupos)
             .Where(o => !hayFav || _ajustes.EventosFavoritos.Contains(o.Clave))
-            .Where(o => o.Fase.Nombre is not ("Reset" or "Day" or "Night" or "Dawn" or "Dusk"))
-            .Where(o => !Calendario.HechoHoy(o.Fase) || o.EnCurso(ahora))
+            .Where(o => !Calendario.EsRelleno(o.Fase))
+            .Where(o => !Calendario.Hecho(o) || o.EnCurso(ahora))
             .Take(3).ToList();
         TituloEventos.Text = hayFav ? "TUS EVENTOS" : "PRÓXIMOS JEFES DEL MUNDO";
         ListaEventos.Children.Clear();
@@ -90,7 +93,7 @@ public partial class Panel
             DockPanel.SetDock(cuando, Dock.Left);
             fila.Children.Add(cuando);
             var donde = Calendario.Lugar(o.Fase.Chat) is { } l ? l.mapa : Calendario.MapaEs(o.Grupo.Nombre);
-            fila.Children.Add(new TextBlock { Text = $"{o.Fase.Nombre} · {donde}", FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = o.Fase.Chat is null ? null : $"{o.Fase.Chat} (clic en la caja: pestaña Eventos)" });
+            fila.Children.Add(new TextBlock { Text = $"{Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} · {donde}", FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = o.Fase.Chat is null ? null : $"{o.Fase.Chat} (clic en la caja: pestaña Eventos)" });
             ListaEventos.Children.Add(fila);
         }
         if (lista.Count == 0) ListaEventos.Children.Add(new TextBlock { Text = "Nada en las próximas 3 horas.", FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
@@ -111,11 +114,20 @@ public partial class Panel
         Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = _ajustes.PanelVerEstado && !compacto ? Visibility.Visible : Visibility.Collapsed;
         CajaGuia.Visibility = _ajustes.PanelVerGuia || Explorador_Activo ? Visibility.Visible : Visibility.Collapsed;
         if (!_ajustes.PanelVerObjetivo) CajaObjetivo.Visibility = Visibility.Collapsed;
+        Width = Math.Clamp(_ajustes.PanelAncho, 260, 600);
+        int iEv = Cuerpo.Children.IndexOf(CajaEventos), iRef = Cuerpo.Children.IndexOf(_ajustes.EventosArriba ? CajaObjetivo : Aviso);
+        if (_ajustes.EventosArriba ? iEv > iRef : iEv != iRef - 1)
+        {
+            Cuerpo.Children.Remove(CajaEventos);
+            Cuerpo.Children.Insert(Cuerpo.Children.IndexOf(_ajustes.EventosArriba ? CajaObjetivo : Aviso), CajaEventos);
+            CajaEventos.Margin = _ajustes.EventosArriba ? new Thickness(0, 0, 0, 8) : new Thickness(0, 8, 0, 0);
+        }
         double e = Math.Clamp(_ajustes.PanelEscala, 0.7, 1.6);
         Marco.LayoutTransform = Math.Abs(e - 1) < 0.01 ? Transform.Identity : new ScaleTransform(e, e);
         Candado.Visibility = _ajustes.PanelBloqueado ? Visibility.Visible : Visibility.Collapsed;
-        Opacity = _ajustes.Opacidad;
+        Desvanecer(!IsMouseOver);
         AplicarAtravesable();
+        ActualizarBandeja();
         _ultimosEventos = DateTime.MinValue;
         PintarEventos();
     }
@@ -125,12 +137,13 @@ public partial class Panel
     /// <summary>Si el panel quedó fuera de las pantallas (otro monitor, otra resolución), lo devuelve a la vista.</summary>
     private void MantenerEnPantalla()
     {
+        if (_ajustes.PosicionPorPantalla.TryGetValue(ClavePantalla, out var pos) && pos.Length == 2) { Left = pos[0]; Top = pos[1]; }
         double x = SystemParameters.VirtualScreenLeft, y = SystemParameters.VirtualScreenTop;
         double w = SystemParameters.VirtualScreenWidth, h = SystemParameters.VirtualScreenHeight;
         if (Left < x - 300 || Left > x + w - 60 || Top < y - 10 || Top > y + h - 40)
         {
             Left = x + 40; Top = y + 200;
-            _ajustes.PanelX = Left; _ajustes.PanelY = Top; _ajustes.Guardar();
+            GuardarPosicion();
         }
     }
 
@@ -151,25 +164,217 @@ public partial class Panel
         m.Items.Add(Opcion("Ver objetivo", _ajustes.PanelVerObjetivo, () => _ajustes.PanelVerObjetivo = !_ajustes.PanelVerObjetivo));
         m.Items.Add(Opcion("Ver guía y flecha", _ajustes.PanelVerGuia, () => _ajustes.PanelVerGuia = !_ajustes.PanelVerGuia));
         m.Items.Add(Opcion("Ver próximos eventos", _ajustes.PanelVerEventos, () => _ajustes.PanelVerEventos = !_ajustes.PanelVerEventos));
+        m.Items.Add(Opcion("Ver Bóveda del Brujo", _ajustes.PanelVerBoveda, () => _ajustes.PanelVerBoveda = !_ajustes.PanelVerBoveda));
+        m.Items.Add(Opcion("Ver pendientes del día", _ajustes.PanelVerPendientes, () => _ajustes.PanelVerPendientes = !_ajustes.PanelVerPendientes));
+        m.Items.Add(Opcion("Ver tiempo de sesión", _ajustes.PanelVerSesion, () => _ajustes.PanelVerSesion = !_ajustes.PanelVerSesion));
+        m.Items.Add(Opcion("Eventos arriba del todo", _ajustes.EventosArriba, () => _ajustes.EventosArriba = !_ajustes.EventosArriba));
+        m.Items.Add(new Separator());
+        m.Items.Add(MenuPerfiles());
         m.Items.Add(new Separator());
         var tam = new MenuItem { Header = "Tamaño" };
         foreach (var (n, v) in new[] { ("80 %", 0.8), ("90 %", 0.9), ("100 %", 1.0), ("115 %", 1.15), ("130 %", 1.3), ("150 %", 1.5) })
             tam.Items.Add(Opcion(n, Math.Abs(_ajustes.PanelEscala - v) < 0.01, () => _ajustes.PanelEscala = v));
         m.Items.Add(tam);
+        var ancho = new MenuItem { Header = "Ancho" };
+        foreach (var v in new[] { 280.0, 320, 360, 420, 480 })
+            ancho.Items.Add(Opcion($"{v:0} px", Math.Abs(_ajustes.PanelAncho - v) < 1, () => _ajustes.PanelAncho = v));
+        m.Items.Add(ancho);
+        var esquina = new MenuItem { Header = "Llevar a una esquina" };
+        foreach (var (n, h, vv) in new[] { ("Arriba a la izquierda", 0, 0), ("Arriba a la derecha", 1, 0), ("Abajo a la izquierda", 0, 1), ("Abajo a la derecha", 1, 1) })
+        {
+            var i = new MenuItem { Header = n };
+            i.Click += (_, _) => AEsquina(h == 1, vv == 1);
+            esquina.Items.Add(i);
+        }
+        m.Items.Add(esquina);
+        m.Items.Add(Opcion("Más transparente si el ratón no está encima", _ajustes.PanelDesvanecer, () => _ajustes.PanelDesvanecer = !_ajustes.PanelDesvanecer));
         m.Items.Add(Opcion("Ocultar si Guild Wars 2 no está en primer plano", _ajustes.OcultarSinJuego, () => _ajustes.OcultarSinJuego = !_ajustes.OcultarSinJuego));
         m.Items.Add(Opcion("Ocultar en combate", _ajustes.OcultarEnCombate, () => _ajustes.OcultarEnCombate = !_ajustes.OcultarEnCombate));
         m.Items.Add(Opcion("Ocultar con el mapa abierto", _ajustes.OcultarConMapa, () => _ajustes.OcultarConMapa = !_ajustes.OcultarConMapa));
         m.Items.Add(Opcion("Sonidos", _ajustes.Sonidos, () => _ajustes.Sonidos = !_ajustes.Sonidos));
+        m.Items.Add(Opcion("Sonido en los avisos de eventos", _ajustes.SonidoEventos, () => _ajustes.SonidoEventos = !_ajustes.SonidoEventos));
+        m.Items.Add(Opcion("Notificación de Windows si el juego no está delante", _ajustes.NotificarWindows, () => _ajustes.NotificarWindows = !_ajustes.NotificarWindows));
         m.Items.Add(new Separator());
         var hist = new MenuItem { Header = "Últimos avisos" };
         foreach (var (hora, texto) in _historial.Take(10)) hist.Items.Add(new MenuItem { Header = $"{hora:HH:mm}  {texto}", IsEnabled = false });
         if (_historial.Count == 0) hist.Items.Add(new MenuItem { Header = "(ninguno todavía)", IsEnabled = false });
         m.Items.Add(hist);
         var centrar = new MenuItem { Header = "Volver a la posición inicial" };
-        centrar.Click += (_, _) => { Left = SystemParameters.VirtualScreenLeft + 40; Top = SystemParameters.VirtualScreenTop + 200; _ajustes.PanelX = Left; _ajustes.PanelY = Top; _ajustes.Guardar(); };
+        centrar.Click += (_, _) => { Left = SystemParameters.VirtualScreenLeft + 40; Top = SystemParameters.VirtualScreenTop + 200; GuardarPosicion(); };
         m.Items.Add(centrar);
         Cabecera.ContextMenu = m;
         m.IsOpen = true;
+    }
+
+    // ---------------- 0.3.1: extras, perfiles, posición, bandeja ----------------
+
+    private static readonly DateTime InicioSesion = DateTime.Now;
+
+    /// <summary>Tiempo de sesión, Bóveda del Brujo y pendientes del día (cada 5 s).</summary>
+    private void PintarExtras()
+    {
+        bool compacto = _ajustes.PanelCompacto;
+        var c = AlfaWars.Estado.Cuenta;
+        LineaSesion.Visibility = _ajustes.PanelVerSesion && !compacto ? Visibility.Visible : Visibility.Collapsed;
+        LineaSesion.Text = $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.Now - InicioSesion)}"
+            + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
+        LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal);
+        LineaBoveda.Visibility = _ajustes.PanelVerBoveda && !compacto && LineaBoveda.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        CajaPendientes.Children.Clear();
+        if (_ajustes.PanelVerPendientes && !compacto)
+            foreach (var p in _ajustes.Pendientes.Where(p => !p.Hecho).Take(3))
+            {
+                var chk = new System.Windows.Controls.CheckBox { Content = p.Texto, FontSize = 11, Foreground = (Brush)FindResource("Texto"), Margin = new Thickness(0, 1, 0, 1), ToolTip = "Márcalo cuando lo hagas" };
+                var pend = p;
+                chk.Click += (_, _) => { pend.Hecho = true; _ajustes.Guardar(); _ultimosEventos = DateTime.MinValue; PintarEventos(); };
+                CajaPendientes.Children.Add(chk);
+            }
+    }
+
+    internal static string TextoBoveda(Api.Boveda? diaria, Api.Boveda? semanal)
+    {
+        if (diaria is null && semanal is null) return "";
+        string Uno(string n, Api.Boveda b) => b.MetaReclamada ? $"{n} ✔" : $"{n} {b.Tareas.Count(t => t.Actual >= t.Total)}/{b.Tareas.Count}";
+        return "✦ Bóveda: " + string.Join(" · ", new[] { diaria is null ? null : Uno("diaria", diaria), semanal is null ? null : Uno("semanal", semanal) }.Where(x => x is not null));
+    }
+
+    internal static string TipoMapa(uint tipo) => tipo switch
+    {
+        2 or 6 or 8 => " · PvP", 4 => " · instancia", 9 or 10 or 11 or 12 or 18 => " · McM", 7 => " · tutorial", _ => "",
+    };
+
+    internal static string Montura(byte m) => m switch
+    {
+        1 => " · 🐾 chacal", 2 => " · 🐾 grifo", 3 => " · 🐾 saltarín", 4 => " · 🐾 deslizador", 5 => " · 🐾 raptor",
+        6 => " · 🐾 escarabajo", 7 => " · 🐾 garra de guerra", 8 => " · 🐾 escamacielo", 9 => " · ⛵ esquife", 10 => " · 🐾 tortuga de asedio", _ => "",
+    };
+
+    private void Hoy_Click(object s, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana();
+        _ventana?.IrAHoy();
+    }
+
+    private void Desvanecer(bool fuera)
+    {
+        Opacity = _ajustes.PanelDesvanecer && fuera ? Math.Max(0.25, _ajustes.Opacidad * 0.45) : _ajustes.Opacidad;
+    }
+
+    private static string ClavePantalla => $"{SystemParameters.VirtualScreenWidth:0}x{SystemParameters.VirtualScreenHeight:0}";
+
+    /// <summary>Guarda la posición, también por resolución (si cambias de monitor, cada uno recuerda la suya).</summary>
+    private void GuardarPosicion()
+    {
+        _ajustes.PanelX = Left; _ajustes.PanelY = Top;
+        _ajustes.PosicionPorPantalla[ClavePantalla] = new[] { Left, Top };
+        _ajustes.Guardar();
+    }
+
+    private void AEsquina(bool derecha, bool abajo)
+    {
+        var a = SystemParameters.WorkArea;
+        UpdateLayout();
+        Left = derecha ? a.Right - ActualWidth - 12 : a.Left + 12;
+        Top = abajo ? a.Bottom - ActualHeight - 12 : a.Top + 12;
+        GuardarPosicion();
+    }
+
+    private MenuItem MenuPerfiles()
+    {
+        _ajustes.PerfilesIniciales();
+        var m = new MenuItem { Header = "Perfiles" + (_ajustes.PerfilActivo is string pa ? $" ({pa})" : "") };
+        foreach (var nombre in _ajustes.Perfiles.Keys.ToList())
+        {
+            var i = new MenuItem { Header = nombre, IsCheckable = true, IsChecked = _ajustes.PerfilActivo == nombre };
+            i.Click += (_, _) => UsarPerfil(nombre);
+            m.Items.Add(i);
+        }
+        m.Items.Add(new Separator());
+        var guardar = new MenuItem { Header = "Guardar lo actual como «Mío»" };
+        guardar.Click += (_, _) => { _ajustes.Perfiles["Mío"] = _ajustes.PerfilActual(); _ajustes.PerfilActivo = "Mío"; _ajustes.Guardar(); Avisar("✔ Perfil «Mío» guardado"); };
+        m.Items.Add(guardar);
+        if (_ajustes.PerfilActivo is string activo && _ajustes.Perfiles.ContainsKey(activo))
+        {
+            var sobre = new MenuItem { Header = $"Actualizar «{activo}» con lo actual" };
+            sobre.Click += (_, _) => { _ajustes.Perfiles[activo] = _ajustes.PerfilActual(); _ajustes.Guardar(); Avisar($"✔ Perfil «{activo}» actualizado"); };
+            m.Items.Add(sobre);
+        }
+        return m;
+    }
+
+    private void UsarPerfil(string nombre)
+    {
+        if (!_ajustes.Perfiles.TryGetValue(nombre, out var p)) return;
+        _ajustes.AplicarPerfil(p);
+        _ajustes.PerfilActivo = nombre;
+        _ajustes.Guardar();
+        AlfaWars.Estado.Avisar();
+        Avisar($"Perfil «{nombre}»");
+    }
+
+    /// <summary>Ctrl+Alt+C: copia el punto de ruta del próximo favorito (o del próximo jefe que te falta).</summary>
+    private void CopiarProximo()
+    {
+        var ahora = DateTime.UtcNow;
+        var o = Calendario.Proximos(ahora, 6).Where(x => _ajustes.EventosFavoritos.Contains(x.Clave) && x.Fase.Chat is not null && x.FinUtc > ahora.AddMinutes(1)).FirstOrDefault()
+             ?? Calendario.Tren(ahora).FirstOrDefault(x => x.Fase.Chat is not null);
+        if (o?.Fase.Chat is not string chat) { Avisar("No hay un próximo evento con punto de ruta"); return; }
+        Clipboard.SetText(chat);
+        Avisar($"⧉ {Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)}: {chat} (pégalo en el chat)");
+    }
+
+    // ---- icono de la bandeja ----
+
+    private System.Windows.Forms.NotifyIcon? _bandeja;
+    private System.Windows.Forms.ToolStripMenuItem? _bandejaAtravesable, _bandejaPanel;
+
+    private void CrearBandeja()
+    {
+        if (!_ajustes.IconoBandeja || _bandeja is not null) return;
+        try
+        {
+            var icono = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? "") ?? System.Drawing.SystemIcons.Application;
+            _bandeja = new System.Windows.Forms.NotifyIcon { Icon = icono, Text = "Alfa Wars", Visible = true };
+            var menu = new System.Windows.Forms.ContextMenuStrip();
+            menu.Items.Add("Abrir Alfa Wars (Ctrl+Alt+A)", null, (_, _) => Dispatcher.Invoke(AbrirVentana));
+            _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Mostrar el panel", null, (_, _) => Dispatcher.Invoke(() => { _ocultoPorUsuario = !_ocultoPorUsuario; ActualizarBandeja(); })) { CheckOnClick = false };
+            menu.Items.Add(_bandejaPanel);
+            _bandejaAtravesable = new System.Windows.Forms.ToolStripMenuItem("Panel atravesable (Ctrl+Alt+T)", null, (_, _) => Dispatcher.Invoke(CambiarAtravesable));
+            menu.Items.Add(_bandejaAtravesable);
+            var perfiles = new System.Windows.Forms.ToolStripMenuItem("Perfil del panel");
+            perfiles.DropDownOpening += (_, _) =>
+            {
+                perfiles.DropDownItems.Clear();
+                _ajustes.PerfilesIniciales();
+                foreach (var n in _ajustes.Perfiles.Keys.ToList())
+                    perfiles.DropDownItems.Add(new System.Windows.Forms.ToolStripMenuItem(n, null, (_, _) => Dispatcher.Invoke(() => UsarPerfil(n))) { Checked = _ajustes.PerfilActivo == n });
+            };
+            perfiles.DropDownItems.Add("…");
+            menu.Items.Add(perfiles);
+            menu.Items.Add("Eventos (Ctrl+Alt+E)", null, (_, _) => Dispatcher.Invoke(() => Eventos_Click(this, null!)));
+            menu.Items.Add("Copiar el punto de ruta del próximo evento (Ctrl+Alt+C)", null, (_, _) => Dispatcher.Invoke(CopiarProximo));
+            menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
+            menu.Items.Add("Salir", null, (_, _) => Dispatcher.Invoke(() => Application.Current.Shutdown()));
+            _bandeja.ContextMenuStrip = menu;
+            _bandeja.DoubleClick += (_, _) => Dispatcher.Invoke(AbrirVentana);
+            ActualizarBandeja();
+        }
+        catch (Exception ex) { Api.Registro.Escribir("Bandeja: " + ex.Message); _bandeja = null; }
+    }
+
+    private void ActualizarBandeja()
+    {
+        if (_bandeja is null) return;
+        if (_bandejaAtravesable is not null) _bandejaAtravesable.Checked = _ajustes.PanelAtravesable;
+        if (_bandejaPanel is not null) _bandejaPanel.Checked = !_ocultoPorUsuario;
+        _bandeja.Text = _ajustes.PanelAtravesable ? "Alfa Wars · panel atravesable" : "Alfa Wars";
+    }
+
+    /// <summary>Notificación de Windows (globo de la bandeja). Si no hay icono, solo queda el aviso del panel.</summary>
+    private void Notificar(string titulo, string texto)
+    {
+        try { _bandeja?.ShowBalloonTip(6000, titulo, texto, System.Windows.Forms.ToolTipIcon.Info); }
+        catch (Exception ex) { Api.Registro.Escribir("Notificación: " + ex.Message); }
     }
 
     // ---------------- atravesable ----------------
@@ -193,7 +398,8 @@ public partial class Panel
         _ajustes.PanelAtravesable = !_ajustes.PanelAtravesable;
         _ajustes.Guardar();
         AplicarAtravesable();
-        Avisar(_ajustes.PanelAtravesable ? "👻 Panel atravesable: Ctrl+Alt+T para volver a usarlo" : "✋ Panel normal: ya puedes hacer clic en él");
+        ActualizarBandeja();
+        Avisar(_ajustes.PanelAtravesable ? "👻 Panel atravesable: Ctrl+Alt+T o el icono de la bandeja para volver a usarlo" : "✋ Panel normal: ya puedes hacer clic en él");
     }
 
     // ---------------- ¿está el juego delante? ----------------

@@ -54,7 +54,7 @@ public partial class VentanaAlfa
         }
         var opciones = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
         var soloFav = new CheckBox { Content = "Solo favoritos ★", IsChecked = A.SoloFavoritos, Margin = new Thickness(0, 0, 16, 0) };
-        var ocultarHechos = new CheckBox { Content = "Ocultar jefes ya hechos hoy", IsChecked = A.OcultarEventosHechos, Margin = new Thickness(0, 0, 16, 0) };
+        var ocultarHechos = new CheckBox { Content = "Ocultar lo ya hecho hoy", IsChecked = A.OcultarEventosHechos, Margin = new Thickness(0, 0, 16, 0) };
         soloFav.Click += (_, _) => { A.SoloFavoritos = soloFav.IsChecked == true; A.Guardar(); _ = PintarEventos(); };
         ocultarHechos.Click += (_, _) => { A.OcultarEventosHechos = ocultarHechos.IsChecked == true; A.Guardar(); _ = PintarEventos(); };
         var ventana = new ComboBox { ItemsSource = new[] { "1 hora", "2 horas", "4 horas", "8 horas" }, Width = 110 };
@@ -63,13 +63,32 @@ public partial class VentanaAlfa
         opciones.Children.Add(soloFav); opciones.Children.Add(ocultarHechos);
         opciones.Children.Add(new TextBlock { Text = "Mostrar las próximas:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         opciones.Children.Add(ventana);
-        var cajaFiltros = new StackPanel(); cajaFiltros.Children.Add(filtros); cajaFiltros.Children.Add(opciones);
+        var ingles = new CheckBox { Content = "Nombres en inglés", IsChecked = A.NombresEnIngles, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+            ToolTip = "Los nombres en español son traducción de Alfa Wars; el original sale siempre en el tooltip" };
+        ingles.Click += (_, _) => { A.NombresEnIngles = ingles.IsChecked == true; A.Guardar(); _ = PintarEventos(); };
+        opciones.Children.Add(ingles);
+        var buscar = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+        if (_buscarEventos is null)
+        {
+            _buscarEventos = new TextBox { Width = 260, Padding = new Thickness(4, 2, 4, 2), ToolTip = "Busca por jefe, evento o mapa (en español o inglés)" };
+            _buscarEventos.TextChanged += (_, _) => _ = PintarEventos();
+        }
+        (_buscarEventos.Parent as System.Windows.Controls.Panel)?.Children.Remove(_buscarEventos);
+        var lblBuscar = new TextBlock { Text = "🔍 Buscar:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
+        DockPanel.SetDock(lblBuscar, Dock.Left); buscar.Children.Add(lblBuscar);
+        var ics = new Button { Content = "📅 Exportar favoritos (.ics)", Padding = new Thickness(8, 2, 8, 2), ToolTip = "Guarda tus favoritos de los próximos 7 días para Google Calendar u Outlook" };
+        ics.Click += (_, _) => ExportarIcs();
+        DockPanel.SetDock(ics, Dock.Right); buscar.Children.Add(ics);
+        _buscarEventos.HorizontalAlignment = HorizontalAlignment.Left;
+        buscar.Children.Add(_buscarEventos);
+        var cajaFiltros = new StackPanel(); cajaFiltros.Children.Add(filtros); cajaFiltros.Children.Add(opciones); cajaFiltros.Children.Add(buscar);
         p.Children.Add(Tarjeta("FILTROS", cajaFiltros));
 
         var visibles = grupos.Where(g => !A.CategoriasOcultas.Contains(g.Categoria) && !g.Id.EndsWith("-dn")).ToList();
         var lista = Calendario.Proximos(ahora, A.VentanaEventosHoras, visibles)
             .Where(o => !A.SoloFavoritos || A.EventosFavoritos.Contains(o.Clave))
-            .Where(o => !A.OcultarEventosHechos || !Calendario.HechoHoy(o.Fase))
+            .Where(o => !A.OcultarEventosHechos || !Calendario.Hecho(o))
+            .Where(o => Calendario.Coincide(o, _buscarEventos?.Text ?? ""))
             .Where(o => !EsRelleno(o.Fase)).ToList();
 
         var dos = new Grid();
@@ -89,6 +108,7 @@ public partial class VentanaAlfa
 
         var der = new StackPanel();
         der.Children.Add(Tarjeta("HORARIO DE HOY", PanelHorario(ahora)));
+        der.Children.Add(Tarjeta("TREN DE JEFES (LOS QUE TE FALTAN HOY)", PanelTren(ahora)));
         var fav = new StackPanel();
         foreach (var clave in A.EventosFavoritos.ToList())
         {
@@ -109,18 +129,15 @@ public partial class VentanaAlfa
         p.Children.Add(dos);
 
         p.Children.Add(Tarjeta("LÍNEA DE TIEMPO (DE HACE 30 MIN A DENTRO DE 2 H)", LineaDeTiempo(visibles, ahora)));
-        p.Children.Add(new TextBlock { Text = $"Horario del temporizador de la wiki de GW2 ({Calendario.Version}, {Calendario.Fecha[..Math.Min(10, Calendario.Fecha.Length)]}), licencia GNU FDL 1.2. Se actualiza solo cada semana. Nombres de jefes y fases en inglés, como en la wiki.",
+        p.Children.Add(new TextBlock { Text = $"Horario del temporizador de la wiki de GW2 ({Calendario.Version}, {Calendario.Fecha[..Math.Min(10, Calendario.Fecha.Length)]}), licencia GNU FDL 1.2. Se actualiza solo cada semana. Los nombres en español son traducción de Alfa Wars (la wiki solo los da en inglés): el original sale en el tooltip. ✔ = jefe hecho hoy o cofre de la meta del mapa reclamado (API).",
             Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
     }
 
     /// <summary>Fases que no son un evento en sí (descansos o el «reinicio» entre metas).</summary>
-    private static bool EsRelleno(Fase f) => f.Nombre is "Reset" or "Night" or "Day" or "Dawn" or "Dusk" || f.Nombre.StartsWith("Preparation", StringComparison.OrdinalIgnoreCase);
+    private static bool EsRelleno(Fase f) => Calendario.EsRelleno(f);
 
     /// <summary>Traducción de las pocas palabras sueltas que sí conviene traducir.</summary>
-    private static string Traducir(string n) => n switch
-    {
-        "Day" => "Día", "Night" => "Noche", "Dawn" => "Amanecer", "Dusk" => "Anochecer", "Reset" => "Descanso", _ => n,
-    };
+    private string Traducir(string n) => Calendario.Nombre(n, A.NombresEnIngles);
 
     private static string Restante(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min" : "menos de 1 min";
 
@@ -128,7 +145,7 @@ public partial class VentanaAlfa
     {
         var f = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent };
         bool enCurso = o.EnCurso(ahora);
-        bool hecho = Calendario.HechoHoy(o.Fase);
+        bool hecho = Calendario.Hecho(o);
         var hora = new StackPanel { Width = 70 };
         hora.Children.Add(new TextBlock { Text = o.InicioUtc.ToLocalTime().ToString("HH:mm"), FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(enCurso ? "#8BE04E" : "#E8EDE6") });
         hora.Children.Add(new TextBlock { Text = enCurso ? $"quedan {Restante(o.FinUtc - ahora)}" : $"en {Restante(o.InicioUtc - ahora)}", FontSize = 10, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
@@ -153,12 +170,54 @@ public partial class VentanaAlfa
         }
         var t = new StackPanel { Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Ver su horario de hoy" };
         t.MouseLeftButtonUp += (_, _) => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); };
-        t.Children.Add(new TextBlock { Text = (hecho ? "✔ " : "") + Traducir(o.Fase.Nombre), FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource(hecho ? "Tenue" : "Texto"), TextTrimming = TextTrimming.CharacterEllipsis });
+        t.Children.Add(new TextBlock { Text = (hecho ? "✔ " : "") + Traducir(o.Fase.Nombre), ToolTip = $"{o.Fase.Nombre} · {o.Grupo.Nombre}", FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource(hecho ? "Tenue" : "Texto"), TextTrimming = TextTrimming.CharacterEllipsis });
         var lugar = Calendario.Lugar(o.Fase.Chat);
         string donde = lugar is { } l ? $"{l.mapa} · {l.punto}" : Calendario.MapaEs(o.Grupo.Nombre);
         t.Children.Add(new TextBlock { Text = $"{donde} · {Calendario.Categoria(o.Grupo.Categoria)}" + (hecho ? " · ya lo hiciste hoy" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
         f.Children.Add(t);
         return f;
+    }
+
+    private TextBox? _buscarEventos;
+
+    private UIElement PanelTren(DateTime ahora)
+    {
+        var s = new StackPanel();
+        var tren = Calendario.Tren(ahora);
+        foreach (var o in tren)
+        {
+            var donde = Calendario.Lugar(o.Fase.Chat) is { } l ? l.mapa : "";
+            var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+            if (o.Fase.Chat is string chat)
+            {
+                var c = new Button { Content = "⧉", Padding = new Thickness(6, 0, 6, 0), ToolTip = $"Copiar {chat}" };
+                c.Click += (_, _) => { Clipboard.SetText(chat); PieEstado.Text = $"Copiado {chat}: pégalo en el chat del juego"; };
+                DockPanel.SetDock(c, Dock.Right); fila.Children.Add(c);
+            }
+            var hora = new TextBlock { Text = o.EnCurso(ahora) ? "ahora" : o.InicioUtc.ToLocalTime().ToString("HH:mm"), Width = 46, FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(o.EnCurso(ahora) ? "#8BE04E" : "#E0B04B") };
+            DockPanel.SetDock(hora, Dock.Left); fila.Children.Add(hora);
+            fila.Children.Add(new TextBlock { Text = $"{Traducir(o.Fase.Nombre)} · {donde}", TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = o.Fase.Nombre });
+            s.Children.Add(fila);
+        }
+        if (tren.Count == 0) s.Children.Add(new TextBlock { Text = Estado.Cuenta is null ? "Conecta tu API key para saber qué jefes te faltan." : "¡Ya hiciste todos los jefes de las próximas horas! 🐺", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
+        else
+        {
+            var todos = new Button { Content = "⧉ Copiar la ruta entera", Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 2, 8, 2),
+                ToolTip = "Copia los puntos de ruta en orden, para pegarlos en el chat del grupo" };
+            var texto = string.Join(" → ", tren.Where(o => o.Fase.Chat is not null).Select(o => $"{o.InicioUtc.ToLocalTime():HH:mm} {o.Fase.Chat}"));
+            todos.Click += (_, _) => { Clipboard.SetText(texto); PieEstado.Text = "Ruta de jefes copiada"; };
+            s.Children.Add(todos);
+        }
+        return s;
+    }
+
+    private void ExportarIcs()
+    {
+        if (A.EventosFavoritos.Count == 0) { PieEstado.Text = "Marca algún evento con ★ para exportarlo"; return; }
+        var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "AlfaWars-eventos.ics", Filter = "Calendario (*.ics)|*.ics" };
+        if (dlg.ShowDialog(this) != true) return;
+        System.IO.File.WriteAllText(dlg.FileName, Calendario.Ics(A.EventosFavoritos, DateTime.UtcNow));
+        PieEstado.Text = "Calendario guardado: ábrelo con Google Calendar u Outlook";
     }
 
     private UIElement PanelHorario(DateTime ahora)

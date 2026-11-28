@@ -37,7 +37,7 @@ public static class Calendario
     private static HttpClient CrearHttp()
     {
         var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        h.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.3.0 (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
+        h.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.3.1 (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
         return h;
     }
 
@@ -248,6 +248,106 @@ public static class Calendario
         public Dictionary<int, string[]> Puntos { get; set; } = new();
         public Dictionary<string, string> Mapas { get; set; } = new();
         public Dictionary<int, string> PorId { get; set; } = new();
+    }
+
+    // ---------------- 0.3.1 ----------------
+
+    private static Dictionary<string, string>? _es;
+
+    /// <summary>Tabla de nombres en español (internal para las pruebas).</summary>
+    internal static Dictionary<string, string> TablaEs
+    {
+        get
+        {
+            if (_es is not null) return _es;
+            try
+            {
+                var ruta = Path.Combine(Rutas.GuiasIncluidas, "eventos-es.json");
+                _es = File.Exists(ruta) ? LeerTablaEs(File.ReadAllText(ruta)) : new();
+            }
+            catch (Exception ex) { Registro.Escribir("eventos-es.json: " + ex.Message); _es = new(); }
+            return _es;
+        }
+    }
+
+    internal static Dictionary<string, string> LeerTablaEs(string json) =>
+        JsonSerializer.Deserialize<Dictionary<string, string>>(json)!.Where(k => !k.Key.StartsWith('_')).ToDictionary(k => k.Key, k => k.Value);
+
+    /// <summary>Nombre para mostrar: en español si lo hay (tabla propia o nombre de mapa de la API) o el original.</summary>
+    public static string Nombre(Fase f, bool ingles = false) => Nombre(f.Nombre, ingles);
+
+    public static string Nombre(string original, bool ingles = false)
+    {
+        if (ingles) return original;
+        if (TablaEs.TryGetValue(original, out var es)) return es;
+        var mapa = MapaEs(original);
+        return mapa.Length > 0 ? mapa : original;
+    }
+
+    /// <summary>Id del cofre de meta de la API para un mapa («Dragon's Stand» → «dragons_stand»).</summary>
+    public static string ClaveCofre(string mapa)
+    {
+        var n = mapa.ToLowerInvariant().Replace("'", "").Replace(":", "");
+        if (n.StartsWith("the ")) n = n[4..];
+        return string.Join('_', n.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    /// <summary>Si hoy ya reclamaste el cofre de la meta de ese mapa (API: account/mapchests).</summary>
+    public static bool CofreHecho(Grupo g, IEnumerable<string>? cofres = null)
+    {
+        var lista = cofres ?? Estado.Cuenta?.CofresMapaHoy;
+        if (lista is null) return false;
+        var clave = ClaveCofre(g.Nombre);
+        return lista.Any(c => c.StartsWith(clave + "_", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Fases que no son un evento en sí (descansos o el ciclo de día y noche).</summary>
+    public static bool EsRelleno(Fase f) => f.Nombre is "Reset" or "Night" or "Day" or "Dawn" or "Dusk" or "Prep" or "(continued)" || f.Nombre.StartsWith("Preparation", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Hecho hoy: jefe del mundo según la API o cofre de la meta del mapa reclamado.</summary>
+    public static bool Hecho(Ocurrencia o) => HechoHoy(o.Fase) || (!EsRelleno(o.Fase) && o.Grupo.Categoria != "Core Tyria" && CofreHecho(o.Grupo));
+
+    /// <summary>«Tren de jefes»: los próximos jefes del mundo que aún no hiciste hoy, en orden.</summary>
+    public static List<Ocurrencia> Tren(DateTime ahoraUtc, int cuantos = 8, Func<Fase, bool>? hecho = null)
+    {
+        hecho ??= HechoHoy;
+        var jefes = Grupos.Where(g => g.Id is "core-wb" or "core-hwb");
+        return Proximos(ahoraUtc, 6, jefes).Where(o => o.InicioUtc >= ahoraUtc.AddMinutes(-3) && !hecho(o.Fase))
+            .GroupBy(o => o.Fase.Nombre).Select(g => g.First()).OrderBy(o => o.InicioUtc).Take(cuantos).ToList();
+    }
+
+    /// <summary>Busca eventos por nombre (en español o inglés) o por mapa.</summary>
+    public static bool Coincide(Ocurrencia o, string texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return true;
+        var t = texto.Trim();
+        return o.Fase.Nombre.Contains(t, StringComparison.OrdinalIgnoreCase) || Nombre(o.Fase).Contains(t, StringComparison.OrdinalIgnoreCase)
+            || o.Grupo.Nombre.Contains(t, StringComparison.OrdinalIgnoreCase) || MapaEs(o.Grupo.Nombre).Contains(t, StringComparison.OrdinalIgnoreCase)
+            || (Lugar(o.Fase.Chat)?.mapa.Contains(t, StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+
+    /// <summary>Calendario .ics con las próximas veces de tus favoritos (para Google Calendar, Outlook…).</summary>
+    public static string Ics(IEnumerable<string> favoritos, DateTime desdeUtc, int dias = 7, IEnumerable<Grupo>? grupos = null)
+    {
+        var fav = favoritos.ToHashSet();
+        const string N = "\r\n";
+        var sb = new System.Text.StringBuilder();
+        sb.Append("BEGIN:VCALENDAR" + N + "VERSION:2.0" + N + "PRODID:-//Alfa Wars//Eventos GW2//ES" + N + "CALSCALE:GREGORIAN" + N);
+        foreach (var o in Proximos(desdeUtc, dias * 24, grupos).Where(o => fav.Contains(o.Clave) && o.InicioUtc < desdeUtc.AddDays(dias)))
+        {
+            static string F(DateTime d) => d.ToString("yyyyMMdd'T'HHmmss'Z'");
+            static string E(string t) => t.Replace(@"\", @"\\").Replace(",", @"\,").Replace(";", @"\;");
+            var lugar = Lugar(o.Fase.Chat) is { } l ? $"{l.mapa} · {l.punto}" : MapaEs(o.Grupo.Nombre);
+            sb.Append("BEGIN:VEVENT" + N)
+              .Append($"UID:{o.Clave.Replace(':', '-')}-{F(o.InicioUtc)}@alfawars" + N)
+              .Append($"DTSTAMP:{F(desdeUtc)}" + N + $"DTSTART:{F(o.InicioUtc)}" + N + $"DTEND:{F(o.FinUtc)}" + N)
+              .Append($"SUMMARY:GW2 · {E(Nombre(o.Fase))}" + N)
+              .Append($"LOCATION:{E(lugar)}" + N)
+              .Append(o.Fase.Chat is null ? "" : $"DESCRIPTION:Punto de ruta {E(o.Fase.Chat)}" + N)
+              .Append("BEGIN:VALARM" + N + "TRIGGER:-PT5M" + N + "ACTION:DISPLAY" + N + "DESCRIPTION:GW2" + N + "END:VALARM" + N)
+              .Append("END:VEVENT" + N);
+        }
+        return sb.Append("END:VCALENDAR" + N).ToString();
     }
 
     /// <summary>Si ya hiciste hoy esa fase (solo se sabe para los jefes del mundo, con la API).</summary>

@@ -95,18 +95,33 @@ public partial class VentanaAlfa : Window
         Opcion("Mostrar el objetivo activo", () => A.PanelVerObjetivo, v => A.PanelVerObjetivo = v);
         Opcion("Mostrar la guía y la flecha", () => A.PanelVerGuia, v => A.PanelVerGuia = v);
         Opcion("Mostrar los próximos eventos", () => A.PanelVerEventos, v => A.PanelVerEventos = v);
+        Opcion("Mostrar la Bóveda del Brujo", () => A.PanelVerBoveda, v => A.PanelVerBoveda = v);
+        Opcion("Mostrar 3 pendientes del día (se marcan desde el panel)", () => A.PanelVerPendientes, v => A.PanelVerPendientes = v);
+        Opcion("Mostrar el tiempo de sesión y el oro ganado", () => A.PanelVerSesion, v => A.PanelVerSesion = v);
+        Opcion("Eventos arriba del todo", () => A.EventosArriba, v => A.EventosArriba = v);
+        Opcion("Más transparente si el ratón no está encima", () => A.PanelDesvanecer, v => A.PanelDesvanecer = v);
         Opcion("Sonidos de aviso", () => A.Sonidos, v => A.Sonidos = v);
-        var fila = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
-        var valor = new TextBlock { Width = 50, TextAlignment = TextAlignment.Right, Text = $"{A.PanelEscala:P0}" };
-        DockPanel.SetDock(valor, Dock.Right);
-        var tam = new Slider { Minimum = 0.7, Maximum = 1.6, Value = A.PanelEscala, TickFrequency = 0.05, IsSnapToTickEnabled = true, Margin = new Thickness(10, 0, 0, 0) };
-        tam.ValueChanged += (_, e) => { A.PanelEscala = Math.Round(e.NewValue, 2); valor.Text = $"{A.PanelEscala:P0}"; A.Guardar(); Estado.Avisar(); };
-        fila.Children.Add(valor);
-        var etiqueta = new TextBlock { Text = "Tamaño del panel", Foreground = (Brush)FindResource("Tenue"), VerticalAlignment = VerticalAlignment.Center };
-        DockPanel.SetDock(etiqueta, Dock.Left);
-        fila.Children.Add(etiqueta);
-        fila.Children.Add(tam);
-        AjustesPanel2.Children.Add(fila);
+        Opcion("Sonido en los avisos de eventos", () => A.SonidoEventos, v => A.SonidoEventos = v);
+        Opcion("Notificación de Windows de tus eventos si el juego no está delante", () => A.NotificarWindows, v => A.NotificarWindows = v);
+        Opcion("Icono en la bandeja del sistema (se aplica al reiniciar)", () => A.IconoBandeja, v => A.IconoBandeja = v,
+            "Menú con abrir, mostrar el panel, atravesable, perfiles y salir. Las notificaciones de Windows lo necesitan.");
+        void Deslizador(string texto, double min, double max, double paso, Func<double> leer, Action<double> poner, Func<double, string> formato)
+        {
+            var fila = new DockPanel { Margin = new Thickness(0, 4, 0, 4) };
+            var valor = new TextBlock { Width = 60, TextAlignment = TextAlignment.Right, Text = formato(leer()) };
+            DockPanel.SetDock(valor, Dock.Right);
+            var s = new Slider { Minimum = min, Maximum = max, Value = leer(), TickFrequency = paso, IsSnapToTickEnabled = true, Margin = new Thickness(10, 0, 0, 0) };
+            s.ValueChanged += (_, e) => { poner(e.NewValue); valor.Text = formato(e.NewValue); A.Guardar(); Estado.Avisar(); };
+            fila.Children.Add(valor);
+            var etiqueta = new TextBlock { Text = texto, Width = 130, Foreground = (Brush)FindResource("Tenue"), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(etiqueta, Dock.Left);
+            fila.Children.Add(etiqueta);
+            fila.Children.Add(s);
+            AjustesPanel2.Children.Add(fila);
+        }
+        Deslizador("Tamaño del panel", 0.7, 1.6, 0.05, () => A.PanelEscala, v => A.PanelEscala = Math.Round(v, 2), v => $"{v:P0}");
+        Deslizador("Ancho del panel", 260, 600, 10, () => A.PanelAncho, v => A.PanelAncho = Math.Round(v), v => $"{v:0} px");
+        AjustesPanel2.Children.Add(new TextBlock { Text = "Perfiles, esquinas e historial de avisos: clic derecho en la cabecera del panel o en el icono de la bandeja.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
     }
 
     private void GuardarVentana()

@@ -48,6 +48,9 @@ public partial class Panel : Window
             MantenerEnPantalla();
             RegistrarAtajos();
             AplicarPanel();
+            CrearBandeja();
+            MouseEnter += (_, _) => Desvanecer(false);
+            MouseLeave += (_, _) => Desvanecer(true);
             Cabecera.MouseRightButtonUp += (_, e) => { MenuPanel(); e.Handled = true; };
             Diagnostico.Marca("panel visible");
             // La enciclopedia (≈ 75.000 objetos) se carga en segundo plano: el panel no espera por ella
@@ -145,7 +148,7 @@ public partial class Panel : Window
 
         if (_jugador is null) { Estado.Text = "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
         var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
-        Estado.Text = $"{_jugador.Personaje} · {Textos.Profesion(prof)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + (_jugador.EnCombate ? " · ⚔ en combate" : "");
+        Estado.Text = $"{_jugador.Personaje} · {Textos.Profesion(prof)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
         Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
 
         if (_jugador.Personaje != antes) RestaurarProgreso();
@@ -398,7 +401,7 @@ public partial class Panel : Window
     {
         if (e.ButtonState != MouseButtonState.Pressed || _ajustes.PanelBloqueado) return;
         DragMove();
-        _ajustes.PanelX = Left; _ajustes.PanelY = Top; _ajustes.Guardar();
+        GuardarPosicion();
     }
 
     private void Plegar_Click(object s, RoutedEventArgs e)
@@ -430,6 +433,7 @@ public partial class Panel : Window
         RegisterHotKey(h, 8, CtrlAlt, 0x47); // G: pestaña Oro
         RegisterHotKey(h, 9, CtrlAlt, 0x54); // T: panel atravesable
         RegisterHotKey(h, 10, CtrlAlt, 0x45); // E: pestaña Eventos
+        RegisterHotKey(h, 11, CtrlAlt, 0x43); // C: copiar el punto de ruta del próximo evento
         HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
         {
             if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY
@@ -445,6 +449,7 @@ public partial class Panel : Window
                 case 8: if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana(); _ventana?.IrAOro(); break;
                 case 9: CambiarAtravesable(); break;
                 case 10: Eventos_Click(this, null!); break;
+                case 11: CopiarProximo(); break;
             }
             manejado = true;
             return IntPtr.Zero;
@@ -454,8 +459,8 @@ public partial class Panel : Window
     protected override void OnClosed(EventArgs e)
     {
         var h = new WindowInteropHelper(this).Handle;
-        for (int i = 1; i <= 10; i++) UnregisterHotKey(h, i);
-        _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose();
+        for (int i = 1; i <= 11; i++) UnregisterHotKey(h, i);
+        _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose(); _bandeja?.Dispose();
         base.OnClosed(e);
     }
 }

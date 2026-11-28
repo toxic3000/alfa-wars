@@ -24,10 +24,16 @@
                 <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Foreground="{StaticResource Tenue}" Cursor="Hand"
                            ToolTip="Ver el equipo y la build de este personaje" MouseLeftButtonUp="Personaje_Click"/>
                 <TextBlock x:Name="EstadoApi" Text="API: leyendo…" FontSize="11" Foreground="{StaticResource Tenue}"/>
-                <DockPanel x:Name="FilaOro" Margin="0,2,0,8">
+                <DockPanel x:Name="FilaOro" Margin="0,2,0,2">
                     <TextBlock DockPanel.Dock="Right" x:Name="Reinicio" FontSize="11" Foreground="{StaticResource Tenue}" ToolTip="Tiempo hasta el reinicio diario"/>
                     <TextBlock x:Name="Oro" FontSize="12" Foreground="{StaticResource Oro}"/>
                 </DockPanel>
+
+                <TextBlock x:Name="LineaSesion" FontSize="11" Foreground="{StaticResource Tenue}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="LineaBoveda" FontSize="11" Foreground="#8BE04E" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" Cursor="Hand"
+                           ToolTip="Bóveda del Brujo (clic: pestaña Hoy)" MouseLeftButtonUp="Hoy_Click"/>
+                <StackPanel x:Name="CajaPendientes" Margin="0,0,0,2"/>
+                <Border Height="6"/>
 
                 <!-- Objetivo activo -->
                 <Border x:Name="CajaObjetivo" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Oro}" BorderThickness="3,0,0,0" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
