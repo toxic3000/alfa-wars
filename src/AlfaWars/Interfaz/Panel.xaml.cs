@@ -136,6 +136,7 @@ public partial class Panel : Window
             if (_motor.Actualizar(_jugador, c)) PasoCumplido();
             AlfaWars.Estado.Avisar();
             await AlfaWars.Estado.CompletarPrecios();
+            await AlfaWars.Estado.CompletarVendedores();
             AlfaWars.Estado.AnotarHistorial();
             foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); System.Media.SystemSounds.Exclamation.Play(); }
             var despues = ObjetivoPasosPendientes();

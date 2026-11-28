@@ -99,6 +99,7 @@ public partial class VentanaAlfa : Window
         if (PagCuenta.Visibility == Visibility.Visible) PintarCuenta();
         if (_seleccion is not null && PagEnciclopedia.Visibility == Visibility.Visible) _ = MostrarFicha(_seleccion, false);
         _ = Estado.CompletarPrecios();
+        _ = Estado.CompletarVendedores();
     }
 
     private void PintarCabecera()
@@ -171,7 +172,8 @@ public partial class VentanaAlfa : Window
                           : "Se descarga una vez de la API oficial: todos los objetos, recetas, logros y colecciones del juego (unos 3 minutos).";
         BotonDescargar.Content = hay ? "⟳  Actualizar" : "⬇  Descargar enciclopedia";
         AjCatalogo.Text = CatSub.Text + (hay ? " · se actualiza sola cada 7 días" : "");
-        AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {cat.Vendedores.Count:N0} objetos con vendedor. Licencia GNU FDL 1.2." : "";
+        AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {cat.Vendedores.Count:N0} objetos con vendedor. "
+            + $"Los vendedores se consultan a demanda (solo los de tus rutas) y se guardan 30 días: {VendedoresWiki.EnCache:N0} consultados. Licencia GNU FDL 1.2." : "";
         AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Estado.Cuenta.Cuenta} ✓";
         AsisPaso2.Text = hay ? "2 · Enciclopedia descargada ✓" : "2 · Descarga la enciclopedia";
     }
@@ -389,6 +391,7 @@ public partial class VentanaAlfa : Window
         FichaPrecio.Text = p is { } pr ? $"Venta más barata: {GeneradorRuta.Moneda(pr.venta)}\nMejor oferta de compra: {GeneradorRuta.Moneda(pr.compra)}" : "No se vende en el Bazar.";
         FichaCoste.Text = coste > 0 ? $"Lo que te falta, por la ruta más barata: ~{GeneradorRuta.Moneda(coste)}" : "";
         await Estado.PedirPrecios(GeneradorRuta.Recorrer(ruta!).Select(n => n.Id));
+        await Estado.CompletarVendedores(GeneradorRuta.Recorrer(ruta!).Where(n => n.Faltan > 0).Select(n => n.Id));
         Arbol.ItemsSource = null; Arbol.ItemsSource = new[] { ruta };
     }
 

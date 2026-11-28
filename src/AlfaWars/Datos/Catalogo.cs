@@ -61,6 +61,7 @@ public sealed class Catalogo
     {
         PorId = Objetos.GroupBy(o => o.Id).ToDictionary(g => g.Key, g => g.First());
         CargarForja();
+        VendedoresWiki.Aplicar(this);   // lo ya consultado a demanda manda sobre los datos incluidos
         RecetasDe = Recetas.GroupBy(r => r.Salida).ToDictionary(g => g.Key, g => g.ToList());
         SeUsaPara = Recetas.SelectMany(r => r.Ingredientes.Select(i => (i.Id, r.Salida)))
             .GroupBy(x => x.Item1).ToDictionary(g => g.Key, g => g.Select(x => x.Item2).Distinct().ToList());

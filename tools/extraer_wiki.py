@@ -1,6 +1,6 @@
-"""Extrae de la wiki oficial de Guild Wars 2 (Semantic MediaWiki) los datos que la API no publica:
-  * recetas de la Forja Mística (salida, cantidad e ingredientes con id)
-  * qué venden los vendedores (objeto, vendedor, precio y moneda)
+"""Extrae de la wiki oficial de Guild Wars 2 (Semantic MediaWiki) las recetas de la Forja Mística,
+que la API no publica. Tarda unos minutos y solo hace falta cuando salen legendarias o expansiones nuevas.
+Los vendedores los consulta la propia app a demanda (solo los objetos de tus rutas).
 
 Escribe src/AlfaWars/contenido/fuentes-wiki.json. Se ejecuta a mano antes de publicar una versión:
 
@@ -21,6 +21,7 @@ API = "https://api.guildwars2.com/v2/"
 UA = "AlfaWars/0.2.3 (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)"
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "src" / "AlfaWars" / "contenido" / "fuentes-wiki.json"
+CACHE = RAIZ / "tools" / ".cache-wiki"
 
 
 def pedir(url, intentos=10):
@@ -37,7 +38,18 @@ def pedir(url, intentos=10):
 
 
 def preguntar(consulta):
-    """Todas las filas de una consulta #ask, en páginas de 500."""
+    """Todas las filas de una consulta #ask. Cada consulta terminada se guarda en caché para poder reanudar."""
+    import hashlib
+    CACHE.mkdir(exist_ok=True)
+    f = CACHE / ("q-" + hashlib.sha1(consulta.encode()).hexdigest()[:16] + ".json")
+    if f.exists():
+        return json.loads(f.read_text(encoding="utf-8"))
+    filas = _preguntar(consulta)
+    f.write_text(json.dumps(filas, ensure_ascii=False), encoding="utf-8")
+    return filas
+
+
+def _preguntar(consulta):
     filas, desde = {}, 0
     while True:
         antes = len(filas)
@@ -155,7 +167,6 @@ def vendedores(objetos, monedas):
     return salida
 
 
-CACHE = RAIZ / "tools" / ".cache-wiki"
 
 
 def por_fases(nombre, funcion):
@@ -171,15 +182,23 @@ def por_fases(nombre, funcion):
 
 
 def main():
+    """Solo refresca las recetas de la Forja (cambian poco: al salir legendarias o expansiones).
+    Los vendedores ya no se descargan aquí: la app los pide a demanda (ver Datos/VendedoresWiki.cs).
+    Con --vendedores se rehace también la base de vendedores incluida (lento; casi nunca hace falta)."""
+    previo = json.loads(SALIDA.read_text(encoding="utf-8")) if SALIDA.exists() else {}
+    for f in CACHE.glob("forja.json") if CACHE.exists() else []:
+        f.unlink()   # la forja siempre se pide de nuevo
     datos = {
         "fecha": time.strftime("%Y-%m-%d"),
         "licencia": "Datos de wiki.guildwars2.com bajo GNU FDL 1.2",
         "forja": por_fases("forja", forja),
+        "vendedores": previo.get("vendedores", {}),
     }
-    objetos, monedas = por_fases("nombres", nombres_api)
-    datos["vendedores"] = por_fases("vendedores", lambda: vendedores(objetos, monedas))
+    if "--vendedores" in sys.argv:
+        objetos, monedas = por_fases("nombres", nombres_api)
+        datos["vendedores"] = por_fases("vendedores", lambda: vendedores(objetos, monedas))
     SALIDA.write_text(json.dumps(datos, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Listo: {SALIDA} ({SALIDA.stat().st_size // 1024} KB)", file=sys.stderr)
+    print(f"Listo: {SALIDA} ({SALIDA.stat().st_size // 1024} KB) · {len(datos['forja'])} recetas de la Forja", file=sys.stderr)
 
 
 if __name__ == "__main__":

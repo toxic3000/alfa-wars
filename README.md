@@ -69,13 +69,12 @@ Los ids de logros y objetos se buscan en la wiki oficial de GW2 o en `https://ap
 
 ## Datos de la wiki
 
-Las recetas de la Forja Mística y los vendedores salen de la [wiki oficial de Guild Wars 2](https://wiki.guildwars2.com), bajo la licencia GNU FDL 1.2. Se actualizan con:
+La API oficial no publica la Forja Mística ni los vendedores, así que salen de la [wiki oficial de Guild Wars 2](https://wiki.guildwars2.com) (licencia GNU FDL 1.2):
 
-```powershell
-python -I tools/extraer_wiki.py
-```
+- **Recetas de la Forja**: vienen incluidas en la app. Solo cambian cuando salen legendarias o expansiones; se refrescan en unos minutos con `python -I tools/extraer_wiki.py`.
+- **Vendedores**: la app los pide **a demanda**, solo para los objetos de tus rutas (una consulta pequeña por objeto) y los guarda en tu PC 30 días. Si la wiki falla, se reintenta otro día sin bloquear nada.
 
-La herramienta guarda cada fase en `tools/.cache-wiki` y retoma desde ahí si la wiki falla.
+La actualización semanal de la enciclopedia usa solo la API oficial.
 
 ## Construir
 

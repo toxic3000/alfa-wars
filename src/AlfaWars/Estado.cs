@@ -115,6 +115,26 @@ public static class Estado
         }
     }
 
+    private static bool _consultandoVendedores;
+
+    /// <summary>
+    /// Pregunta a la wiki (a demanda) por los vendedores de los objetos que salen en tus rutas y aún no se conocen.
+    /// Va por tandas pequeñas; si aparece algo nuevo, recalcula las rutas.
+    /// </summary>
+    public static async Task CompletarVendedores(IEnumerable<int>? extra = null)
+    {
+        if (Catalogo is null || _consultandoVendedores) return;
+        _consultandoVendedores = true;
+        try
+        {
+            var ids = Ajustes.Objetivos.Select(Ruta).OfType<NodoRuta>()
+                .SelectMany(GeneradorRuta.Recorrer).Where(n => n.Faltan > 0 && n.Id > 0).Select(n => n.Id);
+            if (extra is not null) ids = extra.Concat(ids);
+            if (await VendedoresWiki.Consultar(Catalogo, ids.ToList()) > 0) Avisar();
+        }
+        finally { _consultandoVendedores = false; }
+    }
+
     /// <summary>Guarda una foto diaria del avance de cada objetivo (para el historial).</summary>
     public static void AnotarHistorial()
     {

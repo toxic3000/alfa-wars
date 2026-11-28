@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>AlfaWars</AssemblyName>
     <RootNamespace>AlfaWars</RootNamespace>
-    <Version>0.2.3</Version>
+    <Version>0.2.4</Version>
     <ApplicationIcon>..\..\marca\alfawars.ico</ApplicationIcon>
     <Product>Alfa Wars</Product>
     <Company>toxic3000</Company>
