@@ -26,7 +26,8 @@ public static class Estado
 
     /// <summary>Pide al panel que vuelva a leer la API ahora.</summary>
     public static event Func<Task>? PedirActualizar;
-    public static Task Actualizar() => PedirActualizar?.Invoke() ?? Task.CompletedTask;
+    /// <summary>Actualizar a mano: se pide todo de nuevo, también lo que se reutiliza durante 5 minutos.</summary>
+    public static Task Actualizar() { Api.ClienteGw2.OlvidarGuardadas(); return PedirActualizar?.Invoke() ?? Task.CompletedTask; }
 
     // ---------------- precios del Bazar ----------------
 

@@ -25,6 +25,10 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 - **Eventos**: jefes del mundo y metaeventos de todas las expansiones con nombres en español, cuenta atrás, hora local y UTC, mapa y punto de ruta, código de chat para copiar, ✔ en los jefes y metas que ya hiciste hoy, buscador, filtros, favoritos con aviso en el juego y notificación de Windows, tren de jefes con los que te faltan, exportar a tu calendario (.ics), el horario de cada evento y una línea de tiempo.
 - **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tus próximos eventos, tu oro y el reinicio diario. Se oculta solo si cambias de ventana, abres el mapa o (si quieres) en combate; se puede hacer atravesable (Ctrl+Alt+T), bloquear, cambiar de tamaño y elegir qué secciones muestra (clic derecho en la cabecera). También muestra la Bóveda del Brujo, tus pendientes del día, el tiempo de sesión y tu montura; tiene perfiles (Completo, Raid, Explorar, Mínimo), recuerda su sitio por monitor y tiene icono en la bandeja de Windows. Lee del juego si tiene el foco, si estás en PvP o McM (perfil automático), si escribes en el chat (los atajos se sueltan) y el tamaño de la interfaz (el panel lo sigue); se oculta en las pantallas de carga. Los atajos Ctrl+Alt que chocan con AltGr en tu teclado no se registran.
 
+## Ligera junto al juego
+
+Tras arrancar, Alfa Wars devuelve a Windows la memoria que solo necesitaba para cargar: mientras juegas ocupa unos 45–60 MB de RAM. Pide a la API solo lo necesario (los personajes, cada 5 minutos, como indica la propia API) y con respuestas comprimidas. En Ajustes → Diagnóstico ves la RAM en uso, la reservada y cuándo se liberó.
+
 ## Instalar
 
 1. Descarga `Instalar-AlfaWars.exe` desde **Releases**.

@@ -19,9 +19,15 @@ public static class Diagnostico
     public static void Marca(string paso) { lock (_marcas) _marcas.Add((paso, Reloj.ElapsedMilliseconds)); }
 
     public static void GuardarArranque() =>
-        Registro.Escribir("Arranque: " + string.Join(" · ", _marcas.Select(m => $"{m.paso} {m.ms} ms")) + $" · memoria {MemoriaMb()} MB");
+        Registro.Escribir("Arranque: " + string.Join(" · ", _marcas.Select(m => $"{m.paso} {m.ms} ms")) + $" · {TextoMemoria()}" + (UltimaLiberacion is { } u ? $" · antes de soltar lo del arranque: {u.antes} MB" : ""));
 
-    public static long MemoriaMb() => Process.GetCurrentProcess().WorkingSet64 / 1_048_576;
+    /// <summary>RAM que Alfa Wars ocupa ahora mismo (lo que el Administrador de tareas llama «memoria»).</summary>
+    public static long MemoriaMb() { using var p = Process.GetCurrentProcess(); return p.WorkingSet64 / 1_048_576; }
+
+    /// <summary>Memoria reservada en total (incluye lo que Windows ya pasó al disco porque no se usa).</summary>
+    public static long ReservadaMb() { using var p = Process.GetCurrentProcess(); return p.PrivateMemorySize64 / 1_048_576; }
+
+    public static string TextoMemoria() => $"{MemoriaMb()} MB de RAM en uso ({ReservadaMb()} MB reservados; montón de .NET {GC.GetTotalMemory(false) / 1_048_576} MB)";
 
     /// <summary>Tras cargar la enciclopedia, devuelve a Windows la memoria temporal que usó la descompresión.</summary>
     public static void CompactarMemoria()
@@ -29,6 +35,29 @@ public static class Diagnostico
         GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, blocking: true, compacting: true);
     }
+
+    [System.Runtime.InteropServices.DllImport("psapi.dll")] private static extern bool EmptyWorkingSet(IntPtr proceso);
+
+    /// <summary>
+    /// Devuelve a Windows la RAM que solo se usó al arrancar (descomprimir la enciclopedia, leer la cuenta, preparar el código).
+    /// Medido: de ~280 MB a ~45 MB mientras juegas. Lo que vuelva a hacer falta (abrir la ventana, buscar) Windows lo trae solo.
+    /// </summary>
+    public static void SoltarMemoria(string motivo)
+    {
+        try
+        {
+            long antes = MemoriaMb();
+            CompactarMemoria();
+            using var p = Process.GetCurrentProcess();
+            EmptyWorkingSet(p.Handle);
+            // Justo después la cifra sale artificialmente baja: se anota a los 10 s, con lo que de verdad se sigue usando
+            var cuando = DateTime.Now;
+            _ = Task.Delay(10_000).ContinueWith(_ => UltimaLiberacion = (cuando, antes, MemoriaMb(), motivo));
+        }
+        catch (Exception ex) { Registro.Escribir("Soltar memoria: " + ex.Message); }
+    }
+
+    public static (DateTime cuando, long antes, long despues, string motivo)? UltimaLiberacion { get; private set; }
 
     /// <summary>Tamaño de cada archivo o carpeta de datos (en KB).</summary>
     public static List<(string nombre, long kb)> Archivos()
@@ -53,7 +82,8 @@ public static class Diagnostico
         var sb = new StringBuilder();
         sb.AppendLine($"Alfa Wars {typeof(Diagnostico).Assembly.GetName().Version?.ToString(3)}");
         sb.AppendLine($"Windows {Environment.OSVersion.Version} · .NET {Environment.Version} · {(Environment.Is64BitProcess ? "64" : "32")} bits");
-        sb.AppendLine($"Memoria: {MemoriaMb()} MB");
+        sb.AppendLine($"Memoria: {TextoMemoria()}");
+        if (UltimaLiberacion is { } u) sb.AppendLine($"Última liberación ({u.motivo}, {u.cuando:HH:mm}): de {u.antes} a {u.despues} MB");
         sb.AppendLine("Arranque: " + string.Join(" · ", _marcas.Select(m => $"{m.paso} {m.ms} ms")));
         var cat = Estado.Catalogo;
         sb.AppendLine(cat is null ? "Enciclopedia: no cargada" : $"Enciclopedia: {cat.Objetos.Count} objetos · {cat.Recetas.Count} recetas · {cat.Logros.Count} logros · del {cat.Fecha:dd/MM/yyyy}");

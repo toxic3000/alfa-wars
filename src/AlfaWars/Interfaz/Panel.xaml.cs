@@ -71,8 +71,9 @@ public partial class Panel : Window
             Explorador.Cambio += Pintar;
             await LeerApi();
             Diagnostico.Marca("datos de la cuenta leídos");
-            Diagnostico.GuardarArranque();
             Copias.Diaria();
+            Diagnostico.SoltarMemoria("arranque");
+            _ = Task.Delay(11_000).ContinueWith(_ => Diagnostico.GuardarArranque());
             try { await Calendario.Actualizar(); await Calendario.CargarNombres(); _ultimosEventos = DateTime.MinValue; } catch (Exception ex) { Registro.Escribir("Eventos: " + ex.Message); }
             await ActualizarCatalogoSiViejo();
         };
@@ -101,6 +102,7 @@ public partial class Panel : Window
             AlfaWars.Estado.Catalogo = await Task.Run(() => Catalogo.Descargar(new Progress<(string, double)>(_ => { })));
             AlfaWars.Estado.Avisar();
             Avisar("✔ Enciclopedia actualizada");
+            Diagnostico.SoltarMemoria("enciclopedia actualizada");
         }
         catch (Exception ex) { Registro.Escribir("Actualizar enciclopedia: " + ex.Message); }
         finally { _descargando = false; }
@@ -383,9 +385,30 @@ public partial class Panel : Window
         _ventana?.Activate();
     }
 
+    private DispatcherTimer? _soltarTrasVentana;
+
+    /// <summary>Al cerrar u ocultar la ventana principal, su memoria (enciclopedia, imágenes) se devuelve a Windows a los pocos segundos.</summary>
+    private void VentanaOculta()
+    {
+        _soltarTrasVentana?.Stop();
+        _soltarTrasVentana = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _soltarTrasVentana.Tick += (_, _) =>
+        {
+            _soltarTrasVentana!.Stop();
+            if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) Diagnostico.SoltarMemoria("ventana cerrada");
+        };
+        _soltarTrasVentana.Start();
+    }
+
     private void AbrirVentana()
     {
-        if (_ventana is null || !_ventana.IsLoaded) { _ventana = new VentanaAlfa(); _ventana.Show(); }
+        if (_ventana is null || !_ventana.IsLoaded)
+        {
+            _ventana = new VentanaAlfa();
+            _ventana.Closed += (_, _) => VentanaOculta();
+            _ventana.IsVisibleChanged += (_, e) => { if (e.NewValue is false) VentanaOculta(); };
+            _ventana.Show();
+        }
         else if (_ventana.IsVisible && _ventana.IsActive) _ventana.Hide();
         else { _ventana.Show(); _ventana.Activate(); }
     }

@@ -83,8 +83,13 @@ public sealed class Catalogo
     /// <summary>Construye los índices (internal para las pruebas).</summary>
     internal void Indexar()
     {
-        // Tipo, rareza e icono se repiten miles de veces: se comparten en vez de guardar una copia por objeto
-        Objetos = Objetos.Select(o => o with { Tipo = string.Intern(o.Tipo), Rareza = string.Intern(o.Rareza) }).ToList();
+        // Tipo, rareza, icono, nombre y descripción se repiten miles de veces (74.500 objetos, 22.300 iconos distintos):
+        // se guarda una sola copia de cada texto y todos los objetos la comparten.
+        var textos = new Dictionary<string, string>(StringComparer.Ordinal);
+        string Uno(string s) => s.Length == 0 ? "" : textos.TryGetValue(s, out var x) ? x : textos[s] = s;
+        Objetos = Objetos.Select(o => o with { Tipo = Uno(o.Tipo), Rareza = Uno(o.Rareza), Icono = Uno(o.Icono), Nombre = Uno(o.Nombre), Descripcion = Uno(o.Descripcion) }).ToList();
+        Logros = Logros.Select(l => l with { Descripcion = Uno(l.Descripcion) }).ToList();
+        textos = null!;
         PorId = Objetos.GroupBy(o => o.Id).ToDictionary(g => g.Key, g => g.First());
         CargarForja();
         VendedoresWiki.Aplicar(this);   // lo ya consultado a demanda manda sobre los datos incluidos
@@ -103,8 +108,9 @@ public sealed class Catalogo
             .Select(k => (o: Buscar(k.Key), l: k.Value[0]))
             .Where(x => x.o is { Tipo: "Container" } && x.o.Descripcion.Length > 0)
             .Select(x => (x.o!.Descripcion.ToLowerInvariant(), x.o!, x.l)).ToList();
-        PorNombre = Objetos.Where(o => o.Nombre.Length > 0)
-            .GroupBy(o => o.Nombre.ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First());
+        // Sin copiar los 74.500 nombres en minúsculas: el diccionario ya compara sin mayúsculas
+        PorNombre = new Dictionary<string, Objeto>(StringComparer.OrdinalIgnoreCase);
+        foreach (var o in Objetos) if (o.Nombre.Length > 0) PorNombre.TryAdd(o.Nombre, o);
     }
 
     private static readonly JsonDocumentOptions OpcionesJson = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };

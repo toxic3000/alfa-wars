@@ -65,7 +65,41 @@ public sealed class DatosCuenta
 /// <summary>Cliente propio de https://api.guildwars2.com/v2. Solo lectura.</summary>
 public sealed class ClienteGw2
 {
-    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
+    // Respuestas comprimidas (gzip/brotli): los personajes con todo su equipo pesan varias veces menos
+    private static readonly HttpClient Http = new(new HttpClientHandler { AutomaticDecompression = System.Net.DecompressionMethods.All })
+        { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
+
+    // Permisos de la clave: se comprueban al empezar y luego cada 30 min (no en cada lectura de cada minuto)
+    private static (int clave, string[] permisos, DateTime cuando)? _permisos;
+
+    internal static bool PermisosVigentes(string clave, DateTime ahora) =>
+        _permisos is { } p && p.clave == clave.GetHashCode() && ahora - p.cuando < TimeSpan.FromMinutes(30);
+
+    /// <summary>Olvida los permisos guardados (al cambiar la clave o si la API la rechaza).</summary>
+    public static void OlvidarPermisos() => _permisos = null;
+
+    // Respuestas pesadas que la propia API solo renueva cada cierto tiempo: se reutilizan en vez de pedirlas cada minuto.
+    // «characters?ids=all» tarda ~4 s en el servidor, pesa ~165 KB y la API la sirve con caché de 5 minutos.
+    internal static readonly Dictionary<string, TimeSpan> Reutilizar = new() { ["characters?ids=all"] = TimeSpan.FromMinutes(5) };
+    private static readonly Dictionary<(int clave, string ruta), (byte[] json, DateTime cuando)> _guardadas = new();
+
+    /// <summary>Al pulsar «Actualizar» se piden de nuevo todas, aunque no hayan pasado los 5 minutos.</summary>
+    public static void OlvidarGuardadas() { lock (_guardadas) _guardadas.Clear(); }
+
+    internal static bool SirveLaGuardada(string ruta, string clave, DateTime ahora, out byte[] json)
+    {
+        json = Array.Empty<byte>();
+        if (!Reutilizar.TryGetValue(ruta, out var vida)) return false;
+        lock (_guardadas)
+            if (_guardadas.TryGetValue((clave.GetHashCode(), ruta), out var g) && ahora - g.cuando < vida) { json = g.json; return true; }
+        return false;
+    }
+
+    internal static void GuardarRespuesta(string ruta, string clave, byte[] json, DateTime ahora)
+    {
+        if (!Reutilizar.ContainsKey(ruta)) return;
+        lock (_guardadas) _guardadas[(clave.GetHashCode(), ruta)] = (json, ahora);
+    }
     private static Dictionary<int, Moneda>? _monedas;
     /// <summary>Monedas ya cargadas (o null si aún no se pidieron).</summary>
     public static Dictionary<int, Moneda>? MonedasCache => _monedas;
@@ -90,14 +124,23 @@ public sealed class ClienteGw2
 
     public static async Task<DatosCuenta> Leer(string clave)
     {
-        var (_, permisos) = await Validar(clave);
+        string[] permisos;
+        if (PermisosVigentes(clave, DateTime.UtcNow)) permisos = _permisos!.Value.permisos;
+        else { (_, permisos) = await Validar(clave); _permisos = (clave.GetHashCode(), permisos, DateTime.UtcNow); }
         bool P(string p) => permisos.Contains(p);
         var errores = new List<string>();
 
         // Cada petición es independiente: si una falla, el resto sigue.
         async Task<JsonDocument?> Intentar(string ruta)
         {
-            try { return await Pedir(ruta, clave); }
+            try
+            {
+                if (!Reutilizar.ContainsKey(ruta)) return await Pedir(ruta, clave);
+                if (SirveLaGuardada(ruta, clave, DateTime.UtcNow, out var guardada)) return JsonDocument.Parse(guardada);
+                var bytes = await PedirBytes(ruta, clave);
+                GuardarRespuesta(ruta, clave, bytes, DateTime.UtcNow);
+                return JsonDocument.Parse(bytes);
+            }
             catch (Exception ex) { lock (errores) errores.Add($"{ruta}: {ex.Message}"); return null; }
         }
 
@@ -265,20 +308,35 @@ public sealed class ClienteGw2
     /// <summary>"charged_quartz_crystal" → "Charged quartz crystal".</summary>
     private static string Bonito(string id) => id.Length == 0 ? id : char.ToUpper(id[0]) + id[1..].Replace('_', ' ');
 
+    private static async Task<byte[]> PedirBytes(string ruta, string clave)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
+        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
+        req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
+        using var res = await Http.SendAsync(req);
+        var bytes = await res.Content.ReadAsByteArrayAsync();
+        if (res.IsSuccessStatusCode) return bytes;
+        if ((int)res.StatusCode is 401 or 403) OlvidarPermisos();
+        throw new InvalidOperationException($"API de GW2 ({(int)res.StatusCode})");
+    }
+
     private static async Task<JsonDocument> Pedir(string ruta, string? clave)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
         if (clave is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
         req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
-        using var res = await Http.SendAsync(req);
-        var cuerpo = await res.Content.ReadAsStringAsync();
-        if (!res.IsSuccessStatusCode)
+        using var res = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
+        if (res.IsSuccessStatusCode)
         {
-            string msg = cuerpo;
-            try { msg = JsonDocument.Parse(cuerpo).RootElement.GetProperty("text").GetString() ?? cuerpo; } catch { }
-            throw new InvalidOperationException($"API de GW2 ({(int)res.StatusCode}): {msg}");
+            // Se interpreta directamente del flujo: sin copiar antes toda la respuesta a un texto
+            await using var flujo = await res.Content.ReadAsStreamAsync();
+            return await JsonDocument.ParseAsync(flujo);
         }
-        return JsonDocument.Parse(cuerpo);
+        if ((int)res.StatusCode is 401 or 403) OlvidarPermisos();
+        var cuerpo = await res.Content.ReadAsStringAsync();
+        string msg = cuerpo;
+        try { using var e = JsonDocument.Parse(cuerpo); msg = e.RootElement.GetProperty("text").GetString() ?? cuerpo; } catch { }
+        throw new InvalidOperationException($"API de GW2 ({(int)res.StatusCode}): {msg}");
     }
 }
 

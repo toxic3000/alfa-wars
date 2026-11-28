@@ -1188,7 +1188,8 @@ public partial class VentanaAlfa : Window
         CopiasTexto.Text = copias.Count == 0 ? "Aún no hay copias." : $"{copias.Count} copias · la última: {copias[0].LastWriteTime:dd/MM/yyyy HH:mm}";
         var sb = new System.Text.StringBuilder();
         sb.AppendLine($"Versión {typeof(App).Assembly.GetName().Version?.ToString(3)} · .NET {Environment.Version} · Windows {Environment.OSVersion.Version}");
-        sb.AppendLine($"Memoria en uso: {Diagnostico.MemoriaMb()} MB");
+        sb.AppendLine($"Memoria: {Diagnostico.TextoMemoria()}");
+        if (Diagnostico.UltimaLiberacion is { } u) sb.AppendLine($"Última liberación ({u.motivo}, {u.cuando:HH:mm}): de {u.antes} a {u.despues} MB");
         if (Diagnostico.Marcas.Count > 0) sb.AppendLine("Arranque: " + string.Join(" · ", Diagnostico.Marcas.Select(m => $"{m.paso} {m.ms} ms")));
         sb.AppendLine("Datos en " + Guias.Rutas.Datos);
         foreach (var (nombre, kb) in Diagnostico.Archivos().Take(10)) sb.AppendLine($"  {nombre,-28} {kb,8:N0} KB");

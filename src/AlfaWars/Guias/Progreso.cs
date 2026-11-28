@@ -178,7 +178,9 @@ public sealed class Progreso
 
 public static class Rutas
 {
-    public static string Datos => Crear(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AlfaWars"));
+    /// <summary>Carpeta de datos. ALFAWARS_DATOS la cambia (lo usan las pruebas para no tocar nunca tus archivos).</summary>
+    public static string Datos => Crear(Environment.GetEnvironmentVariable("ALFAWARS_DATOS") is { Length: > 0 } d ? d
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AlfaWars"));
     public static string GuiasUsuario => Crear(Path.Combine(Datos, "guias"));
     public static string GuiasIncluidas => Path.Combine(AppContext.BaseDirectory, "contenido");
     private static string Crear(string r) { Directory.CreateDirectory(r); return r; }
