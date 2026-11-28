@@ -1,0 +1,234 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using AlfaWars.Eventos;
+
+namespace AlfaWars.Interfaz;
+
+/// <summary>Pestaña Eventos: jefes del mundo y metaeventos con su horario, favoritos, avisos y línea de tiempo.</summary>
+public partial class VentanaAlfa
+{
+    private Fase? _faseHorario;
+    private Grupo? _grupoHorario;
+
+    private static readonly Dictionary<string, string> ColorCategoria = new()
+    {
+        ["Core Tyria"] = "#8BE04E", ["Living World Season 2"] = "#E0B04B", ["Heart of Thorns"] = "#4BC0C0", ["Living World Season 3"] = "#E0B04B",
+        ["Path of Fire"] = "#FFA405", ["Living World Season 4"] = "#E0B04B", ["The Icebrood Saga"] = "#72C1D9", ["End of Dragons"] = "#62A4DA",
+        ["Secrets of the Obscure"] = "#B57BFF", ["Janthir Wilds"] = "#52A76F", ["Visions of Eternity"] = "#FB3E8D", ["Public Instances"] = "#8F998F", ["Special Events"] = "#E0674B",
+    };
+
+    private static string ColorDe(Grupo g) => ColorCategoria.GetValueOrDefault(g.Categoria, "#8F998F");
+
+    private async Task PintarEventos()
+    {
+        var p = EventosContenido;
+        if (p is null) return;
+        await Calendario.CargarNombres();
+        p.Children.Clear();
+        var ahora = DateTime.UtcNow;
+        var grupos = Calendario.Grupos;
+        if (grupos.Count == 0) { p.Children.Add(Aviso("No hay datos de eventos. Comprueba la conexión en Ajustes → Diagnóstico.")); return; }
+
+        // Cifras: reloj, día/noche y reinicio
+        var cifras = new UniformGrid { Columns = 4 };
+        cifras.Children.Add(Cifra("HORA", DateTime.Now.ToString("HH:mm"), $"{ahora:HH:mm} UTC", "#8BE04E"));
+        foreach (var (id, nombre) in new[] { ("core-dn", "TYRIA"), ("eod-dn", "CANTHA") })
+            if (grupos.FirstOrDefault(g => g.Id == id) is { } dn && Calendario.Proximos(ahora, 0.01, new[] { dn }).FirstOrDefault(o => o.EnCurso(ahora)) is { } o)
+                cifras.Children.Add(Cifra(nombre, Traducir(o.Fase.Nombre), $"cambia en {Restante(o.FinUtc - ahora)}", "#62A4DA"));
+        cifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(Estado.Reinicios().diario), "00:00 UTC", "#E0B04B"));
+        p.Children.Add(cifras);
+
+        // Filtros
+        var filtros = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+        foreach (var cat in grupos.Select(g => g.Categoria).Distinct())
+        {
+            bool visible = !A.CategoriasOcultas.Contains(cat);
+            var b = new Button { Content = Calendario.Categoria(cat), Padding = new Thickness(8, 2, 8, 2), Margin = new Thickness(0, 0, 6, 6), FontSize = 12,
+                Foreground = Textos.Pincel(visible ? ColorCategoria.GetValueOrDefault(cat, "#8F998F") : "#5A635A"), ToolTip = visible ? "Clic para ocultar" : "Clic para mostrar" };
+            b.Click += (_, _) => { if (!A.CategoriasOcultas.Remove(cat)) A.CategoriasOcultas.Add(cat); A.Guardar(); _ = PintarEventos(); };
+            filtros.Children.Add(b);
+        }
+        var opciones = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var soloFav = new CheckBox { Content = "Solo favoritos ★", IsChecked = A.SoloFavoritos, Margin = new Thickness(0, 0, 16, 0) };
+        var ocultarHechos = new CheckBox { Content = "Ocultar jefes ya hechos hoy", IsChecked = A.OcultarEventosHechos, Margin = new Thickness(0, 0, 16, 0) };
+        soloFav.Click += (_, _) => { A.SoloFavoritos = soloFav.IsChecked == true; A.Guardar(); _ = PintarEventos(); };
+        ocultarHechos.Click += (_, _) => { A.OcultarEventosHechos = ocultarHechos.IsChecked == true; A.Guardar(); _ = PintarEventos(); };
+        var ventana = new ComboBox { ItemsSource = new[] { "1 hora", "2 horas", "4 horas", "8 horas" }, Width = 110 };
+        ventana.SelectedIndex = A.VentanaEventosHoras switch { <= 1 => 0, <= 2 => 1, <= 4 => 2, _ => 3 };
+        ventana.SelectionChanged += (_, _) => { A.VentanaEventosHoras = new[] { 1, 2, 4, 8 }[ventana.SelectedIndex]; A.Guardar(); _ = PintarEventos(); };
+        opciones.Children.Add(soloFav); opciones.Children.Add(ocultarHechos);
+        opciones.Children.Add(new TextBlock { Text = "Mostrar las próximas:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+        opciones.Children.Add(ventana);
+        var cajaFiltros = new StackPanel(); cajaFiltros.Children.Add(filtros); cajaFiltros.Children.Add(opciones);
+        p.Children.Add(Tarjeta("FILTROS", cajaFiltros));
+
+        var visibles = grupos.Where(g => !A.CategoriasOcultas.Contains(g.Categoria) && !g.Id.EndsWith("-dn")).ToList();
+        var lista = Calendario.Proximos(ahora, A.VentanaEventosHoras, visibles)
+            .Where(o => !A.SoloFavoritos || A.EventosFavoritos.Contains(o.Clave))
+            .Where(o => !A.OcultarEventosHechos || !Calendario.HechoHoy(o.Fase))
+            .Where(o => !EsRelleno(o.Fase)).ToList();
+
+        var dos = new Grid();
+        dos.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(3, GridUnitType.Star) });
+        dos.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star) });
+        var izq = new StackPanel();
+        var enCurso = new StackPanel();
+        foreach (var o in lista.Where(o => o.EnCurso(ahora))) enCurso.Children.Add(FilaEvento(o, ahora));
+        if (enCurso.Children.Count == 0) enCurso.Children.Add(new TextBlock { Text = "Nada en curso con estos filtros.", Style = (Style)FindResource("TextoTenue") });
+        izq.Children.Add(Tarjeta("AHORA MISMO", enCurso));
+        var proximos = new StackPanel();
+        foreach (var o in lista.Where(o => !o.EnCurso(ahora)).Take(60)) proximos.Children.Add(FilaEvento(o, ahora));
+        if (proximos.Children.Count == 0) proximos.Children.Add(new TextBlock { Text = "Nada más en este rato.", Style = (Style)FindResource("TextoTenue") });
+        izq.Children.Add(Tarjeta($"PRÓXIMAS {A.VentanaEventosHoras:0} H", proximos));
+        Grid.SetColumn(izq, 0);
+        dos.Children.Add(izq);
+
+        var der = new StackPanel();
+        der.Children.Add(Tarjeta("HORARIO DE HOY", PanelHorario(ahora)));
+        var fav = new StackPanel();
+        foreach (var clave in A.EventosFavoritos.ToList())
+        {
+            if (Calendario.Siguiente(clave, ahora) is not { } o) continue;
+            fav.Children.Add(FilaDoble($"★ {Traducir(o.Fase.Nombre)}", o.EnCurso(ahora) ? "¡ahora!" : $"en {Restante(o.InicioUtc - ahora)} · {o.InicioUtc.ToLocalTime():HH:mm}"));
+        }
+        if (fav.Children.Count == 0) fav.Children.Add(new TextBlock { Text = "Marca eventos con ★ y te aviso en el juego antes de que empiecen.", Style = (Style)FindResource("TextoTenue") });
+        var aviso = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var min = new ComboBox { ItemsSource = new[] { "1", "3", "5", "10", "15" }, Width = 60, SelectedItem = A.AvisoEventosMin.ToString() };
+        min.SelectionChanged += (_, _) => { if (min.SelectedItem is string m) { A.AvisoEventosMin = int.Parse(m); A.Guardar(); } };
+        DockPanel.SetDock(min, Dock.Right);
+        aviso.Children.Add(min);
+        aviso.Children.Add(new TextBlock { Text = "Avisar en el panel estos minutos antes:", VerticalAlignment = VerticalAlignment.Center });
+        fav.Children.Add(aviso);
+        der.Children.Add(Tarjeta("TUS FAVORITOS", fav));
+        Grid.SetColumn(der, 1);
+        dos.Children.Add(der);
+        p.Children.Add(dos);
+
+        p.Children.Add(Tarjeta("LÍNEA DE TIEMPO (DE HACE 30 MIN A DENTRO DE 2 H)", LineaDeTiempo(visibles, ahora)));
+        p.Children.Add(new TextBlock { Text = $"Horario del temporizador de la wiki de GW2 ({Calendario.Version}, {Calendario.Fecha[..Math.Min(10, Calendario.Fecha.Length)]}), licencia GNU FDL 1.2. Se actualiza solo cada semana. Nombres de jefes y fases en inglés, como en la wiki.",
+            Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+    }
+
+    /// <summary>Fases que no son un evento en sí (descansos o el «reinicio» entre metas).</summary>
+    private static bool EsRelleno(Fase f) => f.Nombre is "Reset" or "Night" or "Day" or "Dawn" or "Dusk" || f.Nombre.StartsWith("Preparation", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Traducción de las pocas palabras sueltas que sí conviene traducir.</summary>
+    private static string Traducir(string n) => n switch
+    {
+        "Day" => "Día", "Night" => "Noche", "Dawn" => "Amanecer", "Dusk" => "Anochecer", "Reset" => "Descanso", _ => n,
+    };
+
+    private static string Restante(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min" : "menos de 1 min";
+
+    private DockPanel FilaEvento(Ocurrencia o, DateTime ahora)
+    {
+        var f = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent };
+        bool enCurso = o.EnCurso(ahora);
+        bool hecho = Calendario.HechoHoy(o.Fase);
+        var hora = new StackPanel { Width = 70 };
+        hora.Children.Add(new TextBlock { Text = o.InicioUtc.ToLocalTime().ToString("HH:mm"), FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(enCurso ? "#8BE04E" : "#E8EDE6") });
+        hora.Children.Add(new TextBlock { Text = enCurso ? $"quedan {Restante(o.FinUtc - ahora)}" : $"en {Restante(o.InicioUtc - ahora)}", FontSize = 10, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
+        DockPanel.SetDock(hora, Dock.Left);
+        f.Children.Add(hora);
+        var raya = new Border { Width = 3, Background = Textos.Pincel(ColorDe(o.Grupo)), Margin = new Thickness(0, 0, 10, 0) };
+        DockPanel.SetDock(raya, Dock.Left);
+        f.Children.Add(raya);
+
+        bool favorito = A.EventosFavoritos.Contains(o.Clave);
+        var estrella = new Button { Content = favorito ? "★" : "☆", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), Foreground = Textos.Pincel(favorito ? "#E0B04B" : "#8F998F"),
+            ToolTip = favorito ? "Quitar de favoritos" : "Favorito: te aviso en el juego antes de que empiece", VerticalAlignment = VerticalAlignment.Center };
+        estrella.Click += (_, _) => { if (!A.EventosFavoritos.Remove(o.Clave)) A.EventosFavoritos.Add(o.Clave); A.Guardar(); _ = PintarEventos(); };
+        DockPanel.SetDock(estrella, Dock.Right);
+        f.Children.Add(estrella);
+        if (o.Fase.Chat is string chat)
+        {
+            var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), ToolTip = $"Copiar el punto de ruta {chat} para pegarlo en el chat", VerticalAlignment = VerticalAlignment.Center };
+            copiar.Click += (_, _) => { Clipboard.SetText(chat); PieEstado.Text = $"Copiado {chat}: pégalo en el chat del juego"; };
+            DockPanel.SetDock(copiar, Dock.Right);
+            f.Children.Add(copiar);
+        }
+        var t = new StackPanel { Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Ver su horario de hoy" };
+        t.MouseLeftButtonUp += (_, _) => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); };
+        t.Children.Add(new TextBlock { Text = (hecho ? "✔ " : "") + Traducir(o.Fase.Nombre), FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource(hecho ? "Tenue" : "Texto"), TextTrimming = TextTrimming.CharacterEllipsis });
+        var lugar = Calendario.Lugar(o.Fase.Chat);
+        string donde = lugar is { } l ? $"{l.mapa} · {l.punto}" : Calendario.MapaEs(o.Grupo.Nombre);
+        t.Children.Add(new TextBlock { Text = $"{donde} · {Calendario.Categoria(o.Grupo.Categoria)}" + (hecho ? " · ya lo hiciste hoy" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
+        f.Children.Add(t);
+        return f;
+    }
+
+    private UIElement PanelHorario(DateTime ahora)
+    {
+        var s = new StackPanel();
+        if (_faseHorario is null || _grupoHorario is null)
+        {
+            s.Children.Add(new TextBlock { Text = "Haz clic en un evento para ver todas sus horas de hoy.", Style = (Style)FindResource("TextoTenue") });
+            return s;
+        }
+        s.Children.Add(new TextBlock { Text = Traducir(_faseHorario.Nombre), FontWeight = FontWeights.SemiBold, FontSize = 14 });
+        if (Calendario.Lugar(_faseHorario.Chat) is { } l) s.Children.Add(new TextBlock { Text = $"{l.mapa} · {l.punto}", Style = (Style)FindResource("TextoTenue") });
+        var horas = Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime(), new[] { _grupoHorario })
+            .Concat(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime().AddDays(1), new[] { _grupoHorario }))
+            .Where(o => o.Fase.Clave == _faseHorario.Clave && o.InicioUtc.ToLocalTime().Date == ahora.ToLocalTime().Date).ToList();
+        var w = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        foreach (var o in horas)
+        {
+            bool pasada = o.FinUtc < ahora;
+            w.Children.Add(new Border
+            {
+                BorderBrush = Textos.Pincel(o.EnCurso(ahora) ? "#8BE04E" : pasada ? "#323B33" : "#E0B04B"), BorderThickness = new Thickness(1), Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 0, 6, 6),
+                Child = new TextBlock { Text = o.InicioUtc.ToLocalTime().ToString("HH:mm"), Foreground = (Brush)FindResource(pasada ? "Tenue" : "Texto") },
+            });
+        }
+        s.Children.Add(w);
+        s.Children.Add(new TextBlock { Text = $"{horas.Count} veces hoy (hora local)", Style = (Style)FindResource("TextoTenue") });
+        return s;
+    }
+
+    /// <summary>Una fila por mapa con sus fases, de hace 30 minutos a dentro de 2 horas, y una raya en «ahora».</summary>
+    private UIElement LineaDeTiempo(List<Grupo> grupos, DateTime ahora)
+    {
+        const double ancho = 900, etiqueta = 190, alto = 22;
+        var desde = ahora.AddMinutes(-30); double minutos = 150;
+        var s = new StackPanel();
+        var cab = new Canvas { Width = etiqueta + ancho, Height = 16, Margin = new Thickness(0, 0, 0, 4) };
+        var primera = new DateTime(desde.Year, desde.Month, desde.Day, desde.Hour, desde.Minute < 30 ? 30 : 0, 0, DateTimeKind.Utc).AddHours(desde.Minute < 30 ? 0 : 1);
+        for (var h = primera; h < desde.AddMinutes(minutos); h = h.AddMinutes(30))
+        {
+            var marca = new TextBlock { Text = h.ToLocalTime().ToString("HH:mm"), FontSize = 10, Foreground = (Brush)FindResource("Tenue") };
+            Canvas.SetLeft(marca, etiqueta + (h - desde).TotalMinutes / minutos * ancho - 14);
+            cab.Children.Add(marca);
+        }
+        s.Children.Add(cab);
+        foreach (var g in grupos)
+        {
+            var ocurr = Calendario.Proximos(desde, minutos / 60.0, new[] { g });
+            if (ocurr.Count == 0) continue;
+            var fila = new Canvas { Width = etiqueta + ancho, Height = alto, Margin = new Thickness(0, 0, 0, 3) };
+            fila.Children.Add(new TextBlock { Text = Calendario.MapaEs(g.Nombre), Width = etiqueta - 8, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 11, Foreground = Textos.Pincel(ColorDe(g)) });
+            foreach (var o in ocurr)
+            {
+                double x0 = Math.Max(0, (o.InicioUtc - desde).TotalMinutes) / minutos * ancho;
+                double x1 = Math.Min(minutos, (o.FinUtc - desde).TotalMinutes) / minutos * ancho;
+                if (x1 - x0 < 1) continue;
+                var r = new Border
+                {
+                    Width = x1 - x0 - 1, Height = alto - 4, Background = Textos.Pincel(EsRelleno(o.Fase) ? "#232A24" : "#2E3A2F"),
+                    BorderBrush = Textos.Pincel(ColorDe(g)), BorderThickness = new Thickness(EsRelleno(o.Fase) ? 0 : 1),
+                    ToolTip = $"{Traducir(o.Fase.Nombre)} · {o.InicioUtc.ToLocalTime():HH:mm}–{o.FinUtc.ToLocalTime():HH:mm}",
+                    Child = new TextBlock { Text = Traducir(o.Fase.Nombre), FontSize = 10, Margin = new Thickness(3, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, Foreground = (Brush)FindResource("Texto") },
+                };
+                Canvas.SetLeft(r, etiqueta + x0); Canvas.SetTop(r, 2);
+                fila.Children.Add(r);
+            }
+            var linea = new Line { X1 = etiqueta + 30 / minutos * ancho, X2 = etiqueta + 30 / minutos * ancho, Y1 = 0, Y2 = alto, Stroke = Textos.Pincel("#8BE04E"), StrokeThickness = 2 };
+            fila.Children.Add(linea);
+            s.Children.Add(fila);
+        }
+        return new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, Content = s };
+    }
+}

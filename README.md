@@ -22,7 +22,8 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 - **Logros**: tus puntos de logro, los que tienes casi, colecciones en curso, las 360 categorías del juego y la ficha de cada logro; cualquier logro se puede seguir como objetivo.
 - **Oro**: valor de tu cuenta, qué vender (sin tocar lo de tus objetivos), recetas que dejan beneficio, tus órdenes e historial del Bazar, precios que vigilas con aviso en el juego, y gemas y monedas.
 - **Cuenta**: cartera completa, personajes con profesión y disciplinas, maestrías, armería legendaria, bazar y «¿dónde lo tengo?».
-- **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tu oro y el reinicio diario; con modo compacto.
+- **Eventos**: jefes del mundo y metaeventos de todas las expansiones con cuenta atrás, hora local y UTC, mapa y punto de ruta en español, código de chat para copiar, ✔ en los jefes que ya hiciste hoy, filtros, favoritos con aviso en el juego, el horario de cada evento y una línea de tiempo.
+- **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tus próximos eventos, tu oro y el reinicio diario. Se oculta solo si cambias de ventana, abres el mapa o (si quieres) en combate; se puede hacer atravesable (Ctrl+Alt+T), bloquear, cambiar de tamaño y elegir qué secciones muestra (clic derecho en la cabecera).
 
 ## Instalar
 
@@ -77,6 +78,8 @@ La API oficial no publica la Forja Mística ni los vendedores, así que salen de
 - **Recetas de la Forja**: vienen incluidas en la app. Solo cambian cuando salen legendarias o expansiones; se refrescan en unos minutos con `python -I tools/extraer_wiki.py`.
 - **Vendedores**: la app los pide **a demanda**, solo para los objetos de tus rutas (una consulta pequeña por objeto) y los guarda en tu PC 30 días. Si la wiki falla, se reintenta otro día sin bloquear nada.
 
+- **Horario de eventos**: viene incluido (del temporizador de la wiki) y la app lo refresca sola una vez por semana con una sola consulta.
+
 La actualización semanal de la enciclopedia usa solo la API oficial.
 
 ## Pruebas
@@ -85,7 +88,7 @@ La actualización semanal de la enciclopedia usa solo la API oficial.
 dotnet test pruebas\AlfaWars.Pruebas
 ```
 
-Comprueban las cuentas importantes (rutas y costes, Bazar, flecha de exploración, lectura de personajes, guardado seguro) con datos de ejemplo, sin internet ni tu cuenta. `construir.ps1` las pasa antes de generar el instalador y se detiene si alguna falla.
+Comprueban las cuentas importantes (rutas y costes, Bazar, flecha de exploración, lectura de personajes, guardado seguro, horario de eventos, reglas del panel) con datos de ejemplo, sin internet ni tu cuenta. `construir.ps1` las pasa antes de generar el instalador y se detiene si alguna falla.
 
 ## Construir
 

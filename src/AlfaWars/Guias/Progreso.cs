@@ -58,7 +58,27 @@ public sealed class Progreso
     public bool FabricarTodas { get; set; }
 
     // 0.2.9 · calidad
-    public double EscalaTexto { get; set; } = 1.0;                                            // incluir recetas que tus personajes no pueden hacer
+    public double EscalaTexto { get; set; } = 1.0;
+
+    // 0.3.0 · eventos
+    public HashSet<string> EventosFavoritos { get; set; } = new();                    // "grupo:fase"
+    public HashSet<string> CategoriasOcultas { get; set; } = new();
+    public int AvisoEventosMin { get; set; } = 5;                                     // avisar N minutos antes de un favorito
+    public double VentanaEventosHoras { get; set; } = 2;
+    public bool OcultarEventosHechos { get; set; }
+    public bool SoloFavoritos { get; set; }
+
+    // 0.3.0 · panel del juego 2.0
+    public bool OcultarSinJuego { get; set; } = true;          // ocultar si GW2 está abierto pero en segundo plano
+    public bool OcultarEnCombate { get; set; }
+    public bool PanelAtravesable { get; set; }                 // los clics pasan al juego
+    public bool PanelBloqueado { get; set; }
+    public double PanelEscala { get; set; } = 1.0;
+    public bool PanelVerObjetivo { get; set; } = true;
+    public bool PanelVerGuia { get; set; } = true;
+    public bool PanelVerEventos { get; set; } = true;
+    public bool PanelVerEstado { get; set; } = true;
+    public bool Sonidos { get; set; } = true;
 
     public sealed class Vigilado
     {

@@ -88,6 +88,7 @@
                 <StackPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
                     <RadioButton x:Name="TabInicio" Tag="Inicio" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabHoy" Tag="Hoy" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEventos" Tag="Eventos" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabCuenta" Tag="Cuenta" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabPersonajes" Tag="Personajes" Style="{StaticResource Pestana}" Content="⚔  Personajes" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabLogros" Tag="Logros" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
@@ -166,6 +167,11 @@
             <!-- ============ HOY ============ -->
             <ScrollViewer x:Name="PagHoy" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="HoyContenido"/>
+            </ScrollViewer>
+
+            <!-- ============ EVENTOS ============ -->
+            <ScrollViewer x:Name="PagEventos" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="EventosContenido"/>
             </ScrollViewer>
 
             <!-- ============ CUENTA ============ -->
@@ -682,6 +688,7 @@
                     <Slider x:Name="Opacidad" Minimum="0.4" Maximum="1" ValueChanged="Opacidad_Cambio" Margin="0,4,0,10"/>
                     <CheckBox x:Name="OcultarMapa" Content="Ocultar el panel cuando abro el mapa del juego" Click="OcultarMapa_Click" Margin="0,0,0,8"/>
                     <CheckBox x:Name="Compacto" Content="Modo compacto: solo la flecha y el paso" Click="Compacto_Click"/>
+                    <StackPanel x:Name="AjustesPanel2" Margin="0,8,0,0"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Windows"/>
                     <CheckBox x:Name="ChkWindows" Content="Iniciar Alfa Wars con Windows" Click="IniciarWindows_Click"/>

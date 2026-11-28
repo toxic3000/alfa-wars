@@ -8,9 +8,10 @@
     <Border x:Name="Marco" Background="#EE151A16" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="6">
         <StackPanel>
             <!-- Cabecera: se arrastra desde aquí -->
-            <DockPanel Background="#F01C221D" MouseLeftButtonDown="Cabecera_Arrastrar">
+            <DockPanel x:Name="Cabecera" Background="#F01C221D" MouseLeftButtonDown="Cabecera_Arrastrar" ToolTip="Arrastra para mover · clic derecho: opciones del panel">
                 <Button DockPanel.Dock="Right" Content="✕" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Cerrar_Click" ToolTip="Cerrar Alfa Wars"/>
                 <Button DockPanel.Dock="Right" x:Name="BotonPlegar" Content="▾" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Plegar_Click" ToolTip="Plegar o desplegar"/>
+                <TextBlock DockPanel.Dock="Right" x:Name="Candado" Text="🔒" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed" ToolTip="Posición bloqueada (clic derecho para desbloquear)"/>
                 <Button DockPanel.Dock="Right" Content="☰" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Abrir_Click" ToolTip="Abrir Alfa Wars (Ctrl+Alt+A)"/>
                 <StackPanel Orientation="Horizontal" Margin="10,6">
                     <Image Source="{StaticResource Logo}" Width="20" Height="20" Margin="0,0,7,0"/>
@@ -22,7 +23,7 @@
             <StackPanel x:Name="Cuerpo" Margin="12,8,12,12">
                 <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Foreground="{StaticResource Tenue}" Cursor="Hand"
                            ToolTip="Ver el equipo y la build de este personaje" MouseLeftButtonUp="Personaje_Click"/>
-                <TextBlock x:Name="EstadoApi" Text="API: sin clave" FontSize="11" Foreground="{StaticResource Tenue}"/>
+                <TextBlock x:Name="EstadoApi" Text="API: leyendo…" FontSize="11" Foreground="{StaticResource Tenue}"/>
                 <DockPanel x:Name="FilaOro" Margin="0,2,0,8">
                     <TextBlock DockPanel.Dock="Right" x:Name="Reinicio" FontSize="11" Foreground="{StaticResource Tenue}" ToolTip="Tiempo hasta el reinicio diario"/>
                     <TextBlock x:Name="Oro" FontSize="12" Foreground="{StaticResource Oro}"/>
@@ -53,7 +54,7 @@
                 </Border>
 
                 <!-- Guía con flecha -->
-                <Border Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="10">
+                <Border x:Name="CajaGuia" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="10">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" x:Name="Contador" FontSize="10" Foreground="{StaticResource Tenue}"/>
@@ -94,6 +95,14 @@
                     <Button Content="⟳ Desde aquí" Click="ExpRecalcular_Click" Margin="3,0" Padding="2,5" ToolTip="Reordenar desde donde estás (Ctrl+Alt+R)"/>
                     <Button Content="⧉ Chat" Click="ExpChat_Click" Margin="3,0,0,0" Padding="2,5" ToolTip="Copiar el código del punto de ruta más cercano"/>
                 </UniformGrid>
+                <!-- Próximos eventos -->
+                <Border x:Name="CajaEventos" Background="{StaticResource Tarjeta}" BorderBrush="#E0B04B" BorderThickness="3,0,0,0" Padding="10,8" Margin="0,8,0,0" Cursor="Hand"
+                        MouseLeftButtonUp="Eventos_Click" ToolTip="Abrir la pestaña Eventos">
+                    <StackPanel>
+                        <TextBlock x:Name="TituloEventos" Text="PRÓXIMOS EVENTOS" FontSize="10" FontWeight="Bold" Foreground="#E0B04B"/>
+                        <StackPanel x:Name="ListaEventos" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
                 <TextBlock x:Name="Aviso" FontSize="11" Foreground="{StaticResource Acento}" Margin="0,6,0,0" Visibility="Collapsed"/>
             </StackPanel>
         </StackPanel>

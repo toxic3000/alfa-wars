@@ -29,6 +29,7 @@ public partial class VentanaAlfa
 
     /// <summary>Abre la pestaña Oro (atajo Ctrl + Alt + G).</summary>
     public void IrAOro() { TabOro.IsChecked = true; Activate(); }
+    public void IrAEventos() { TabEventos.IsChecked = true; Activate(); }
 
     private async Task PintarOro()
     {

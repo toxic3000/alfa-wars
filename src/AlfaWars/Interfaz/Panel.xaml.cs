@@ -12,6 +12,7 @@ using AlfaWars.Guias;
 using AlfaWars.Juego;
 using AlfaWars.Objetivos;
 using AlfaWars.Exploracion;
+using AlfaWars.Eventos;
 
 namespace AlfaWars.Interfaz;
 
@@ -34,7 +35,7 @@ public partial class Panel : Window
         Top = _ajustes.PanelY;
         Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
 
-        AlfaWars.Estado.Cambio += () => { PintarObjetivo(); PintarCuenta(); AplicarCompacto(); Opacity = _ajustes.Opacidad; };
+        AlfaWars.Estado.Cambio += () => { PintarObjetivo(); PintarCuenta(); AplicarCompacto(); AplicarPanel(); };
         AlfaWars.Estado.GuiaElegida += g => { _motor.Iniciar(g); GuardarProgreso(); Pintar(); };
         AlfaWars.Estado.PedirActualizar += LeerApi;
 
@@ -44,8 +45,10 @@ public partial class Panel : Window
         _relojApi.Start();
         Loaded += async (_, _) =>
         {
-            Opacity = _ajustes.Opacidad;
+            MantenerEnPantalla();
             RegistrarAtajos();
+            AplicarPanel();
+            Cabecera.MouseRightButtonUp += (_, e) => { MenuPanel(); e.Handled = true; };
             Diagnostico.Marca("panel visible");
             // La enciclopedia (≈ 75.000 objetos) se carga en segundo plano: el panel no espera por ella
             AlfaWars.Estado.Catalogo = await Task.Run(Catalogo.CargarCache);
@@ -67,6 +70,7 @@ public partial class Panel : Window
             Diagnostico.Marca("datos de la cuenta leídos");
             Diagnostico.GuardarArranque();
             Copias.Diaria();
+            try { await Calendario.Actualizar(); await Calendario.CargarNombres(); _ultimosEventos = DateTime.MinValue; } catch (Exception ex) { Registro.Escribir("Eventos: " + ex.Message); }
             await ActualizarCatalogoSiViejo();
         };
         Pintar();
@@ -110,7 +114,8 @@ public partial class Panel : Window
     private void AplicarCompacto()
     {
         var v = _ajustes.PanelCompacto ? Visibility.Collapsed : Visibility.Visible;
-        Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = Proximo.Visibility = ObjNota.Visibility = v;
+        Proximo.Visibility = ObjNota.Visibility = v;
+        Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = _ajustes.PanelVerEstado ? v : Visibility.Collapsed;
         Botones.Visibility = _ajustes.PanelCompacto || Explorador.Activo ? Visibility.Collapsed : Visibility.Visible;
         BotonesExplorar.Visibility = !_ajustes.PanelCompacto && Explorador.Activo ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -134,12 +139,13 @@ public partial class Panel : Window
         if (++_vueltas % 300 == 0) PintarCuenta(); // cada 30 s
 
         // Ocultar con el mapa abierto, si el jugador lo pidió.
-        bool ocultar = _ocultoPorUsuario || (_ajustes.OcultarConMapa && _jugador?.MapaAbierto == true);
+        bool ocultar = DebeOcultarse(_ajustes, _ocultoPorUsuario, _jugador, _jugador is null || JuegoDelante());
         Visibility = ocultar ? Visibility.Hidden : Visibility.Visible;
+        PintarEventos();
 
         if (_jugador is null) { Estado.Text = "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
         var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
-        Estado.Text = $"{_jugador.Personaje} · {Textos.Profesion(prof)} · mapa {_jugador.MapaId}" + (_jugador.EnCombate ? " · ⚔ en combate" : "");
+        Estado.Text = $"{_jugador.Personaje} · {Textos.Profesion(prof)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + (_jugador.EnCombate ? " · ⚔ en combate" : "");
         Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
 
         if (_jugador.Personaje != antes) RestaurarProgreso();
@@ -147,11 +153,11 @@ public partial class Panel : Window
         foreach (var punto in Explorador.Actualizar(_jugador))
         {
             Avisar($"✔ {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre}");
-            System.Media.SystemSounds.Asterisk.Play();
+            Sonar();
             if (Explorador.Mapa is { } m && Explorador.Actual is null)
             {
                 Avisar($"🏆 ¡{m.Nombre} explorado!");
-                System.Media.SystemSounds.Exclamation.Play();
+                Sonar(true);
             }
         }
         if (_motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
@@ -179,8 +185,8 @@ public partial class Panel : Window
             await AlfaWars.Estado.CompletarPrecios();
             await AlfaWars.Estado.CompletarVendedores();
             AlfaWars.Estado.AnotarHistorial();
-            foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); System.Media.SystemSounds.Exclamation.Play(); }
-            foreach (var aviso in await Comercio.Avisos.Revisar()) { Avisar(aviso); System.Media.SystemSounds.Asterisk.Play(); }
+            foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); Sonar(true); }
+            foreach (var aviso in await Comercio.Avisos.Revisar()) { Avisar(aviso); Sonar(); }
             var despues = ObjetivoPasosPendientes();
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: quedan {d} pasos");
             Pintar();
@@ -203,7 +209,7 @@ public partial class Panel : Window
     private void PintarObjetivo()
     {
         var ruta = _ajustes.ObjetivoActivo is int id ? AlfaWars.Estado.Ruta(id) : null;
-        CajaObjetivo.Visibility = ruta is null ? Visibility.Collapsed : Visibility.Visible;
+        CajaObjetivo.Visibility = ruta is null || !_ajustes.PanelVerObjetivo ? Visibility.Collapsed : Visibility.Visible;
         if (ruta is null) return;
         var pasos = GeneradorRuta.Pasos(ruta);
         ObjNombre.Text = ruta.Nombre;
@@ -334,7 +340,7 @@ public partial class Panel : Window
     private void PasoCumplido()
     {
         GuardarProgreso();
-        System.Media.SystemSounds.Asterisk.Play();
+        Sonar();
         Avisar("✔ Paso completado");
         // Destello verde en el borde
         var anim = new ColorAnimation((Color)FindResource("CFondo"), Color.FromRgb(0x8B, 0xE0, 0x4E), TimeSpan.FromMilliseconds(250)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) };
@@ -343,14 +349,6 @@ public partial class Panel : Window
         pincel.BeginAnimation(SolidColorBrush.ColorProperty, anim);
     }
 
-    private void Avisar(string texto)
-    {
-        Aviso.Text = texto;
-        Aviso.Visibility = Visibility.Visible;
-        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-        t.Tick += (_, _) => { t.Stop(); Aviso.Visibility = Visibility.Collapsed; };
-        t.Start();
-    }
 
     private void RestaurarProgreso()
     {
@@ -398,7 +396,7 @@ public partial class Panel : Window
 
     private void Cabecera_Arrastrar(object s, MouseButtonEventArgs e)
     {
-        if (e.ButtonState != MouseButtonState.Pressed) return;
+        if (e.ButtonState != MouseButtonState.Pressed || _ajustes.PanelBloqueado) return;
         DragMove();
         _ajustes.PanelX = Left; _ajustes.PanelY = Top; _ajustes.Guardar();
     }
@@ -430,6 +428,8 @@ public partial class Panel : Window
         RegisterHotKey(h, 6, CtrlAlt, 0x4A); // J: punto de exploración hecho
         RegisterHotKey(h, 7, CtrlAlt, 0x52); // R: reordenar la exploración desde aquí
         RegisterHotKey(h, 8, CtrlAlt, 0x47); // G: pestaña Oro
+        RegisterHotKey(h, 9, CtrlAlt, 0x54); // T: panel atravesable
+        RegisterHotKey(h, 10, CtrlAlt, 0x45); // E: pestaña Eventos
         HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
         {
             if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY
@@ -443,6 +443,8 @@ public partial class Panel : Window
                 case 6: ExpHecho_Click(this, new RoutedEventArgs()); break;
                 case 7: ExpRecalcular_Click(this, new RoutedEventArgs()); break;
                 case 8: if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana(); _ventana?.IrAOro(); break;
+                case 9: CambiarAtravesable(); break;
+                case 10: Eventos_Click(this, null!); break;
             }
             manejado = true;
             return IntPtr.Zero;
@@ -452,7 +454,7 @@ public partial class Panel : Window
     protected override void OnClosed(EventArgs e)
     {
         var h = new WindowInteropHelper(this).Handle;
-        for (int i = 1; i <= 8; i++) UnregisterHotKey(h, i);
+        for (int i = 1; i <= 10; i++) UnregisterHotKey(h, i);
         _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose();
         base.OnClosed(e);
     }

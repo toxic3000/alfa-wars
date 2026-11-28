@@ -39,7 +39,7 @@ public partial class VentanaAlfa : Window
         InitializeComponent();
         PieVersion.Text = $"Alfa Wars {typeof(App).Assembly.GetName().Version?.ToString(3)} · toxic3000 · La Jauría";
         _esperaBusqueda.Tick += (_, _) => { _esperaBusqueda.Stop(); Filtrar(); };
-        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagHoy.Visibility == Visibility.Visible) PintarHoy(); };
+        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagHoy.Visibility == Visibility.Visible) PintarHoy(); if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
         _reloj.Start();
 
         FiltroTipo.ItemsSource = new[] { "Todo tipo" }.Concat(Textos.Tipos.Values.Distinct().OrderBy(x => x)).ToList();
@@ -49,6 +49,7 @@ public partial class VentanaAlfa : Window
         Opacidad.Value = A.Opacidad;
         OcultarMapa.IsChecked = A.OcultarConMapa;
         Compacto.IsChecked = A.PanelCompacto;
+        PintarAjustesPanel();
         ChkWindows.IsChecked = Arranque.Activo;
         ChkCompartir.IsChecked = A.CompartirInventario;
         ChkSiguiente.IsChecked = A.PasarAlSiguiente;
@@ -74,6 +75,38 @@ public partial class VentanaAlfa : Window
         foreach (RadioButton r in Pestanas.Children) if ((string)r.Tag == A.UltimaPestana) r.IsChecked = true;
         Asistente.Visibility = !A.AsistenteVisto && (Estado.Catalogo is null || Estado.Cuenta is null) ? Visibility.Visible : Visibility.Collapsed;
         Refrescar();
+    }
+
+    /// <summary>Ajustes del panel 2.0 (los mismos que su menú de clic derecho).</summary>
+    private void PintarAjustesPanel()
+    {
+        AjustesPanel2.Children.Clear();
+        void Opcion(string texto, Func<bool> leer, Action<bool> poner, string? ayuda = null)
+        {
+            var c = new CheckBox { Content = texto, IsChecked = leer(), Margin = new Thickness(0, 0, 0, 8), ToolTip = ayuda };
+            c.Click += (_, _) => { poner(c.IsChecked == true); A.Guardar(); Estado.Avisar(); };
+            AjustesPanel2.Children.Add(c);
+        }
+        Opcion("Ocultar el panel si Guild Wars 2 no está en primer plano", () => A.OcultarSinJuego, v => A.OcultarSinJuego = v, "Al cambiar a otra ventana (navegador, Discord…) el panel se esconde");
+        Opcion("Ocultar el panel en combate", () => A.OcultarEnCombate, v => A.OcultarEnCombate = v);
+        Opcion("Panel atravesable: los clics pasan al juego (Ctrl+Alt+T)", () => A.PanelAtravesable, v => A.PanelAtravesable = v);
+        Opcion("Bloquear la posición del panel", () => A.PanelBloqueado, v => A.PanelBloqueado = v);
+        Opcion("Mostrar personaje, API y oro", () => A.PanelVerEstado, v => A.PanelVerEstado = v);
+        Opcion("Mostrar el objetivo activo", () => A.PanelVerObjetivo, v => A.PanelVerObjetivo = v);
+        Opcion("Mostrar la guía y la flecha", () => A.PanelVerGuia, v => A.PanelVerGuia = v);
+        Opcion("Mostrar los próximos eventos", () => A.PanelVerEventos, v => A.PanelVerEventos = v);
+        Opcion("Sonidos de aviso", () => A.Sonidos, v => A.Sonidos = v);
+        var fila = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+        var valor = new TextBlock { Width = 50, TextAlignment = TextAlignment.Right, Text = $"{A.PanelEscala:P0}" };
+        DockPanel.SetDock(valor, Dock.Right);
+        var tam = new Slider { Minimum = 0.7, Maximum = 1.6, Value = A.PanelEscala, TickFrequency = 0.05, IsSnapToTickEnabled = true, Margin = new Thickness(10, 0, 0, 0) };
+        tam.ValueChanged += (_, e) => { A.PanelEscala = Math.Round(e.NewValue, 2); valor.Text = $"{A.PanelEscala:P0}"; A.Guardar(); Estado.Avisar(); };
+        fila.Children.Add(valor);
+        var etiqueta = new TextBlock { Text = "Tamaño del panel", Foreground = (Brush)FindResource("Tenue"), VerticalAlignment = VerticalAlignment.Center };
+        DockPanel.SetDock(etiqueta, Dock.Left);
+        fila.Children.Add(etiqueta);
+        fila.Children.Add(tam);
+        AjustesPanel2.Children.Add(fila);
     }
 
     private void GuardarVentana()
@@ -132,6 +165,7 @@ public partial class VentanaAlfa : Window
         if (_iniciando || PagInicio is null) return;
         PagInicio.Visibility = Vis(TabInicio);
         PagHoy.Visibility = Vis(TabHoy);
+        PagEventos.Visibility = Vis(TabEventos);
         PagCuenta.Visibility = Vis(TabCuenta);
         PagLogros.Visibility = Vis(TabLogros);
         PagPersonajes.Visibility = Vis(TabPersonajes);
@@ -143,6 +177,7 @@ public partial class VentanaAlfa : Window
         if (s is RadioButton r) { A.UltimaPestana = (string)r.Tag; A.Guardar(); }
         if (TabEnciclopedia.IsChecked == true && Lista.ItemsSource is null) Filtrar();
         if (TabHoy.IsChecked == true) PintarHoy();
+        if (TabEventos.IsChecked == true) _ = PintarEventos();
         if (TabCuenta.IsChecked == true) PintarCuenta();
         if (TabObjetivos.IsChecked == true) _ = PintarSugerencias();
         if (TabGuias.IsChecked == true) _ = PintarMapas();
@@ -1172,7 +1207,7 @@ public partial class VentanaAlfa : Window
         try
         {
             using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            http.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.2.9 (diagnostico)");
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.3.0 (diagnostico)");
             await http.GetStringAsync("https://wiki.guildwars2.com/api.php?action=query&meta=siteinfo&format=json");
             lineas.Add($"✔ Wiki de GW2 responde ({sw.ElapsedMilliseconds} ms)");
         }
