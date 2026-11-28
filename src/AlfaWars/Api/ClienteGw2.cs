@@ -13,8 +13,16 @@ public sealed record Maestria(string Region, int Ganados, int Gastados);
 public sealed record Moneda(int Id, string Nombre, string Icono, int Orden);
 
 /// <summary>Lo que sabemos de la cuenta según la API oficial (se refresca cada minuto).</summary>
-public sealed class DatosCuenta
+public sealed record DatosCuenta
 {
+    /// <summary>True si son los datos guardados de la última vez (todavía no se ha leído la API en esta sesión).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool Guardada { get; init; }
+
+    /// <summary>Texto de cuándo son estos datos: «act. 14:52» o «datos guardados de ayer 22:10».</summary>
+    public string Cuando(DateTime ahora) => !Guardada ? $"act. {Fecha:HH:mm}"
+        : Fecha.Date == ahora.Date ? $"datos guardados de las {Fecha:HH:mm}"
+        : Fecha.Date == ahora.Date.AddDays(-1) ? $"datos guardados de ayer {Fecha:HH:mm}"
+        : $"datos guardados del {Fecha:dd/MM HH:mm}";
     public string Cuenta { get; init; } = "";
     public string[] Expansiones { get; init; } = Array.Empty<string>();
     public int NivelFractales { get; init; }
@@ -55,7 +63,7 @@ public sealed class DatosCuenta
     public List<string> Errores { get; init; } = new();
 
     public int Cantidad(int objeto) => Objetos.TryGetValue(objeto, out var n) ? n : 0;
-    public int Oro => Cartera.FirstOrDefault(c => c.id == 1).valor;
+    [System.Text.Json.Serialization.JsonIgnore] public int Oro => Cartera.FirstOrDefault(c => c.id == 1).valor;
 
     /// <summary>Nivel más alto de una disciplina entre todos los personajes.</summary>
     public int MejorNivel(string disciplina) =>

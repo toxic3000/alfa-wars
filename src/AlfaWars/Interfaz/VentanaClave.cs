@@ -28,7 +28,7 @@ public sealed class VentanaClave : Window
         var probar = new Button { Content = "Probar y guardar", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
         var borrar = new Button { Content = "Borrar clave", Padding = new Thickness(12, 4, 12, 4) };
         probar.Click += async (_, _) => await Probar();
-        borrar.Click += (_, _) => { AlmacenClave.Guardar(null); _caja.Text = ""; _resultado.Text = "Clave borrada."; DialogResult = true; };
+        borrar.Click += (_, _) => { AlmacenClave.Guardar(null); CuentaGuardada.Borrar(); _caja.Text = ""; _resultado.Text = "Clave borrada."; DialogResult = true; };
 
         Content = new StackPanel
         {

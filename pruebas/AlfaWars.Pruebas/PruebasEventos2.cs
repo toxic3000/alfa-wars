@@ -111,6 +111,9 @@ public class PruebasEventos2
         Assert.Equal("✦ Bóveda: diaria 1/2", Panel.TextoBoveda(new Boveda(1, 2, false, t), null));
         Assert.Equal("✦ Bóveda: diaria ✔ · semanal 1/2", Panel.TextoBoveda(new Boveda(2, 2, true, t), new Boveda(1, 2, false, t)));
         Assert.Equal("", Panel.TextoBoveda(null, null));
+        // Cuenta el avance hacia el premio, igual que la ventana (aunque haya más tareas visibles que las necesarias)
+        var cinco = Enumerable.Range(0, 5).Select(i => new TareaBoveda($"t{i}", "", i < 2 ? 1 : 0, 1, 10, false)).ToList();
+        Assert.Equal("✦ Bóveda: diaria 2/4", Panel.TextoBoveda(new Boveda(2, 4, false, cinco), null));
     }
 
     [Theory]

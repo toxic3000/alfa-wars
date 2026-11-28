@@ -1,0 +1,87 @@
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using AlfaWars.Datos;
+using AlfaWars.Guias;
+
+namespace AlfaWars.Api;
+
+/// <summary>
+/// La última lectura buena de tu cuenta, guardada en tu PC. Sirve para que al abrir Alfa Wars veas tu oro, objetivos
+/// e inventario al instante (sin esperar 3–10 s al servidor de GW2) y para seguir funcionando si la API no responde.
+/// Lo «de hoy» (jefes, cofres de meta, Bóveda diaria…) caduca en el reinicio diario y lo semanal en el semanal,
+/// para no marcar nunca como hecho algo que ya no lo está.
+/// </summary>
+public static class CuentaGuardada
+{
+    private const int Version = 1;
+    private static string Ruta => Path.Combine(Rutas.Datos, "cuenta.json");
+    private static DateTime _ultimaEscritura = DateTime.MinValue;
+
+    private static readonly JsonSerializerOptions Opciones = new() { IncludeFields = true };   // las tuplas guardan sus valores como campos
+
+    private sealed class Archivo
+    {
+        public int Version { get; set; }
+        public string Clave { get; set; } = "";       // huella de la API key (no se puede volver atrás a la clave)
+        public DatosCuenta? Datos { get; set; }
+    }
+
+    /// <summary>Huella de la clave: SHA-256 recortado. Sirve para no mezclar cuentas si cambias de clave; no revela la clave.</summary>
+    internal static string Huella(string clave) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(clave)))[..16];
+
+    internal static string Serializar(DatosCuenta c, string clave) =>
+        JsonSerializer.Serialize(new Archivo { Version = Version, Clave = Huella(clave), Datos = c with { Errores = new() } }, Opciones);
+
+    internal static DatosCuenta? Deserializar(string texto, string clave, DateTime ahoraUtc)
+    {
+        var a = JsonSerializer.Deserialize<Archivo>(texto, Opciones);
+        if (a?.Datos is null || a.Version != Version || a.Clave != Huella(clave)) return null;
+        return Caducar(a.Datos, ahoraUtc) with { Guardada = true };
+    }
+
+    /// <summary>Guarda la lectura (solo si salió entera, y como mucho cada 5 minutos para no escribir de más).</summary>
+    public static void Guardar(DatosCuenta c, string clave, bool forzar = false)
+    {
+        if (c.Errores.Count > 0 || c.Guardada) return;
+        if (!forzar && DateTime.UtcNow - _ultimaEscritura < TimeSpan.FromMinutes(5)) return;
+        _ultimaEscritura = DateTime.UtcNow;
+        try { ArchivoSeguro.Escribir(Ruta, Serializar(c, clave)); }
+        catch (Exception ex) { Registro.Escribir("No se pudo guardar cuenta.json: " + ex.Message); }
+    }
+
+    public static DatosCuenta? Cargar(string clave)
+    {
+        try { return File.Exists(Ruta) ? ArchivoSeguro.Leer(Ruta, t => Deserializar(t, clave, DateTime.UtcNow)) : null; }
+        catch (Exception ex) { Registro.Escribir("No se pudo leer cuenta.json: " + ex.Message); return null; }
+    }
+
+    /// <summary>Al borrar la clave se borran también los datos guardados de esa cuenta.</summary>
+    public static void Borrar()
+    {
+        foreach (var f in new[] { Ruta, Ruta + ".bak" }) try { File.Delete(f); } catch { }
+    }
+
+    /// <summary>Último reinicio diario (00:00 UTC) y semanal (lunes 07:30 UTC) antes de «ahora».</summary>
+    internal static (DateTime diario, DateTime semanal) UltimosReinicios(DateTime ahoraUtc)
+    {
+        var diario = ahoraUtc.Date;
+        int dias = ((int)ahoraUtc.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+        var semanal = ahoraUtc.Date.AddDays(-dias).AddHours(7.5);
+        if (semanal > ahoraUtc) semanal = semanal.AddDays(-7);
+        return (diario, semanal);
+    }
+
+    /// <summary>Quita lo diario o semanal que ya no vale porque hubo un reinicio desde que se leyó.</summary>
+    internal static DatosCuenta Caducar(DatosCuenta c, DateTime ahoraUtc)
+    {
+        var leida = c.Fecha.Kind == DateTimeKind.Utc ? c.Fecha : c.Fecha.ToUniversalTime();
+        var (diario, semanal) = UltimosReinicios(ahoraUtc);
+        if (leida < diario)
+            c = c with { JefesHoy = Array.Empty<string>(), MazmorrasHoy = Array.Empty<string>(), CofresMapaHoy = Array.Empty<string>(), ArtesaniaHoy = Array.Empty<string>(), BovedaDiaria = null };
+        if (leida < semanal)
+            c = c with { IncursionesSemana = Array.Empty<string>(), BovedaSemanal = null };
+        return c;
+    }
+}

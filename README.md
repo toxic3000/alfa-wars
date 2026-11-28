@@ -29,6 +29,10 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 
 Tras arrancar, Alfa Wars devuelve a Windows la memoria que solo necesitaba para cargar: mientras juegas ocupa unos 45–60 MB de RAM. Pide a la API solo lo necesario (los personajes, cada 5 minutos, como indica la propia API) y con respuestas comprimidas. En Ajustes → Diagnóstico ves la RAM en uso, la reservada y cuándo se liberó.
 
+## Al instante y sin conexión
+
+Alfa Wars guarda en tu PC la última lectura buena de tu cuenta: al abrirla ves tu oro, objetivos e inventario al momento (en menos de un segundo), y si la API de GW2 no responde sigue funcionando con esos datos, marcando siempre de qué hora son. Lo diario y lo semanal caduca en sus reinicios para no dar nada por hecho.
+
 ## Instalar
 
 1. Descarga `Instalar-AlfaWars.exe` desde **Releases**.

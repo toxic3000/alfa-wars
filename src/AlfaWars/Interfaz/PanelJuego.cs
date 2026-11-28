@@ -246,7 +246,8 @@ public partial class Panel
     internal static string TextoBoveda(Api.Boveda? diaria, Api.Boveda? semanal)
     {
         if (diaria is null && semanal is null) return "";
-        string Uno(string n, Api.Boveda b) => b.MetaReclamada ? $"{n} ✔" : $"{n} {b.Tareas.Count(t => t.Actual >= t.Total)}/{b.Tareas.Count}";
+        // Lo mismo que la ventana principal: avance hacia el premio de la Bóveda (no el número de tareas visibles)
+        string Uno(string n, Api.Boveda b) => b.MetaReclamada ? $"{n} ✔" : $"{n} {b.MetaActual}/{b.MetaTotal}";
         return "✦ Bóveda: " + string.Join(" · ", new[] { diaria is null ? null : Uno("diaria", diaria), semanal is null ? null : Uno("semanal", semanal) }.Where(x => x is not null));
     }
 

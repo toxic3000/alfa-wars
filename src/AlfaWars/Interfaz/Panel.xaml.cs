@@ -54,7 +54,19 @@ public partial class Panel : Window
             Cabecera.MouseRightButtonUp += (_, e) => { MenuPanel(); e.Handled = true; };
             Diagnostico.Marca("panel visible");
             // La enciclopedia (≈ 75.000 objetos) se carga en segundo plano: el panel no espera por ella
-            AlfaWars.Estado.Catalogo = await Task.Run(Catalogo.CargarCache);
+            // Tus datos de la última vez, al instante (la API tarda 3–10 s): se ven marcados como «guardados» hasta que llegan los nuevos
+            var claveGuardada = AlmacenClave.Cargar();
+            var tGuardada = claveGuardada is null ? Task.FromResult<DatosCuenta?>(null) : Task.Run(() => CuentaGuardada.Cargar(claveGuardada));
+            var tCatalogo = Task.Run(Catalogo.CargarCache);
+            // Oro, reinicio y Bóveda se ven en cuanto se leen tus datos guardados, sin esperar a la enciclopedia
+            if (AlfaWars.Estado.Cuenta is null && await tGuardada is { } guardada)
+            {
+                AlfaWars.Estado.Cuenta = guardada;
+                EstadoApi.Text = $"API: {guardada.Cuenta} · {guardada.Cuando(DateTime.Now)} · actualizando…";
+                Diagnostico.Marca("datos guardados de la cuenta");
+                PintarCuenta(); _ultimosEventos = DateTime.MinValue; PintarEventos();
+            }
+            AlfaWars.Estado.Catalogo = await tCatalogo;
             Diagnostico.Marca("enciclopedia cargada");
             Diagnostico.CompactarMemoria();
             AlfaWars.Estado.Avisar();
@@ -183,9 +195,11 @@ public partial class Panel : Window
             var antes = ObjetivoPasosPendientes();
             AlfaWars.Estado.Cuenta = await ClienteGw2.Leer(clave);
             AlfaWars.Estado.ErrorApi = null;
+            { var leida = AlfaWars.Estado.Cuenta; _ = Task.Run(() => CuentaGuardada.Guardar(leida, clave)); }
+            EstadoApi.Text = $"API: {AlfaWars.Estado.Cuenta.Cuenta} · {AlfaWars.Estado.Cuenta.Cuando(DateTime.Now)}";
             try { await ClienteGw2.Monedas(); } catch { /* sin nombres de monedas se muestran los ids */ }
             var c = AlfaWars.Estado.Cuenta;
-            EstadoApi.Text = $"API: {c.Cuenta} · act. {c.Fecha:HH:mm}";
+            EstadoApi.Text = $"API: {c.Cuenta} · {c.Cuando(DateTime.Now)}" + (c.Errores.Count > 0 ? $" · {c.Errores.Count} partes sin leer" : "");
             if (_motor.Actualizar(_jugador, c)) PasoCumplido();
             AlfaWars.Estado.Avisar();
             await AlfaWars.Estado.CompletarPrecios();
@@ -199,7 +213,9 @@ public partial class Panel : Window
         }
         catch (Exception ex)
         {
-            EstadoApi.Text = "API: " + ex.Message;
+            EstadoApi.Text = AlfaWars.Estado.Cuenta is { } ultima
+                ? $"API sin respuesta · {ultima.Cuenta} · {(ultima.Guardada ? ultima.Cuando(DateTime.Now) : $"datos de las {ultima.Fecha:HH:mm}")}"
+                : "API: " + ex.Message;
             AlfaWars.Estado.ErrorApi = ex is System.Net.Http.HttpRequestException or TaskCanceledException ? "sin conexión con la API (se reintenta cada minuto)" : ex.Message;
             Registro.Escribir("API: " + ex.Message);
             AlfaWars.Estado.Avisar();

@@ -158,7 +158,7 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta;
         CabCuenta.Text = c is null ? "Sin API key" : c.Cuenta;
         CabDetalle.Text = c is null ? "Ajustes → API key para ver tu progreso"
-            : $"{c.Personajes.Count} personajes · {c.LogrosHechos.Count:N0} logros · act. {c.Fecha:HH:mm}";
+            : $"{c.Personajes.Count} personajes · {c.LogrosHechos.Count:N0} logros · {c.Cuando(DateTime.Now)}";
         CabOro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro);
         CabReinicio.Text = $"Reinicio diario en {Estado.Duracion(Estado.Reinicios().diario)}";
     }
@@ -166,8 +166,9 @@ public partial class VentanaAlfa : Window
     private void PintarPie()
     {
         var verde = (Brush)FindResource("Acento"); var gris = (Brush)FindResource("Tenue");
-        PieApi.Text = Estado.ErrorApi is string err ? $"● API: {err}" : Estado.Cuenta is null ? "● API sin conectar" : $"● API: {Estado.Cuenta.Cuenta}";
-        PieApi.Foreground = Estado.ErrorApi is not null ? Textos.Pincel("#E0674B") : Estado.Cuenta is null ? gris : verde;
+        PieApi.Text = Estado.ErrorApi is string err ? $"● API: {err}" + (Estado.Cuenta is { } u ? $" · mostrando datos de las {u.Fecha:HH:mm}" : "")
+            : Estado.Cuenta is null ? "● API sin conectar" : $"● API: {Estado.Cuenta.Cuenta}" + (Estado.Cuenta.Guardada ? " · datos guardados, actualizando…" : "");
+        PieApi.Foreground = Estado.ErrorApi is not null ? Textos.Pincel("#E0674B") : Estado.Cuenta is null ? gris : Estado.Cuenta.Guardada ? Textos.Pincel("#E0B04B") : verde;
         PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Estado.Catalogo.Objetos.Count:N0} objetos";
         PieCatalogo.Foreground = Estado.Catalogo is null ? gris : verde;
         var j = Estado.Jugador;
