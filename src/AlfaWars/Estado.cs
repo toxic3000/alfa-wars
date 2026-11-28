@@ -11,6 +11,8 @@ public static class Estado
     public static Progreso Ajustes { get; } = Progreso.Cargar();
     public static Catalogo? Catalogo { get; set; }
     public static DatosCuenta? Cuenta { get; set; }
+    /// <summary>Último error al leer la API (null si la última lectura fue bien).</summary>
+    public static string? ErrorApi { get; set; }
     /// <summary>Último estado leído del juego (null si no está abierto).</summary>
     public static Juego.EstadoJugador? Jugador { get; set; }
 

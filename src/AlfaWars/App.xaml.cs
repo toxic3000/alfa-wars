@@ -5,6 +5,7 @@ namespace AlfaWars;
 
 public partial class App : Application
 {
+    private System.Threading.Mutex? _unica;
     public App()
     {
         // Cualquier error inesperado queda en %APPDATA%\AlfaWars\registro.txt en vez de cerrar la app.
@@ -21,6 +22,15 @@ public partial class App : Application
     private void Arrancar(object sender, StartupEventArgs e)
     {
         if (Instalacion.ModoInstalador.Arrancar(e.Args)) return;
+        // Una sola copia: dos a la vez se pisarían los atajos de teclado y los ajustes
+        _unica = new System.Threading.Mutex(true, "AlfaWars-LaJauria-unica", out bool primera);
+        if (!primera)
+        {
+            MessageBox.Show("Alfa Wars ya está abierto.\n\nPulsa Ctrl + Alt + A para ver su ventana.", "Alfa Wars", MessageBoxButton.OK, MessageBoxImage.Information);
+            Shutdown();
+            return;
+        }
+        Datos.Diagnostico.Marca("inicio");
         var panel = new Interfaz.Panel();
         MainWindow = panel;
         panel.Show();

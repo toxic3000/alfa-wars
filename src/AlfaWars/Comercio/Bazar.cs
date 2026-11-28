@@ -168,7 +168,7 @@ public static class Historial
         get
         {
             if (_d is not null) return _d;
-            try { _d = JsonSerializer.Deserialize<Datos>(File.ReadAllText(Ruta)) ?? new(); } catch { _d = new(); }
+            _d = AlfaWars.Datos.ArchivoSeguro.Leer(Ruta, t => JsonSerializer.Deserialize<Datos>(t)) ?? new();
             return _d;
         }
     }
@@ -182,7 +182,7 @@ public static class Historial
             foreach (var s in D.Precios.Values) while (s.Count > 90) s.Remove(s.Keys.First());
             while (D.ValorCuenta.Count > 365) D.ValorCuenta.Remove(D.ValorCuenta.Keys.First());
             while (D.Gemas.Count > 365) D.Gemas.Remove(D.Gemas.Keys.First());
-            File.WriteAllText(Ruta, JsonSerializer.Serialize(D));
+            AlfaWars.Datos.ArchivoSeguro.Escribir(Ruta, JsonSerializer.Serialize(D));
         }
         catch (Exception ex) { Registro.Escribir("historial-oro.json: " + ex.Message); }
     }

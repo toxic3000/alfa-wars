@@ -137,7 +137,7 @@ public static class Fichas
 
     private static void GuardarDisco(string tipo, Dictionary<int, JsonElement> t)
     {
-        try { File.WriteAllText(RutaDisco(tipo), JsonSerializer.Serialize(t)); } catch { }
+        try { Datos.ArchivoSeguro.Escribir(RutaDisco(tipo), JsonSerializer.Serialize(t)); } catch { }
     }
 
     public static string Nombre(Dictionary<int, JsonElement> t, int id) =>
@@ -158,7 +158,7 @@ public static class Fichas
             using var doc = JsonDocument.Parse(await Http.GetStringAsync($"guild/{id}"));
             n = $"{doc.RootElement.GetProperty("name").GetString()} [{doc.RootElement.GetProperty("tag").GetString()}]";
             cache[id] = n;
-            File.WriteAllText(f, JsonSerializer.Serialize(cache));
+            Datos.ArchivoSeguro.Escribir(f, JsonSerializer.Serialize(cache));
             return n;
         }
         catch { return null; }

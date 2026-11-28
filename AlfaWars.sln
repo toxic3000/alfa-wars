@@ -7,6 +7,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{126E4523-06A
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlfaWars", "src\AlfaWars\AlfaWars.csproj", "{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pruebas", "pruebas", "{C340D4F0-0469-4373-9BC6-6DFB72D361D5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AlfaWars.Pruebas", "pruebas\AlfaWars.Pruebas\AlfaWars.Pruebas.csproj", "{536D708C-32BD-4EEF-B28A-9D0C69C2CA06}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,8 +24,13 @@ Global
 		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{536D708C-32BD-4EEF-B28A-9D0C69C2CA06}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{536D708C-32BD-4EEF-B28A-9D0C69C2CA06}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{536D708C-32BD-4EEF-B28A-9D0C69C2CA06}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{536D708C-32BD-4EEF-B28A-9D0C69C2CA06}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{F4F24BFA-1265-4DD1-99BC-0D5A310E94D9} = {126E4523-06AD-46CC-99F4-65D220A9B3E7}
+		{536D708C-32BD-4EEF-B28A-9D0C69C2CA06} = {C340D4F0-0469-4373-9BC6-6DFB72D361D5}
 	EndGlobalSection
 EndGlobal

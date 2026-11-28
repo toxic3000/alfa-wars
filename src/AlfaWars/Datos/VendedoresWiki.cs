@@ -53,15 +53,14 @@ public static class VendedoresWiki
         get
         {
             if (_cache is not null) return _cache;
-            try { _cache = JsonSerializer.Deserialize<Dictionary<int, Entrada>>(File.ReadAllText(RutaCache)) ?? new(); }
-            catch { _cache = new(); }
+            _cache = ArchivoSeguro.Leer(RutaCache, t => JsonSerializer.Deserialize<Dictionary<int, Entrada>>(t)) ?? new();
             return _cache;
         }
     }
 
     private static void Guardar()
     {
-        try { lock (Cache) File.WriteAllText(RutaCache, JsonSerializer.Serialize(Cache)); }
+        try { string texto; lock (Cache) texto = JsonSerializer.Serialize(Cache); ArchivoSeguro.Escribir(RutaCache, texto); }
         catch (Exception ex) { Registro.Escribir("vendedores-wiki.json: " + ex.Message); }
     }
 

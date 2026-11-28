@@ -79,6 +79,14 @@ La API oficial no publica la Forja Mística ni los vendedores, así que salen de
 
 La actualización semanal de la enciclopedia usa solo la API oficial.
 
+## Pruebas
+
+```powershell
+dotnet test pruebas\AlfaWars.Pruebas
+```
+
+Comprueban las cuentas importantes (rutas y costes, Bazar, flecha de exploración, lectura de personajes, guardado seguro) con datos de ejemplo, sin internet ni tu cuenta. `construir.ps1` las pasa antes de generar el instalador y se detiene si alguna falla.
+
 ## Construir
 
 Requiere el SDK de .NET 8.

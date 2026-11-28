@@ -695,7 +695,8 @@
                         Ctrl + Alt + H   marcar como hecho el paso de tu objetivo<LineBreak/>
                         Ctrl + Alt + J   marcar como hecho el corazón o desafío que exploras<LineBreak/>
                         Ctrl + Alt + R   reordenar la exploración desde donde estás<LineBreak/>
-                        Ctrl + Alt + G   abrir la pestaña Oro
+                        Ctrl + Alt + G   abrir la pestaña Oro<LineBreak/>
+                        En esta ventana: Ctrl + F buscar · Ctrl + 1…9 cambiar de pestaña · F5 o Ctrl + R actualizar
                     </TextBlock>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Enciclopedia"/>
@@ -704,6 +705,32 @@
                         <Button Content="⬇  Volver a descargar la enciclopedia" Click="Descargar_Click" Margin="0,0,8,0"/>
                         <Button Content="📄  Abrir el registro de errores" Click="Registro_Click"/>
                     </WrapPanel>
+
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Tamaño del texto"/>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" x:Name="EscalaTexto" Width="50" TextAlignment="Right"/>
+                        <Slider x:Name="Escala" Minimum="0.85" Maximum="1.3" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="Escala_Cambio"/>
+                    </DockPanel>
+
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Copias de seguridad"/>
+                    <TextBlock Style="{StaticResource TextoTenue}" Margin="0,0,0,8"
+                               Text="Cada día se guarda sola una copia de tus ajustes, objetivos, historial y guías (las 7 últimas). La API key nunca se copia."/>
+                    <WrapPanel>
+                        <Button Content="💾  Guardar una copia…" Click="CopiaCrear_Click" Margin="0,0,8,0"/>
+                        <Button Content="↺  Restaurar una copia…" Click="CopiaRestaurar_Click" Margin="0,0,8,0"/>
+                        <Button Content="📁  Ver copias automáticas" Click="CopiaCarpeta_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="CopiasTexto" Style="{StaticResource TextoTenue}" Margin="0,6,0,0"/>
+
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Diagnóstico"/>
+                    <TextBlock x:Name="DiagTexto" FontFamily="Consolas" FontSize="11" Foreground="{StaticResource Tenue}" TextWrapping="Wrap"/>
+                    <WrapPanel Margin="0,8,0,0">
+                        <Button Content="🔌  Probar la conexión" Click="DiagProbar_Click" Margin="0,0,8,6"/>
+                        <Button Content="⧉  Copiar informe" Click="DiagCopiar_Click" Margin="0,0,8,6" ToolTip="Para pedir ayuda: versión, sistema y últimos errores (sin tu API key)"/>
+                        <Button Content="📁  Abrir la carpeta de datos" Click="DiagCarpeta_Click" Margin="0,0,8,6"/>
+                        <Button Content="🧹  Limpiar cachés" Click="DiagLimpiar_Click" Margin="0,0,8,6" ToolTip="Borra mapas, nombres y vendedores guardados (se vuelven a pedir solos). No toca tus ajustes."/>
+                    </WrapPanel>
+                    <TextBlock x:Name="DiagResultado" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
             </ScrollViewer>
         </Grid>

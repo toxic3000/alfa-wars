@@ -66,6 +66,9 @@ public partial class VentanaAlfa : Window
 
         Estado.Cambio += Refrescar;
         Closed += (_, _) => { Estado.Cambio -= Refrescar; _reloj.Stop(); };
+        Escala.Value = A.EscalaTexto;
+        AplicarEscala();
+        PreviewKeyDown += Atajos;
         _iniciando = false;
 
         foreach (RadioButton r in Pestanas.Children) if ((string)r.Tag == A.UltimaPestana) r.IsChecked = true;
@@ -115,8 +118,8 @@ public partial class VentanaAlfa : Window
     private void PintarPie()
     {
         var verde = (Brush)FindResource("Acento"); var gris = (Brush)FindResource("Tenue");
-        PieApi.Text = Estado.Cuenta is null ? "● API sin conectar" : $"● API: {Estado.Cuenta.Cuenta}";
-        PieApi.Foreground = Estado.Cuenta is null ? gris : verde;
+        PieApi.Text = Estado.ErrorApi is string err ? $"● API: {err}" : Estado.Cuenta is null ? "● API sin conectar" : $"● API: {Estado.Cuenta.Cuenta}";
+        PieApi.Foreground = Estado.ErrorApi is not null ? Textos.Pincel("#E0674B") : Estado.Cuenta is null ? gris : verde;
         PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Estado.Catalogo.Objetos.Count:N0} objetos";
         PieCatalogo.Foreground = Estado.Catalogo is null ? gris : verde;
         var j = Estado.Jugador;
@@ -145,6 +148,7 @@ public partial class VentanaAlfa : Window
         if (TabGuias.IsChecked == true) _ = PintarMapas();
         if (TabLogros.IsChecked == true) PintarLogros();
         if (TabPersonajes.IsChecked == true) _ = PintarPersonajes();
+        if (TabAjustes.IsChecked == true) PintarDiagnostico();
         if (TabOro.IsChecked == true) _ = PintarOro();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -797,6 +801,10 @@ public partial class VentanaAlfa : Window
     private void Quitar_Click(object s, RoutedEventArgs e)
     {
         if (ListaObjetivos.SelectedItem is not ObjetivoVM o) return;
+        if (MessageBox.Show(this, $"¿Dejar de seguir «{o.Nombre}»? Se pierden sus notas y pasos marcados a mano.", "Alfa Wars",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        A.Notas.Remove(o.Id);
+        A.PasosManuales.RemoveWhere(k => k.StartsWith(o.Id + ":"));
         A.Objetivos.Remove(o.Id);
         if (A.ObjetivoActivo == o.Id) A.ObjetivoActivo = A.Objetivos.Count > 0 ? A.Objetivos[0] : null;
         A.Guardar();
@@ -1077,10 +1085,137 @@ public partial class VentanaAlfa : Window
     private void Compacto_Click(object s, RoutedEventArgs e) { A.PanelCompacto = Compacto.IsChecked == true; A.Guardar(); Estado.Avisar(); }
     private void IniciarWindows_Click(object s, RoutedEventArgs e) => Arranque.Activo = ChkWindows.IsChecked == true;
 
+    // ---------------- calidad: escala, atajos, copias, diagnóstico ----------------
+
+    private void AplicarEscala()
+    {
+        if (Content is FrameworkElement raiz) raiz.LayoutTransform = Math.Abs(A.EscalaTexto - 1) < 0.01 ? Transform.Identity : new ScaleTransform(A.EscalaTexto, A.EscalaTexto);
+        if (EscalaTexto is not null) EscalaTexto.Text = $"{A.EscalaTexto:P0}";
+    }
+
+    private void Escala_Cambio(object s, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_iniciando) return;
+        A.EscalaTexto = Math.Round(e.NewValue, 2);
+        A.Guardar();
+        AplicarEscala();
+    }
+
+    /// <summary>Ctrl + F busca; Ctrl + 1…9 cambia de pestaña.</summary>
+    private void Atajos(object s, KeyEventArgs e)
+    {
+        // F5 o Ctrl + R: volver a leer tu cuenta
+        if (e.Key == Key.F5 || (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { PieEstado.Text = "Actualizando…"; _ = Estado.Actualizar(); e.Handled = true; return; }
+        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        if (e.Key == Key.F) { BuscarArriba.Focus(); BuscarArriba.SelectAll(); e.Handled = true; return; }
+        int n = e.Key is >= Key.D1 and <= Key.D9 ? e.Key - Key.D1 : e.Key is >= Key.NumPad1 and <= Key.NumPad9 ? e.Key - Key.NumPad1 : -1;
+        if (n >= 0 && n < Pestanas.Children.Count && Pestanas.Children[n] is RadioButton r) { r.IsChecked = true; e.Handled = true; }
+    }
+
+    private void CopiaCrear_Click(object s, RoutedEventArgs e)
+    {
+        var d = new SaveFileDialog { FileName = $"alfawars-copia-{DateTime.Now:yyyy-MM-dd}.zip", Filter = "Copia de Alfa Wars|*.zip" };
+        if (d.ShowDialog(this) != true) return;
+        try { A.Guardar(); Copias.Crear(d.FileName); CopiasTexto.Text = $"✔ Copia guardada en {d.FileName}"; }
+        catch (Exception ex) { CopiasTexto.Text = "No se pudo guardar: " + ex.Message; }
+    }
+
+    private void CopiaRestaurar_Click(object s, RoutedEventArgs e)
+    {
+        var d = new OpenFileDialog { Filter = "Copia de Alfa Wars|*.zip", InitialDirectory = Copias.Carpeta };
+        if (d.ShowDialog(this) != true) return;
+        if (MessageBox.Show(this, "Se reemplazarán tus ajustes, objetivos e historial por los de la copia (antes se guarda una copia de lo actual). Alfa Wars se cerrará para aplicarlo. ¿Seguir?",
+                "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        try { Copias.Restaurar(d.FileName); Application.Current.Shutdown(); }
+        catch (Exception ex) { CopiasTexto.Text = "No se pudo restaurar: " + ex.Message; }
+    }
+
+    private void CopiaCarpeta_Click(object s, RoutedEventArgs e) => Abrir(Copias.Carpeta);
+
+    private void PintarDiagnostico()
+    {
+        var copias = Copias.Lista();
+        CopiasTexto.Text = copias.Count == 0 ? "Aún no hay copias." : $"{copias.Count} copias · la última: {copias[0].LastWriteTime:dd/MM/yyyy HH:mm}";
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine($"Versión {typeof(App).Assembly.GetName().Version?.ToString(3)} · .NET {Environment.Version} · Windows {Environment.OSVersion.Version}");
+        sb.AppendLine($"Memoria en uso: {Diagnostico.MemoriaMb()} MB");
+        if (Diagnostico.Marcas.Count > 0) sb.AppendLine("Arranque: " + string.Join(" · ", Diagnostico.Marcas.Select(m => $"{m.paso} {m.ms} ms")));
+        sb.AppendLine("Datos en " + Guias.Rutas.Datos);
+        foreach (var (nombre, kb) in Diagnostico.Archivos().Take(10)) sb.AppendLine($"  {nombre,-28} {kb,8:N0} KB");
+        DiagTexto.Text = sb.ToString();
+    }
+
+    private async void DiagProbar_Click(object s, RoutedEventArgs e)
+    {
+        DiagResultado.Text = "Probando…";
+        var lineas = new List<string>();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            var build = await http.GetStringAsync("https://api.guildwars2.com/v2/build");
+            lineas.Add($"✔ API de GW2 responde ({sw.ElapsedMilliseconds} ms)");
+        }
+        catch (Exception ex) { lineas.Add("✖ La API de GW2 no responde: " + ex.Message); }
+        if (AlmacenClave.Cargar() is string clave)
+        {
+            try
+            {
+                var (nombre, permisos) = await ClienteGw2.Validar(clave);
+                var faltan = new[] { "account", "progression", "inventories", "characters", "wallet", "tradingpost", "builds", "unlocks" }.Except(permisos).ToList();
+                lineas.Add($"✔ API key «{nombre}» válida" + (faltan.Count > 0 ? $" · le faltan permisos: {string.Join(", ", faltan)}" : " · tiene todos los permisos que usa Alfa Wars"));
+            }
+            catch (Exception ex) { lineas.Add("✖ La API key no funciona: " + ex.Message); }
+        }
+        else lineas.Add("○ No hay API key guardada");
+        sw.Restart();
+        try
+        {
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("AlfaWars/0.2.9 (diagnostico)");
+            await http.GetStringAsync("https://wiki.guildwars2.com/api.php?action=query&meta=siteinfo&format=json");
+            lineas.Add($"✔ Wiki de GW2 responde ({sw.ElapsedMilliseconds} ms)");
+        }
+        catch (Exception ex) { lineas.Add("✖ La wiki no responde (los vendedores se reintentarán otro día): " + ex.Message); }
+        DiagResultado.Text = string.Join("\n", lineas);
+    }
+
+    private void DiagCopiar_Click(object s, RoutedEventArgs e)
+    {
+        Clipboard.SetText(Diagnostico.Informe());
+        DiagResultado.Text = "Informe copiado (no incluye tu API key). Pégalo donde pidas ayuda.";
+    }
+
+    private void DiagCarpeta_Click(object s, RoutedEventArgs e) => Abrir(Guias.Rutas.Datos);
+
+    private void DiagLimpiar_Click(object s, RoutedEventArgs e)
+    {
+        int n = Diagnostico.LimpiarCaches();
+        DiagResultado.Text = $"Borrados {n} archivos de caché. Se volverán a pedir cuando hagan falta.";
+        PintarDiagnostico();
+    }
+
+    private static readonly Dictionary<string, ImageSource> _iconos = new();
+
+    /// <summary>
+    /// Icono desde la API: se reduce a 64 px y se comparte (un mismo icono en 20 sitios ocupa memoria una sola vez).
+    /// </summary>
     public static ImageSource? Imagen(string url)
     {
         if (string.IsNullOrEmpty(url)) return null;
-        try { return new System.Windows.Media.Imaging.BitmapImage(new Uri(url)); } catch { return null; }
+        if (_iconos.TryGetValue(url, out var ya)) return ya;
+        try
+        {
+            var b = new System.Windows.Media.Imaging.BitmapImage();
+            b.BeginInit();
+            b.UriSource = new Uri(url);
+            b.DecodePixelWidth = 64;
+            b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            b.EndInit();
+            if (_iconos.Count > 3000) _iconos.Clear();
+            return _iconos[url] = b;
+        }
+        catch { return null; }
     }
 
     private static void Abrir(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });

@@ -78,7 +78,7 @@ public static class Mapas
         // El mismo mapa aparece varias veces (versiones de historia): se queda uno por nombre y región.
         lista = lista.GroupBy(m => (m.Nombre, m.Region)).Select(g => g.OrderBy(m => m.Id).First())
             .OrderBy(m => m.Continente).ThenBy(m => m.Region).ThenBy(m => m.NivelMin).ThenBy(m => m.Nombre).ToList();
-        await File.WriteAllTextAsync(f, JsonSerializer.Serialize(lista));
+        Datos.ArchivoSeguro.Escribir(f, JsonSerializer.Serialize(lista));
         return _lista = lista;
     }
 
@@ -141,7 +141,7 @@ public static class Mapas
                 foreach (var sinNombre in g.ToList())
                     lista[lista.IndexOf(sinNombre)] = sinNombre with { Nombre = $"{Punto.NombreTipo(sinNombre.Tipo)} {++n}" };
             }
-            await File.WriteAllTextAsync(f, JsonSerializer.Serialize(lista));
+            Datos.ArchivoSeguro.Escribir(f, JsonSerializer.Serialize(lista));
         }
         catch (Exception ex) { Registro.Escribir($"Mapa {m.Id}: {ex.Message}"); }
         return _puntos[m.Id] = lista;

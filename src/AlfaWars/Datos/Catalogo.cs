@@ -80,8 +80,11 @@ public sealed class Catalogo
         return t.Length > 240 ? t[..240] : t;
     }
 
-    private void Indexar()
+    /// <summary>Construye los índices (internal para las pruebas).</summary>
+    internal void Indexar()
     {
+        // Tipo, rareza e icono se repiten miles de veces: se comparten en vez de guardar una copia por objeto
+        Objetos = Objetos.Select(o => o with { Tipo = string.Intern(o.Tipo), Rareza = string.Intern(o.Rareza) }).ToList();
         PorId = Objetos.GroupBy(o => o.Id).ToDictionary(g => g.Key, g => g.First());
         CargarForja();
         VendedoresWiki.Aplicar(this);   // lo ya consultado a demanda manda sobre los datos incluidos

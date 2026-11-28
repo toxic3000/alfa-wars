@@ -13,6 +13,10 @@ $paquetes  = Join-Path $raiz 'paquetes'
 Remove-Item $salidaApp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $paquetes | Out-Null
 
+Write-Host '0/2 Pasando las pruebas automáticas...'
+& $dotnet test (Join-Path $raiz 'pruebas\AlfaWars.Pruebas') -c Release --nologo -v q
+if ($LASTEXITCODE) { throw 'Hay pruebas que fallan: no se genera el instalador' }
+
 Write-Host '1/2 Publicando la aplicación (un solo archivo, comprimido)...'
 & $dotnet publish $app -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o $salidaApp

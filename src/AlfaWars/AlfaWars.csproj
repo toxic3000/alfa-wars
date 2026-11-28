@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>AlfaWars</AssemblyName>
     <RootNamespace>AlfaWars</RootNamespace>
-    <Version>0.2.8</Version>
+    <Version>0.2.9</Version>
     <ApplicationIcon>..\..\marca\alfawars.ico</ApplicationIcon>
     <Product>Alfa Wars</Product>
     <Company>toxic3000</Company>
@@ -18,6 +18,9 @@
   <ItemGroup>
     <None Update="contenido\**\*.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="contenido\*.json" LogicalName="contenido/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AlfaWars.Pruebas" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />

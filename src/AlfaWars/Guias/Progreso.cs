@@ -55,7 +55,10 @@ public sealed class Progreso
     public List<Vigilado> Vigilados { get; set; } = new();                             // precios que sigues
     public int AvisoGemas { get; set; }                                                // avisar si una gema cuesta menos de (cobre)
     public long MargenMinimo { get; set; } = 500;                                      // beneficio mínimo al fabricar (cobre)
-    public bool FabricarTodas { get; set; }                                            // incluir recetas que tus personajes no pueden hacer
+    public bool FabricarTodas { get; set; }
+
+    // 0.2.9 · calidad
+    public double EscalaTexto { get; set; } = 1.0;                                            // incluir recetas que tus personajes no pueden hacer
 
     public sealed class Vigilado
     {
@@ -72,14 +75,18 @@ public sealed class Progreso
 
     private static string Ruta => Path.Combine(Rutas.Datos, "progreso.json");
 
-    public static Progreso Cargar()
+    /// <summary>Carga tus ajustes; si el archivo está dañado, recupera la copia .bak (nunca empieza de cero sin avisar).</summary>
+    public static Progreso Cargar() => Datos.ArchivoSeguro.Leer(Ruta, Deserializar) ?? new();
+
+    /// <summary>Guarda de forma segura (archivo temporal + copia .bak).</summary>
+    public void Guardar()
     {
-        try { return JsonSerializer.Deserialize<Progreso>(File.ReadAllText(Ruta), Opciones) ?? new(); }
-        catch { return new(); }
+        try { Datos.ArchivoSeguro.Escribir(Ruta, Serializar(this)); }
+        catch (Exception ex) { Api.Registro.Escribir("No se pudo guardar progreso.json: " + ex.Message); }
     }
 
-    public void Guardar() =>
-        File.WriteAllText(Ruta, JsonSerializer.Serialize(this, Opciones));
+    public static string Serializar(Progreso p) => JsonSerializer.Serialize(p, Opciones);
+    public static Progreso? Deserializar(string texto) => JsonSerializer.Deserialize<Progreso>(texto, Opciones);
 
     // NaN (posición de ventana sin guardar) debe poder escribirse.
     private static readonly JsonSerializerOptions Opciones = new()

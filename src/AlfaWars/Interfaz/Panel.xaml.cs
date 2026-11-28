@@ -34,7 +34,6 @@ public partial class Panel : Window
         Top = _ajustes.PanelY;
         Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
 
-        AlfaWars.Estado.Catalogo = Catalogo.CargarCache();
         AlfaWars.Estado.Cambio += () => { PintarObjetivo(); PintarCuenta(); AplicarCompacto(); Opacity = _ajustes.Opacidad; };
         AlfaWars.Estado.GuiaElegida += g => { _motor.Iniciar(g); GuardarProgreso(); Pintar(); };
         AlfaWars.Estado.PedirActualizar += LeerApi;
@@ -47,6 +46,13 @@ public partial class Panel : Window
         {
             Opacity = _ajustes.Opacidad;
             RegistrarAtajos();
+            Diagnostico.Marca("panel visible");
+            // La enciclopedia (≈ 75.000 objetos) se carga en segundo plano: el panel no espera por ella
+            AlfaWars.Estado.Catalogo = await Task.Run(Catalogo.CargarCache);
+            Diagnostico.Marca("enciclopedia cargada");
+            Diagnostico.CompactarMemoria();
+            AlfaWars.Estado.Avisar();
+            foreach (var f in Datos.ArchivoSeguro.Recuperados) Avisar($"⚠ {f} estaba dañado: se recuperó tu copia de seguridad");
             if (AlfaWars.Estado.Catalogo is null)
             {
                 if (Catalogo.HayCache) _ = ActualizarCatalogo("⟳ Esta versión trae datos nuevos: actualizando la enciclopedia…");
@@ -58,6 +64,9 @@ public partial class Panel : Window
             try { await Mapas.Lista(); await Explorador.Retomar(); } catch (Exception ex) { Registro.Escribir("Mapas: " + ex.Message); }
             Explorador.Cambio += Pintar;
             await LeerApi();
+            Diagnostico.Marca("datos de la cuenta leídos");
+            Diagnostico.GuardarArranque();
+            Copias.Diaria();
             await ActualizarCatalogoSiViejo();
         };
         Pintar();
@@ -161,6 +170,7 @@ public partial class Panel : Window
         {
             var antes = ObjetivoPasosPendientes();
             AlfaWars.Estado.Cuenta = await ClienteGw2.Leer(clave);
+            AlfaWars.Estado.ErrorApi = null;
             try { await ClienteGw2.Monedas(); } catch { /* sin nombres de monedas se muestran los ids */ }
             var c = AlfaWars.Estado.Cuenta;
             EstadoApi.Text = $"API: {c.Cuenta} · act. {c.Fecha:HH:mm}";
@@ -175,7 +185,13 @@ public partial class Panel : Window
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: quedan {d} pasos");
             Pintar();
         }
-        catch (Exception ex) { EstadoApi.Text = "API: " + ex.Message; Registro.Escribir("API: " + ex.Message); }
+        catch (Exception ex)
+        {
+            EstadoApi.Text = "API: " + ex.Message;
+            AlfaWars.Estado.ErrorApi = ex is System.Net.Http.HttpRequestException or TaskCanceledException ? "sin conexión con la API (se reintenta cada minuto)" : ex.Message;
+            Registro.Escribir("API: " + ex.Message);
+            AlfaWars.Estado.Avisar();
+        }
         finally { _leyendoApi = false; }
     }
 
