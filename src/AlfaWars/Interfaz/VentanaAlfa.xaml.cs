@@ -16,9 +16,12 @@ using Microsoft.Win32;
 namespace AlfaWars.Interfaz;
 
 public sealed record FilaVM(int Id, string Nombre, string Rareza, string Tipo, int Nivel, string Icono, string Marca);
-public sealed record ObjetivoVM(int Id, string Nombre, string Icono, double Avance, string Resumen, string Activo);
-public sealed record PasoVM(string Numero, string Icono, string Texto, string Nota, bool Hecho, Brush ColorNota, NodoRuta Nodo);
-public sealed record CompraVM(string Icono, string Texto, string Precio);
+public sealed record ObjetivoVM(int Id, string Nombre, string Icono, double Avance, string Resumen, string Activo, string Oro = "");
+public sealed record PasoVM(string Numero, string Icono, string Texto, string Nota, bool Hecho, Brush ColorNota, NodoRuta Nodo, string Cabecera = "")
+{
+    public Visibility VisCabecera => Cabecera.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+}
+public sealed record CompraVM(string Icono, string Texto, string Precio, string Unidad = "", NodoRuta? Nodo = null);
 
 public partial class VentanaAlfa : Window
 {
@@ -47,6 +50,10 @@ public partial class VentanaAlfa : Window
         OcultarMapa.IsChecked = A.OcultarConMapa;
         Compacto.IsChecked = A.PanelCompacto;
         ChkWindows.IsChecked = Arranque.Activo;
+        ChkCompartir.IsChecked = A.CompartirInventario;
+        ChkSiguiente.IsChecked = A.PasarAlSiguiente;
+        ModoDefecto.ItemsSource = new[] { "Lo más barato", "Fabricar todo", "Comprar todo" };
+        ModoDefecto.SelectedIndex = (int)(Enum.TryParse<ModoRuta>(A.ModoPorDefecto, out var md) ? md : ModoRuta.Barato);
         ListaGuias.ItemsSource = CargadorGuias.CargarTodas(Guias.Rutas.GuiasIncluidas, Guias.Rutas.GuiasUsuario);
 
         // Recordar tamaño y posición
@@ -91,6 +98,7 @@ public partial class VentanaAlfa : Window
         if (PagHoy.Visibility == Visibility.Visible) PintarHoy();
         if (PagCuenta.Visibility == Visibility.Visible) PintarCuenta();
         if (_seleccion is not null && PagEnciclopedia.Visibility == Visibility.Visible) _ = MostrarFicha(_seleccion, false);
+        _ = Estado.CompletarPrecios();
     }
 
     private void PintarCabecera()
@@ -129,6 +137,7 @@ public partial class VentanaAlfa : Window
         if (TabEnciclopedia.IsChecked == true && Lista.ItemsSource is null) Filtrar();
         if (TabHoy.IsChecked == true) PintarHoy();
         if (TabCuenta.IsChecked == true) PintarCuenta();
+        if (TabObjetivos.IsChecked == true) _ = PintarSugerencias();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -162,6 +171,7 @@ public partial class VentanaAlfa : Window
                           : "Se descarga una vez de la API oficial: todos los objetos, recetas, logros y colecciones del juego (unos 3 minutos).";
         BotonDescargar.Content = hay ? "⟳  Actualizar" : "⬇  Descargar enciclopedia";
         AjCatalogo.Text = CatSub.Text + (hay ? " · se actualiza sola cada 7 días" : "");
+        AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {cat.Vendedores.Count:N0} objetos con vendedor. Licencia GNU FDL 1.2." : "";
         AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Estado.Cuenta.Cuenta} ✓";
         AsisPaso2.Text = hay ? "2 · Enciclopedia descargada ✓" : "2 · Descarga la enciclopedia";
     }
@@ -334,7 +344,7 @@ public partial class VentanaAlfa : Window
         FichaTipo.Text = $"{f.Tipo.ToUpperInvariant()} · {Textos.Rarezas.GetValueOrDefault(f.Rareza).nombre?.ToUpperInvariant()} · NIVEL {f.Nivel}";
         FichaIcono.Source = Imagen(f.Icono);
 
-        _rutaFicha = Estado.Catalogo is null ? null : new GeneradorRuta(Estado.Catalogo, Estado.Cuenta).Generar(f.Id);
+        _rutaFicha = Estado.Catalogo is null ? null : new GeneradorRuta(Estado.Catalogo, Estado.Cuenta, null, Estado.Precios).Generar(f.Id);
         Arbol.ItemsSource = _rutaFicha is null ? null : new[] { _rutaFicha };
 
         var cat = Estado.Catalogo!;
@@ -342,6 +352,19 @@ public partial class VentanaAlfa : Window
         FichaChips.Children.Clear();
         if (cat.RecetasDe.TryGetValue(f.Id, out var rs)) FichaChips.Children.Add(rs.Any(r => r.Forja) ? Chip.Crear("Forja Mística", "#B57BFF") : Chip.Crear("Se fabrica", "#62A4DA"));
         if (cat.LogrosQueDan.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Premio de colección", "#E0B04B"));
+        if (cat.Vendedores.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Lo vende un vendedor", "#4BC0C0"));
+        FichaVendedores.Text = cat.Vendedores.TryGetValue(f.Id, out var ventas)
+            ? "Vendedores: " + string.Join(" · ", ventas.Take(3).Select(v => $"{v.Vendedor} ({TextoPrecio(v)})")) : "";
+        FichaUsos.Children.Clear();
+        foreach (var u in cat.SeUsaPara.GetValueOrDefault(f.Id, new()).Select(cat.Buscar).OfType<Objeto>()
+                     .OrderByDescending(o => o.Rareza == "Legendary").ThenBy(o => o.Nombre).Take(8))
+        {
+            var b = new Button { Content = u.Nombre, Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(0, 2, 4, 2), FontSize = 11,
+                                 Foreground = (Brush)new ColorRareza().Convert(u.Rareza, null!, null!, null!) };
+            b.Click += (_, _) => AbrirFicha(u.Id);
+            FichaUsos.Children.Add(b);
+        }
+        if (FichaUsos.Children.Count == 0) FichaUsos.Children.Add(new TextBlock { Text = "No es ingrediente de nada.", FontSize = 12, Foreground = (Brush)FindResource("Tenue") });
         FichaChips.Children.Add(cat.Buscar(f.Id) is { Ligado: true } ? Chip.Crear("Ligado a la cuenta", "#8F998F") : Chip.Crear("Comerciable", "#FFA405"));
         if (_rutaFicha?.SinDisciplina == true) FichaChips.Children.Add(Chip.Crear("Te falta nivel de artesanía", "#E0674B"));
         if (cuenta is null) FichaChips.Children.Add(Chip.Crear("Sin API key: no sé qué tienes", "#8F998F"));
@@ -364,7 +387,8 @@ public partial class VentanaAlfa : Window
         if (_seleccion?.Id != id) return;
         FichaDescripcion.Text = d;
         FichaPrecio.Text = p is { } pr ? $"Venta más barata: {GeneradorRuta.Moneda(pr.venta)}\nMejor oferta de compra: {GeneradorRuta.Moneda(pr.compra)}" : "No se vende en el Bazar.";
-        FichaCoste.Text = coste > 0 ? $"Comprar lo que te falta para fabricarlo: ~{GeneradorRuta.Moneda(coste)}" : "";
+        FichaCoste.Text = coste > 0 ? $"Lo que te falta, por la ruta más barata: ~{GeneradorRuta.Moneda(coste)}" : "";
+        await Estado.PedirPrecios(GeneradorRuta.Recorrer(ruta!).Select(n => n.Id));
         Arbol.ItemsSource = null; Arbol.ItemsSource = new[] { ruta };
     }
 
@@ -376,7 +400,7 @@ public partial class VentanaAlfa : Window
     private void Seguir_Click(object s, RoutedEventArgs e)
     {
         if (_seleccion is null) return;
-        if (!A.Objetivos.Contains(_seleccion.Id)) A.Objetivos.Add(_seleccion.Id);
+        if (!A.Objetivos.Contains(_seleccion.Id)) { A.Objetivos.Add(_seleccion.Id); A.Añadidos[_seleccion.Id] = DateTime.Now; }
         A.ObjetivoActivo = _seleccion.Id;
         A.Guardar();
         Estado.Avisar();
@@ -418,40 +442,104 @@ public partial class VentanaAlfa : Window
         var cat = Estado.Catalogo;
         var activo = A.ObjetivoActivo;
         var lista = new List<ObjetivoVM>();
+        long total = 0;
+        foreach (var nombre in Estado.RevisarConseguidos()) PieEstado.Text = $"🏆 ¡Conseguiste {nombre}!";
         if (cat is not null)
             foreach (var id in A.Objetivos)
             {
                 var ruta = Estado.Ruta(id)!;
                 var pasos = GeneradorRuta.Pasos(ruta);
+                long oro = GeneradorRuta.OroRestante(ruta);
+                total += oro;
+                var modo = Estado.Modo(id) switch { ModoRuta.Fabricar => "fabricar todo", ModoRuta.Comprar => "comprar todo", _ => "lo más barato" };
                 lista.Add(new ObjetivoVM(id, ruta.Nombre + (ruta.Necesitas > 1 ? $" ×{ruta.Necesitas}" : ""), ruta.Icono, Estado.Avance(ruta),
-                    ruta.Hecho ? "¡Conseguido!" : $"{pasos.Count} pasos pendientes", id == activo ? "📌 " : ""));
+                    ruta.Hecho ? "¡Conseguido! 🏆" : $"{pasos.Count} pasos · {modo}", id == activo ? "📌 " : "",
+                    oro > 0 ? $"faltan ~{GeneradorRuta.Moneda(oro)}" : ""));
             }
+        ObjTotal.Text = lista.Count > 1 ? $"Todos tus objetivos: ~{GeneradorRuta.Moneda(total)} en oro" : "";
         var antes = (ListaObjetivos.SelectedItem as ObjetivoVM)?.Id;
         ListaObjetivos.ItemsSource = lista;
         ObjVacio.Visibility = lista.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ListaObjetivos.SelectedItem = lista.FirstOrDefault(o => o.Id == antes) ?? lista.FirstOrDefault(o => o.Id == activo) ?? lista.FirstOrDefault();
     }
 
+    private bool _pintandoObjetivo;
+
     private async void ListaObjetivos_Cambio(object s, SelectionChangedEventArgs e)
     {
         if (ListaObjetivos.SelectedItem is not ObjetivoVM o) { DetalleObjetivo.Visibility = Visibility.Hidden; return; }
         DetalleObjetivo.Visibility = Visibility.Visible;
         var ruta = _rutaObjetivo = Estado.Ruta(o.Id)!;
+        _pintandoObjetivo = true;
         ObjTitulo.Text = ruta.Nombre;
         ObjCantidad.Text = A.Cantidad(o.Id).ToString();
+        var modo = Estado.Modo(o.Id);
+        ModoBarato.IsChecked = modo == ModoRuta.Barato;
+        ModoFabricar.IsChecked = modo == ModoRuta.Fabricar;
+        ModoComprar.IsChecked = modo == ModoRuta.Comprar;
+        ObjNotas.Text = A.Notas.GetValueOrDefault(o.Id, "");
+        _pintandoObjetivo = false;
+
         double av = Estado.Avance(ruta);
         int llenas = (int)Math.Round(av * 10);
         ObjPatitas.Text = string.Concat(Enumerable.Range(0, 10).Select(i => i < llenas ? "🐾 " : "·  "));
+        ObjHistorial.Text = TextoHistorial(o.Id, av);
         PintarPasos();
+        PintarMonedas(ruta);
+        var cmp = Estado.CompararModos(o.Id);
+        ObjModos.Text = cmp.Count == 3 && cmp.Values.Any(v => v > 0)
+            ? $"Oro con cada modo · más barato: {GeneradorRuta.Moneda(cmp[ModoRuta.Barato])} · fabricar todo: {GeneradorRuta.Moneda(cmp[ModoRuta.Fabricar])} · comprar todo: {GeneradorRuta.Moneda(cmp[ModoRuta.Comprar])}"
+            : "";
 
         ObjCoste.Text = "Consultando el Bazar…";
         long total = await GeneradorRuta.PonerPrecios(ruta);
         if (_rutaObjetivo != ruta) return;
         var compra = GeneradorRuta.ListaCompra(ruta);
         ListaCompra.ItemsSource = compra.Select(c => new CompraVM(c.nodo.Icono, $"{c.faltan:N0} × {c.nodo.Nombre}",
-            c.precio is int p ? GeneradorRuta.Moneda((long)p * c.faltan) : "—")).ToList();
-        ObjCoste.Text = total > 0 ? $"Total en el Bazar: ~{GeneradorRuta.Moneda(total)}" + (Estado.Cuenta is { } cu ? $" · tienes {GeneradorRuta.Moneda(cu.Oro)}" : "") : "Nada que comprar en el Bazar.";
+            c.precio is int p ? GeneradorRuta.Moneda((long)p * c.faltan) : "—",
+            c.precio is int u ? $"{GeneradorRuta.Moneda(u)} cada uno" : "Sin precio en el Bazar", c.nodo)).ToList();
+        long vendOro = GeneradorRuta.CosteVendedores(ruta).GetValueOrDefault(1);
+        ObjCoste.Text = total + vendOro > 0
+            ? $"Bazar: ~{GeneradorRuta.Moneda(total)}" + (vendOro > 0 ? $" · vendedores: {GeneradorRuta.Moneda(vendOro)}" : "")
+              + $"\nTotal en oro: ~{GeneradorRuta.Moneda(total + vendOro)}" + (Estado.Cuenta is { } cu ? $" · tienes {GeneradorRuta.Moneda(cu.Oro)}" + (cu.Oro >= total + vendOro ? " ✔" : $" (faltan {GeneradorRuta.Moneda(total + vendOro - cu.Oro)})") : "")
+            : "Nada que pagar en oro.";
         PintarPasos();
+    }
+
+    /// <summary>Cuánto has avanzado desde que lo sigues y en la última semana.</summary>
+    private static string TextoHistorial(int id, double hoy)
+    {
+        var partes = new List<string>();
+        if (A.Añadidos.TryGetValue(id, out var desde)) partes.Add($"Lo sigues desde el {desde:dd/MM/yyyy}");
+        if (A.Historial.TryGetValue(id, out var h) && h.Count > 1)
+        {
+            var semana = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+            var antes = h.Where(x => string.CompareOrdinal(x.Key, semana) >= 0).Select(x => x.Value).DefaultIfEmpty(h.First().Value).First();
+            double dif = hoy - antes;
+            partes.Add(dif > 0.0005 ? $"+{dif:P0} esta semana" : "sin avance esta semana");
+        }
+        return string.Join(" · ", partes);
+    }
+
+    /// <summary>Monedas que piden los vendedores de la ruta, comparadas con tu cartera.</summary>
+    private void PintarMonedas(NodoRuta ruta)
+    {
+        ObjMonedas.Children.Clear();
+        var monedas = ClienteGw2.MonedasCache;
+        var cartera = Estado.Cuenta?.Cartera.ToDictionary(c => c.id, c => c.valor) ?? new();
+        foreach (var (id, total) in GeneradorRuta.CosteVendedores(ruta).Where(x => x.Key != 1).OrderByDescending(x => x.Value))
+        {
+            var m = monedas?.GetValueOrDefault(id);
+            long tengo = cartera.GetValueOrDefault(id);
+            var f = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
+            f.Children.Add(new Image { Source = Imagen(m?.Icono ?? ""), Width = 18, Height = 18, Margin = new Thickness(0, 0, 6, 0) });
+            f.Children.Add(new TextBlock
+            {
+                Text = $"{total:N0} {m?.Nombre ?? "moneda " + id} · tienes {tengo:N0}" + (tengo >= total ? " ✔" : $" (faltan {total - tengo:N0})"),
+                Foreground = (Brush)FindResource(tengo >= total ? "Acento" : "Oro"), FontSize = 12,
+            });
+            ObjMonedas.Children.Add(f);
+        }
     }
 
     private void PintarPasos()
@@ -459,19 +547,171 @@ public partial class VentanaAlfa : Window
         if (_rutaObjetivo is null) return;
         var ruta = _rutaObjetivo;
         var pendientes = GeneradorRuta.Pasos(ruta);
-        // Los pasos marcados a mano también se listan, para poder desmarcarlos.
-        var manuales = GeneradorRuta.Recorrer(ruta).Where(n => n.Manual).Select(n => new PasoRuta(n, n.Nombre, "Marcado a mano como hecho"));
+        // Los pasos marcados a mano también se listan (al final), para poder desmarcarlos.
+        var manuales = GeneradorRuta.Recorrer(ruta).Where(n => n.Manual)
+            .Select(n => new PasoRuta(n, n.Nombre, "Marcado a mano como hecho", (Fase)99));
         _pasosObjetivo = pendientes.Concat(manuales).ToList();
+        int desconocidos = pendientes.Count(p => p.Nodo.Fuente == Fuente.Desconocida);
         ObjResumen.Text = ruta.Hecho ? "¡Ya lo tienes!" : $"{pendientes.Count} pasos pendientes · llevas {Estado.Avance(ruta):P0}"
+            + (desconocidos > 0 ? $" · {desconocidos} sin fuente conocida" : "")
             + (Estado.Cuenta is null ? " · conecta la API key para descontar lo que ya tienes" : "");
 
         IEnumerable<PasoRuta> filtro = _pasosObjetivo;
         if (PasosComprar.IsChecked == true) filtro = filtro.Where(p => p.Nodo.Fuente == Fuente.Bazar);
+        else if (PasosVendedores.IsChecked == true) filtro = filtro.Where(p => p.Nodo.Fuente == Fuente.Vendedor);
         else if (PasosFabricar.IsChecked == true) filtro = filtro.Where(p => p.Nodo.Fuente is Fuente.Receta or Fuente.Forja);
         else if (PasosColecciones.IsChecked == true) filtro = filtro.Where(p => p.Nodo.Fuente is Fuente.Coleccion or Fuente.Nota || p.Nodo.Objeto is null);
         var rojo = Textos.Pincel("#E0674B"); var tenue = (Brush)FindResource("Tenue");
-        ListaPasos.ItemsSource = filtro.Select((p, i) => new PasoVM($"{i + 1}.", p.Nodo.Icono, p.Texto, p.Nota, p.Nodo.Manual,
-            p.Nodo.SinDisciplina ? rojo : tenue, p.Nodo)).ToList();
+        Fase? anterior = null;
+        var lista = new List<PasoVM>();
+        var filtrados = filtro.ToList();
+        var porFase = filtrados.GroupBy(p => p.Fase).ToDictionary(g => g.Key, g => g.Count());
+        int i = 0;
+        foreach (var p in filtrados)
+        {
+            string cab = p.Fase != anterior
+                ? ((int)p.Fase == 99 ? "HECHOS A MANO" : GeneradorRuta.NombreFase(p.Fase).ToUpperInvariant()) + $"  ({porFase[p.Fase]})" : "";
+            anterior = p.Fase;
+            bool ultimo = p.Nodo == ruta && !ruta.Hecho;
+            lista.Add(new PasoVM($"{++i}.", p.Nodo.Icono, (ultimo ? "🏁 " : "") + p.Texto, p.Nota, p.Nodo.Manual,
+                p.Nodo.SinDisciplina || p.Nodo.Fuente == Fuente.Desconocida ? rojo : tenue, p.Nodo, cab));
+        }
+        ListaPasos.ItemsSource = lista;
+    }
+
+    private void Modo_Cambio(object s, RoutedEventArgs e)
+    {
+        if (_iniciando || _pintandoObjetivo || ListaObjetivos.SelectedItem is not ObjetivoVM o) return;
+        var modo = ModoFabricar.IsChecked == true ? ModoRuta.Fabricar : ModoComprar.IsChecked == true ? ModoRuta.Comprar : ModoRuta.Barato;
+        A.Modos[o.Id] = modo.ToString();
+        A.Guardar();
+        Estado.Avisar();
+    }
+
+    private void Notas_Escribe(object s, TextChangedEventArgs e) => PistaNotas.Visibility = ObjNotas.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
+
+    private void Notas_Cambio(object s, RoutedEventArgs e)
+    {
+        if (ListaObjetivos.SelectedItem is not ObjetivoVM o) return;
+        if (ObjNotas.Text.Trim().Length == 0) A.Notas.Remove(o.Id); else A.Notas[o.Id] = ObjNotas.Text.Trim();
+        A.Guardar();
+    }
+
+    private void CopiarRuta_Click(object s, RoutedEventArgs e)
+    {
+        if (_rutaObjetivo is null) return;
+        var sb = new System.Text.StringBuilder($"Alfa Wars · ruta para {_rutaObjetivo.Nombre}\n");
+        Fase? f = null; int n = 0;
+        foreach (var p in GeneradorRuta.Pasos(_rutaObjetivo))
+        {
+            if (p.Fase != f) { sb.Append($"\n{GeneradorRuta.NombreFase(p.Fase)}\n"); f = p.Fase; }
+            sb.Append($"{++n}. {p.Texto}" + (p.Nota.Length > 0 ? $"  ({p.Nota})" : "") + "\n");
+        }
+        Clipboard.SetText(sb.ToString());
+        PieEstado.Text = "Ruta copiada al portapapeles";
+    }
+
+    private void Paso_DobleClic(object s, MouseButtonEventArgs e)
+    {
+        if (ListaPasos.SelectedItem is PasoVM { Nodo.Id: > 0 } p) AbrirFicha(p.Nodo.Id);
+    }
+
+    private static string TextoPrecio(Venta v)
+    {
+        var m = ClienteGw2.MonedasCache;
+        return string.Join(" + ", v.Coste.Select(c => c.Moneda switch
+        {
+            1 => GeneradorRuta.Moneda(c.Valor),
+            > 0 => $"{c.Valor:N0} {m?.GetValueOrDefault(c.Moneda)?.Nombre ?? "moneda " + c.Moneda}",
+            < 0 => $"{c.Valor:N0} × {Estado.Catalogo?.Buscar(-c.Moneda)?.Nombre ?? "objeto"}",
+            _ => $"{c.Valor:N0} {c.MonedaTexto}",
+        }));
+    }
+
+    private void CantidadRapida_Click(object s, RoutedEventArgs e)
+    {
+        if (s is Button { Tag: string t }) { ObjCantidad.Text = t; Cantidad_Cambio(s, e); }
+    }
+
+    private void Comprado_Click(object s, RoutedEventArgs e)
+    {
+        if (s is CheckBox { Tag: CompraVM { Nodo: { } n } } c && ListaObjetivos.SelectedItem is ObjetivoVM o)
+            Estado.MarcarManual(o.Id, n, c.IsChecked == true);
+    }
+
+    private PasoVM? PasoElegido => ListaPasos.SelectedItem as PasoVM;
+    private void MenuFicha_Click(object s, RoutedEventArgs e) { if (PasoElegido is { Nodo.Id: > 0 } p) AbrirFicha(p.Nodo.Id); }
+    private void MenuHecho_Click(object s, RoutedEventArgs e)
+    {
+        if (PasoElegido is { } p && ListaObjetivos.SelectedItem is ObjetivoVM o) Estado.MarcarManual(o.Id, p.Nodo, !p.Nodo.Manual);
+    }
+    private void MenuNombre_Click(object s, RoutedEventArgs e) { if (PasoElegido is { } p) { Clipboard.SetText(p.Nodo.Nombre); PieEstado.Text = $"Copiado: {p.Nodo.Nombre}"; } }
+    private void MenuChat_Click(object s, RoutedEventArgs e) { if (PasoElegido is { Nodo.Id: > 0 } p) { Clipboard.SetText(CodigoChat(p.Nodo.Id)); PieEstado.Text = $"Copiado: {CodigoChat(p.Nodo.Id)}"; } }
+    private void MenuWiki_Click(object s, RoutedEventArgs e)
+    {
+        if (PasoElegido is not { } p) return;
+        var q = p.Nodo.Id > 0 ? CodigoChat(p.Nodo.Id) : p.Nodo.Fuente == Fuente.Vendedor && p.Nodo.Venta is { } v ? v.Vendedor : p.Nodo.Nombre;
+        Abrir($"https://wiki.guildwars2.com/index.php?search={Uri.EscapeDataString(q)}");
+    }
+
+    private void AjRutas_Click(object s, RoutedEventArgs e)
+    {
+        A.CompartirInventario = ChkCompartir.IsChecked == true;
+        A.PasarAlSiguiente = ChkSiguiente.IsChecked == true;
+        A.Guardar();
+        Estado.Avisar();
+    }
+
+    private void ModoDefecto_Cambio(object s, SelectionChangedEventArgs e)
+    {
+        if (_iniciando) return;
+        A.ModoPorDefecto = ((ModoRuta)ModoDefecto.SelectedIndex).ToString();
+        A.Guardar();
+        Estado.Avisar();
+    }
+
+    private void Subir_Click(object s, RoutedEventArgs e) => Mover(-1);
+    private void Bajar_Click(object s, RoutedEventArgs e) => Mover(1);
+
+    private void Mover(int paso)
+    {
+        if (ListaObjetivos.SelectedItem is not ObjetivoVM o) return;
+        int i = A.Objetivos.IndexOf(o.Id), j = i + paso;
+        if (i < 0 || j < 0 || j >= A.Objetivos.Count) return;
+        (A.Objetivos[i], A.Objetivos[j]) = (A.Objetivos[j], A.Objetivos[i]);
+        A.Guardar();
+        Estado.Avisar();
+    }
+
+    /// <summary>Las legendarias que menos te faltan, según tu inventario (se calcula aparte para no frenar la ventana).</summary>
+    private async Task PintarSugerencias()
+    {
+        var cat = Estado.Catalogo; var cuenta = Estado.Cuenta;
+        if (cat is null) { SugerenciasEstado.Text = "Descarga la enciclopedia primero."; return; }
+        if (cuenta is null) { SugerenciasEstado.Text = "Conecta la API key para saber qué tienes."; return; }
+        SugerenciasEstado.Text = "Calculando…";
+        var precios = new Dictionary<int, int>(Estado.Precios);
+        var candidatas = cat.Objetos.Where(o => o.Rareza == "Legendary" && o.Tipo is "Weapon" or "Armor" or "Back" or "Trinket"
+                                                && cat.RecetasDe.ContainsKey(o.Id) && !A.Objetivos.Contains(o.Id)).ToList();
+        var top = await Task.Run(() => candidatas
+            .Select(o => (o, r: new GeneradorRuta(cat, cuenta, null, precios).Generar(o.Id)))
+            .Where(x => !x.r.Hecho)
+            .Select(x => (x.o, av: Estado.Avance(x.r)))
+            .OrderByDescending(x => x.av).Take(6).ToList());
+        Sugerencias.Children.Clear();
+        SugerenciasEstado.Text = top.Count == 0 ? "No hay sugerencias." : "Según lo que ya tienes:";
+        foreach (var (o, av) in top)
+        {
+            var f = new DockPanel { Margin = new Thickness(0, 6, 0, 0), Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Abrir su ficha" };
+            f.MouseLeftButtonUp += (_, _) => AbrirFicha(o.Id);
+            var img = new Image { Source = Imagen(o.Icono), Width = 26, Height = 26, Margin = new Thickness(0, 0, 8, 0) };
+            DockPanel.SetDock(img, Dock.Left);
+            var pct = new TextBlock { Text = $"{av:P0}", Foreground = (Brush)FindResource("Acento"), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(pct, Dock.Right);
+            f.Children.Add(img); f.Children.Add(pct);
+            f.Children.Add(new TextBlock { Text = o.Nombre, Foreground = Textos.Pincel("#B57BFF"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            Sugerencias.Children.Add(f);
+        }
     }
 
     private void FiltroPasos_Cambio(object s, RoutedEventArgs e) { if (!_iniciando) PintarPasos(); }

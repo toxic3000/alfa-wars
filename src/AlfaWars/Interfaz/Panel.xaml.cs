@@ -130,10 +130,14 @@ public partial class Panel : Window
         {
             var antes = ObjetivoPasosPendientes();
             AlfaWars.Estado.Cuenta = await ClienteGw2.Leer(clave);
+            try { await ClienteGw2.Monedas(); } catch { /* sin nombres de monedas se muestran los ids */ }
             var c = AlfaWars.Estado.Cuenta;
             EstadoApi.Text = $"API: {c.Cuenta} · act. {c.Fecha:HH:mm}";
             if (_motor.Actualizar(_jugador, c)) PasoCumplido();
             AlfaWars.Estado.Avisar();
+            await AlfaWars.Estado.CompletarPrecios();
+            AlfaWars.Estado.AnotarHistorial();
+            foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); System.Media.SystemSounds.Exclamation.Play(); }
             var despues = ObjetivoPasosPendientes();
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: quedan {d} pasos");
             Pintar();
@@ -157,6 +161,7 @@ public partial class Panel : Window
         ObjIcono.Source = VentanaAlfa.Imagen(ruta.Icono);
         ObjBarra.Value = AlfaWars.Estado.Avance(ruta);
         ObjPaso.Text = ruta.Hecho ? "¡Conseguido! 🐺" : pasos.Count > 0 ? $"▶ {pasos[0].Texto}" : "";
+        if (!ruta.Hecho && pasos.Count > 0) ObjNombre.Text = $"{ruta.Nombre} · {GeneradorRuta.NombreFase(pasos[0].Fase)[4..]} · quedan {pasos.Count}";
         BotonHecho.Visibility = ruta.Hecho || pasos.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         ObjNota.Text = ruta.Hecho ? "" : (pasos.Count > 0 ? pasos[0].Nota : "") + (pasos.Count > 1 ? $"\nDespués: {pasos[1].Texto}" : "");
     }
@@ -286,6 +291,7 @@ public partial class Panel : Window
         RegisterHotKey(h, 2, CtrlAlt, 0x4F); // O
         RegisterHotKey(h, 3, CtrlAlt, 0x27); // →
         RegisterHotKey(h, 4, CtrlAlt, 0x25); // ←
+        RegisterHotKey(h, 5, CtrlAlt, 0x48); // H: paso del objetivo hecho
         HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
         {
             if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY
@@ -295,6 +301,7 @@ public partial class Panel : Window
                 case 2: _ocultoPorUsuario = !_ocultoPorUsuario; break;
                 case 3: Siguiente_Click(this, new RoutedEventArgs()); break;
                 case 4: Anterior_Click(this, new RoutedEventArgs()); break;
+                case 5: Hecho_Click(this, new RoutedEventArgs()); break;
             }
             manejado = true;
             return IntPtr.Zero;
@@ -304,7 +311,7 @@ public partial class Panel : Window
     protected override void OnClosed(EventArgs e)
     {
         var h = new WindowInteropHelper(this).Handle;
-        for (int i = 1; i <= 4; i++) UnregisterHotKey(h, i);
+        for (int i = 1; i <= 5; i++) UnregisterHotKey(h, i);
         _reloj.Stop(); _relojApi.Stop(); _enlace.Dispose();
         base.OnClosed(e);
     }

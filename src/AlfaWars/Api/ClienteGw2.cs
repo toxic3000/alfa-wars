@@ -67,6 +67,8 @@ public sealed class ClienteGw2
 {
     private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
     private static Dictionary<int, Moneda>? _monedas;
+    /// <summary>Monedas ya cargadas (o null si aún no se pidieron).</summary>
+    public static Dictionary<int, Moneda>? MonedasCache => _monedas;
 
     /// <summary>Comprueba la clave y devuelve su nombre y permisos.</summary>
     public static async Task<(string nombre, string[] permisos)> Validar(string clave)

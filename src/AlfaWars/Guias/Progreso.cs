@@ -32,6 +32,16 @@ public sealed class Progreso
     public string UltimaPestana { get; set; } = "Inicio";
     public bool AsistenteVisto { get; set; }
 
+    // 0.2.3 · rutas y objetivos
+    public Dictionary<int, string> Modos { get; set; } = new();                       // objetivo → Barato/Fabricar/Comprar
+    public Dictionary<int, string> Notas { get; set; } = new();                       // notas personales por objetivo
+    public Dictionary<int, SortedDictionary<string, double>> Historial { get; set; } = new(); // objetivo → fecha → avance
+    public Dictionary<int, DateTime> Añadidos { get; set; } = new();                  // cuándo empezaste a seguirlo
+    public bool CompartirInventario { get; set; } = true;
+    public string ModoPorDefecto { get; set; } = "Barato";
+    public List<int> Conseguidos { get; set; } = new();                               // objetivos ya conseguidos
+    public bool PasarAlSiguiente { get; set; } = true;                                // al conseguir el activo, activar el siguiente
+
     public sealed class Pendiente { public string Texto { get; set; } = ""; public bool Hecho { get; set; } }
 
     public int Cantidad(int objetivo) => Cantidades.TryGetValue(objetivo, out var n) && n > 0 ? n : 1;

@@ -226,10 +226,13 @@
                                     <TextBlock Text="BAZAR" Style="{StaticResource Etiqueta}" Foreground="{StaticResource Oro}"/>
                                     <TextBlock x:Name="FichaPrecio" FontSize="12" TextWrapping="Wrap"/>
                                     <TextBlock x:Name="FichaCoste" FontSize="12" Foreground="{StaticResource Oro}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="FichaVendedores" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1">
                                     <TextBlock Text="DÓNDE LO TIENES" Style="{StaticResource Etiqueta}"/>
                                     <TextBlock x:Name="FichaDonde" FontSize="12" TextWrapping="Wrap"/>
+                                    <TextBlock Text="SE USA PARA" Style="{StaticResource Etiqueta}" Margin="0,8,0,0"/>
+                                    <WrapPanel x:Name="FichaUsos"/>
                                 </StackPanel>
                             </Grid>
                             <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,14,0,6" Text="▍ Cómo se consigue   (doble clic en un paso para abrirlo)"/>
@@ -254,8 +257,22 @@
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Lo que sigues" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="▲" Padding="8,2" Margin="0,0,4,0" Click="Subir_Click" ToolTip="Subir prioridad (los objetivos de arriba usan primero tu inventario)"/>
+                            <Button Content="▼" Padding="8,2" Click="Bajar_Click" ToolTip="Bajar prioridad"/>
+                        </StackPanel>
+                        <TextBlock Text="Lo que sigues" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource TarjetaAlfa}" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="LEGENDARIAS MÁS CERCANAS" Style="{StaticResource Etiqueta}" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="SugerenciasEstado" Style="{StaticResource TextoTenue}" Text="Calculando…"/>
+                            <StackPanel x:Name="Sugerencias"/>
+                        </StackPanel>
+                    </Border>
                     <TextBlock DockPanel.Dock="Top" x:Name="ObjVacio" Style="{StaticResource TextoTenue}" Text="Todavía no sigues nada. Ve a la Enciclopedia y pulsa «Seguir este objetivo»."/>
+                    <TextBlock DockPanel.Dock="Bottom" x:Name="ObjTotal" Foreground="{StaticResource Oro}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"/>
                     <ListBox x:Name="ListaObjetivos" SelectionChanged="ListaObjetivos_Cambio">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -267,6 +284,7 @@
                                         </TextBlock>
                                         <ProgressBar Value="{Binding Avance, Mode=OneWay}" Maximum="1" Margin="0,5,0,3"/>
                                         <TextBlock Text="{Binding Resumen}" FontSize="11" Foreground="{StaticResource Tenue}"/>
+                                        <TextBlock Text="{Binding Oro}" FontSize="11" Foreground="{StaticResource Oro}"/>
                                     </StackPanel>
                                 </DockPanel>
                             </DataTemplate>
@@ -285,6 +303,9 @@
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
                                     <TextBlock Text="Cantidad" Foreground="{StaticResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                     <TextBox x:Name="ObjCantidad" Width="70" TextAlignment="Center" LostFocus="Cantidad_Cambio" KeyDown="Cantidad_Tecla"/>
+                                    <Button Content="×1" Padding="6,2" Margin="6,0,0,0" Click="CantidadRapida_Click" Tag="1"/>
+                                    <Button Content="×10" Padding="6,2" Margin="4,0,0,0" Click="CantidadRapida_Click" Tag="10"/>
+                                    <Button Content="×250" Padding="6,2" Margin="4,0,0,0" Click="CantidadRapida_Click" Tag="250"/>
                                 </StackPanel>
                             </StackPanel>
                             <StackPanel>
@@ -292,6 +313,17 @@
                                 <TextBlock x:Name="ObjTitulo" FontSize="20" FontWeight="SemiBold"/>
                                 <TextBlock x:Name="ObjResumen" Style="{StaticResource TextoTenue}"/>
                                 <TextBlock x:Name="ObjPatitas" FontSize="15" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="ObjHistorial" Style="{StaticResource TextoTenue}" Margin="0,2,0,0"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <TextBlock Text="Ruta:" Foreground="{StaticResource Tenue}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <RadioButton x:Name="ModoBarato" GroupName="Modo" Style="{StaticResource Pestana}" Content="Lo más barato" Checked="Modo_Cambio" FontSize="12"
+                                                 ToolTip="Compara fabricar, Bazar y vendedores y elige lo que menos oro cuesta"/>
+                                    <RadioButton x:Name="ModoFabricar" GroupName="Modo" Style="{StaticResource Pestana}" Content="Fabricar todo" Checked="Modo_Cambio" FontSize="12"
+                                                 ToolTip="Fabrica todo lo que tenga receta (más pasos, menos oro en intermedios)"/>
+                                    <RadioButton x:Name="ModoComprar" GroupName="Modo" Style="{StaticResource Pestana}" Content="Comprar todo" Checked="Modo_Cambio" FontSize="12"
+                                                 ToolTip="Compra en el Bazar todo lo que se pueda (menos pasos, más oro)"/>
+                                </StackPanel>
+                                <TextBlock x:Name="ObjModos" Style="{StaticResource TextoTenue}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
                         <Grid Margin="0,12,0,0">
@@ -305,15 +337,37 @@
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <RadioButton x:Name="PasosTodos" Style="{StaticResource Pestana}" Content="Todos" IsChecked="True" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                         <RadioButton x:Name="PasosComprar" Style="{StaticResource Pestana}" Content="Comprar" Checked="FiltroPasos_Cambio" FontSize="12"/>
+                                        <RadioButton x:Name="PasosVendedores" Style="{StaticResource Pestana}" Content="Vendedores" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                         <RadioButton x:Name="PasosFabricar" Style="{StaticResource Pestana}" Content="Fabricar" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                         <RadioButton x:Name="PasosColecciones" Style="{StaticResource Pestana}" Content="Colecciones" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                     </StackPanel>
                                     <TextBlock Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" Text="▍ Pasos"/>
                                 </DockPanel>
-                                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource TextoTenue}" Margin="0,6,0,0" Text="Marca la casilla de un paso que la API no ve (por ejemplo, uno hecho en otra cuenta) para darlo por hecho."/>
-                                <ListBox x:Name="ListaPasos">
+                                <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                    <TextBlock Style="{StaticResource TextoTenue}" Text="Marca la casilla de un paso que la API no ve para darlo por hecho. Doble clic en un paso abre su ficha."/>
+                                    <DockPanel Margin="0,6,0,0">
+                                        <Button DockPanel.Dock="Right" Content="⧉ Copiar ruta" Padding="8,3" Margin="8,0,0,0" Click="CopiarRuta_Click" ToolTip="Copia todos los pasos al portapapeles"/>
+                                        <Grid>
+                                            <TextBlock x:Name="PistaNotas" Text="  Tus notas para este objetivo…" Foreground="{StaticResource Tenue}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                            <TextBox x:Name="ObjNotas" Background="Transparent" LostFocus="Notas_Cambio" TextChanged="Notas_Escribe"/>
+                                        </Grid>
+                                    </DockPanel>
+                                </StackPanel>
+                                <ListBox x:Name="ListaPasos" MouseDoubleClick="Paso_DobleClic">
+                                    <ListBox.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Abrir su ficha" Click="MenuFicha_Click"/>
+                                            <MenuItem Header="Marcar como hecho / deshacer" Click="MenuHecho_Click"/>
+                                            <Separator/>
+                                            <MenuItem Header="Copiar el nombre (para buscarlo en el Bazar)" Click="MenuNombre_Click"/>
+                                            <MenuItem Header="Copiar el código de chat" Click="MenuChat_Click"/>
+                                            <MenuItem Header="Buscar en la wiki" Click="MenuWiki_Click"/>
+                                        </ContextMenu>
+                                    </ListBox.ContextMenu>
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
+                                            <StackPanel>
+                                            <TextBlock Text="{Binding Cabecera}" Visibility="{Binding VisCabecera}" Style="{StaticResource Etiqueta}" Margin="0,10,0,6"/>
                                             <DockPanel>
                                                 <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Hecho, Mode=OneWay}" Click="PasoManual_Click" Tag="{Binding}" Margin="0,2,8,0" VerticalAlignment="Top" ToolTip="Marcar como hecho"/>
                                                 <TextBlock DockPanel.Dock="Left" Text="{Binding Numero}" Foreground="{StaticResource Acento}" FontWeight="Bold" Width="34"/>
@@ -323,6 +377,7 @@
                                                     <TextBlock Text="{Binding Nota}" FontSize="11" Foreground="{Binding ColorNota}" TextWrapping="Wrap"/>
                                                 </StackPanel>
                                             </DockPanel>
+                                            </StackPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
@@ -332,11 +387,15 @@
                                     <Button DockPanel.Dock="Right" Content="⧉ Copiar" Padding="8,3" Click="CopiarCompra_Click" ToolTip="Copia la lista de compras al portapapeles"/>
                                     <TextBlock Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" Text="▍ Lista de compras"/>
                                 </DockPanel>
-                                <TextBlock DockPanel.Dock="Bottom" x:Name="ObjCoste" Foreground="{StaticResource Oro}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                                    <TextBlock x:Name="ObjCoste" Foreground="{StaticResource Oro}" TextWrapping="Wrap"/>
+                                    <StackPanel x:Name="ObjMonedas" Margin="0,6,0,0"/>
+                                </StackPanel>
                                 <ListBox x:Name="ListaCompra">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <DockPanel>
+                                            <DockPanel ToolTip="{Binding Unidad}">
+                                                <CheckBox DockPanel.Dock="Left" Margin="0,0,6,0" Click="Comprado_Click" Tag="{Binding}" ToolTip="Ya lo compré (darlo por hecho)"/>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Precio}" Foreground="{StaticResource Oro}" FontSize="12"/>
                                                 <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
                                                 <TextBlock Text="{Binding Texto}" TextTrimming="CharacterEllipsis"/>
@@ -377,6 +436,15 @@
                         <Button Content="⟳  Actualizar ahora" Click="Actualizar_Click"/>
                     </WrapPanel>
 
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Rutas y objetivos"/>
+                    <CheckBox x:Name="ChkCompartir" Content="Repartir mi inventario entre objetivos por prioridad (no contar dos veces el mismo material)" Click="AjRutas_Click" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="ChkSiguiente" Content="Al conseguir el objetivo del panel, pasar solo al siguiente" Click="AjRutas_Click" Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Modo para objetivos nuevos:" Foreground="{StaticResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="ModoDefecto" Width="200" SelectionChanged="ModoDefecto_Cambio"/>
+                    </StackPanel>
+                    <TextBlock x:Name="AjWiki" Style="{StaticResource TextoTenue}" Margin="0,8,0,0"/>
+
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Panel del juego"/>
                     <TextBlock Text="Opacidad" Foreground="{StaticResource Tenue}"/>
                     <Slider x:Name="Opacidad" Minimum="0.4" Maximum="1" ValueChanged="Opacidad_Cambio" Margin="0,4,0,10"/>
@@ -391,7 +459,8 @@
                         Ctrl + Alt + A   abrir o cerrar esta ventana<LineBreak/>
                         Ctrl + Alt + O   mostrar u ocultar el panel del juego<LineBreak/>
                         Ctrl + Alt + →   siguiente paso de la guía<LineBreak/>
-                        Ctrl + Alt + ←   paso anterior
+                        Ctrl + Alt + ←   paso anterior<LineBreak/>
+                        Ctrl + Alt + H   marcar como hecho el paso de tu objetivo
                     </TextBlock>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Enciclopedia"/>

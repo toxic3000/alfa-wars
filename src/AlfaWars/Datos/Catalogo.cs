@@ -10,7 +10,14 @@ namespace AlfaWars.Datos;
 
 public sealed record Objeto(int Id, string Nombre, string Tipo, string Rareza, int Nivel, string Icono, bool Ligado, string Descripcion = "");
 public sealed record Ingrediente(int Id, int Cantidad);
-public sealed record Receta(int Id, int Salida, int Cantidad, string[] Disciplinas, int Nivel, Ingrediente[] Ingredientes, bool Forja = false, string? Nota = null);
+public sealed record Receta(int Id, int Salida, int Cantidad, string[] Disciplinas, int Nivel, Ingrediente[] Ingredientes, bool Forja = false, string? Nota = null, bool Revisada = false);
+/// <summary>Un precio de vendedor: moneda (id &gt; 0), objeto que se entrega (id &lt; 0) o nombre si no se conoce.</summary>
+public sealed record Precio(int Moneda, string? MonedaTexto, int Valor);
+/// <summary>Lo que vende un vendedor de la wiki.</summary>
+public sealed record Venta(string Vendedor, Precio[] Coste)
+{
+    public int Oro => Coste.Length == 1 && Coste[0].Moneda == 1 ? Coste[0].Valor : -1;
+}
 public sealed record Pedido(int Id, string Texto);
 /// <summary>Logro o colección. <see cref="Pedidos"/> son sus pasos (bits), en orden: objeto a conseguir (Id) o solo texto (Id 0).</summary>
 public sealed record Logro(int Id, string Nombre, string Descripcion, int[] Recompensas, Pedido[] Pedidos, int Pasos);
@@ -30,6 +37,12 @@ public sealed class Catalogo
     [JsonIgnore] public Dictionary<int, List<Receta>> RecetasDe { get; private set; } = new();
     [JsonIgnore] public Dictionary<int, List<Logro>> LogrosQueDan { get; private set; } = new();
     [JsonIgnore] public Dictionary<int, string> Fuentes { get; private set; } = new();
+    /// <summary>Id de objeto → lo que cuesta en vendedores (de la wiki).</summary>
+    [JsonIgnore] public Dictionary<int, List<Venta>> Vendedores { get; private set; } = new();
+    [JsonIgnore] public string FechaWiki { get; private set; } = "";
+    [JsonIgnore] public int RecetasForja => Recetas.Count(r => r.Forja);
+    /// <summary>Id de ingrediente → objetos que se fabrican con él (para «¿para qué sirve?»).</summary>
+    [JsonIgnore] public Dictionary<int, List<int>> SeUsaPara { get; private set; } = new();
 
     public Objeto? Buscar(int id) => PorId.GetValueOrDefault(id);
 
@@ -49,6 +62,8 @@ public sealed class Catalogo
         PorId = Objetos.GroupBy(o => o.Id).ToDictionary(g => g.Key, g => g.First());
         CargarForja();
         RecetasDe = Recetas.GroupBy(r => r.Salida).ToDictionary(g => g.Key, g => g.ToList());
+        SeUsaPara = Recetas.SelectMany(r => r.Ingredientes.Select(i => (i.Id, r.Salida)))
+            .GroupBy(x => x.Item1).ToDictionary(g => g.Key, g => g.Select(x => x.Item2).Distinct().ToList());
         LogrosQueDan = new();
         foreach (var l in Logros)
             foreach (var id in l.Recompensas)
@@ -61,22 +76,57 @@ public sealed class Catalogo
             .GroupBy(o => o.Nombre.ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First());
     }
 
+    private static readonly JsonDocumentOptions OpcionesJson = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+
+    /// <summary>Recetas de la Forja: primero las revisadas a mano (forja.json); luego las de la wiki para el resto.</summary>
     private void CargarForja()
     {
         Recetas.RemoveAll(r => r.Forja);
+        var revisadas = new HashSet<int>();
         var ruta = Path.Combine(Rutas.GuiasIncluidas, "forja.json");
-        if (!File.Exists(ruta)) return;
-        using var doc = JsonDocument.Parse(File.ReadAllText(ruta),
-            new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
-        foreach (var r in doc.RootElement.GetProperty("recetas").EnumerateArray())
+        if (File.Exists(ruta))
         {
-            var ing = r.GetProperty("ingredientes").EnumerateArray()
-                .Select(i => new Ingrediente(i[0].GetInt32(), i[1].GetInt32())).ToArray();
-            Recetas.Add(new Receta(0, r.GetProperty("salida").GetInt32(), 1, new[] { "Forja Mística" }, 0, ing, true,
-                r.TryGetProperty("nota", out var n) ? n.GetString() : null));
+            using var doc = JsonDocument.Parse(File.ReadAllText(ruta), OpcionesJson);
+            foreach (var r in doc.RootElement.GetProperty("recetas").EnumerateArray())
+            {
+                var ing = r.GetProperty("ingredientes").EnumerateArray()
+                    .Select(i => new Ingrediente(i[0].GetInt32(), i[1].GetInt32())).ToArray();
+                int salida = r.GetProperty("salida").GetInt32();
+                revisadas.Add(salida);
+                Recetas.Add(new Receta(0, salida, 1, new[] { "Forja Mística" }, 0, ing, true,
+                    r.TryGetProperty("nota", out var n) ? n.GetString() : null, Revisada: true));
+            }
+            Fuentes = doc.RootElement.GetProperty("fuentes").EnumerateObject()
+                .ToDictionary(p => int.Parse(p.Name), p => p.Value.GetString() ?? "");
         }
-        Fuentes = doc.RootElement.GetProperty("fuentes").EnumerateObject()
-            .ToDictionary(p => int.Parse(p.Name), p => p.Value.GetString() ?? "");
+
+        Vendedores = new();
+        var wiki = Path.Combine(Rutas.GuiasIncluidas, "fuentes-wiki.json");
+        if (!File.Exists(wiki)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(wiki), OpcionesJson);
+            var raiz = doc.RootElement;
+            FechaWiki = raiz.TryGetProperty("fecha", out var f) ? f.GetString() ?? "" : "";
+            foreach (var r in raiz.GetProperty("forja").EnumerateArray())
+            {
+                int salida = r[0].GetInt32();
+                if (revisadas.Contains(salida)) continue;
+                var ing = r[2].EnumerateArray().Select(i => new Ingrediente(i[0].GetInt32(), i[1].GetInt32())).ToArray();
+                // Una receta que se usa a sí misma (p. ej. promociones) no sirve para una ruta.
+                if (ing.Any(i => i.Id == salida)) continue;
+                Recetas.Add(new Receta(0, salida, r[1].GetInt32(), new[] { "Forja Mística" }, 0, ing, true));
+            }
+            foreach (var o in raiz.GetProperty("vendedores").EnumerateObject())
+            {
+                var ventas = o.Value.EnumerateArray().Select(v => new Venta(v[0].GetString() ?? "",
+                    v[1].EnumerateArray().Select(c => c[0].ValueKind == JsonValueKind.Number
+                        ? new Precio(c[0].GetInt32(), null, c[1].GetInt32())
+                        : new Precio(0, c[0].GetString(), c[1].GetInt32())).ToArray())).ToList();
+                Vendedores[int.Parse(o.Name)] = ventas;
+            }
+        }
+        catch (Exception ex) { Api.Registro.Escribir("fuentes-wiki.json: " + ex.Message); }
     }
 
     // ---------- caché ----------

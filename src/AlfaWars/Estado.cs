@@ -16,7 +16,7 @@ public static class Estado
 
     /// <summary>Se dispara cuando cambian la cuenta, el catálogo o los objetivos.</summary>
     public static event Action? Cambio;
-    public static void Avisar() => Cambio?.Invoke();
+    public static void Avisar() { _rutas.Clear(); Cambio?.Invoke(); }
 
     /// <summary>La ventana principal pide al panel que use una guía.</summary>
     public static event Action<Guia>? GuiaElegida;
@@ -26,9 +26,108 @@ public static class Estado
     public static event Func<Task>? PedirActualizar;
     public static Task Actualizar() => PedirActualizar?.Invoke() ?? Task.CompletedTask;
 
-    /// <summary>Ruta de un objetivo con su cantidad y los pasos marcados a mano.</summary>
-    public static NodoRuta? Ruta(int id) =>
-        Catalogo is null ? null : new GeneradorRuta(Catalogo, Cuenta, Manuales(id)).Generar(id, Ajustes.Cantidad(id));
+    // ---------------- precios del Bazar ----------------
+
+    /// <summary>Precio de venta más barato en el Bazar (cobre) de cada objeto consultado.</summary>
+    public static Dictionary<int, int> Precios { get; } = new();
+    private static readonly HashSet<int> _preciosPedidos = new();
+    private static DateTime _preciosFecha = DateTime.MinValue;
+
+    /// <summary>Pide al Bazar los precios que todavía no se conocen; devuelve true si llegaron nuevos.</summary>
+    public static async Task<bool> PedirPrecios(IEnumerable<int> ids)
+    {
+        if (DateTime.Now - _preciosFecha > TimeSpan.FromMinutes(15)) { _preciosPedidos.Clear(); _preciosFecha = DateTime.Now; }
+        var nuevos = ids.Where(i => i > 0 && _preciosPedidos.Add(i)).ToList();
+        if (nuevos.Count == 0) return false;
+        var r = await Datos.Catalogo.Precios(nuevos);
+        foreach (var i in nuevos) Precios[i] = r.GetValueOrDefault(i); // 0 = no se vende
+        return true;
+    }
+
+    // ---------------- rutas ----------------
+
+    private static readonly Dictionary<int, NodoRuta> _rutas = new();
+    private static readonly HashSet<int> _faltanPrecios = new();
+
+    public static ModoRuta Modo(int objetivo) =>
+        Enum.TryParse<ModoRuta>(Ajustes.Modos.GetValueOrDefault(objetivo) ?? Ajustes.ModoPorDefecto, out var m) ? m : ModoRuta.Barato;
+
+    /// <summary>Oro que costaría el objetivo con cada modo (para compararlos).</summary>
+    public static Dictionary<ModoRuta, long> CompararModos(int id)
+    {
+        var r = new Dictionary<ModoRuta, long>();
+        if (Catalogo is null) return r;
+        foreach (var m in Enum.GetValues<ModoRuta>())
+            r[m] = GeneradorRuta.OroRestante(new GeneradorRuta(Catalogo, Cuenta, Manuales(id), Precios, m).Generar(id, Ajustes.Cantidad(id)));
+        return r;
+    }
+
+    /// <summary>Marca como conseguidos los objetivos terminados; devuelve sus nombres para avisar.</summary>
+    public static List<string> RevisarConseguidos()
+    {
+        var nuevos = new List<string>();
+        foreach (var o in Ajustes.Objetivos.ToList())
+            if (Ruta(o) is { Hecho: true } r && !Ajustes.Conseguidos.Contains(o))
+            {
+                Ajustes.Conseguidos.Add(o);
+                nuevos.Add(r.Nombre);
+                if (Ajustes.PasarAlSiguiente && Ajustes.ObjetivoActivo == o)
+                    Ajustes.ObjetivoActivo = Ajustes.Objetivos.FirstOrDefault(x => x != o && !Ajustes.Conseguidos.Contains(x)) is int sig and > 0 ? sig : o;
+            }
+        if (nuevos.Count > 0) Ajustes.Guardar();
+        return nuevos;
+    }
+
+    /// <summary>
+    /// Ruta de un objetivo con su cantidad, modo y pasos marcados a mano. Los objetivos que sigues se calculan juntos,
+    /// en orden de prioridad, para que dos objetivos no cuenten el mismo material del inventario.
+    /// </summary>
+    public static NodoRuta? Ruta(int id)
+    {
+        if (Catalogo is null) return null;
+        if (_rutas.TryGetValue(id, out var r)) return r;
+        if (Ajustes.Objetivos.Contains(id))
+        {
+            var reserva = Cuenta is null ? new Dictionary<int, int>() : new Dictionary<int, int>(Cuenta.Objetos);
+            foreach (var o in Ajustes.Objetivos)
+            {
+                var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), Ajustes.CompartirInventario ? reserva : null);
+                _rutas[o] = g.Generar(o, Ajustes.Cantidad(o));
+                _faltanPrecios.UnionWith(g.PreciosQueFaltan);
+            }
+            return _rutas[id];
+        }
+        var gen = new GeneradorRuta(Catalogo, Cuenta, null, Precios, ModoRuta.Barato);
+        var nodo = gen.Generar(id);
+        _faltanPrecios.UnionWith(gen.PreciosQueFaltan);
+        return _rutas[id] = nodo;
+    }
+
+    /// <summary>Pide los precios que las rutas echaron en falta y, si llegan, recalcula (hasta que no falte ninguno).</summary>
+    public static async Task CompletarPrecios()
+    {
+        for (int vuelta = 0; vuelta < 4 && _faltanPrecios.Count > 0; vuelta++)
+        {
+            var ids = _faltanPrecios.ToList();
+            _faltanPrecios.Clear();
+            if (!await PedirPrecios(ids)) break;
+            Avisar();
+        }
+    }
+
+    /// <summary>Guarda una foto diaria del avance de cada objetivo (para el historial).</summary>
+    public static void AnotarHistorial()
+    {
+        var hoy = DateTime.Now.ToString("yyyy-MM-dd");
+        foreach (var o in Ajustes.Objetivos)
+            if (Ruta(o) is { } r)
+            {
+                var h = Ajustes.Historial.TryGetValue(o, out var x) ? x : Ajustes.Historial[o] = new();
+                h[hoy] = Math.Round(Avance(r), 4);
+                while (h.Count > 60) h.Remove(h.Keys.First());
+            }
+        Ajustes.Guardar();
+    }
 
     public static IEnumerable<string> Manuales(int objetivo) =>
         Ajustes.PasosManuales.Where(k => k.StartsWith(objetivo + ":")).Select(k => k[(k.IndexOf(':') + 1)..]);

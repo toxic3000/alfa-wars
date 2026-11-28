@@ -487,3 +487,5 @@ $RECYCLE.BIN/
 dist/
 paquetes/
 instalador/AlfaWars.Instalador/carga.zip
+tools/.cache-wiki/
+tools/extraer.log
