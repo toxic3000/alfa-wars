@@ -1345,8 +1345,9 @@ public partial class VentanaAlfa : Window
 
     private void Opacidad_Cambio(object s, RoutedPropertyChangedEventArgs<double> e)
     {
+        if (OpacidadTexto is not null) OpacidadTexto.Text = $"{e.NewValue:P0}";
         if (_iniciando) return;
-        A.Opacidad = e.NewValue; A.Guardar(); Estado.Avisar();
+        A.Opacidad = e.NewValue; GuardarLuego(); Estado.Avisar();
     }
 
     private void OcultarMapa_Click(object s, RoutedEventArgs e) { A.OcultarConMapa = OcultarMapa.IsChecked == true; A.Guardar(); }
@@ -1361,23 +1362,56 @@ public partial class VentanaAlfa : Window
         if (EscalaTexto is not null) EscalaTexto.Text = $"{A.EscalaTexto:P0}";
     }
 
+    private System.Windows.Threading.DispatcherTimer? _guardarLuego;
+
+    /// <summary>Al arrastrar un deslizador, los ajustes se guardan una vez al soltarlo (0,4 s sin cambios), no en cada paso.</summary>
+    private void GuardarLuego()
+    {
+        _guardarLuego ??= new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(400), System.Windows.Threading.DispatcherPriority.Background,
+            (_, _) => { _guardarLuego!.Stop(); A.Guardar(); }, Dispatcher);
+        _guardarLuego.Stop(); _guardarLuego.Start();
+    }
+
     private void Escala_Cambio(object s, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_iniciando) return;
         A.EscalaTexto = Math.Round(e.NewValue, 2);
-        A.Guardar();
+        GuardarLuego();
         AplicarEscala();
     }
 
-    /// <summary>Ctrl + F busca; Ctrl + 1…9 cambia de pestaña.</summary>
+    /// <summary>
+    /// Ctrl + F busca (Esc la vacía); Ctrl + 1…9 y Ctrl + 0 cambian de pestaña, Ctrl + , abre Ajustes; Ctrl + Tab y Ctrl + Mayús + Tab
+    /// van a la pestaña siguiente o anterior; Ctrl + AvPág / RePág, a la sección siguiente o anterior de Oro.
+    /// </summary>
     private void Atajos(object s, KeyEventArgs e)
     {
+        var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
         // F5 o Ctrl + R: volver a leer tu cuenta
-        if (e.Key == Key.F5 || (e.Key == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { PieEstado.Text = "Actualizando…"; _ = Estado.Actualizar(); e.Handled = true; return; }
+        if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { PieEstado.Text = "Actualizando…"; _ = Estado.Actualizar(); e.Handled = true; return; }
+        // Esc en el buscador: lo vacía y devuelve el foco a la ventana
+        if (tecla == Key.Escape && Keyboard.FocusedElement == BuscarArriba && BuscarArriba.Text.Length > 0) { BuscarArriba.Clear(); e.Handled = true; return; }
+        var pestanas = Pestanas.Children.OfType<RadioButton>().ToList();
+        if (tecla == Key.Tab && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            int i = pestanas.FindIndex(p => p.IsChecked == true);
+            int paso = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? -1 : 1;
+            pestanas[(i + paso + pestanas.Count) % pestanas.Count].IsChecked = true;
+            e.Handled = true; return;
+        }
         if (Keyboard.Modifiers != ModifierKeys.Control) return;
-        if (e.Key == Key.F) { BuscarArriba.Focus(); BuscarArriba.SelectAll(); e.Handled = true; return; }
-        int n = e.Key is >= Key.D1 and <= Key.D9 ? e.Key - Key.D1 : e.Key is >= Key.NumPad1 and <= Key.NumPad9 ? e.Key - Key.NumPad1 : -1;
-        if (n >= 0 && n < Pestanas.Children.Count && Pestanas.Children[n] is RadioButton r) { r.IsChecked = true; e.Handled = true; }
+        if (tecla == Key.F) { BuscarArriba.Focus(); BuscarArriba.SelectAll(); e.Handled = true; return; }
+        if (tecla == Key.OemComma) { TabAjustes.IsChecked = true; e.Handled = true; return; }
+        if (tecla is Key.PageDown or Key.PageUp && TabOro.IsChecked == true)
+        {
+            var secciones = new[] { SecOroResumen, SecOroVender, SecOroFabricar, SecOroReventa, SecOroBazar, SecOroSeguimiento, SecOroGemas };
+            int i = Array.FindIndex(secciones, r => r.IsChecked == true);
+            secciones[(i + (tecla == Key.PageDown ? 1 : -1) + secciones.Length) % secciones.Length].IsChecked = true;
+            e.Handled = true; return;
+        }
+        int n = tecla is >= Key.D1 and <= Key.D9 ? tecla - Key.D1 : tecla is >= Key.NumPad1 and <= Key.NumPad9 ? tecla - Key.NumPad1
+              : tecla is Key.D0 or Key.NumPad0 ? 9 : -1;
+        if (n >= 0 && n < pestanas.Count) { pestanas[n].IsChecked = true; e.Handled = true; }
     }
 
     private void CopiaCrear_Click(object s, RoutedEventArgs e)

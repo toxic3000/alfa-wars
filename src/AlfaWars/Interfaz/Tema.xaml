@@ -26,7 +26,21 @@
     </Style>
 
     <!-- Botón principal (verde) -->
+    <!-- Foco del teclado: recuadro verde discontinuo (el de Windows es negro y no se ve sobre el fondo oscuro) -->
+    <Style x:Key="FocoVisible">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-2" StrokeThickness="1.5" Stroke="#8BE04E" StrokeDashArray="2 2" SnapsToDevicePixels="True" RadiusX="3" RadiusY="3"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="BotonPrincipal" TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
+        <!-- Para lectores de pantalla: un botón de solo icono (⧉, 👁, 🎯…) se llama como su ayuda -->
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Foreground" Value="#10200A"/>
         <Setter Property="Background" Value="{StaticResource Acento}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -49,6 +63,8 @@
 
     <!-- Botón secundario (borde) -->
     <Style TargetType="Button">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Foreground" Value="{StaticResource Texto}"/>
         <Setter Property="Background" Value="{StaticResource Tarjeta}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Borde}"/>
@@ -66,6 +82,9 @@
                             <Setter TargetName="b" Property="Background" Value="{StaticResource TarjetaHover}"/>
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Acento}"/>
                         </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Acento}"/>
+                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -75,6 +94,7 @@
 
     <!-- Pestañas superiores con subrayado verde -->
     <Style x:Key="Pestana" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
         <Setter Property="Foreground" Value="{StaticResource Tenue}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -93,6 +113,7 @@
                             <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Texto}"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{StaticResource Texto}"/></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -214,6 +235,7 @@
     </Style>
 
     <Style TargetType="CheckBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
         <Setter Property="Foreground" Value="{StaticResource Texto}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">

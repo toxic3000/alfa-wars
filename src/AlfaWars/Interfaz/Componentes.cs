@@ -111,7 +111,7 @@ public sealed class Tesela : Border
 {
     public event RoutedEventHandler? Click;
     public string Icono { set => _icono.Text = value; }
-    public string Titulo { set => _titulo.Text = value; }
+    public string Titulo { set { _titulo.Text = value; System.Windows.Automation.AutomationProperties.SetName(this, value); } }
     public string Texto { set => _texto.Text = value; }
 
     private readonly TextBlock _icono = new() { FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -138,8 +138,14 @@ public sealed class Tesela : Border
         dock.Children.Add(new StackPanel { Children = { _titulo, _texto } });
         Child = dock;
         MouseEnter += (_, _) => BorderBrush = (Brush)Application.Current.Resources["Acento"];
-        MouseLeave += (_, _) => BorderBrush = (Brush)Application.Current.Resources["Borde"];
+        MouseLeave += (_, _) => { if (!IsKeyboardFocused) BorderBrush = (Brush)Application.Current.Resources["Borde"]; };
         MouseLeftButtonUp += (s, e) => Click?.Invoke(this, new RoutedEventArgs());
+        // Con teclado: se llega con Tab, se marca como al pasar el ratón y se abre con Enter o Espacio
+        Focusable = true;
+        FocusVisualStyle = null;
+        GotKeyboardFocus += (_, _) => BorderBrush = (Brush)Application.Current.Resources["Acento"];
+        LostKeyboardFocus += (_, _) => { if (!IsMouseOver) BorderBrush = (Brush)Application.Current.Resources["Borde"]; };
+        KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Click?.Invoke(this, new RoutedEventArgs()); e.Handled = true; } };
     }
 }
 
