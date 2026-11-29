@@ -146,7 +146,7 @@ public partial class VentanaAlfa
         var f = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent };
         bool enCurso = o.EnCurso(ahora);
         bool hecho = Calendario.Hecho(o);
-        var hora = new StackPanel { Width = 70 };
+        var hora = new StackPanel { Width = 84 };
         hora.Children.Add(new TextBlock { Text = o.InicioUtc.ToLocalTime().ToString("HH:mm"), FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(enCurso ? "#8BE04E" : "#E8EDE6") });
         hora.Children.Add(new TextBlock { Text = enCurso ? $"quedan {Restante(o.FinUtc - ahora)}" : $"en {Restante(o.InicioUtc - ahora)}", FontSize = 10, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
         DockPanel.SetDock(hora, Dock.Left);

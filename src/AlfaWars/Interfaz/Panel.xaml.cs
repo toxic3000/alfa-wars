@@ -142,7 +142,7 @@ public partial class Panel : Window
 
     private void Hecho_Click(object s, RoutedEventArgs e)
     {
-        if (_ajustes.ObjetivoActivo is not int id || AlfaWars.Estado.Ruta(id) is not { } ruta) return;
+        if (_ajustes.ObjetivoMostrado is not int id || AlfaWars.Estado.Ruta(id) is not { } ruta) return;
         var pasos = GeneradorRuta.Pasos(ruta);
         if (pasos.Count == 0) return;
         AlfaWars.Estado.MarcarManual(id, pasos[0].Nodo, true);
@@ -229,11 +229,11 @@ public partial class Panel : Window
     // ---------------- objetivo activo ----------------
 
     private int? ObjetivoPasosPendientes() =>
-        _ajustes.ObjetivoActivo is int id && AlfaWars.Estado.Ruta(id) is { } r ? GeneradorRuta.Pasos(r).Count : null;
+        _ajustes.ObjetivoMostrado is int id && AlfaWars.Estado.Ruta(id) is { } r ? GeneradorRuta.Pasos(r).Count : null;
 
     private void PintarObjetivo()
     {
-        var ruta = _ajustes.ObjetivoActivo is int id ? AlfaWars.Estado.Ruta(id) : null;
+        var ruta = _ajustes.ObjetivoMostrado is int id ? AlfaWars.Estado.Ruta(id) : null;
         CajaObjetivo.Visibility = ruta is null || !_ajustes.PanelVerObjetivo ? Visibility.Collapsed : Visibility.Visible;
         if (ruta is null) return;
         var pasos = GeneradorRuta.Pasos(ruta);

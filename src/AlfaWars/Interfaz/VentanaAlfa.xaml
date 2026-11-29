@@ -22,7 +22,7 @@
                     <Image Source="{Binding Icono, TargetNullValue={x:Null}}"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Nombre}" FontSize="13" Foreground="{Binding Rareza, Converter={StaticResource ColorRareza}}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Nombre}" FontSize="13" Foreground="{Binding Rareza, Converter={StaticResource ColorRareza}}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
                     <TextBlock FontSize="11" Foreground="{StaticResource Tenue}">
                         <Run Text="{Binding Rareza, Converter={StaticResource NombreRareza}, Mode=OneWay}"/> · <Run Text="{Binding Tipo, Mode=OneWay}"/> · Nv <Run Text="{Binding Nivel, Mode=OneWay}"/>
                     </TextBlock>
@@ -121,10 +121,10 @@
                     <Border Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="22">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="20,0,0,0">
-                                <Button Style="{StaticResource BotonPrincipal}" Content="▶  Ver mi ruta" Click="IrObjetivos_Click"/>
-                                <Button Content="Elegir otro objeto" Margin="0,8,0,0" Click="IrEnciclopedia_Click"/>
+                                <Button x:Name="InicioVerRuta" Style="{StaticResource BotonPrincipal}" Content="▶  Ver mi ruta" Click="IrObjetivos_Click"/>
+                                <Button x:Name="InicioElegir" Content="Elegir otro objeto" Margin="0,8,0,0" Click="IrEnciclopedia_Click"/>
                             </StackPanel>
-                            <Border DockPanel.Dock="Left" Width="64" Height="64" BorderBrush="{StaticResource Acento}" BorderThickness="1" Margin="0,0,18,0" Background="{StaticResource AcentoSuave}">
+                            <Border x:Name="InicioMarco" DockPanel.Dock="Left" Width="64" Height="64" BorderBrush="{StaticResource Acento}" BorderThickness="1" Margin="0,0,18,0" Background="{StaticResource AcentoSuave}">
                                 <Image x:Name="InicioIcono"/>
                             </Border>
                             <StackPanel>
@@ -158,6 +158,9 @@
                         <i:Tesela Icono="🛡" Titulo="Cuenta" Texto="Cartera, personajes, maestrías y bazar." Click="IrCuenta_Click"/>
                         <i:Tesela Icono="📖" Titulo="Enciclopedia" Texto="Todos los objetos del juego, aunque no los tengas." Click="IrEnciclopedia_Click"/>
                         <i:Tesela Icono="🎯" Titulo="Mis objetivos" Texto="Lo que sigues y lo que te falta para conseguirlo." Click="IrObjetivos_Click"/>
+                        <i:Tesela Icono="💰" Titulo="Oro" Texto="Cómo ganar oro hoy: vender, fabricar, monedas y reventa." Click="IrOro_Click"/>
+                        <i:Tesela Icono="⏰" Titulo="Eventos" Texto="Qué empieza ahora, el tren de jefes y tus favoritos." Click="IrEventos_Click"/>
+                        <i:Tesela Icono="🧭" Titulo="Guías" Texto="Guías paso a paso y exploración de mapas." Click="IrGuias_Click"/>
                     </UniformGrid>
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,6,0,8" Text="▍ Búsquedas recientes y favoritos"/>
                     <WrapPanel x:Name="InicioAccesos"/>
@@ -235,8 +238,8 @@
                                         <TextBlock Text="{Binding Grupo}" Visibility="{Binding VisGrupo}" Style="{StaticResource Etiqueta}" Margin="0,8,0,4"/>
                                         <DockPanel>
                                             <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Cuenta}" Foreground="{Binding ColorCuenta}" FontSize="11" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding Nombre}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Cuenta}" Foreground="{Binding ColorCuenta}" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                            <TextBlock Text="{Binding Nombre}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Nombre}"/>
                                         </DockPanel>
                                     </StackPanel>
                                 </DataTemplate>
@@ -265,7 +268,7 @@
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Marca}" Foreground="{Binding ColorMarca}" FontSize="12" VerticalAlignment="Top" Margin="6,0,0,0"/>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Nombre}" TextWrapping="Wrap"/>
-                                                <TextBlock Text="{Binding Detalle}" FontSize="11" Foreground="{StaticResource Tenue}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Detalle}" FontSize="11" Foreground="{StaticResource Tenue}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detalle}"/>
                                                 <ProgressBar Value="{Binding Avance, Mode=OneWay}" Maximum="1" Height="3" Margin="0,4,0,0"/>
                                             </StackPanel>
                                         </DockPanel>
@@ -558,7 +561,7 @@
                                                 <CheckBox DockPanel.Dock="Left" Margin="0,0,6,0" Click="Comprado_Click" Tag="{Binding}" ToolTip="Ya lo compré (darlo por hecho)"/>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Precio}" Foreground="{StaticResource Oro}" FontSize="12"/>
                                                 <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
-                                                <TextBlock Text="{Binding Texto}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Texto}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Texto}"/>
                                             </DockPanel>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
@@ -610,7 +613,7 @@
                                     <StackPanel>
                                         <DockPanel>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Porcentaje}" Foreground="{StaticResource Acento}" FontSize="12"/>
-                                            <TextBlock Text="{Binding Nombre}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Nombre}" FontSize="13" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
                                         </DockPanel>
                                         <TextBlock Text="{Binding Detalle}" FontSize="11" Foreground="{StaticResource Tenue}"/>
                                         <ProgressBar Value="{Binding Avance, Mode=OneWay}" Maximum="1" Height="3" Margin="0,4,0,0"/>

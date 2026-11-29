@@ -153,7 +153,7 @@ public partial class VentanaAlfa
             var partes = new List<string> { Fichas.NombreRanura(ranura) };
             if (Prefijo(pz) is int pr && Fichas.Nombre(_statsPj, pr) is { Length: > 0 } pn) partes.Add(pn);
             partes.AddRange(pz.Mejoras.Select(m => Fichas.Nombre(_objPj, m)).Where(x => x.Length > 0));
-            if (pz.Infusiones.Length > 0) partes.Add($"{pz.Infusiones.Length} infusión(es)");
+            if (pz.Infusiones.Length > 0) partes.Add(pz.Infusiones.Length == 1 ? "1 infusión" : $"{pz.Infusiones.Length} infusiones");
             if (pz.Ubicacion.Contains("Legendary")) partes.Add("armería legendaria");
             var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
             var id = pz.Id;

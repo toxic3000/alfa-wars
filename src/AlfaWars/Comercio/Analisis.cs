@@ -374,6 +374,32 @@ public sealed record OroBoveda(OfertaBoveda Oferta, Objeto? Objeto, long OroPorC
 
 public static class TiendaBoveda
 {
+    public sealed record Pista(int Id, int Unidades, int Aclamacion, long Ahorro);
+
+    /// <summary>
+    /// De lo que te falta comprar en el Bazar (id, unidades, precio), lo que puedes sacar de la tienda de la Bóveda con la aclamación
+    /// que tienes, empezando por lo que más oro ahorra por cada punto. Respeta lo que te queda por comprar de cada oferta.
+    /// </summary>
+    public static List<Pista> Ahorro(DatosCuenta c, IEnumerable<(int id, int faltan, int precio)> compras)
+    {
+        int aclamacion = (int)Math.Min(int.MaxValue, c.Cartera.FirstOrDefault(w => w.id == 63).valor);
+        var r = new List<Pista>();
+        var opciones = compras.SelectMany(x => c.TiendaBoveda.Where(o => o.Objeto == x.id && o.Quedan > 0 && o.Coste > 0 && o.Cantidad > 0)
+                .Select(o => (x, o, porPunto: (double)x.precio * o.Cantidad / o.Coste)))
+            .OrderByDescending(t => t.porPunto).ToList();
+        var hechos = new HashSet<int>();
+        foreach (var (x, o, _) in opciones)
+        {
+            if (!hechos.Add(x.id)) continue;   // una oferta por objeto (la mejor)
+            int veces = Math.Min(Math.Min(o.Quedan, aclamacion / o.Coste), (x.faltan + o.Cantidad - 1) / o.Cantidad);
+            if (veces <= 0) continue;
+            int unidades = Math.Min(x.faltan, veces * o.Cantidad);
+            r.Add(new Pista(x.id, unidades, veces * o.Coste, (long)unidades * x.precio));
+            aclamacion -= veces * o.Coste;
+        }
+        return r;
+    }
+
     /// <summary>
     /// Las ofertas que aún puedes comprar y te dan oro: lo que se vende en el Bazar (a la mejor oferta de compra, ya sin el 15 %)
     /// y los sacos de monedas. De más a menos oro por aclamación.

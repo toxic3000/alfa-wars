@@ -14,7 +14,16 @@
     <SolidColorBrush x:Key="Tenue" Color="#8F998F"/>
     <SolidColorBrush x:Key="Rojo" Color="#E0674B"/>
 
-    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Texto}"/></Style>
+    <!-- Un texto que se puede cortar con «…» enseña entero al pasar el ratón  -->
+    <Style TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource Texto}"/>
+        <Style.Triggers>
+            <!-- Un ToolTip puesto a mano tiene prioridad sobre este -->
+            <Trigger Property="TextTrimming" Value="CharacterEllipsis">
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
 
     <!-- Botón principal (verde) -->
     <Style x:Key="BotonPrincipal" TargetType="Button">

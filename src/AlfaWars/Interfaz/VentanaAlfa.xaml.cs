@@ -210,6 +210,9 @@ public partial class VentanaAlfa : Window
     private void IrObjetivos_Click(object s, RoutedEventArgs e) => TabObjetivos.IsChecked = true;
     private void IrHoy_Click(object s, RoutedEventArgs e) => TabHoy.IsChecked = true;
     private void IrLogros_Click(object s, RoutedEventArgs e) => TabLogros.IsChecked = true;
+    private void IrOro_Click(object s, RoutedEventArgs e) => TabOro.IsChecked = true;
+    private void IrEventos_Click(object s, RoutedEventArgs e) => TabEventos.IsChecked = true;
+    private void IrGuias_Click(object s, RoutedEventArgs e) => TabGuias.IsChecked = true;
     private void IrPersonajes_Click(object s, RoutedEventArgs e) => TabPersonajes.IsChecked = true;
     private void IrCuenta_Click(object s, RoutedEventArgs e) => TabCuenta.IsChecked = true;
 
@@ -238,7 +241,7 @@ public partial class VentanaAlfa : Window
                           : "Se descarga una vez de la API oficial: todos los objetos, recetas, logros y colecciones del juego (unos 3 minutos).";
         BotonDescargar.Content = hay ? "⟳  Actualizar" : "⬇  Descargar enciclopedia";
         AjCatalogo.Text = CatSub.Text + (hay ? " · se actualiza sola cada 7 días" : "");
-        AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {cat.Vendedores.Count:N0} objetos con vendedor. "
+        AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {cat.Vendedores.Count:N0} objetos con vendedor. Tiendas de las monedas de la cartera: {Comercio.TiendasMonedas.Ofertas().Count:N0} ofertas (incluidas). "
             + $"Los vendedores se consultan a demanda (solo los de tus rutas) y se guardan 30 días: {VendedoresWiki.EnCache:N0} consultados. Licencia GNU FDL 1.2." : "";
         AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Estado.Cuenta.Cuenta} ✓";
         AsisPaso2.Text = hay ? "2 · Enciclopedia descargada ✓" : "2 · Descarga la enciclopedia";
@@ -276,11 +279,19 @@ public partial class VentanaAlfa : Window
 
     private void PintarInicio()
     {
-        var id = A.ObjetivoActivo;
+        // Si el activo no está entre tus objetivos (o no hay), se muestra el primero que sigues:
+        // antes decía «Aún no sigues ningún objeto» al lado de «Objetivos: 2»
+        var id = A.ObjetivoMostrado;
         var ruta = id is int i ? Estado.Ruta(i) : null;
+        bool hay = ruta is not null;
+        InicioMarco.Visibility = hay ? Visibility.Visible : Visibility.Collapsed;
+        InicioBarra.Visibility = hay ? Visibility.Visible : Visibility.Collapsed;
+        InicioVerRuta.Visibility = hay ? Visibility.Visible : Visibility.Collapsed;
+        InicioElegir.Content = hay ? "Elegir otro objeto" : "🔍  Buscar un objeto";
         if (ruta is null)
         {
-            InicioTitulo.Text = "Aún no sigues ningún objeto";
+            InicioTitulo.Text = Estado.Catalogo is null ? "Descarga la enciclopedia para empezar" : "Aún no sigues ningún objeto";
+            InicioSub.Text = "Busca en la Enciclopedia el objeto que quieres y Alfa Wars arma la ruta completa para conseguirlo.";
             InicioBarra.Value = 0; InicioSiguiente.Text = ""; InicioIcono.Source = null;
         }
         else
@@ -302,7 +313,7 @@ public partial class VentanaAlfa : Window
             : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}", "#E0B04B"));
         InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : "", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
-        InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), "objetos que sigues", "#B57BFF"));
+        InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), A.Objetivos.Count == 1 ? "objeto que sigues" : "objetos que sigues", "#B57BFF"));
 
         // Accesos: recientes y favoritos
         InicioAccesos.Children.Clear();
@@ -637,6 +648,13 @@ public partial class VentanaAlfa : Window
         }
         if (total > conOrdenes && conOrdenes > 0)
             ObjCoste.Text += $"\nCon órdenes de compra: ~{GeneradorRuta.Moneda(conOrdenes)} (ahorras ~{GeneradorRuta.Moneda(total - conOrdenes)}, pero hay que esperar)";
+        // Lo que puedes sacar de la tienda de la Bóveda con tu aclamación en vez de comprarlo en el Bazar
+        if (Estado.Cuenta is { } cb)
+        {
+            var bov = Comercio.TiendaBoveda.Ahorro(cb, compra.Where(c => c.precio is > 0).Select(c => (c.nodo.Id, c.faltan, c.precio!.Value)));
+            foreach (var x in bov)
+                ObjCoste.Text += $"\n💡 Tienda de la Bóveda: {x.Unidades:N0} × {Estado.Catalogo?.Buscar(x.Id)?.Nombre} por {x.Aclamacion:N0} de aclamación astral (ahorras ~{GeneradorRuta.Moneda(x.Ahorro)} del Bazar)";
+        }
         PintarPasos();
     }
 
@@ -1115,8 +1133,10 @@ public partial class VentanaAlfa : Window
             s.Children.Add(new TextBlock { Text = $"{Textos.Profesion(pj.Profesion)} · {Textos.Razas.GetValueOrDefault(pj.Raza, pj.Raza)} · nivel {pj.Nivel}", Foreground = Textos.Pincel(col), FontSize = 12, TextWrapping = TextWrapping.Wrap });
             s.Children.Add(new TextBlock { Text = $"{pj.Horas:N0} h jugadas" + (_valoracion?.PorLugar.TryGetValue(pj.Nombre, out var vp) == true ? $" · lleva ≈ {GeneradorRuta.Moneda(vp)}" : ""),
                 Foreground = (Brush)FindResource("Tenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6) });
-            foreach (var d in pj.Disciplinas.OrderByDescending(d => d.Nivel))
-                s.Children.Add(new TextBlock { Text = $"{(d.Activa ? "⚒" : "·")} {Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}", FontSize = 11, Foreground = (Brush)FindResource(d.Activa ? "Texto" : "Tenue") });
+            // Primero las dos activas; las inactivas se dicen tal cual (antes llevaban un «·» suelto que parecía un fallo)
+            foreach (var d in pj.Disciplinas.OrderByDescending(d => d.Activa).ThenByDescending(d => d.Nivel))
+                s.Children.Add(new TextBlock { Text = d.Activa ? $"⚒ {Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}" : $"    {Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel} (inactiva)",
+                    FontSize = 11, Foreground = (Brush)FindResource(d.Activa ? "Texto" : "Tenue") });
             var tarjetaPj = new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(col), BorderThickness = new Thickness(0, 3, 0, 0), Child = s,
                 Cursor = Cursors.Hand, ToolTip = "Ver su equipo y su build" };
             var nombrePj = pj.Nombre;

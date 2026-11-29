@@ -13,6 +13,9 @@ public sealed class Progreso
     // Objetivos (objetos que el jugador quiere conseguir) y ajustes del panel
     public List<int> Objetivos { get; set; } = new();
     public int? ObjetivoActivo { get; set; }
+    /// <summary>El que se enseña en Inicio y en el panel: el activo, o el primero que sigues si el activo ya no está (o no hay).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? ObjetivoMostrado => ObjetivoActivo is int a && Objetivos.Contains(a) ? a : Objetivos.Count > 0 ? Objetivos[0] : null;
     public double Opacidad { get; set; } = 0.95;
     public bool OcultarConMapa { get; set; } = true;
     public bool PanelPlegado { get; set; }
