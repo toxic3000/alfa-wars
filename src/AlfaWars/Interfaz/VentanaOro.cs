@@ -19,6 +19,19 @@ public partial class VentanaAlfa
     private Valoracion? _valoracion;
     private List<Rentable>? _rentables;
     private DateTime _rentablesFecha;
+    private (bool todas, DateTime fecha, Task<List<Rentable>> tarea)? _calculoRentables;
+
+    /// <summary>
+    /// Las recetas rentables, calculadas una sola vez aunque las pidan a la vez Fabricar y «Cómo ganar oro hoy»
+    /// (antes se calculaban dos veces en paralelo). Valen 5 minutos, como los precios.
+    /// </summary>
+    private Task<List<Rentable>> Rentables(bool todas, IProgress<double>? avance = null)
+    {
+        if (_calculoRentables is { } c && c.todas == todas && DateTime.Now - c.fecha < Bazar.Validez && !c.tarea.IsFaulted) return c.tarea;
+        var t = Analisis.Rentables(todas, avance);
+        _calculoRentables = (todas, DateTime.Now, t);
+        return t;
+    }
     private bool _verFlojos;
 
     private static string M(long cobre) => GeneradorRuta.Moneda(cobre);
@@ -76,7 +89,11 @@ public partial class VentanaAlfa
         cifras.Children.Add(Cifra("ESTA SEMANA", semana is long d ? (d >= 0 ? "+" : "−") + M(Math.Abs(d)) : "—", semana is null ? "se calcula a partir de mañana" : "cambio del valor total", "#62A4DA"));
         p.Children.Add(cifras);
 
-        await OroHoy(p, v);
+        // «Cómo ganar oro hoy» se rellena cuando esté: el resto del resumen se ve ya (antes esperaba ~2,5 s a todo)
+        var hueco = new StackPanel();
+        hueco.Children.Add(Tarjeta("CÓMO GANAR ORO HOY", new TextBlock { Text = "Calculando qué te da más oro hoy…", Style = (Style)FindResource("TextoTenue") }));
+        p.Children.Add(hueco);
+        _ = RellenarHoy(hueco, v);
 
         var dos = new UniformGrid { Columns = 2 };
         var lugares = new StackPanel();
@@ -118,6 +135,15 @@ public partial class VentanaAlfa
     /// «Cómo ganar oro hoy»: lo que dan las demás secciones, en una sola lista ordenada por oro y sin contar dos veces lo mismo
     /// (fabricar cuenta solo lo que ganas de más frente a vender los materiales; las monedas, solo las que no pide un objetivo).
     /// </summary>
+    private async Task RellenarHoy(StackPanel hueco, Valoracion v)
+    {
+        var nuevo = new StackPanel();
+        try { await OroHoy(nuevo, v); }
+        catch (Exception ex) { Api.Registro.Escribir("Oro hoy: " + ex); nuevo.Children.Add(Aviso("No se pudo calcular: " + ex.Message)); }
+        hueco.Children.Clear();
+        foreach (var x in nuevo.Children.Cast<UIElement>().ToList()) { nuevo.Children.Remove(x); hueco.Children.Add(x); }
+    }
+
     private async Task OroHoy(StackPanel p, Valoracion v)
     {
         var c = Estado.Cuenta!;
@@ -131,7 +157,9 @@ public partial class VentanaAlfa
                 vender.Sum(x => x.Valor.Rapido), "ya", "Vender"));
         try
         {
-            var fab = (await Analisis.Rentables(false)).Where(r => r.Puedes > 0 && !r.MercadoFlojo && r.FrenteAVender > 0)
+            // Si Fabricar ya lo calculó hace poco (con las mismas opciones), se reutiliza
+            var rentables = await Rentables(false);
+            var fab = rentables.Where(r => r.Puedes > 0 && !r.MercadoFlojo && r.FrenteAVender > 0)
                 .OrderByDescending(r => r.FrenteAVender * Math.Min(r.Puedes, r.Tanda)).ToList();
             if (fab.FirstOrDefault() is { } f)
                 ideas.Add(new("🔨", $"Fabrica {f.Salida.Nombre}", $"con lo que ya tienes, {Math.Min(f.Puedes, f.Tanda)} veces: ganas eso de más que vendiendo los materiales"
@@ -273,7 +301,7 @@ public partial class VentanaAlfa
         if (_rentables is null || DateTime.Now - _rentablesFecha > Bazar.Validez)
         {
             OroEstado.Text = "Calculando el beneficio de cada receta…";
-            _rentables = await Analisis.Rentables(A.FabricarTodas, new Progress<double>(x => OroEstado.Text = $"Consultando precios… {x:P0}"));
+            _rentables = await Rentables(A.FabricarTodas, new Progress<double>(x => OroEstado.Text = $"Consultando precios… {x:P0}"));
             _rentablesFecha = DateTime.Now;
         }
         var lista = _rentables.Where(r => (_verFlojos || !r.MercadoFlojo) && r.Beneficio >= A.MargenMinimo && (!A.FabricarConocidas || (r.Hoja == 0 && !r.PorDescubrir))).Take(60).ToList();

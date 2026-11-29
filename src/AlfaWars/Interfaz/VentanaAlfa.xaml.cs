@@ -222,7 +222,7 @@ public partial class VentanaAlfa : Window
         _ = Estado.Actualizar();
     }
 
-    private async void Actualizar_Click(object s, RoutedEventArgs e) => await Estado.Actualizar();
+    private async void Actualizar_Click(object s, RoutedEventArgs e) { Comercio.Bazar.OlvidarCuenta(); await Estado.Actualizar(); }
 
     private void CerrarAsistente_Click(object s, RoutedEventArgs e)
     {

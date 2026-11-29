@@ -31,7 +31,7 @@ public sealed class VentanaClave : Window
         var probar = new Button { Content = "Probar y guardar", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(0, 0, 8, 0) };
         var borrar = new Button { Content = "Borrar clave", Padding = new Thickness(12, 4, 12, 4) };
         probar.Click += async (_, _) => await Probar();
-        borrar.Click += (_, _) => { AlmacenClave.Guardar(null); CuentaGuardada.Borrar(); _caja.Text = ""; _resultado.Text = "Clave borrada."; DialogResult = true; };
+        borrar.Click += (_, _) => { AlmacenClave.Guardar(null); CuentaGuardada.Borrar(); Comercio.Bazar.OlvidarCuenta(); _caja.Text = ""; _resultado.Text = "Clave borrada."; DialogResult = true; };
 
         Content = new StackPanel
         {
@@ -59,6 +59,7 @@ public sealed class VentanaClave : Window
             var (nombre, permisos) = await ClienteGw2.Validar(clave);
             var faltan = Permisos.Faltan(permisos);
             AlmacenClave.Guardar(clave);
+            Comercio.Bazar.OlvidarCuenta();   // otra clave puede ser otra cuenta
             _resultado.Text = $"✔ Clave \"{nombre}\" guardada." + (faltan.Count == 0 ? " Tiene todos los permisos."
                 : "\nLe faltan permisos, y sin ellos no verás:\n" + string.Join("\n", faltan.Select(f => $"  • {f.permiso}: {f.para}")) +
                   "\nPuedes crear otra clave con todos y pegarla aquí.");

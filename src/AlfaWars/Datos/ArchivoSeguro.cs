@@ -34,6 +34,30 @@ public static class ArchivoSeguro
     /// <summary>
     /// Lee y convierte un archivo; si falla o está vacío, prueba con su «.bak». Devuelve null si no hay nada válido.
     /// </summary>
+    /// <summary>Igual, pero con los bytes del archivo (para leer sin pasar por un texto: menos memoria con archivos grandes).</summary>
+    public static T? LeerBytes<T>(string ruta, Func<byte[], T?> convertir) where T : class
+    {
+        foreach (var candidato in new[] { ruta, ruta + ".bak" })
+        {
+            if (!File.Exists(candidato)) continue;
+            try
+            {
+                var bytes = File.ReadAllBytes(candidato);
+                if (bytes.Length == 0) throw new InvalidDataException("archivo vacío");
+                var r = convertir(bytes) ?? throw new InvalidDataException("contenido no válido");
+                if (candidato != ruta)
+                {
+                    lock (Recuperados) Recuperados.Add(Path.GetFileName(ruta));
+                    Registro.Escribir($"{Path.GetFileName(ruta)} estaba dañado: se recuperó la copia .bak");
+                    try { File.Copy(candidato, ruta, true); } catch { }
+                }
+                return r;
+            }
+            catch (Exception ex) { Registro.Escribir($"No se pudo leer {Path.GetFileName(candidato)}: {ex.Message}"); }
+        }
+        return null;
+    }
+
     public static T? Leer<T>(string ruta, Func<string, T?> convertir) where T : class
     {
         foreach (var candidato in new[] { ruta, ruta + ".bak" })

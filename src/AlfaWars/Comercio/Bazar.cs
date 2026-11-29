@@ -59,8 +59,11 @@ public static class Bazar
     {
         try
         {
-            var l = ArchivoSeguro.Leer(RutaGuardados, LeerCompacto);
-            return l?.Where(p => DateTime.Now - p.Fecha < TimeSpan.FromDays(7)).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First()) ?? new();
+            var l = ArchivoSeguro.LeerBytes(RutaGuardados, LeerCompacto);
+            var r = new Dictionary<int, PrecioBazar>(l?.Count ?? 0);
+            var limite = DateTime.Now.AddDays(-7);
+            if (l is not null) foreach (var p in l) if (p.Fecha > limite) r.TryAdd(p.Id, p);
+            return r;
         }
         catch { return new(); }
     }
@@ -69,13 +72,30 @@ public static class Bazar
     /// Formato en disco: una fila de 6 números por objeto [id, compra, venta, piden, ofrecen, minuto] (con el Bazar entero
     /// son ~28.000 objetos: 1 MB en vez de 6). También lee el formato de la 0.5.6 (lista de objetos con nombre).
     /// </summary>
-    public static List<PrecioBazar>? LeerCompacto(string t)
+    public static List<PrecioBazar>? LeerCompacto(string t) => LeerCompacto(System.Text.Encoding.UTF8.GetBytes(t));
+
+    /// <summary>
+    /// Se lee con <see cref="Utf8JsonReader"/> sobre los bytes, sin JsonDocument: con el Bazar entero (29.000 precios),
+    /// JsonDocument dejaba ~10 MB retenidos en búferes alquilados; así se queda en lo que ocupan los precios.
+    /// </summary>
+    public static List<PrecioBazar>? LeerCompacto(byte[] bytes)
     {
-        if (t.TrimStart().StartsWith("[")) return JsonSerializer.Deserialize<List<PrecioBazar>>(t);
-        using var doc = JsonDocument.Parse(t);
-        var r = new List<PrecioBazar>();
-        foreach (var f in doc.RootElement.GetProperty("p").EnumerateArray())
-            r.Add(new PrecioBazar(f[0].GetInt32(), f[1].GetInt32(), f[2].GetInt32(), f[3].GetInt32(), f[4].GetInt32(), DateTime.UnixEpoch.AddMinutes(f[5].GetInt64()).ToLocalTime()));
+        int i = 0;
+        while (i < bytes.Length && (bytes[i] is (byte)' ' or (byte)'\n' or (byte)'\r' or (byte)'\t' or 0xEF or 0xBB or 0xBF)) i++;
+        if (i < bytes.Length && bytes[i] == (byte)'[') return JsonSerializer.Deserialize<List<PrecioBazar>>(bytes.AsSpan(i));   // formato de la 0.5.6
+        var r = new List<PrecioBazar>(32_000);
+        var lector = new Utf8JsonReader(bytes.AsSpan(i));   // sin el BOM ni los espacios del principio
+        Span<long> f = stackalloc long[6];
+        // Busca la propiedad «p» y lee cada fila [id, compra, venta, piden, ofrecen, minuto]
+        while (lector.Read())
+            if (lector.TokenType == JsonTokenType.PropertyName && lector.ValueTextEquals("p")) break;
+        if (!lector.Read() || lector.TokenType != JsonTokenType.StartArray) return null;
+        while (lector.Read() && lector.TokenType == JsonTokenType.StartArray)
+        {
+            int n = 0;
+            while (lector.Read() && lector.TokenType == JsonTokenType.Number) { if (n < 6) f[n] = lector.GetInt64(); n++; }
+            if (n >= 6) r.Add(new PrecioBazar((int)f[0], (int)f[1], (int)f[2], (int)f[3], (int)f[4], DateTime.UnixEpoch.AddMinutes(f[5]).ToLocalTime()));
+        }
         return r;
     }
 
@@ -220,24 +240,36 @@ public static class Bazar
         catch (HttpRequestException) when (i > 0) { return new List<T>(); }   // la API responde con error al pasarse de la última página
     });
 
+    // Órdenes (1 minuto) e historial (5 minutos): volver a la sección no repite las consultas (antes ~1 s cada vez)
+    private static (DateTime fecha, List<Orden> lista)? _ordenes;
+    private static (DateTime fecha, List<Transaccion> lista)? _historial;
+
     public static async Task<List<Orden>> Ordenes()
     {
-        var r = new List<Orden>();
-        foreach (var (ruta, compra) in new[] { ("commerce/transactions/current/buys", true), ("commerce/transactions/current/sells", false) })
-            r.AddRange(await Paginas(ruta, o => new Orden(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
-                o.GetProperty("quantity").GetInt32(), o.GetProperty("created").GetDateTime(), compra)));
+        if (_ordenes is { } ya && DateTime.Now - ya.fecha < TimeSpan.FromMinutes(1)) return ya.lista;
+        // Compras y ventas a la vez
+        var partes = await Task.WhenAll(new[] { ("commerce/transactions/current/buys", true), ("commerce/transactions/current/sells", false) }
+            .Select(x => Paginas(x.Item1, o => new Orden(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
+                o.GetProperty("quantity").GetInt32(), o.GetProperty("created").GetDateTime(), x.Item2))));
+        var r = partes.SelectMany(x => x).ToList();
+        _ordenes = (DateTime.Now, r);
         return r;
     }
 
     /// <summary>Lo que compraste y vendiste en los últimos 90 días.</summary>
     public static async Task<List<Transaccion>> Historial()
     {
-        var r = new List<Transaccion>();
-        foreach (var (ruta, compra) in new[] { ("commerce/transactions/history/buys", true), ("commerce/transactions/history/sells", false) })
-            r.AddRange(await Paginas(ruta, o => new Transaccion(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
-                o.GetProperty("quantity").GetInt32(), o.GetProperty("purchased").GetDateTime(), compra)));
-        return r.OrderByDescending(t => t.Fecha).ToList();
+        if (_historial is { } ya && DateTime.Now - ya.fecha < TimeSpan.FromMinutes(5)) return ya.lista;
+        var partes = await Task.WhenAll(new[] { ("commerce/transactions/history/buys", true), ("commerce/transactions/history/sells", false) }
+            .Select(x => Paginas(x.Item1, o => new Transaccion(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
+                o.GetProperty("quantity").GetInt32(), o.GetProperty("purchased").GetDateTime(), x.Item2))));
+        var r = partes.SelectMany(x => x).OrderByDescending(t => t.Fecha).ToList();
+        _historial = (DateTime.Now, r);
+        return r;
     }
+
+    /// <summary>Olvida órdenes e historial guardados (al cambiar de clave o pulsar «Actualizar ahora»).</summary>
+    public static void OlvidarCuenta() { _ordenes = null; _historial = null; }
 
     /// <summary>Una orden propia que ya no es la mejor (te superaron).</summary>
     public static bool Superada(Orden o) => Precio(o.Id) is { } p && (o.Compra ? p.Compra > o.Precio : p.Venta > 0 && p.Venta < o.Precio);
@@ -245,27 +277,31 @@ public static class Bazar
     // ---------------- gemas ----------------
 
     /// <summary>Cuántas gemas te dan por un oro dado, y a cuánto sale cada gema (cobre).</summary>
-    public static async Task<(int gemas, int cobrePorGema)?> OroAGemas(long cobre)
+    // El cambio de gemas se guarda 1 minuto por consulta (antes, 3 consultas cada vez que se abría Gemas y monedas)
+    private static readonly Dictionary<string, (DateTime fecha, long cantidad, int porGema)> _cambio = new();
+
+    private static async Task<(long cantidad, int porGema)?> Cambio(string ruta)
     {
-        if (cobre <= 0) return null;
+        lock (_cambio) if (_cambio.TryGetValue(ruta, out var ya) && DateTime.Now - ya.fecha < TimeSpan.FromMinutes(1)) return (ya.cantidad, ya.porGema);
         try
         {
-            using var doc = JsonDocument.Parse(await Http.GetStringAsync($"commerce/exchange/coins?quantity={cobre}"));
-            return (doc.RootElement.GetProperty("quantity").GetInt32(), doc.RootElement.GetProperty("coins_per_gem").GetInt32());
+            using var doc = JsonDocument.Parse(await Http.GetStringAsync(ruta));
+            var r = (doc.RootElement.GetProperty("quantity").GetInt64(), doc.RootElement.GetProperty("coins_per_gem").GetInt32());
+            lock (_cambio) _cambio[ruta] = (DateTime.Now, r.Item1, r.Item2);
+            return r;
         }
         catch { return null; }
     }
 
-    /// <summary>Cuánto oro (cobre) te dan por unas gemas, y a cuánto se paga cada gema.</summary>
-    public static async Task<(long cobre, int cobrePorGema)?> GemasAOro(int gemas)
+    public static async Task<(int gemas, int cobrePorGema)?> OroAGemas(long cobre)
     {
-        try
-        {
-            using var doc = JsonDocument.Parse(await Http.GetStringAsync($"commerce/exchange/gems?quantity={gemas}"));
-            return (doc.RootElement.GetProperty("quantity").GetInt64(), doc.RootElement.GetProperty("coins_per_gem").GetInt32());
-        }
-        catch { return null; }
+        if (cobre <= 0) return null;
+        return await Cambio($"commerce/exchange/coins?quantity={cobre}") is { } x ? ((int)x.cantidad, x.porGema) : null;
     }
+
+    /// <summary>Cuánto oro (cobre) te dan por unas gemas, y a cuánto se paga cada gema.</summary>
+    public static async Task<(long cobre, int cobrePorGema)?> GemasAOro(int gemas) =>
+        await Cambio($"commerce/exchange/gems?quantity={gemas}") is { } x ? (x.cantidad, x.porGema) : null;
 }
 
 /// <summary>Historial local (en tu PC) del valor de la cuenta, el cambio de gemas y los precios que vigilas.</summary>

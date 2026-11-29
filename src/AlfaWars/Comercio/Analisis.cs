@@ -322,10 +322,21 @@ public static class Analisis
     /// <summary>
     /// Cuánto oro vale cada moneda de tu cartera: la mejor compra en un vendedor (solo por esa moneda) de algo que se vende en el Bazar.
     /// </summary>
+    // El valor de la cartera se usa en Resumen y en Gemas y monedas: se calcula una vez cada 5 minutos (o si cambia la cuenta)
+    private static (DateTime fecha, DatosCuenta cuenta, List<ValorMoneda> lista)? _monedas;
+
     public static async Task<List<ValorMoneda>> ValorMonedas(IProgress<double>? avance = null)
     {
         var cat = Estado.Catalogo; var c = Estado.Cuenta;
         if (cat is null || c is null) return new();
+        if (_monedas is { } ya && ReferenceEquals(ya.cuenta, c) && DateTime.Now - ya.fecha < Bazar.Validez) return ya.lista;
+        var lista = await CalcularMonedas(cat, c, avance);
+        _monedas = (DateTime.Now, c, lista);
+        return lista;
+    }
+
+    private static async Task<List<ValorMoneda>> CalcularMonedas(Catalogo cat, DatosCuenta c, IProgress<double>? avance)
+    {
         var monedas = ClienteGw2.MonedasCache ?? await ClienteGw2.Monedas();
         // Ofertas: las tiendas de cada moneda que vienen con la app (de la wiki) + los vendedores consultados para tus rutas
         var candidatos = TiendasMonedas.Ofertas()
