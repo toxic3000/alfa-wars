@@ -364,7 +364,7 @@ public partial class VentanaAlfa : Window
             _preparando = Task.Run(() => new Buscador(cat, NombresIngles.Cargar())).ContinueWith(t => Dispatcher.Invoke(() =>
             {
                 _preparando = null;
-                if (t.IsCompletedSuccessfully) { _buscador = t.Result; _buscadorDe = cat; _buscadorIngles = fecha; Filtrar(); }
+                if (t.IsCompletedSuccessfully) { _buscador = t.Result; _buscadorDe = cat; _buscadorIngles = fecha; Filtrar(); BuscarDonde(); }
             }));
         }
         return _buscador is not null && _buscadorDe == cat ? _buscador : null;   // mientras se rehace con los nombres nuevos, se usa el anterior
@@ -1099,9 +1099,12 @@ public partial class VentanaAlfa : Window
         calc.Click += async (_, _) =>
         {
             calc.IsEnabled = false; valor.Text = "Consultando precios…";
-            var precios = await Catalogo.Precios(c.Objetos.Keys);
-            long total = c.Objetos.Sum(o => precios.TryGetValue(o.Key, out var pr) ? (long)pr * o.Value : 0);
-            valor.Text = $"Todo lo que tienes y se puede vender vale ~{GeneradorRuta.Moneda(total)} (al precio de venta más barato, sin comisión).";
+            // El mismo cálculo que la pestaña Oro: precio que de verdad se paga, con la comisión y sin lo que llevas puesto
+            // (antes, un saco de cuero que alguien pide a 1.473 o contaba a ese precio por cada bolsa puesta)
+            _valoracion = await Comercio.Analisis.Valorar();
+            valor.Text = _valoracion is { } v
+                ? $"Lo que tienes y se puede vender: ~{GeneradorRuta.Moneda(v.Rapido)} si lo vendes ya, o ~{GeneradorRuta.Moneda(v.Venta)} poniéndolo a la venta (ya sin el 15 %). No cuenta lo que llevas puesto. Más detalle en la pestaña Oro."
+                : "No se pudieron consultar los precios.";
             calc.IsEnabled = true;
         };
         baz.Children.Add(calc); baz.Children.Add(valor);
@@ -1112,7 +1115,7 @@ public partial class VentanaAlfa : Window
         _buscarDonde = new TextBox { Text = textoDonde };
         _resultadosDonde = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         _buscarDonde.TextChanged += (_, _) => BuscarDonde();
-        donde.Children.Add(new TextBlock { Text = "Escribe el nombre de un objeto y te digo en qué personaje, banco o almacén está.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
+        donde.Children.Add(new TextBlock { Text = "Escribe el nombre de un objeto (en español o inglés, con erratas o pegando su código de chat) y te digo en qué personaje, banco o almacén está.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
         donde.Children.Add(_buscarDonde);
         donde.Children.Add(_resultadosDonde);
         p.Children.Add(Tarjeta("¿DÓNDE LO TENGO?", donde));
@@ -1142,11 +1145,13 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta; var cat = Estado.Catalogo;
         var t = _buscarDonde.Text.Trim();
         if (c is null || cat is null || t.Length < 2) return;
+        // El mismo buscador que la Enciclopedia (erratas, palabras en cualquier orden, inglés, códigos de chat y números),
+        // solo entre lo que tienes. Mientras se prepara, se busca el trozo de nombre como antes.
         var cmp = CultureInfo.InvariantCulture.CompareInfo;
-        var encontrados = c.Ubicaciones
-            .Select(u => (id: u.Key, lugares: u.Value, o: cat.Buscar(u.Key)))
-            .Where(x => x.o is not null && cmp.IndexOf(x.o.Nombre, t, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
-            .Take(25);
+        var ids = BuscadorListo() is { } b
+            ? b.Buscar(t, o => c.Ubicaciones.ContainsKey(o.Id), 25).resultados.Select(h => h.Objeto.Id)
+            : c.Ubicaciones.Keys.Where(id => cat.Buscar(id) is { } o && cmp.IndexOf(o.Nombre, t, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0).Take(25);
+        var encontrados = ids.Select(id => (id, lugares: c.Ubicaciones[id], o: cat.Buscar(id))).Where(x => x.o is not null);
         foreach (var (id, lugares, o) in encontrados)
         {
             var f = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Cursor = Cursors.Hand, Background = Brushes.Transparent };
