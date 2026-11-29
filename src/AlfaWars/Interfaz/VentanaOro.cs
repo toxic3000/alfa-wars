@@ -557,6 +557,13 @@ public partial class VentanaAlfa
         if (ordenes.Count == 0) o.Children.Add(new TextBlock { Text = "No tienes órdenes de compra ni de venta activas.", Style = (Style)FindResource("TextoTenue") });
         p.Children.Add(Tarjeta($"TUS ÓRDENES ({ordenes.Count})", o));
 
+        // Sin historial: un mensaje en vez de tres cifras a «0 c» y dos listas vacías
+        if (historial.Count == 0)
+        {
+            p.Children.Add(Tarjeta("TU HISTORIAL (90 DÍAS)", new TextBlock { Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap,
+                Text = "No has comprado ni vendido nada en el Bazar en los últimos 90 días. Para empezar: Oro → Qué vender (lo que te sobra) o Revender." }));
+            return;
+        }
         var vendido = historial.Where(h => !h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
         var comprado = historial.Where(h => h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
         var res = new RejillaAdaptable { Columnas = 3 };

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.1",
+    "titulo": "Oro y tus objetivos, también en pantalla pequeña",
+    "puntos": [
+      "Las secciones de Oro, los modos de ruta y los filtros de pasos pasan a otra fila si no caben (antes «Precios que vigilas» y «Gemas» quedaban fuera).",
+      "Mis objetivos se reorganiza en ventanas pequeñas o con texto grande: botones encima del título, pasos y lista de compras uno debajo del otro, y la ruta se desplaza si falta altura.",
+      "Tus órdenes e historial: si no has usado el Bazar en 90 días, lo dice en vez de enseñar tres «0 c»."
+    ]
+  },
+  {
     "version": "0.8.0",
     "titulo": "Para ventanas pequeñas y texto grande",
     "puntos": [

@@ -106,12 +106,12 @@
         <Border DockPanel.Dock="Bottom" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="0,1,0,0" Padding="20,7">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" x:Name="PieVersion" Foreground="{StaticResource Tenue}" FontSize="12"/>
-                <StackPanel Orientation="Horizontal">
+                <WrapPanel Orientation="Horizontal">
                     <TextBlock x:Name="PieApi" FontSize="12" Margin="0,0,18,0"/>
                     <TextBlock x:Name="PieCatalogo" FontSize="12" Margin="0,0,18,0"/>
                     <TextBlock x:Name="PieJuego" FontSize="12" Margin="0,0,18,0"/>
                     <TextBlock x:Name="PieEstado" FontSize="12" Foreground="{StaticResource Tenue}"/>
-                </StackPanel>
+                </WrapPanel>
             </DockPanel>
         </Border>
 
@@ -316,7 +316,7 @@
 
             <!-- ============ ORO ============ -->
             <DockPanel x:Name="PagOro" Visibility="Collapsed">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" x:Name="OroSecciones" Margin="0,0,0,10">
+                <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" x:Name="OroSecciones" Margin="0,0,0,10">
                     <RadioButton x:Name="SecOroResumen" Tag="Resumen" GroupName="Oro" Style="{StaticResource Pestana}" Content="Resumen" IsChecked="True" Checked="OroSeccion_Cambio"/>
                     <RadioButton x:Name="SecOroVender" Tag="Vender" GroupName="Oro" Style="{StaticResource Pestana}" Content="Qué vender" Checked="OroSeccion_Cambio"/>
                     <RadioButton x:Name="SecOroFabricar" Tag="Fabricar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Fabricar para ganar" Checked="OroSeccion_Cambio"/>
@@ -324,7 +324,7 @@
                     <RadioButton x:Name="SecOroBazar" Tag="Bazar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Tus órdenes e historial" Checked="OroSeccion_Cambio"/>
                     <RadioButton x:Name="SecOroSeguimiento" Tag="Seguimiento" GroupName="Oro" Style="{StaticResource Pestana}" Content="Precios que vigilas" Checked="OroSeccion_Cambio"/>
                     <RadioButton x:Name="SecOroGemas" Tag="Gemas" GroupName="Oro" Style="{StaticResource Pestana}" Content="Gemas y monedas" Checked="OroSeccion_Cambio"/>
-                </StackPanel>
+                </WrapPanel>
                 <TextBlock DockPanel.Dock="Top" x:Name="OroEstado" Style="{StaticResource TextoTenue}" Margin="2,0,0,8"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel x:Name="OroContenido"/>
@@ -415,9 +415,9 @@
             </Grid>
 
             <!-- ============ MIS OBJETIVOS ============ -->
-            <Grid x:Name="PagObjetivos" Visibility="Collapsed">
+            <Grid x:Name="PagObjetivos" Visibility="Collapsed" SizeChanged="Objetivos_TamanoCambio">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="320"/>
+                    <ColumnDefinition x:Name="ObjColIzq" Width="320"/>
                     <ColumnDefinition Width="16"/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
@@ -429,7 +429,7 @@
                         </StackPanel>
                         <TextBlock Text="Lo que sigues" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </DockPanel>
-                    <Border DockPanel.Dock="Bottom" Style="{StaticResource TarjetaAlfa}" Margin="0,10,0,0">
+                    <Border x:Name="ObjSugerenciasCaja" DockPanel.Dock="Bottom" Style="{StaticResource TarjetaAlfa}" Margin="0,10,0,0">
                         <StackPanel>
                             <TextBlock Text="LEGENDARIAS MÁS CERCANAS" Style="{StaticResource Etiqueta}" Margin="0,0,0,8"/>
                             <TextBlock x:Name="SugerenciasEstado" Style="{StaticResource TextoTenue}" Text="Calculando…"/>
@@ -460,9 +460,10 @@
                 <Border Grid.Column="2" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" Padding="20">
                     <Grid>
                     <TextBlock x:Name="ObjEligeTexto" Style="{StaticResource TextoTenue}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="520" LineHeight="20"/>
+                    <ScrollViewer x:Name="ObjScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
                     <DockPanel x:Name="DetalleObjetivo" Visibility="Hidden">
                         <DockPanel DockPanel.Dock="Top">
-                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
+                            <StackPanel x:Name="ObjBotones" DockPanel.Dock="Right" VerticalAlignment="Top">
                                 <StackPanel Orientation="Horizontal">
                                     <Button Style="{StaticResource BotonPrincipal}" Content="📌 En el panel" Click="Activar_Click" Margin="0,0,8,0"/>
                                     <Button Content="Dejar de seguir" Click="Quitar_Click"/>
@@ -481,7 +482,7 @@
                                 <TextBlock x:Name="ObjResumen" Style="{StaticResource TextoTenue}"/>
                                 <TextBlock x:Name="ObjPatitas" FontSize="15" Margin="0,6,0,0"/>
                                 <TextBlock x:Name="ObjHistorial" Style="{StaticResource TextoTenue}" Margin="0,2,0,0"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <WrapPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="Ruta:" Foreground="{StaticResource Tenue}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                     <RadioButton x:Name="ModoBarato" GroupName="Modo" Style="{StaticResource Pestana}" Content="Lo más barato" Checked="Modo_Cambio" FontSize="12"
                                                  ToolTip="Compara fabricar, Bazar y vendedores y elige lo que menos oro cuesta"/>
@@ -489,25 +490,29 @@
                                                  ToolTip="Fabrica todo lo que tenga receta (más pasos, menos oro en intermedios)"/>
                                     <RadioButton x:Name="ModoComprar" GroupName="Modo" Style="{StaticResource Pestana}" Content="Comprar todo" Checked="Modo_Cambio" FontSize="12"
                                                  ToolTip="Compra en el Bazar todo lo que se pueda (menos pasos, más oro)"/>
-                                </StackPanel>
+                                </WrapPanel>
                                 <TextBlock x:Name="ObjModos" Style="{StaticResource TextoTenue}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </DockPanel>
-                        <Grid Margin="0,12,0,0">
+                        <Grid x:Name="ObjCuerpo" Margin="0,12,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3*"/>
                                 <ColumnDefinition Width="16"/>
                                 <ColumnDefinition Width="2*"/>
                             </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="0"/>
+                            </Grid.RowDefinitions>
                             <DockPanel>
                                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <WrapPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <RadioButton x:Name="PasosTodos" Style="{StaticResource Pestana}" Content="Todos" IsChecked="True" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                         <RadioButton x:Name="PasosComprar" Style="{StaticResource Pestana}" Content="Comprar" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                         <RadioButton x:Name="PasosVendedores" Style="{StaticResource Pestana}" Content="Vendedores" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                         <RadioButton x:Name="PasosFabricar" Style="{StaticResource Pestana}" Content="Fabricar" Checked="FiltroPasos_Cambio" FontSize="12"/>
                                         <RadioButton x:Name="PasosColecciones" Style="{StaticResource Pestana}" Content="Colecciones" Checked="FiltroPasos_Cambio" FontSize="12"/>
-                                    </StackPanel>
+                                    </WrapPanel>
                                     <TextBlock Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" Text="▍ Pasos"/>
                                 </DockPanel>
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
@@ -553,7 +558,7 @@
                                            VerticalAlignment="Center" MaxWidth="380" LineHeight="20" IsHitTestVisible="False" Visibility="Collapsed"/>
                                 </Grid>
                             </DockPanel>
-                            <DockPanel Grid.Column="2">
+                            <DockPanel Grid.Column="2" x:Name="ObjLista">
                                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                                     <Button DockPanel.Dock="Right" Content="⧉ Copiar" Padding="8,3" Click="CopiarCompra_Click" ToolTip="Copia la lista de compras al portapapeles"/>
                                     <TextBlock Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" Text="▍ Lista de compras"/>
@@ -577,6 +582,7 @@
                             </DockPanel>
                         </Grid>
                     </DockPanel>
+                    </ScrollViewer>
                     </Grid>
                 </Border>
             </Grid>

@@ -641,6 +641,35 @@ public partial class VentanaAlfa : Window
         ListaObjetivos.SelectedItem = lista.FirstOrDefault(o => o.Id == antes) ?? lista.FirstOrDefault(o => o.Id == activo) ?? lista.FirstOrDefault();
     }
 
+    /// <summary>
+    /// Mis objetivos en una ventana estrecha (o con el texto grande): columna izquierda más estrecha, botones encima del título
+    /// y pasos y lista de compras uno debajo del otro. Antes, a 1000 px al 130 %, el nombre y las rutas se cortaban y los pasos no se veían.
+    /// </summary>
+    private void Objetivos_TamanoCambio(object s, SizeChangedEventArgs e)
+    {
+        double ancho = e.NewSize.Width;
+        ObjColIzq.Width = new GridLength(ancho < 1100 ? 250 : 320);
+        double detalle = ancho - ObjColIzq.Width.Value - 16 - 42;   // menos el margen y el borde del panel derecho
+        bool estrecho = detalle < 700;
+        DockPanel.SetDock(ObjBotones, estrecho ? Dock.Top : Dock.Right);
+        ObjBotones.HorizontalAlignment = estrecho ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        ObjBotones.Margin = new Thickness(0, 0, 0, estrecho ? 10 : 0);
+        // Pasos y lista de compras: en columnas si hay sitio, si no en filas
+        ObjCuerpo.ColumnDefinitions[1].Width = new GridLength(estrecho ? 0 : 16);
+        ObjCuerpo.ColumnDefinitions[2].Width = estrecho ? new GridLength(0) : new GridLength(2, GridUnitType.Star);
+        ObjCuerpo.RowDefinitions[1].Height = estrecho ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        Grid.SetColumn(ObjLista, estrecho ? 0 : 2);
+        Grid.SetRow(ObjLista, estrecho ? 1 : 0);
+        ObjLista.Margin = new Thickness(0, estrecho ? 12 : 0, 0, 0);
+        // Con poca altura: fuera las sugerencias (si no, tapaban la lista de lo que sigues) y las patitas (decorativas)
+        bool bajo = e.NewSize.Height < 520;
+        ObjSugerenciasCaja.Visibility = bajo && A.Objetivos.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
+        ObjPatitas.Visibility = bajo ? Visibility.Collapsed : Visibility.Visible;
+        // Y la ruta se desplaza entera; pasos y lista de compras con una altura fija (cada uno con su propia barra)
+        ObjScroll.VerticalScrollBarVisibility = bajo ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        ObjCuerpo.Height = bajo ? (estrecho ? 560 : 340) : double.NaN;
+    }
+
     private bool _pintandoObjetivo;
 
     private async void ListaObjetivos_Cambio(object s, SelectionChangedEventArgs e)
