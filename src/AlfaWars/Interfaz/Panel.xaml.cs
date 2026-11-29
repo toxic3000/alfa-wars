@@ -166,7 +166,7 @@ public partial class Panel : Window
 
         if (_jugador is null) { Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
         var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
-        Estado.Text = $"{_jugador.Personaje} · {Textos.Profesion(prof)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
+        Estado.Text = $"{_jugador.Personaje} · {Textos.ProfesionYElite(_jugador.Profesion, _jugador.Especializacion)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
         Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
 
         if (_jugador.Personaje != antes) RestaurarProgreso();

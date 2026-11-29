@@ -34,6 +34,23 @@ public static class Textos
     };
     public static readonly string[] ProfesionesPorId = { "", "Guardian", "Warrior", "Engineer", "Ranger", "Thief", "Elementalist", "Mesmer", "Necromancer", "Revenant" };
 
+    /// <summary>Especializaciones de élite por su id (el que publica MumbleLink), con su nombre en español de la API.</summary>
+    public static readonly Dictionary<int, string> Elites = new()
+    {
+        [5] = "Druida", [7] = "Temerario", [18] = "Berserker", [27] = "Cazadragones", [34] = "Segador", [40] = "Cronomante", [43] = "Chatarrero",
+        [48] = "Tempestad", [52] = "Heraldo", [55] = "Bestialma", [56] = "Tejedor", [57] = "Holoartesano", [58] = "Certero", [59] = "Quimérico",
+        [60] = "Azotador", [61] = "Rompehechizos", [62] = "Abrasador", [63] = "Renegado", [64] = "Augurador", [65] = "Subyugador", [66] = "Virtuoso",
+        [67] = "Catalizador", [68] = "Jurafilos", [69] = "Justiciero", [70] = "Mechanista", [71] = "Espectro", [72] = "Indómito", [73] = "Trovador",
+        [74] = "Paragón", [75] = "Amalgama", [76] = "Ritualista", [77] = "Anticuario", [78] = "Vendaval", [79] = "Conductor", [80] = "Evocador", [81] = "Luminaria",
+    };
+
+    /// <summary>«Guardián» o, si lleva una élite, «Guardián · Cazadragones».</summary>
+    public static string ProfesionYElite(int profesion, int especializacion)
+    {
+        var prof = profesion is > 0 and < 10 ? Profesion(ProfesionesPorId[profesion]) : "";
+        return Elites.TryGetValue(especializacion, out var e) ? (prof.Length > 0 ? $"{prof} · {e}" : e) : prof;
+    }
+
     public static readonly Dictionary<string, string> Razas = new()
     {
         ["Asura"] = "Asura", ["Charr"] = "Charr", ["Human"] = "Humano", ["Norn"] = "Norn", ["Sylvari"] = "Sylvari",

@@ -915,8 +915,8 @@ public partial class VentanaAlfa : Window
         var reinicios = new UniformGrid { Columns = 4 };
         reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), "00:00 UTC", "#8BE04E"));
         reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), "lunes 07:30 UTC", "#62A4DA"));
-        reinicios.Children.Add(Cifra("JEFES DEL MUNDO", c is null ? "—" : c.JefesHoy.Length.ToString(), "hechos hoy", "#E0B04B"));
-        reinicios.Children.Add(Cifra("COFRES DE MAPA", c is null ? "—" : c.CofresMapaHoy.Length.ToString(), "hechos hoy", "#B57BFF"));
+        reinicios.Children.Add(Cifra("JEFES DEL MUNDO", c is null ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} / {Diarios.Jefes.Length}", "hechos hoy", "#E0B04B"));
+        reinicios.Children.Add(Cifra("COFRES DE MAPA", c is null ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", "hechos hoy", "#B57BFF"));
         reinicios.Columns = 5;
         reinicios.Children.Add(Cifra("ORO DE LA SESIÓN", Comercio.Avisos.OroSesion is long os ? (os >= 0 ? "+" : "−") + GeneradorRuta.Moneda(Math.Abs(os)) : "—", "desde que abriste Alfa Wars", "#E0B04B"));
         p.Children.Add(reinicios);
@@ -934,13 +934,30 @@ public partial class VentanaAlfa : Window
             foreach (var (id, nombre) in ArtesaniaDiaria)
                 art.Children.Add(Linea((c.ArtesaniaHoy.Any(x => x.Equals(id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase)) ? "✔ " : "○ ") + nombre));
             hecho.Children.Add(Tarjeta("ARTESANÍA DIARIA", art));
-            var resto = new StackPanel();
-            resto.Children.Add(Linea($"Jefes del mundo hoy: {(c.JefesHoy.Length == 0 ? "ninguno" : string.Join(", ", c.JefesHoy))}"));
-            resto.Children.Add(Linea($"Mazmorras hoy: {(c.MazmorrasHoy.Length == 0 ? "ninguna" : string.Join(", ", c.MazmorrasHoy))}"));
-            resto.Children.Add(Linea($"Incursiones esta semana: {(c.IncursionesSemana.Length == 0 ? "ninguna" : c.IncursionesSemana.Length + " encuentros")}"));
-            resto.Children.Add(Linea($"Cofres de mapa hoy: {(c.CofresMapaHoy.Length == 0 ? "ninguno" : string.Join(", ", c.CofresMapaHoy))}"));
-            hecho.Children.Add(Tarjeta("HECHO HOY", resto));
+            hecho.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} de {Diarios.Jefes.Length} hoy",
+                Diarios.Jefes, c.JefesHoy, "En la pestaña Eventos ves a qué hora sale cada uno."));
             p.Children.Add(hecho);
+            var mas = new UniformGrid { Columns = 2 };
+            mas.Children.Add(TarjetaLista($"COFRES DE METAEVENTO · {Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} de {Diarios.Cofres.Length} hoy",
+                Diarios.Cofres, c.CofresMapaHoy, "El cofre «A elección del héroe» de cada mapa, una vez al día."));
+            var maz = new StackPanel();
+            int rutas = Diarios.Mazmorras.Sum(m => m.rutas.Count(r => Diarios.Hecho(c.MazmorrasHoy, r.id)));
+            foreach (var (nombre, rs) in Diarios.Mazmorras)
+                maz.Children.Add(Linea($"{(rs.All(r => Diarios.Hecho(c.MazmorrasHoy, r.id)) ? "✔" : "○")} {nombre}: " +
+                    string.Join(" · ", rs.Select(r => (Diarios.Hecho(c.MazmorrasHoy, r.id) ? "✔ " : "") + r.nombre))));
+            foreach (var x in Diarios.Desconocidos(c.MazmorrasHoy, Diarios.Mazmorras.SelectMany(m => m.rutas.Select(r => r.id)))) maz.Children.Add(Linea("✔ " + x));
+            var inc = new StackPanel();
+            int encuentros = Diarios.Incursiones.Sum(i => i.encuentros.Count(e => Diarios.Hecho(c.IncursionesSemana, e.id)));
+            foreach (var (nombre, es) in Diarios.Incursiones)
+                inc.Children.Add(Linea($"{(es.All(e => Diarios.Hecho(c.IncursionesSemana, e.id)) ? "✔" : "○")} {nombre} ({es.Count(e => Diarios.Hecho(c.IncursionesSemana, e.id))}/{es.Length}): " +
+                    string.Join(" · ", es.Select(e => (Diarios.Hecho(c.IncursionesSemana, e.id) ? "✔ " : "") + e.nombre))));
+            foreach (var x in Diarios.Desconocidos(c.IncursionesSemana, Diarios.Incursiones.SelectMany(i => i.encuentros.Select(e => e.id)))) inc.Children.Add(Linea("✔ " + x));
+            var dosMas = new StackPanel();
+            dosMas.Children.Add(Tarjeta($"MAZMORRAS · {rutas} de {Diarios.TotalRutas} rutas hoy", maz));
+            dosMas.Children.Add(Tarjeta($"INCURSIONES · {encuentros} de {Diarios.TotalEncuentros} encuentros esta semana", inc));
+            mas.Children.Add(dosMas);
+            p.Children.Add(mas);
+
         }
 
         // Pendientes propios
@@ -969,6 +986,23 @@ public partial class VentanaAlfa : Window
         limpiar.Click += (_, _) => { A.Pendientes.RemoveAll(x => x.Hecho); A.Guardar(); PintarHoy(); };
         lista.Children.Add(limpiar);
         p.Children.Add(Tarjeta("MIS PENDIENTES", lista));
+    }
+
+    /// <summary>Lista con lo hecho (✔) y lo que falta (○); lo hecho que no está en la lista se añade con el nombre de la API.</summary>
+    private Border TarjetaLista(string titulo, (string id, string nombre)[] todos, string[] hechos, string pie)
+    {
+        var s = new StackPanel();
+        var rejilla = new UniformGrid { Columns = 2 };
+        foreach (var (id, nombre) in todos.OrderBy(t => Diarios.Hecho(hechos, t.id) ? 1 : 0))
+        {
+            bool h = Diarios.Hecho(hechos, id);
+            rejilla.Children.Add(new TextBlock { Text = (h ? "✔ " : "○ ") + nombre, Foreground = (Brush)FindResource(h ? "Acento" : "Texto"), Margin = new Thickness(0, 0, 8, 4), TextTrimming = TextTrimming.CharacterEllipsis });
+        }
+        foreach (var x in Diarios.Desconocidos(hechos, todos.Select(t => t.id)))
+            rejilla.Children.Add(new TextBlock { Text = "✔ " + x, Foreground = (Brush)FindResource("Acento"), Margin = new Thickness(0, 0, 8, 4) });
+        s.Children.Add(rejilla);
+        s.Children.Add(new TextBlock { Text = pie, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap });
+        return Tarjeta(titulo, s);
     }
 
     private Border TarjetaBoveda(string titulo, Boveda? b)
