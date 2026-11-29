@@ -26,6 +26,19 @@ public sealed record VentaSugerida(ValorObjeto Valor, int Sobran, string Motivo)
 public sealed record Rentable(Receta Receta, Objeto Salida, long Coste, long NetoVenta, long NetoRapido, int Puedes, string Disciplina, bool PocaDemanda,
     bool MercadoFlojo = false, long Oportunidad = 0, long NetoListado = 0, bool HorquillaAncha = false)
 {
+    /// <summary>Intermedios que sale más barato fabricar que comprar (lingotes, tablones…), con su nombre.</summary>
+    public IReadOnlyList<string> Fabricados { get; init; } = Array.Empty<string>();
+    /// <summary>Coste comprando los ingredientes con órdenes de compra (1 c sobre la mejor): más barato, pero hay que esperar.</summary>
+    public long CosteConOrdenes { get; init; }
+    public long BeneficioConOrdenes => NetoVenta - CosteConOrdenes;
+    /// <summary>Hoja que enseña la receta, si tu cuenta aún no la conoce (0 si no hace falta).</summary>
+    public int Hoja { get; init; }
+    /// <summary>Tu cuenta no conoce la receta y no tiene hoja: se descubre en la estación.</summary>
+    public bool PorDescubrir { get; init; }
+    /// <summary>Cuántas tiene sentido hacer de una vez: una parte pequeña de lo que se pide en el Bazar (como mucho 250).</summary>
+    public int Tanda => Math.Clamp(Precio is { } p ? p.Demanda / 20 : 1, 1, 250);
+    public PrecioBazar? Precio { get; init; }
+
     /// <summary>Si usas tus propios materiales: lo que ganas fabricando frente a venderlos tal cual.</summary>
     public long FrenteAVender => NetoVenta - Oportunidad;
     public long Beneficio => NetoVenta - Coste;
@@ -34,6 +47,65 @@ public sealed record Rentable(Receta Receta, Objeto Salida, long Coste, long Net
 }
 
 public sealed record ValorMoneda(int Moneda, string Nombre, string Icono, long Tienes, double CobrePorUnidad, string MejorCompra);
+
+/// <summary>
+/// Lo más barato que sale conseguir un objeto para fabricar: comprarlo en el Bazar (al instante o con orden de compra),
+/// a un vendedor por oro, o fabricarlo (si sus ingredientes salen más baratos que comprarlo hecho). Hasta 3 niveles.
+/// </summary>
+public sealed class CosteFabricar
+{
+    private readonly Catalogo _cat;
+    private readonly IReadOnlyDictionary<int, PrecioBazar> _precios;
+    private readonly Func<Receta, bool> _puede;
+    private readonly Dictionary<(int, bool), (long? coste, Receta? receta)> _memo = new();
+    private readonly HashSet<int> _enCurso = new();
+
+    public CosteFabricar(Catalogo cat, IReadOnlyDictionary<int, PrecioBazar> precios, Func<Receta, bool> puede) { _cat = cat; _precios = precios; _puede = puede; }
+
+    public long? Coste(int id, bool conOrdenes) => Mejor(id, conOrdenes, 0).coste;
+
+    /// <summary>Los intermedios que conviene fabricar para conseguir este objeto (nombres).</summary>
+    public IEnumerable<string> Fabricados(int id)
+    {
+        if (Mejor(id, false, 0).receta is not { } r) yield break;
+        yield return _cat.Buscar(id)?.Nombre ?? "";
+        foreach (var i in r.Ingredientes) foreach (var x in Fabricados(i.Id)) yield return x;
+    }
+
+    private (long? coste, Receta? receta) Mejor(int id, bool conOrdenes, int prof)
+    {
+        if (_memo.TryGetValue((id, conOrdenes), out var ya)) return ya;
+        long? mejor = null;
+        if (_precios.TryGetValue(id, out var p))
+        {
+            if (p.Venta > 0) mejor = p.Venta;
+            if (conOrdenes && p.Compra > 0 && p.Compra + 1 < (mejor ?? long.MaxValue)) mejor = p.Compra + 1;
+        }
+        var oro = _cat.Vendedores.GetValueOrDefault(id)?.Where(v => v.Oro > 0).Select(v => (long?)v.Oro).Min();   // ya es por unidad
+        if (oro is long o && (mejor is null || o < mejor)) mejor = o;
+        Receta? receta = null;
+        if (prof < 3 && _enCurso.Add(id))
+        {
+            foreach (var r in _cat.RecetasDe.GetValueOrDefault(id) ?? new())
+            {
+                if (!_puede(r)) continue;
+                long suma = 0; bool ok = true;
+                foreach (var i in r.Ingredientes)
+                {
+                    if (Mejor(i.Id, conOrdenes, prof + 1).coste is not long u) { ok = false; break; }
+                    suma += u * i.Cantidad;
+                }
+                if (!ok) continue;
+                long unidad = (long)Math.Ceiling(suma / (double)Math.Max(1, r.Cantidad));
+                if (unidad > 0 && (mejor is null || unidad < mejor)) { mejor = unidad; receta = r; }
+            }
+            _enCurso.Remove(id);
+        }
+        var res = (mejor, receta);
+        if (prof == 0 || receta is null) _memo[(id, conOrdenes)] = res;   // lo cortado por profundidad no se guarda como definitivo
+        return res;
+    }
+}
 
 /// <summary>Cálculos de oro sobre la cuenta, el catálogo y los precios del Bazar.</summary>
 public static class Analisis
@@ -146,24 +218,33 @@ public static class Analisis
         if (cat is null) return new();
         var recetas = cat.Recetas.Where(r => !r.Forja && r.Ingredientes.Length > 0 && cat.Buscar(r.Salida) is { Ligado: false }
                                             && (todas || c is null || r.Disciplinas.Any(d => c.MejorNivel(d) >= r.Nivel))).ToList();
-        var ids = recetas.SelectMany(r => r.Ingredientes.Select(i => i.Id).Append(r.Salida)).Distinct();
-        var precios = await Bazar.Precios(ids, avance);
-        long? Coste(int id)
+        bool PuedeHacer(Receta x) => !x.Forja && x.Ingredientes.Length > 0 && (todas || c is null || x.Disciplinas.Any(d => c.MejorNivel(d) >= x.Nivel));
+        // Precios de los ingredientes y de los de sus intermedios (hasta 3 niveles: mineral → lingote → pieza → objeto)
+        var ids = new HashSet<int>(recetas.SelectMany(r => r.Ingredientes.Select(i => i.Id).Append(r.Salida)));
+        var nivel = ids.ToList();
+        for (int n = 0; n < 3 && nivel.Count > 0; n++)
         {
-            long? mejor = precios.TryGetValue(id, out var p) && p.Venta > 0 ? p.Venta : null;
-            var oro = cat.Vendedores.GetValueOrDefault(id)?.Where(v => v.Oro > 0).Select(v => (long?)v.Oro).Min();
-            if (oro is long o && (mejor is null || o < mejor)) mejor = o;
-            return mejor;
+            var sig = nivel.SelectMany(id => cat.RecetasDe.GetValueOrDefault(id) ?? new()).Where(PuedeHacer)
+                .SelectMany(x => x.Ingredientes.Select(i => i.Id)).Where(ids.Add).ToList();
+            nivel = sig;
         }
+        var precios = await Bazar.Precios(ids, avance);
+        // Un intermedio solo cuenta como fabricable si tu cuenta ya conoce la receta o no hace falta hoja (se descubre o es automática)
+        var conocidas = c?.RecetasConocidas;
+        var calc = new CosteFabricar(cat, precios, x => PuedeHacer(x) && (conocidas is null || conocidas.Contains(x.Id) || !cat.HojaDeReceta.ContainsKey(x.Id)));
+        long? Coste(int id) => calc.Coste(id, false);
         var r = new List<Rentable>();
         foreach (var rec in recetas)
         {
             if (!precios.TryGetValue(rec.Salida, out var ps) || ps.Venta == 0) continue;
-            long coste = 0; bool ok = true;
+            long coste = 0, conOrdenes = 0; bool ok = true;
+            var fabricados = new List<string>();
             foreach (var i in rec.Ingredientes)
             {
                 if (Coste(i.Id) is not long u) { ok = false; break; }
                 coste += u * i.Cantidad;
+                conOrdenes += (calc.Coste(i.Id, true) ?? u) * i.Cantidad;
+                fabricados.AddRange(calc.Fabricados(i.Id));
             }
             if (!ok || coste <= 0) continue;
             int puedes = c is null ? 0 : rec.Ingredientes.Min(i => c.Cantidad(i.Id) / Math.Max(1, i.Cantidad));
@@ -172,8 +253,16 @@ public static class Analisis
             bool flojo = ps.PocaDemanda || ps.Compra == 0 || ps.Venta > ps.Compra * 2;
             // Coste de oportunidad: lo que te darían hoy tus materiales si los vendieras a la mejor oferta (menos el 15 %)
             long oportunidad = rec.Ingredientes.Sum(i => precios.TryGetValue(i.Id, out var pi) ? pi.NetoRapido(i.Cantidad) : 0);
+            // ¿La cuenta conoce la receta? Si no, con qué hoja se aprende (o si se descubre en la estación)
+            int hoja = 0; bool descubrir = false;
+            if (rec.Id > 0 && conocidas is not null && !conocidas.Contains(rec.Id))
+            {
+                if (cat.HojaDeReceta.TryGetValue(rec.Id, out var h)) hoja = h;
+                else descubrir = cat.RecetasPorDescubrir.Contains(rec.Id);
+            }
             r.Add(new Rentable(rec, cat.Buscar(rec.Salida)!, coste, ps.NetoRealista(rec.Cantidad), ps.NetoRapido(rec.Cantidad), puedes, disc, ps.PocaDemanda, flojo, oportunidad,
-                ps.NetoVenta(rec.Cantidad), ps.HorquillaAncha));
+                ps.NetoVenta(rec.Cantidad), ps.HorquillaAncha)
+            { Fabricados = fabricados.Distinct().ToList(), CosteConOrdenes = Math.Min(coste, conOrdenes), Hoja = hoja, PorDescubrir = descubrir, Precio = ps });
         }
         return r.Where(x => x.Beneficio > 0).OrderByDescending(x => x.Beneficio).ToList();
     }

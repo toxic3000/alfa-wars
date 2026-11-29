@@ -18,6 +18,7 @@ public partial class VentanaAlfa
     private string _seccionOro = "Resumen";
     private Valoracion? _valoracion;
     private List<Rentable>? _rentables;
+    private DateTime _rentablesFecha;
     private bool _verFlojos;
 
     private static string M(long cobre) => GeneradorRuta.Moneda(cobre);
@@ -176,7 +177,9 @@ public partial class VentanaAlfa
     {
         var opciones = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
         var todas = new CheckBox { Content = "Incluir recetas que tus personajes aún no pueden hacer", IsChecked = A.FabricarTodas, Margin = new Thickness(0, 0, 16, 0) };
-        var flojos = new CheckBox { Content = "Ver también mercados con poco movimiento", IsChecked = _verFlojos };
+        var flojos = new CheckBox { Content = "Ver también mercados con poco movimiento", IsChecked = _verFlojos, Margin = new Thickness(0, 0, 16, 0) };
+        var conocidas = new CheckBox { Content = "Solo recetas que ya conoces", IsChecked = A.FabricarConocidas, ToolTip = "Ocultar las que antes hay que aprender con una hoja o descubrir en la estación" };
+        conocidas.Click += (_, _) => { A.FabricarConocidas = conocidas.IsChecked == true; A.Guardar(); _ = PintarOro(); };
         todas.Click += (_, _) => { A.FabricarTodas = todas.IsChecked == true; A.Guardar(); _rentables = null; _ = PintarOro(); };
         flojos.Click += (_, _) => { _verFlojos = flojos.IsChecked == true; _ = PintarOro(); };
         var margen = CajaPrecio((int)A.MargenMinimo, "Beneficio mínimo por receta (en plata)");
@@ -184,17 +187,22 @@ public partial class VentanaAlfa
         var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 0) };
         fila.Children.Add(new TextBlock { Text = "Beneficio mínimo (plata):", VerticalAlignment = VerticalAlignment.Center });
         fila.Children.Add(margen);
-        opciones.Children.Add(todas); opciones.Children.Add(flojos); opciones.Children.Add(fila);
+        opciones.Children.Add(todas); opciones.Children.Add(flojos);
+        if (Estado.Cuenta?.RecetasConocidas is not null) opciones.Children.Add(conocidas);
+        opciones.Children.Add(fila);
         p.Children.Add(opciones);
-        p.Children.Add(new TextBlock { Text = "Beneficio = lo que te llevas al ponerlo a la venta (ya sin el 15 %) − lo que cuestan sus ingredientes comprados al instante. " +
+        p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Text = "Beneficio = lo que te llevas al ponerlo a la venta (ya sin el 15 %) − lo que cuestan sus ingredientes comprados al instante " +
+                       "(o fabricados, si sus intermedios salen más baratos hechos por ti: lingotes, tablones, inscripciones…). " +
                        "Si la venta más barata está muy por encima de la mejor compra, se cuenta como mucho un 25 % sobre la compra: es lo que de verdad se paga.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
 
-        if (_rentables is null)
+        // Se recalcula si los precios ya tienen más de 5 minutos (antes se quedaba con los del primer cálculo hasta cerrar la app)
+        if (_rentables is null || DateTime.Now - _rentablesFecha > Bazar.Validez)
         {
             OroEstado.Text = "Calculando el beneficio de cada receta…";
             _rentables = await Analisis.Rentables(A.FabricarTodas, new Progress<double>(x => OroEstado.Text = $"Consultando precios… {x:P0}"));
+            _rentablesFecha = DateTime.Now;
         }
-        var lista = _rentables.Where(r => (_verFlojos || !r.MercadoFlojo) && r.Beneficio >= A.MargenMinimo).Take(60).ToList();
+        var lista = _rentables.Where(r => (_verFlojos || !r.MercadoFlojo) && r.Beneficio >= A.MargenMinimo && (!A.FabricarConocidas || (r.Hoja == 0 && !r.PorDescubrir))).Take(60).ToList();
         var conLoQueTienes = _rentables.Where(r => r.Puedes > 0 && !r.MercadoFlojo).Take(10).ToList();
         if (conLoQueTienes.Count > 0)
         {
@@ -212,6 +220,11 @@ public partial class VentanaAlfa
             var f = FilaObjeto(r.Salida.Id, r.Salida.Nombre + (r.Receta.Cantidad > 1 ? $" ×{r.Receta.Cantidad}" : ""),
                 $"{r.Disciplina} · coste {M(r.Coste)} → te llevas {M(r.NetoVenta)} ({r.Margen:P0})"
                 + (r.BeneficioRapido > 0 ? $" · vendiendo ya: +{M(r.BeneficioRapido)}" : "")
+                + (r.BeneficioConOrdenes > r.Beneficio * 11 / 10 ? $" · comprando los ingredientes con órdenes: +{M(r.BeneficioConOrdenes)}" : "")
+                + (r.Fabricados.Count > 0 ? $" · fabrica tú: {string.Join(", ", r.Fabricados.Take(2))}{(r.Fabricados.Count > 2 ? $" y {r.Fabricados.Count - 2} más" : "")}" : "")
+                + (r.Hoja > 0 ? $" · 🔒 antes aprende la receta con «{Estado.Catalogo?.Buscar(r.Hoja)?.Nombre ?? "su hoja"}»" + (Bazar.Precio(r.Hoja) is { Venta: > 0 } ph ? $" ({M(ph.Venta)})" : "") : "")
+                + (r.PorDescubrir ? " · 🔍 receta por descubrir: pon sus ingredientes en la estación" : "")
+                + $" · haz como mucho {r.Tanda} de una vez"
                 + (r.HorquillaAncha ? $" · se pide {M(r.NetoListado)}, pero casi nadie lo paga" : "")
                 + (r.MercadoFlojo ? " · ⚠ poco movimiento" : ""), $"+{M(r.Beneficio)}");
             var seguir = new Button { Content = "🎯", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Seguir como objetivo (lista de compras incluida)", VerticalAlignment = VerticalAlignment.Center };
@@ -489,7 +502,8 @@ public partial class VentanaAlfa
         f.Children.Add(img);
         var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         textos.Children.Add(new TextBlock { Text = titulo, Foreground = o is null ? (Brush)FindResource("Texto") : (Brush)new ColorRareza().Convert(o.Rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
-        if (detalle.Length > 0) textos.Children.Add(new TextBlock { Text = detalle, FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
+        // El detalle salta de línea: antes se cortaba con «…» y se perdían avisos (hoja de receta, mercado, horquilla)
+        if (detalle.Length > 0) textos.Children.Add(new TextBlock { Text = detalle, FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
         f.Children.Add(textos);
         return f;
     }

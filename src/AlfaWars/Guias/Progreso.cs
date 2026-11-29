@@ -56,6 +56,7 @@ public sealed class Progreso
     public int AvisoGemas { get; set; }                                                // avisar si una gema cuesta menos de (cobre)
     public long MargenMinimo { get; set; } = 500;                                      // beneficio mínimo al fabricar (cobre)
     public bool FabricarTodas { get; set; }
+    public bool FabricarConocidas { get; set; }                                        // solo recetas que tu cuenta ya conoce
     public int ReventaPorcentaje { get; set; } = 50;                                   // parte de tu oro para revender (%)
 
     // 0.2.9 · calidad
