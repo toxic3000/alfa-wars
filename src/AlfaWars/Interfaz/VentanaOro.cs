@@ -183,7 +183,8 @@ public partial class VentanaAlfa
         fila.Children.Add(margen);
         opciones.Children.Add(todas); opciones.Children.Add(flojos); opciones.Children.Add(fila);
         p.Children.Add(opciones);
-        p.Children.Add(new TextBlock { Text = "Beneficio = lo que te llevas al ponerlo a la venta (ya sin el 15 %) − lo que cuestan sus ingredientes comprados al instante.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
+        p.Children.Add(new TextBlock { Text = "Beneficio = lo que te llevas al ponerlo a la venta (ya sin el 15 %) − lo que cuestan sus ingredientes comprados al instante. " +
+                       "Si la venta más barata está muy por encima de la mejor compra, se cuenta como mucho un 25 % sobre la compra: es lo que de verdad se paga.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
 
         if (_rentables is null)
         {
@@ -206,7 +207,10 @@ public partial class VentanaAlfa
         foreach (var r in lista)
         {
             var f = FilaObjeto(r.Salida.Id, r.Salida.Nombre + (r.Receta.Cantidad > 1 ? $" ×{r.Receta.Cantidad}" : ""),
-                $"{r.Disciplina} · coste {M(r.Coste)} → te llevas {M(r.NetoVenta)} ({r.Margen:P0})" + (r.MercadoFlojo ? " · ⚠ poco movimiento" : ""), $"+{M(r.Beneficio)}");
+                $"{r.Disciplina} · coste {M(r.Coste)} → te llevas {M(r.NetoVenta)} ({r.Margen:P0})"
+                + (r.BeneficioRapido > 0 ? $" · vendiendo ya: +{M(r.BeneficioRapido)}" : "")
+                + (r.HorquillaAncha ? $" · se pide {M(r.NetoListado)}, pero casi nadie lo paga" : "")
+                + (r.MercadoFlojo ? " · ⚠ poco movimiento" : ""), $"+{M(r.Beneficio)}");
             var seguir = new Button { Content = "🎯", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Seguir como objetivo (lista de compras incluida)", VerticalAlignment = VerticalAlignment.Center };
             var id = r.Salida.Id;
             seguir.Click += (_, _) =>

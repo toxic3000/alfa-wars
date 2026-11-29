@@ -18,6 +18,18 @@ public sealed record PrecioBazar(int Id, int Compra, int Venta, int Demanda, int
     /// <summary>Beneficio de comprar con orden y revender al precio más bajo, por unidad.</summary>
     public int Margen => (int)Math.Floor(Venta * 0.85) - Compra;
     public bool PocaDemanda => Demanda < 50;
+
+    /// <summary>
+    /// En un mercado sano la venta más barata está poco por encima de la mejor compra (5-15 %). Si está mucho más arriba,
+    /// ese precio lo pide alguien, pero no es lo que se paga: se cuenta como mucho un 25 % sobre la mejor oferta de compra.
+    /// </summary>
+    public const double HorquillaNormal = 1.25;
+    /// <summary>La venta más barata está a más de un 25 % de la mejor compra: venderlo a ese precio puede tardar mucho.</summary>
+    public bool HorquillaAncha => Compra > 0 && Venta > Compra * HorquillaNormal;
+    /// <summary>Precio de venta con el que contar: la venta más barata, sin pasar de un 25 % sobre la mejor compra.</summary>
+    public int VentaRealista => Venta == 0 ? Compra : Compra == 0 ? Venta : (int)Math.Min(Venta, Math.Floor(Compra * HorquillaNormal));
+    /// <summary>Lo que te llevas poniéndolo a la venta a un precio que de verdad se paga (menos el 15 %).</summary>
+    public long NetoRealista(int n) => (long)Math.Floor(VentaRealista * 0.85) * n;
 }
 
 public sealed record Orden(int Id, int Precio, int Cantidad, DateTime Creada, bool Compra);

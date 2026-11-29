@@ -49,6 +49,10 @@ Los vendedores se leen bien de la wiki:
 
 En las 2.280 legendarias y piezas ascendidas, los pasos «sin fuente conocida» bajaron de 7.386 a 191.
 
+## Oro que de verdad se paga
+
+En el Bazar, la venta más barata a veces casi dobla la mejor oferta de compra: alguien pide ese precio, pero casi nadie lo paga. En esos casos, Alfa Wars cuenta como mucho un 25 % por encima de la mejor compra. Así las recetas «rentables» y el valor de tu inventario no dependen de precios de papel, y la ficha te avisa cuando lo que se pide está muy por encima de lo que se paga.
+
 ## Instalar
 
 1. Descarga `Instalar-AlfaWars.exe` desde **Releases**.

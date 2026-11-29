@@ -7,7 +7,8 @@ namespace AlfaWars.Comercio;
 public sealed record ValorObjeto(Objeto Objeto, int Cantidad, PrecioBazar Precio, string Lugares)
 {
     public long Rapido => Precio.NetoRapido(Cantidad);
-    public long Venta => Precio.NetoVenta(Cantidad);
+    /// <summary>Poniéndolo a la venta a un precio que de verdad se paga (ver <see cref="PrecioBazar.VentaRealista"/>).</summary>
+    public long Venta => Precio.NetoRealista(Cantidad);
 }
 
 public sealed record Valoracion(long Oro, long Rapido, long Venta, int Ligados, Dictionary<string, long> PorLugar, List<ValorObjeto> Objetos)
@@ -18,8 +19,12 @@ public sealed record Valoracion(long Oro, long Rapido, long Venta, int Ligados, 
 
 public sealed record VentaSugerida(ValorObjeto Valor, int Sobran, string Motivo);
 
+/// <summary>
+/// Una receta que deja beneficio. <see cref="NetoVenta"/> es lo que te llevas poniéndolo a la venta a un precio que se paga
+/// (como mucho un 25 % sobre la mejor oferta de compra); <see cref="NetoListado"/>, al precio de venta más barato de ahora.
+/// </summary>
 public sealed record Rentable(Receta Receta, Objeto Salida, long Coste, long NetoVenta, long NetoRapido, int Puedes, string Disciplina, bool PocaDemanda,
-    bool MercadoFlojo = false, long Oportunidad = 0)
+    bool MercadoFlojo = false, long Oportunidad = 0, long NetoListado = 0, bool HorquillaAncha = false)
 {
     /// <summary>Si usas tus propios materiales: lo que ganas fabricando frente a venderlos tal cual.</summary>
     public long FrenteAVender => NetoVenta - Oportunidad;
@@ -119,7 +124,8 @@ public static class Analisis
             if (valor < minimo) continue;
             string motivo = guardar > 0 ? $"guardas {guardar} para tus objetivos" :
                 x.Precio.PocaDemanda ? "poca demanda: mejor ponerlo a la venta" :
-                x.Precio.Margen > x.Precio.Compra * 0.1 ? "ponerlo a la venta te da bastante más" : "véndelo ya a la mejor oferta";
+                x.Precio.HorquillaAncha ? "ponlo a la venta, pero sin pasarte: casi nadie paga lo que piden los demás" :
+                x.Precio.NetoRealista(1) - x.Precio.NetoRapido(1) > x.Precio.Compra * 0.1 ? "ponerlo a la venta te da bastante más" : "véndelo ya a la mejor oferta";
             r.Add(new VentaSugerida(x with { Cantidad = sobran }, sobran, motivo));
         }
         return r.OrderByDescending(x => x.Valor.Rapido).ToList();
@@ -163,7 +169,8 @@ public static class Analisis
             bool flojo = ps.PocaDemanda || ps.Compra == 0 || ps.Venta > ps.Compra * 2;
             // Coste de oportunidad: lo que te darían hoy tus materiales si los vendieras a la mejor oferta (menos el 15 %)
             long oportunidad = rec.Ingredientes.Sum(i => precios.TryGetValue(i.Id, out var pi) ? pi.NetoRapido(i.Cantidad) : 0);
-            r.Add(new Rentable(rec, cat.Buscar(rec.Salida)!, coste, ps.NetoVenta(rec.Cantidad), ps.NetoRapido(rec.Cantidad), puedes, disc, ps.PocaDemanda, flojo, oportunidad));
+            r.Add(new Rentable(rec, cat.Buscar(rec.Salida)!, coste, ps.NetoRealista(rec.Cantidad), ps.NetoRapido(rec.Cantidad), puedes, disc, ps.PocaDemanda, flojo, oportunidad,
+                ps.NetoVenta(rec.Cantidad), ps.HorquillaAncha));
         }
         return r.Where(x => x.Beneficio > 0).OrderByDescending(x => x.Beneficio).ToList();
     }
