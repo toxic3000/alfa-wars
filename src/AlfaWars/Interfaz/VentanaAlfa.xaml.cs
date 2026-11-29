@@ -245,6 +245,11 @@ public partial class VentanaAlfa : Window
             + $"Los vendedores se consultan a demanda (solo los de tus rutas) y se guardan 30 días: {VendedoresWiki.EnCache:N0} consultados. Licencia GNU FDL 1.2." : "";
         AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Estado.Cuenta.Cuenta} ✓";
         AsisPaso2.Text = hay ? "2 · Enciclopedia descargada ✓" : "2 · Descarga la enciclopedia";
+        // Lo ya hecho se ve en los botones; y sin clave, qué se puede usar igualmente
+        AsisClave.Content = Estado.Cuenta is null ? "🔑  Conectar" : "Cambiar clave";
+        AsisDescargar.Visibility = hay ? Visibility.Collapsed : Visibility.Visible;
+        AsisSinClave.Visibility = Estado.Cuenta is null ? Visibility.Visible : Visibility.Collapsed;
+        AsisEmpezar.Content = hay && Estado.Cuenta is not null ? "Empezar" : hay ? "Empezar sin clave" : "Empezar";
     }
 
     private async void Descargar_Click(object s, RoutedEventArgs e)

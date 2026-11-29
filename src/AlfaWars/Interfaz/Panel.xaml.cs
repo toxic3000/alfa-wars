@@ -419,6 +419,18 @@ public partial class Panel : Window
         _soltarTrasVentana.Start();
     }
 
+    /// <summary>Muestra la ventana y la pone delante (sin el «abrir o cerrar» de Ctrl + Alt + A): al abrir Alfa Wars cuando ya está abierto.</summary>
+    public void TraerVentana()
+    {
+        if (_ventana is null || !_ventana.IsLoaded) AbrirVentana();
+        else _ventana.Show();
+        if (_ventana is null) return;
+        if (_ventana.WindowState == WindowState.Minimized) _ventana.WindowState = WindowState.Normal;
+        // Aunque Windows no le dé el foco, que se vea encima del resto (cuando ya se ha dibujado)
+        var v = _ventana;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => { v.Topmost = true; v.Topmost = false; v.Activate(); });
+    }
+
     private void AbrirVentana()
     {
         if (_ventana is null || !_ventana.IsLoaded)

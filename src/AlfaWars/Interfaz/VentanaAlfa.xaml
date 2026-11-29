@@ -782,7 +782,9 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Button Style="{StaticResource BotonPrincipal}" Content="Empezar" HorizontalAlignment="Right" Margin="0,10,0,0" Click="CerrarAsistente_Click"/>
+                <TextBlock x:Name="AsisSinClave" Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Text="Sin API key también puedes usar la Enciclopedia, Eventos, las guías de mapas y Oro (Revender, Fabricar para ganar y el cambio de gemas)."/>
+                <Button x:Name="AsisEmpezar" Style="{StaticResource BotonPrincipal}" Content="Empezar" HorizontalAlignment="Right" Margin="0,10,0,0" Click="CerrarAsistente_Click"/>
             </StackPanel>
         </Border>
     </Grid>

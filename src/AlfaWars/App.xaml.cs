@@ -9,6 +9,9 @@ public partial class App : Application
     public static string VersionCorta => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0";
 
     private System.Threading.Mutex? _unica;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "AllowSetForegroundWindow")]
+    private static extern bool PermitirDelante(int proceso);
     public App()
     {
         // Cualquier error inesperado queda en %APPDATA%\AlfaWars\registro.txt en vez de cerrar la app.
@@ -27,12 +30,24 @@ public partial class App : Application
         if (Instalacion.ModoInstalador.Arrancar(e.Args)) return;
         // Una sola copia: dos a la vez se pisarían los atajos de teclado y los ajustes
         _unica = new System.Threading.Mutex(true, "AlfaWars-LaJauria-unica", out bool primera);
+        // Abrir Alfa Wars cuando ya está abierto trae su ventana delante (antes: un mensaje «ya está abierto»)
+        var traer = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "AlfaWars-LaJauria-traer");
         if (!primera)
         {
-            MessageBox.Show("Alfa Wars ya está abierto.\n\nPulsa Ctrl + Alt + A para ver su ventana.", "Alfa Wars", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Esta copia la abriste tú, así que puede ponerse delante: le cede ese permiso a la que ya estaba abierta
+            PermitirDelante(-1);
+            traer.Set();
             Shutdown();
             return;
         }
+        new System.Threading.Thread(() =>
+        {
+            while (true)
+            {
+                traer.WaitOne();
+                Dispatcher.BeginInvoke(() => (MainWindow as Interfaz.Panel)?.TraerVentana());
+            }
+        }) { IsBackground = true, Name = "Traer ventana" }.Start();
         Datos.Diagnostico.Marca("inicio");
         // Plan B: precios guardados del Bazar para las rutas, y la carpeta de iconos a raya
         _ = Task.Run(Comercio.Bazar.SembrarRutas);   // leer los precios guardados (1 MB) sin frenar el arranque
