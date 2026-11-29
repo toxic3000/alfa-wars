@@ -48,6 +48,7 @@ public partial class VentanaAlfa
                 case "Resumen": await OroResumen(p); break;
                 case "Vender": await OroVender(p); break;
                 case "Fabricar": await OroFabricar(p); break;
+                case "Reventa": await OroReventa(p); break;
                 case "Bazar": await OroBazar(p); break;
                 case "Seguimiento": await OroSeguimiento(p); break;
                 case "Gemas": await OroGemas(p); break;
@@ -228,6 +229,113 @@ public partial class VentanaAlfa
         p.Children.Add(Tarjeta($"LAS MÁS RENTABLES AHORA ({_rentables.Count(r => _verFlojos || !r.MercadoFlojo)} con beneficio)", filas));
     }
 
+    // ---------------- reventa ----------------
+
+    private List<Reventa>? _reventas;
+    private DateTime _reventasFecha;
+
+    private async Task OroReventa(StackPanel p)
+    {
+        p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8), Text =
+            "Revender: pones una orden de compra 1 c por encima de la mejor y, cuando se llena, lo vendes 1 c por debajo de la venta más barata. " +
+            "El beneficio ya descuenta el 15 % del Bazar y nunca cuenta con vender a más de un 25 % sobre la mejor compra (lo que de verdad se paga). " +
+            "Las órdenes tardan en llenarse: cuanto más mercado (piden y ofrecen), antes." });
+        if (_reventas is null || DateTime.Now - _reventasFecha > Bazar.Validez)
+        {
+            OroEstado.Text = "Leyendo el Bazar entero…";
+            _reventas = await Reventas.Buscar(new Progress<double>(x => OroEstado.Text = $"Leyendo el Bazar entero… {x:P0}"));
+            _reventasFecha = DateTime.Now;
+        }
+        var cat = Estado.Catalogo!;
+        var todas = _reventas.Where(r => r.Precio.Compra >= 100 && r.Roi >= 0.03).ToList();
+
+        var opciones = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        var flojos = new CheckBox { Content = "Ver también mercados con poco movimiento", IsChecked = _verFlojos, Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Center };
+        flojos.Click += (_, _) => { _verFlojos = flojos.IsChecked == true; _ = PintarOro(); };
+        opciones.Children.Add(flojos);
+        long oro = Estado.Cuenta?.Oro ?? 0;
+        if (Estado.Cuenta is not null)
+        {
+            var parte = new TextBox { Text = A.ReventaPorcentaje.ToString(), Width = 44, Margin = new Thickness(6, 0, 4, 0), TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+                ToolTip = "Qué parte de tu oro quieres usar para revender" };
+            parte.LostFocus += (_, _) => { if (int.TryParse(parte.Text, out var x) && Math.Clamp(x, 1, 100) != A.ReventaPorcentaje) { A.ReventaPorcentaje = Math.Clamp(x, 1, 100); A.Guardar(); _ = PintarOro(); } };
+            opciones.Children.Add(new TextBlock { Text = "Usar", VerticalAlignment = VerticalAlignment.Center });
+            opciones.Children.Add(parte);
+            opciones.Children.Add(new TextBlock { Text = $"% de tu oro ({M(oro)})", VerticalAlignment = VerticalAlignment.Center });
+        }
+        var otra = new Button { Content = "↻ Volver a mirar", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(16, 0, 0, 0), ToolTip = "Leer otra vez el Bazar entero" };
+        otra.Click += (_, _) => { _reventasFecha = DateTime.MinValue; _ = PintarOro(); };
+        opciones.Children.Add(otra);
+        p.Children.Add(opciones);
+
+        var desde = Reventas.MovimientoDesde;
+        p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8), Text = desde is DateTime d
+            ? $"📦 Vendidos: lo que bajó la oferta desde la lectura de las {d:HH:mm} del {d:dd/MM} (como mínimo; la API no da las ventas). Los que no vendieron ninguno no entran en el plan."
+            : "📦 La API oficial no dice cuánto se vende. Alfa Wars lo mide comparando dos lecturas: vuelve en 10 minutos o más y verás cuántos se vendieron de cada uno." });
+
+        string Detalle(Reventa r) =>
+            $"orden de compra a {M(r.Pagar)} → véndelo a {M(r.Poner)} · +{M(r.Beneficio)} c/u ({r.Roi:P1}) · mercado {r.Liquidez} (piden {r.Precio.Demanda:N0}, ofrecen {r.Precio.Oferta:N0})"
+            + (r.Vendidos is int v ? (v == 0 ? " · ⚠ no se vendió ninguno" : $" · 📦 {v:N0} vendidos") : "")
+            + (r.Precio.HorquillaAncha ? $" · se pide {M(r.Precio.Venta)}, pero casi nadie lo paga" : "");
+        DockPanel Fila(Reventa r, string derecha)
+        {
+            var nombre = cat.Buscar(r.Id)?.Nombre ?? $"Objeto {r.Id}";
+            var f = FilaObjeto(r.Id, $"{nombre} ×{r.Cantidad:N0}", $"inviertes {M(r.Inversion)} · " + Detalle(r), derecha);
+            var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Copiar el nombre para buscarlo en el Bazar", VerticalAlignment = VerticalAlignment.Center };
+            copiar.Click += (_, _) => { Clipboard.SetText(nombre); PieEstado.Text = $"Copiado: {nombre}"; };
+            var vigilar = new Button { Content = "👁", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Vigilar su precio: te avisa cuando te paguen lo que pide la reventa", VerticalAlignment = VerticalAlignment.Center };
+            vigilar.Click += (_, _) =>
+            {
+                if (!A.Vigilados.Any(v => v.Id == r.Id)) A.Vigilados.Add(new Progreso.Vigilado { Id = r.Id, Sobre = r.Poner });
+                A.Guardar(); PieEstado.Text = $"Vigilas «{nombre}»: te avisa si te pagan {M(r.Poner)} o más";
+            };
+            DockPanel.SetDock(copiar, Dock.Right); DockPanel.SetDock(vigilar, Dock.Right);
+            f.Children.Insert(0, vigilar); f.Children.Insert(0, copiar);
+            return f;
+        }
+
+        if (Estado.Cuenta is not null)
+        {
+            long presupuesto = oro * A.ReventaPorcentaje / 100;
+            var plan = Reventas.Plan(todas, presupuesto);
+            var cifras = new UniformGrid { Columns = 3 };
+            cifras.Children.Add(Cifra("PRESUPUESTO", M(presupuesto), $"{A.ReventaPorcentaje} % de tu oro", "#E0B04B"));
+            cifras.Children.Add(Cifra("INVIERTES", M(plan.Sum(r => r.Inversion)), $"{plan.Count} órdenes de compra", "#E0674B"));
+            cifras.Children.Add(Cifra("GANARÍAS", "+" + M(plan.Sum(r => r.Ganancia)), "si se llenan y se venden todas", "#8BE04E"));
+            p.Children.Add(cifras);
+            var t = new StackPanel();
+            foreach (var r in plan) t.Children.Add(Fila(r, "+" + M(r.Ganancia)));
+            if (plan.Count == 0) t.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"),
+                Text = presupuesto < 1000 ? "Con este presupuesto no llega para ninguna orden que merezca la pena (sube el % o junta algo de oro primero)." : "Ninguna reventa con mercado de verdad ahora mismo." });
+            else t.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0),
+                Text = $"Como mucho un {Reventas.TopePorObjeto:P0} del presupuesto en cada objeto, y nunca más de lo que se vio venderse. Si alguien te supera, Oro → Tus órdenes te lo dice." });
+            p.Children.Add(Tarjeta($"PLAN CON TU ORO ({plan.Count})", t));
+        }
+
+        var lista = todas.Where(r => _verFlojos || !r.Floja).OrderByDescending(r => r.Ganancia * Math.Min(1.0, r.Profundidad / 1000.0)).Take(60).ToList();
+        var filas = new StackPanel();
+        foreach (var r in lista) filas.Children.Add(Fila(r, "+" + M(r.Ganancia)));
+        if (lista.Count == 0) filas.Children.Add(new TextBlock { Text = Bazar.SinConexion ? "El Bazar no responde y no hay precios guardados." : "Ninguna reventa deja beneficio ahora mismo.", Style = (Style)FindResource("TextoTenue") });
+        p.Children.Add(Tarjeta($"LAS QUE MÁS DEJAN ({todas.Count(r => _verFlojos || !r.Floja):N0} con al menos un 3 %)", filas));
+
+        if (Estado.Cuenta is not null)
+        {
+            try
+            {
+                var hechas = Reventas.Hechas(await Bazar.Historial());
+                var t = new StackPanel();
+                long total = hechas.Sum(h => h.Beneficio);
+                t.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6), Text = hechas.Count == 0
+                    ? "No compraste y vendiste el mismo objeto en los últimos 90 días."
+                    : $"{hechas.Count} objetos comprados y vendidos · en total {(total >= 0 ? "ganaste" : "perdiste")} {M(Math.Abs(total))} (ya sin el 15 %, con el precio medio de cada uno)" });
+                foreach (var h in hechas.Take(5).Concat(hechas.Where(h => h.Beneficio < 0).TakeLast(3)).Distinct())
+                    t.Children.Add(FilaObjeto(h.Id, $"{cat.Buscar(h.Id)?.Nombre} ×{h.Unidades:N0}", $"pagaste {M(h.Gastado)} · cobraste {M(h.Cobrado)}", (h.Beneficio >= 0 ? "+" : "−") + M(Math.Abs(h.Beneficio))));
+                p.Children.Add(Tarjeta("TUS REVENTAS (90 DÍAS)", t));
+            }
+            catch (InvalidOperationException) { /* sin permiso tradingpost: lo dice Cuenta */ }
+        }
+    }
+
     // ---------------- órdenes e historial ----------------
 
     private async Task OroBazar(StackPanel p)
@@ -242,7 +350,9 @@ public partial class VentanaAlfa
         foreach (var x in ordenes.OrderByDescending(Bazar.Superada))
         {
             var pr = Bazar.Precio(x.Id);
-            string estado = Bazar.Superada(x) ? (x.Compra ? $"⚠ te superaron: la mejor oferta es {M(pr!.Compra)}" : $"⚠ hay quien vende a {M(pr!.Venta)}") : "✔ sigues siendo la mejor";
+            string estado = Bazar.Superada(x) ? (x.Compra ? $"⚠ te superaron: la mejor oferta es {M(pr!.Compra)}" + (Reventas.Evaluar(pr) is { } rv
+                    ? $" · si es para revender, subir a {M(rv.Pagar)} aún deja +{M(rv.Beneficio)} c/u"
+                    : " · si es para revender, subirla ya no deja beneficio") : $"⚠ hay quien vende a {M(pr!.Venta)}") : "✔ sigues siendo la mejor";
             o.Children.Add(FilaObjeto(x.Id, $"{(x.Compra ? "Compras" : "Vendes")} {cat.Buscar(x.Id)?.Nombre} ×{x.Cantidad}", $"{estado} · desde el {x.Creada:dd/MM}", M((long)x.Precio * x.Cantidad)));
         }
         if (ordenes.Count == 0) o.Children.Add(new TextBlock { Text = "No tienes órdenes de compra ni de venta activas.", Style = (Style)FindResource("TextoTenue") });

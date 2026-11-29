@@ -59,10 +59,38 @@ public static class Bazar
     {
         try
         {
-            var l = ArchivoSeguro.Leer(RutaGuardados, t => JsonSerializer.Deserialize<List<PrecioBazar>>(t));
+            var l = ArchivoSeguro.Leer(RutaGuardados, LeerCompacto);
             return l?.Where(p => DateTime.Now - p.Fecha < TimeSpan.FromDays(7)).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First()) ?? new();
         }
         catch { return new(); }
+    }
+
+    /// <summary>
+    /// Formato en disco: una fila de 6 números por objeto [id, compra, venta, piden, ofrecen, minuto] (con el Bazar entero
+    /// son ~28.000 objetos: 1 MB en vez de 6). También lee el formato de la 0.5.6 (lista de objetos con nombre).
+    /// </summary>
+    public static List<PrecioBazar>? LeerCompacto(string t)
+    {
+        if (t.TrimStart().StartsWith("[")) return JsonSerializer.Deserialize<List<PrecioBazar>>(t);
+        using var doc = JsonDocument.Parse(t);
+        var r = new List<PrecioBazar>();
+        foreach (var f in doc.RootElement.GetProperty("p").EnumerateArray())
+            r.Add(new PrecioBazar(f[0].GetInt32(), f[1].GetInt32(), f[2].GetInt32(), f[3].GetInt32(), f[4].GetInt32(), DateTime.UnixEpoch.AddMinutes(f[5].GetInt64()).ToLocalTime()));
+        return r;
+    }
+
+    public static string EscribirCompacto(IEnumerable<PrecioBazar> precios)
+    {
+        var sb = new System.Text.StringBuilder("{\"v\":2,\"p\":[");
+        bool primero = true;
+        foreach (var p in precios)
+        {
+            if (!primero) sb.Append(',');
+            primero = false;
+            long minuto = (long)(p.Fecha.ToUniversalTime() - DateTime.UnixEpoch).TotalMinutes;
+            sb.Append('[').Append(p.Id).Append(',').Append(p.Compra).Append(',').Append(p.Venta).Append(',').Append(p.Demanda).Append(',').Append(p.Oferta).Append(',').Append(minuto).Append(']');
+        }
+        return sb.Append("]}").ToString();
     }
 
     /// <summary>Al arrancar: las rutas usan ya los precios guardados (luego se renuevan con la API).</summary>
@@ -84,14 +112,16 @@ public static class Bazar
         lock (_precios) copia = _precios.Values.ToList();
         _ = Task.Run(() =>
         {
-            try { ArchivoSeguro.Escribir(RutaGuardados, JsonSerializer.Serialize(copia)); }
+            try { ArchivoSeguro.Escribir(RutaGuardados, EscribirCompacto(copia)); }
             catch (Exception ex) { Registro.Escribir("precios-bazar.json: " + ex.Message); }
         });
     }
     private static readonly SemaphoreSlim Turno = new(4);
     public static readonly TimeSpan Validez = TimeSpan.FromMinutes(5);
 
-    public static PrecioBazar? Precio(int id) => _precios.GetValueOrDefault(id);
+    public static PrecioBazar? Precio(int id) { lock (_precios) return _precios.GetValueOrDefault(id); }
+    /// <summary>Los objetos de los que hay precio guardado (plan B si no se puede pedir la lista del Bazar).</summary>
+    public static List<int> Guardados() { lock (_precios) return _precios.Keys.ToList(); }
     public static DateTime? UltimaActualizacion { get { lock (_precios) return _precios.Count == 0 ? null : _precios.Values.Max(p => p.Fecha); } }
 
     /// <summary>Pide los precios que falten o estén viejos (lotes de 200, 4 a la vez). Lo que no se vende queda con 0.</summary>
@@ -131,8 +161,11 @@ public static class Bazar
         }));
         if (pedir.Count > 0) Guardar();
         // También alimentan la caché que usan las rutas
-        foreach (var i in lista) if (_precios.TryGetValue(i, out var p)) Estado.Precios[i] = p.Venta;
-        return lista.Where(_precios.ContainsKey).ToDictionary(i => i, i => _precios[i]);
+        lock (_precios)
+        {
+            foreach (var i in lista) if (_precios.TryGetValue(i, out var p)) Estado.Precios[i] = p.Venta;
+            return lista.Where(_precios.ContainsKey).ToDictionary(i => i, i => _precios[i]);
+        }
     }
 
     /// <summary>Las órdenes más cercanas de compra y de venta de un objeto (profundidad del mercado).</summary>

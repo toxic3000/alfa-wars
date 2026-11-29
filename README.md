@@ -57,6 +57,8 @@ En las 2.280 legendarias y piezas ascendidas, los pasos «sin fuente conocida» 
 
 En el Bazar, la venta más barata a veces casi dobla la mejor oferta de compra: alguien pide ese precio, pero casi nadie lo paga. En esos casos, Alfa Wars cuenta como mucho un 25 % por encima de la mejor compra. Así las recetas «rentables», el valor de tu inventario y la reventa de cada objeto no dependen de precios de papel, y la ficha te avisa cuando lo que se pide está muy por encima de lo que se paga.
 
+**Revender** (Oro → Revender) mira el Bazar entero (unos 28.000 objetos, 10–15 s la primera vez) y te propone un plan con la parte de tu oro que elijas: qué orden de compra poner, a cuánto venderlo y cuánto ganas ya sin el 15 %, nunca más de un 20 % del presupuesto en un mismo objeto. La API oficial no dice cuánto se vende, así que Alfa Wars lo mide comparando dos lecturas (10 minutos o más entre ellas): lo que no vendió nada no entra en el plan. También te enseña lo que ganaste o perdiste en tus propias reventas de los últimos 90 días.
+
 ## Instalar
 
 1. Descarga `Instalar-AlfaWars.exe` desde **Releases**.

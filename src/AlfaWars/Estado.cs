@@ -32,7 +32,7 @@ public static class Estado
     // ---------------- precios del Bazar ----------------
 
     /// <summary>Precio de venta más barato en el Bazar (cobre) de cada objeto consultado.</summary>
-    public static Dictionary<int, int> Precios { get; } = new();
+    public static System.Collections.Concurrent.ConcurrentDictionary<int, int> Precios { get; } = new();   // se escribe desde varios hilos
     private static readonly HashSet<int> _preciosPedidos = new();
     private static DateTime _preciosFecha = DateTime.MinValue;
 

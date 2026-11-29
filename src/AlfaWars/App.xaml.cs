@@ -35,7 +35,7 @@ public partial class App : Application
         }
         Datos.Diagnostico.Marca("inicio");
         // Plan B: precios guardados del Bazar para las rutas, y la carpeta de iconos a raya
-        Comercio.Bazar.SembrarRutas();
+        _ = Task.Run(Comercio.Bazar.SembrarRutas);   // leer los precios guardados (1 MB) sin frenar el arranque
         _ = Task.Run(() => Interfaz.Iconos.Recortar());
         var panel = new Interfaz.Panel();
         MainWindow = panel;
