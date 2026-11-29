@@ -13,7 +13,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
   - recetas de fabricación (de la API oficial), con disciplina y nivel, y la hoja de receta que hay que aprender antes si tu cuenta aún no la conoce;
   - recetas de la Forja Mística (más de 2.000, de la wiki oficial, porque la API no las publica);
   - vendedores y lo que cobran en cada moneda (karma, laurel, magia volátil…);
-  - colecciones y logros, con las instrucciones de cada paso y cuáles ya hiciste;
+  - colecciones y logros, con las instrucciones de cada paso y cuáles ya hiciste (también los pasos que piden desbloquear un aspecto o una mini: con el objeto que lo da);
   - objetos que salen de reciclar otros, de cofres de premio o de abrir una caja (libros de recetas, cajas «a elegir»…; de la wiki);
   - el Bazar, con precio actual y lista de compras.
 - **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.

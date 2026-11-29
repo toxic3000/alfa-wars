@@ -549,10 +549,24 @@ public sealed class GeneradorRuta
             NodoRuta h;
             if (hechos?.Contains(i) == true)
                 h = new NodoRuta { Id = p.Id, Objeto = _cat.Buscar(p.Id), NombreAlt = p.Texto, Necesitas = 1, Tienes = 1, Fuente = Fuente.Tienes, Detalle = "Hecho en la colección", Profundidad = prof + 1 };
+            else if ((p.Id == 0 || _cat.Buscar(p.Id) is null) && ObjetoDelPaso(l.Id, i) is { } paso)
+            {
+                // El paso pide desbloquear un aspecto o una mini: se consigue el objeto que lo da (el más barato del Bazar, o uno ligado)
+                h = Nodo(paso.objeto, 1, camino, prof + 1);
+                string que = paso.tipo == 's' ? "el aspecto" : "la mini";
+                if (h.Faltan <= 0)
+                    // Lo tienes, pero el paso no está hecho: falta equiparlo (o usarlo) — queda pendiente, no «hecho»
+                    h = new NodoRuta { Id = h.Id, Objeto = h.Objeto, Necesitas = 1, Tienes = 0, Fuente = Fuente.Nota, Profundidad = prof + 1,
+                        Detalle = $"Ya tienes este objeto: {(paso.tipo == 's' ? "equípalo un momento" : "úsalo")} para desbloquear {que} (paso {i + 1} de «{l.Nombre}»)" };
+                else h.Detalle = $"Desbloquea {que} con este objeto (paso {i + 1} de «{l.Nombre}») · {h.Detalle}";
+            }
             else if (p.Id == 0 || _cat.Buscar(p.Id) is null)
             {
-                // Paso sin objeto en la API: la propia colección dice qué hacer.
-                h = new NodoRuta { Id = 0, NombreAlt = p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1} de «{l.Nombre}»", Necesitas = 1, Fuente = Fuente.Nota, Detalle = p.Texto.Length > 0 ? $"Paso {i + 1} de «{l.Nombre}»" : $"Mira este paso en la colección «{l.Nombre}» (pestaña Logros)", Profundidad = prof + 1 };
+                // Paso sin objeto en la API: la propia colección dice qué hacer (o, si pide un aspecto o una mini, cuál)
+                string texto = p.Texto.Length > 0 ? p.Texto
+                    : Api.Desbloqueos.PasoDeColeccion(l.Id, i) is { } pd && Api.Desbloqueos.Nombre(pd.tipo, pd.id) is { Length: > 0 } nd
+                        ? $"Desbloquea {(pd.tipo == 's' ? "el aspecto" : "la mini")} «{nd}»" : "";
+                h = new NodoRuta { Id = 0, NombreAlt = texto.Length > 0 ? texto : $"Paso {i + 1} de «{l.Nombre}»", Necesitas = 1, Fuente = Fuente.Nota, Detalle = texto.Length > 0 ? $"Paso {i + 1} de «{l.Nombre}»" : $"Mira este paso en la colección «{l.Nombre}» (pestaña Logros)", Profundidad = prof + 1 };
                 if (_manuales.Contains(h.Clave)) { h.Tienes = 1; h.Manual = true; h.Fuente = Fuente.Tienes; h.Detalle = "Marcado a mano como hecho"; }
             }
             else if (SeRegistraSinGastar(p.Id) && Reutilizar(p.Id, prof + 1, $"Se registra en «{l.Nombre}» al conseguirlo: vale el mismo que reciclas") is { } mismo)
@@ -569,6 +583,20 @@ public sealed class GeneradorRuta
             }
             n.Hijos.Add(h);
         }
+    }
+
+    /// <summary>El objeto que da el aspecto o la mini que pide un paso de colección (null si el paso no es de eso o no se sabe).</summary>
+    private (char tipo, int objeto)? ObjetoDelPaso(int logro, int indice)
+    {
+        if (Api.Desbloqueos.PasoDeColeccion(logro, indice) is not { } p) return null;
+        var (comerciables, ligados) = Api.Desbloqueos.ObjetosQueDan(p.tipo, p.id);
+        // Si ya tienes alguno, ese; si no, el más barato del Bazar; si no se vende, uno ligado (con su propia fuente)
+        var tuyo = comerciables.Concat(ligados).FirstOrDefault(o => _reserva.GetValueOrDefault(o) > 0);
+        if (tuyo > 0) return (p.tipo, tuyo);
+        var barato = comerciables.Where(o => _cat.Buscar(o) is not null).Select(o => (o, precio: PrecioBazar(o))).Where(x => x.precio is not null).OrderBy(x => x.precio).FirstOrDefault();
+        if (barato.o > 0) return (p.tipo, barato.o);
+        var otro = comerciables.Concat(ligados).FirstOrDefault(o => _cat.Buscar(o) is not null);
+        return otro > 0 ? (p.tipo, otro) : null;
     }
 
     private static readonly System.Text.RegularExpressions.Regex PatronReciclado =

@@ -90,6 +90,34 @@ public static class Desbloqueos
     public sealed record Barato(string Categoria, int Desbloqueo, int Objeto, int Precio);
 
     private static Dictionary<string, Dictionary<int, int[]>>? _comerciables;
+    private static Dictionary<int, Dictionary<int, (char tipo, int id)>>? _pasos;
+    private static Dictionary<string, string>? _nombres;
+
+    /// <summary>Nombre en español del aspecto («s») o la mini («m») que pide un paso de colección.</summary>
+    public static string? Nombre(char tipo, int id)
+    {
+        if (_nombres is null) Comerciables();
+        return _nombres?.GetValueOrDefault($"{tipo}{id}");
+    }
+
+    /// <summary>Si el paso <paramref name="indice"/> de la colección pide un aspecto («s») o una mini («m»), cuál.</summary>
+    public static (char tipo, int id)? PasoDeColeccion(int logro, int indice)
+    {
+        if (_pasos is null) Comerciables();
+        return _pasos?.GetValueOrDefault(logro)?.TryGetValue(indice, out var p) == true ? p : null;
+    }
+
+    /// <summary>Para las pruebas: pasos de colección que piden un aspecto o una mini.</summary>
+    internal static void PonerPasos(Dictionary<int, Dictionary<int, (char, int)>>? pasos, Dictionary<string, Dictionary<int, int[]>>? tablas)
+    { _pasos = pasos; _comerciables = tablas; _nombres = pasos is null ? null : new(); }
+
+    /// <summary>Objetos que dan un aspecto o una mini: primero los que se venden en el Bazar, luego los ligados.</summary>
+    public static (int[] comerciables, int[] ligados) ObjetosQueDan(char tipo, int id)
+    {
+        var t = Comerciables();
+        string c = tipo == 's' ? "aspectos" : "minis";
+        return (t.GetValueOrDefault(c)?.GetValueOrDefault(id) ?? Array.Empty<int>(), t.GetValueOrDefault(c + "_ligados")?.GetValueOrDefault(id) ?? Array.Empty<int>());
+    }
 
     /// <summary>Qué objetos comerciables dan cada aspecto, mini y tinte (contenido/desbloqueos.json). Se lee solo al usarlo.</summary>
     public static Dictionary<string, Dictionary<int, int[]>> Comerciables(string? ruta = null)
@@ -100,9 +128,15 @@ public static class Desbloqueos
         try
         {
             using var doc = JsonDocument.Parse(System.IO.File.ReadAllBytes(f));
-            foreach (var cat in new[] { "aspectos", "minis", "tintes" })
-                r[cat] = doc.RootElement.GetProperty(cat).EnumerateObject()
-                    .ToDictionary(p => int.Parse(p.Name), p => p.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray());
+            foreach (var cat in new[] { "aspectos", "minis", "tintes", "aspectos_ligados", "minis_ligados" })
+                if (doc.RootElement.TryGetProperty(cat, out var c))
+                    r[cat] = c.EnumerateObject().ToDictionary(p => int.Parse(p.Name), p => p.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray());
+            // Pasos de colección que piden un aspecto («s») o una mini («m»): logro → (índice del paso → id)
+            if (ruta is null && doc.RootElement.TryGetProperty("nombres", out var nom))
+                _nombres = nom.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString() ?? "");
+            if (ruta is null && doc.RootElement.TryGetProperty("pasos", out var pasos))
+                _pasos = pasos.EnumerateObject().ToDictionary(p => int.Parse(p.Name),
+                    p => p.Value.EnumerateArray().ToDictionary(x => x[0].GetInt32(), x => (x[1].GetString() == "s" ? 's' : 'm', x[2].GetInt32())));
         }
         catch (Exception ex) { Registro.Escribir("desbloqueos.json: " + ex.Message); }
         if (ruta is null) _comerciables = r;
