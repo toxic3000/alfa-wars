@@ -691,9 +691,11 @@ public partial class VentanaAlfa : Window
         if (total > conOrdenes && conOrdenes > 0)
             ObjCoste.Text += $"\nCon órdenes de compra: ~{GeneradorRuta.Moneda(conOrdenes)} (ahorras ~{GeneradorRuta.Moneda(total - conOrdenes)}, pero hay que esperar)";
         // Lo que puedes sacar de la tienda de la Bóveda con tu aclamación en vez de comprarlo en el Bazar
+        _pistasBoveda = new();
         if (Estado.Cuenta is { } cb)
         {
             var bov = Comercio.TiendaBoveda.Ahorro(cb, compra.Where(c => c.precio is > 0).Select(c => (c.nodo.Id, c.faltan, c.precio!.Value)));
+            foreach (var x in bov) _pistasBoveda[x.Id] = x;
             foreach (var x in bov)
                 ObjCoste.Text += $"\n💡 Tienda de la Bóveda: {x.Unidades:N0} × {Estado.Catalogo?.Buscar(x.Id)?.Nombre} por {x.Aclamacion:N0} de aclamación astral (ahorras ~{GeneradorRuta.Moneda(x.Ahorro)} del Bazar)";
         }
@@ -738,6 +740,8 @@ public partial class VentanaAlfa : Window
         }
     }
 
+    private Dictionary<int, Comercio.TiendaBoveda.Pista> _pistasBoveda = new();
+
     private void PintarPasos()
     {
         if (_rutaObjetivo is null) return;
@@ -769,11 +773,29 @@ public partial class VentanaAlfa : Window
                 ? ((int)p.Fase == 99 ? "HECHOS A MANO" : GeneradorRuta.NombreFase(p.Fase).ToUpperInvariant()) + $"  ({porFase[p.Fase]})" : "";
             anterior = p.Fase;
             bool ultimo = p.Nodo == ruta && !ruta.Hecho;
-            lista.Add(new PasoVM($"{++i}.", p.Nodo.Icono, (ultimo ? "🏁 " : "") + p.Texto, p.Nota, p.Nodo.Manual,
+            // El paso de comprarlo en el Bazar dice también que lo puedes sacar de la tienda de la Bóveda (antes solo al final de la lista de compras)
+            var nota = p.Nota + (p.Nodo.Fuente == Fuente.Bazar && p.Nodo.Objeto is not null && _pistasBoveda.TryGetValue(p.Nodo.Id, out var pista)
+                ? $" · 💡 {pista.Unidades:N0} en la tienda de la Bóveda por {pista.Aclamacion:N0} de aclamación (ahorras ~{GeneradorRuta.Moneda(pista.Ahorro)})" : "");
+            lista.Add(new PasoVM($"{++i}.", p.Nodo.Icono, (ultimo ? "🏁 " : "") + p.Texto, nota, p.Nodo.Manual,
                 p.Nodo.SinDisciplina || p.Nodo.Fuente == Fuente.Desconocida ? rojo : tenue, p.Nodo, cab));
         }
         ListaPasos.ItemsSource = lista;
+        // Antes, con el objetivo conseguido o un filtro sin pasos, el hueco quedaba en blanco
+        PasosVacio.Text = TextoSinPasos(ruta.Hecho, PasosComprar.IsChecked == true ? "Comprar" : PasosVendedores.IsChecked == true ? "Vendedores" : PasosFabricar.IsChecked == true ? "Fabricar" : PasosColecciones.IsChecked == true ? "Colecciones" : null);
+        PasosVacio.Visibility = lista.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    /// <summary>Qué decir cuando no hay pasos que enseñar: objetivo conseguido o un filtro que no deja ninguno.</summary>
+    internal static string TextoSinPasos(bool conseguido, string? filtro) =>
+        conseguido ? "🏆 ¡Ya lo tienes! No queda nada por hacer.\nSube la cantidad si quieres más, o deja de seguirlo."
+        : filtro switch
+        {
+            "Comprar" => "Nada que comprar en el Bazar para este objetivo.",
+            "Vendedores" => "Nada que comprar a vendedores para este objetivo.",
+            "Fabricar" => "Nada que fabricar para este objetivo.",
+            "Colecciones" => "Ningún paso de colección para este objetivo.",
+            _ => "No quedan pasos con este filtro.",
+        };
 
     private void Modo_Cambio(object s, RoutedEventArgs e)
     {

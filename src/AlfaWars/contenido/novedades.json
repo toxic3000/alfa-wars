@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.4",
+    "titulo": "Tu ruta, más clara",
+    "puntos": [
+      "Cada paso de compra dice también el precio por unidad: «Bazar: 37 o 5 p (66 c c/u)».",
+      "Si algo lo puedes sacar de la tienda de la Bóveda, el propio paso te lo dice (antes solo al final de la lista de compras).",
+      "Un objetivo conseguido, o un filtro sin pasos, explica qué pasa en vez de quedarse en blanco."
+    ]
+  },
+  {
     "version": "0.7.3",
     "titulo": "La ficha y los plurales",
     "puntos": [

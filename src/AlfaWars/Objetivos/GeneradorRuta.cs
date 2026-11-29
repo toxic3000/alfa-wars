@@ -203,7 +203,7 @@ public sealed class GeneradorRuta
     {
         if (n.Objeto is { Ligado: false } && PrecioBazar(n.Id) is int pb)
         {
-            n.Fuente = Fuente.Bazar; n.Precio = pb; n.Detalle = $"Bazar: {Moneda((long)pb * n.Faltan)}";
+            n.Fuente = Fuente.Bazar; n.Precio = pb; n.Detalle = TextoBazar(pb, n.Faltan);
             return;
         }
         if (MejorVenta(_cat.Vendedores.GetValueOrDefault(n.Id)) is { Oro: > 0 } v) { Vendedor(n, v, new HashSet<int>(), ProfundidadMax); return; }
@@ -297,7 +297,7 @@ public sealed class GeneradorRuta
             case "receta": Fabricar(n, receta!, camino, prof); break;
             case "bazar":
                 n.Fuente = Fuente.Bazar; n.Precio = bazar;
-                n.Detalle = bazar is int pb ? $"Bazar: {Moneda((long)pb * n.Faltan)}" : "Cómpralo en el Bazar o recógelo";
+                n.Detalle = bazar is int pb ? TextoBazar(pb, n.Faltan) : "Cómpralo en el Bazar o recógelo";
                 break;
             case "vendedor": Vendedor(n, venta!, camino, prof); break;
             default: Otros(n, camino, prof); break;
@@ -725,7 +725,7 @@ public sealed class GeneradorRuta
     {
         string cant = faltan > 1 ? $" ×{faltan:N0}" : "";
         string nota = n.Detalle;
-        if (n.Fuente == Fuente.Bazar && n.Precio is int p) nota = $"Bazar: {Moneda((long)p * faltan)}";
+        if (n.Fuente == Fuente.Bazar && n.Precio is int p) nota = TextoBazar(p, faltan);
         if (n.Artesano is not null) nota += $" · lo fabrica {n.Artesano}";
         var texto = n.Fuente switch
         {
@@ -751,6 +751,10 @@ public sealed class GeneradorRuta
         Fase.Fabricar => "5 · Fabricar",
         _ => "6 · Forja Mística",
     };
+
+    /// <summary>«Bazar: 37 o 5 p (6 p 61 c c/u)»: el total y, si son varios, lo que cuesta cada uno (lo que ves en el Bazar).</summary>
+    public static string TextoBazar(int precio, int cantidad) =>
+        cantidad > 1 ? $"Bazar: {Moneda((long)precio * cantidad)} ({Moneda(precio)} c/u)" : $"Bazar: {Moneda(precio)}";
 
     public static string Moneda(long cobre)
     {
