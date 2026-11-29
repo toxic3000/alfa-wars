@@ -45,6 +45,7 @@ public partial class VentanaAlfa
     public void IrAOro() { TabOro.IsChecked = true; Activate(); }
     public void IrAEventos() { TabEventos.IsChecked = true; Activate(); }
     public void IrAHoy() { TabHoy.IsChecked = true; Activate(); }
+    public void IrAGuias() { TabGuias.IsChecked = true; Activate(); }
 
     private async Task PintarOro()
     {

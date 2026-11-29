@@ -228,7 +228,9 @@ public partial class Panel
         bool compacto = _ajustes.PanelCompacto;
         var c = AlfaWars.Estado.Cuenta;
         LineaSesion.Visibility = _ajustes.PanelVerSesion && !compacto ? Visibility.Visible : Visibility.Collapsed;
-        LineaSesion.Text = $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.Now - InicioSesion)}"
+        BotonGrabar.IsEnabled = _jugador is not null;
+        ActualizarBandeja();   // oro y reinicio al pasar el ratón por el icono
+        LineaSesion.Text = (DateTime.Now - InicioSesion < TimeSpan.FromMinutes(1) ? "⏱ Sesión recién empezada" : $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.Now - InicioSesion)}")
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
         LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal);
         LineaBoveda.Visibility = _ajustes.PanelVerBoveda && !compacto && LineaBoveda.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -357,7 +359,7 @@ public partial class Panel
             var icono = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? "") ?? System.Drawing.SystemIcons.Application;
             _bandeja = new System.Windows.Forms.NotifyIcon { Icon = icono, Text = "Alfa Wars", Visible = true };
             var menu = new System.Windows.Forms.ContextMenuStrip();
-            menu.Items.Add("Abrir Alfa Wars (Ctrl+Alt+A)", null, (_, _) => Dispatcher.Invoke(AbrirVentana));
+            menu.Items.Add("Abrir Alfa Wars (Ctrl+Alt+A)", null, (_, _) => Dispatcher.Invoke(TraerVentana));
             _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Mostrar el panel", null, (_, _) => Dispatcher.Invoke(() => { _ocultoPorUsuario = !_ocultoPorUsuario; ActualizarBandeja(); })) { CheckOnClick = false };
             menu.Items.Add(_bandejaPanel);
             _bandejaAtravesable = new System.Windows.Forms.ToolStripMenuItem("Panel atravesable (Ctrl+Alt+T)", null, (_, _) => Dispatcher.Invoke(CambiarAtravesable));
@@ -373,14 +375,25 @@ public partial class Panel
             perfiles.DropDownItems.Add("…");
             menu.Items.Add(perfiles);
             menu.Items.Add("Eventos (Ctrl+Alt+E)", null, (_, _) => Dispatcher.Invoke(() => Eventos_Click(this, null!)));
+            menu.Items.Add("Oro (Ctrl+Alt+G)", null, (_, _) => Dispatcher.Invoke(() => { TraerVentana(); _ventana?.IrAOro(); }));
             menu.Items.Add("Copiar el punto de ruta del próximo evento (Ctrl+Alt+C)", null, (_, _) => Dispatcher.Invoke(CopiarProximo));
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
             menu.Items.Add("Salir", null, (_, _) => Dispatcher.Invoke(() => Application.Current.Shutdown()));
             _bandeja.ContextMenuStrip = menu;
-            _bandeja.DoubleClick += (_, _) => Dispatcher.Invoke(AbrirVentana);
+            _bandeja.DoubleClick += (_, _) => Dispatcher.Invoke(TraerVentana);
             ActualizarBandeja();
         }
         catch (Exception ex) { Api.Registro.Escribir("Bandeja: " + ex.Message); _bandeja = null; }
+    }
+
+    /// <summary>Texto del icono de la bandeja (Windows corta a 63 caracteres): estado del panel, oro y reinicio diario.</summary>
+    internal static string TextoBandeja(bool atravesable, bool oculto, long? oro, TimeSpan reinicio)
+    {
+        var partes = new List<string> { "Alfa Wars" + (oculto ? " (panel oculto)" : atravesable ? " (atravesable)" : "") };
+        if (oro is long o) partes.Add(Objetivos.GeneradorRuta.Moneda(o));
+        partes.Add("reinicio en " + AlfaWars.Estado.Duracion(reinicio));
+        var t = string.Join(" · ", partes);
+        return t.Length <= 63 ? t : t[..63];
     }
 
     private void ActualizarBandeja()
@@ -388,7 +401,7 @@ public partial class Panel
         if (_bandeja is null) return;
         if (_bandejaAtravesable is not null) _bandejaAtravesable.Checked = _ajustes.PanelAtravesable;
         if (_bandejaPanel is not null) _bandejaPanel.Checked = !_ocultoPorUsuario;
-        _bandeja.Text = _ajustes.PanelAtravesable ? "Alfa Wars · panel atravesable" : "Alfa Wars";
+        _bandeja.Text = TextoBandeja(_ajustes.PanelAtravesable, _ocultoPorUsuario, AlfaWars.Estado.Cuenta?.Oro, AlfaWars.Estado.Reinicios().diario);
     }
 
     /// <summary>Notificación de Windows (globo de la bandeja). Si no hay icono, solo queda el aviso del panel.</summary>

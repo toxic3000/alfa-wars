@@ -136,7 +136,7 @@ public partial class Panel : Window
         var v = _ajustes.PanelCompacto ? Visibility.Collapsed : Visibility.Visible;
         Proximo.Visibility = ObjNota.Visibility = v;
         Estado.Visibility = EstadoApi.Visibility = FilaOro.Visibility = _ajustes.PanelVerEstado ? v : Visibility.Collapsed;
-        Botones.Visibility = _ajustes.PanelCompacto || Explorador.Activo || !_ajustes.PanelVerGuia ? Visibility.Collapsed : Visibility.Visible;
+        Botones.Visibility = _ajustes.PanelCompacto || Explorador.Activo || !_ajustes.PanelVerGuia || _sinGuia ? Visibility.Collapsed : Visibility.Visible;
         BotonesExplorar.Visibility = !_ajustes.PanelCompacto && Explorador.Activo ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -190,7 +190,8 @@ public partial class Panel : Window
     private async Task LeerApi()
     {
         var clave = AlmacenClave.Cargar();
-        if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "API: sin clave (☰ → Ajustes)"; AlfaWars.Estado.Avisar(); return; }
+        if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "🔑 API: sin clave · pulsa aquí para conectarla"; EstadoApi.Cursor = Cursors.Hand; AlfaWars.Estado.Avisar(); return; }
+        EstadoApi.Cursor = null;
         if (_leyendoApi) return;
         _leyendoApi = true;
         try
@@ -292,8 +293,9 @@ public partial class Panel : Window
     private bool PintarExploracion()
     {
         BotonesExplorar.Visibility = Explorador.Activo && !_ajustes.PanelCompacto ? Visibility.Visible : Visibility.Collapsed;
-        Botones.Visibility = Explorador.Activo || _ajustes.PanelCompacto || !_ajustes.PanelVerGuia ? Visibility.Collapsed : Visibility.Visible;
+        Botones.Visibility = Explorador.Activo || _ajustes.PanelCompacto || !_ajustes.PanelVerGuia || _sinGuia ? Visibility.Collapsed : Visibility.Visible;
         if (Explorador.Mapa is not { } m) return false;
+        SinGuia(false);
         var (hechos, total) = Explorador.Cuenta(m.Id, Explorador.Todos);
         TituloGuia.Text = $"EXPLORAR · {m.Nombre.ToUpperInvariant()}";
         Contador.Text = $"{hechos} / {total}";
@@ -325,6 +327,36 @@ public partial class Panel : Window
         return true;
     }
 
+    /// <summary>Sin guía ni exploración: fuera la brújula vacía y los botones Anterior / Siguiente / Grabar (no hacían nada).</summary>
+    private void SinGuia(bool sin)
+    {
+        _sinGuia = sin;
+        Brujula.Visibility = sin ? Visibility.Collapsed : Visibility.Visible;
+        BarraGuia.Visibility = sin ? Visibility.Collapsed : Visibility.Visible;
+        ColBrujula.Width = new GridLength(sin ? 0 : 62);
+        CajaGuia.Cursor = sin ? Cursors.Hand : null;
+        CajaGuia.ToolTip = sin ? "Elegir una guía o un mapa para explorar (pestaña Guías)" : null;
+        if (sin) Botones.Visibility = Visibility.Collapsed;
+        else AplicarCompacto();
+    }
+
+    private bool _sinGuia;
+
+    private void CajaGuia_Click(object s, MouseButtonEventArgs e)
+    {
+        if (!_sinGuia) return;
+        if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana();
+        _ventana?.IrAGuias();
+    }
+
+    /// <summary>«API: sin clave»: un clic abre la ventana para pegarla.</summary>
+    private void EstadoApi_Click(object s, MouseButtonEventArgs e)
+    {
+        if (AlmacenClave.Cargar() is not null) return;
+        new VentanaClave().ShowDialog();
+        _ = LeerApi();
+    }
+
     private void Pintar()
     {
         if (PintarExploracion()) return;
@@ -332,9 +364,12 @@ public partial class Panel : Window
         if (_motor.Guia is null)
         {
             TituloGuia.Text = "GUÍA"; Contador.Text = ""; BarraGuia.Value = 0;
-            TextoPaso.Text = "Elige una guía en ☰ → Guías"; NotaPaso.Text = ""; Proximo.Text = "";
+            TextoPaso.Text = "Sin guía activa"; NotaPaso.Text = "Pulsa aquí para elegir una guía o explorar un mapa."; Proximo.Text = ""; Distancia.Text = "";
+            Flecha.Visibility = Visibility.Hidden;
+            SinGuia(true);
             return;
         }
+        SinGuia(false);
         TituloGuia.Text = _motor.Guia.Titulo.ToUpperInvariant();
         BarraGuia.Value = _motor.Indice / (double)_motor.Guia.Pasos.Count;
         if (_motor.Terminada) { Contador.Text = "Completada"; TextoPaso.Text = "¡Guía completada! 🐺"; NotaPaso.Text = ""; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; Proximo.Text = ""; return; }
@@ -467,7 +502,20 @@ public partial class Panel : Window
         _ajustes.Guardar();
     }
 
-    private void Cerrar_Click(object s, RoutedEventArgs e) => Application.Current.Shutdown();
+    private bool _avisadoBandeja;
+
+    private void Cerrar_Click(object s, RoutedEventArgs e)
+    {
+        if (_bandeja is null || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) { Application.Current.Shutdown(); return; }
+        _ocultoPorUsuario = true;
+        ActualizarBandeja();
+        Actualizar();
+        if (!_avisadoBandeja)
+        {
+            _avisadoBandeja = true;
+            _bandeja.ShowBalloonTip(5000, "Alfa Wars sigue abierto", "El panel está oculto. Ctrl+Alt+O lo vuelve a mostrar. Para salir: clic derecho en este icono → Salir.", System.Windows.Forms.ToolTipIcon.Info);
+        }
+    }
 
     // ---------------- atajos globales ----------------
 

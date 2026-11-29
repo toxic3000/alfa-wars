@@ -9,7 +9,7 @@
         <StackPanel>
             <!-- Cabecera: se arrastra desde aquí -->
             <DockPanel x:Name="Cabecera" Background="#F01C221D" MouseLeftButtonDown="Cabecera_Arrastrar" ToolTip="Arrastra para mover · clic derecho: opciones del panel">
-                <Button DockPanel.Dock="Right" Content="✕" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Cerrar_Click" ToolTip="Cerrar Alfa Wars"/>
+                <Button DockPanel.Dock="Right" Content="✕" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Cerrar_Click" ToolTip="Ocultar el panel (Alfa Wars sigue en la bandeja; Ctrl+Alt+O lo vuelve a mostrar). Mayús + clic: cerrar Alfa Wars"/>
                 <Button DockPanel.Dock="Right" x:Name="BotonPlegar" Content="▾" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Plegar_Click" ToolTip="Plegar o desplegar"/>
                 <TextBlock DockPanel.Dock="Right" x:Name="Candado" Text="🔒" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed" ToolTip="Posición bloqueada (clic derecho para desbloquear)"/>
                 <Button DockPanel.Dock="Right" Content="☰" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Abrir_Click" ToolTip="Abrir Alfa Wars (Ctrl+Alt+A)"/>
@@ -23,7 +23,7 @@
             <StackPanel x:Name="Cuerpo" Margin="12,8,12,12">
                 <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Foreground="{StaticResource Tenue}" Cursor="Hand"
                            ToolTip="Ver el equipo y la build de este personaje" MouseLeftButtonUp="Personaje_Click"/>
-                <TextBlock x:Name="EstadoApi" Text="API: leyendo…" FontSize="11" Foreground="{StaticResource Tenue}"/>
+                <TextBlock x:Name="EstadoApi" Text="API: leyendo…" FontSize="11" Foreground="{StaticResource Tenue}" MouseLeftButtonUp="EstadoApi_Click"/>
                 <DockPanel x:Name="FilaOro" Margin="0,2,0,2">
                     <TextBlock DockPanel.Dock="Right" x:Name="Reinicio" FontSize="11" Foreground="{StaticResource Tenue}" ToolTip="Tiempo hasta el reinicio diario"/>
                     <TextBlock x:Name="Oro" FontSize="12" Foreground="{StaticResource Oro}"/>
@@ -60,7 +60,7 @@
                 </Border>
 
                 <!-- Guía con flecha -->
-                <Border x:Name="CajaGuia" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="10">
+                <Border x:Name="CajaGuia" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="10" MouseLeftButtonUp="CajaGuia_Click">
                     <StackPanel>
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" x:Name="Contador" FontSize="10" Foreground="{StaticResource Tenue}"/>
@@ -69,11 +69,11 @@
                         <ProgressBar x:Name="BarraGuia" Maximum="1" Margin="0,5,0,8"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="62"/>
+                                <ColumnDefinition x:Name="ColBrujula" Width="62"/>
                                 <ColumnDefinition/>
                             </Grid.ColumnDefinitions>
                             <!-- Brújula: el anillo se pone verde al acercarte -->
-                            <Grid Width="54" Height="54" VerticalAlignment="Top">
+                            <Grid x:Name="Brujula" Width="54" Height="54" VerticalAlignment="Top">
                                 <Ellipse x:Name="Anillo" Stroke="{StaticResource Borde}" StrokeThickness="2" Fill="#1A8BE04E"/>
                                 <Path x:Name="Flecha" Data="M 27,5 L 39,39 L 27,31 L 15,39 Z" Fill="{StaticResource Acento}"
                                       RenderTransformOrigin="0.5,0.5" Visibility="Hidden">
@@ -93,7 +93,7 @@
                 <UniformGrid x:Name="Botones" Columns="3" Margin="0,8,0,0">
                     <Button Content="◀ Anterior" Click="Anterior_Click" Margin="0,0,4,0" Padding="4,5"/>
                     <Button Content="Siguiente ▶" Click="Siguiente_Click" Margin="2,0" Padding="4,5"/>
-                    <Button Content="📍 Grabar" Click="Grabar_Click" Margin="4,0,0,0" Padding="4,5" ToolTip="Copia tu posición como paso de guía"/>
+                    <Button x:Name="BotonGrabar" Content="📍 Grabar" Click="Grabar_Click" Margin="4,0,0,0" Padding="4,5" ToolTip="Copia tu posición como paso de guía (con el juego abierto)" ToolTipService.ShowOnDisabled="True"/>
                 </UniformGrid>
                 <UniformGrid x:Name="BotonesExplorar" Columns="4" Margin="0,8,0,0" Visibility="Collapsed">
                     <Button Content="✔ Hecho" Click="ExpHecho_Click" Margin="0,0,3,0" Padding="2,5" ToolTip="Corazón, desafío o maestría completado (Ctrl+Alt+J)"/>
