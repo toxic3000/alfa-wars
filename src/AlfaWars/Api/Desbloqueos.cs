@@ -84,6 +84,41 @@ public static class Desbloqueos
         return (lista.Count, numeros);
     }
 
+    // ---------------- lo que te falta y se compra barato ----------------
+
+    /// <summary>Lo que te falta y se puede comprar en el Bazar: el objeto más barato que lo da y su precio (compra al instante).</summary>
+    public sealed record Barato(string Categoria, int Desbloqueo, int Objeto, int Precio);
+
+    private static Dictionary<string, Dictionary<int, int[]>>? _comerciables;
+
+    /// <summary>Qué objetos comerciables dan cada aspecto, mini y tinte (contenido/desbloqueos.json). Se lee solo al usarlo.</summary>
+    public static Dictionary<string, Dictionary<int, int[]>> Comerciables(string? ruta = null)
+    {
+        if (_comerciables is not null && ruta is null) return _comerciables;
+        var r = new Dictionary<string, Dictionary<int, int[]>>();
+        var f = ruta ?? System.IO.Path.Combine(Guias.Rutas.GuiasIncluidas, "desbloqueos.json");
+        try
+        {
+            using var doc = JsonDocument.Parse(System.IO.File.ReadAllBytes(f));
+            foreach (var cat in new[] { "aspectos", "minis", "tintes" })
+                r[cat] = doc.RootElement.GetProperty(cat).EnumerateObject()
+                    .ToDictionary(p => int.Parse(p.Name), p => p.Value.EnumerateArray().Select(x => x.GetInt32()).ToArray());
+        }
+        catch (Exception ex) { Registro.Escribir("desbloqueos.json: " + ex.Message); }
+        if (ruta is null) _comerciables = r;
+        return r;
+    }
+
+    /// <summary>
+    /// Para cada cosa que te falta (aspecto, mini o tinte) y se vende en el Bazar, el objeto más barato que la da.
+    /// <paramref name="precios"/>: precio de compra al instante (venta más barata) por objeto. Ordenado de más barato a más caro.
+    /// </summary>
+    public static List<Barato> MasBaratos(string categoria, Dictionary<int, int[]> tabla, HashSet<int> tuyos, IReadOnlyDictionary<int, int> precios) =>
+        tabla.Where(kv => !tuyos.Contains(kv.Key))
+            .Select(kv => kv.Value.Where(o => precios.GetValueOrDefault(o) > 0).Select(o => (o, p: precios[o])).OrderBy(x => x.p).FirstOrDefault() is { o: > 0 } mejor
+                ? new Barato(categoria, kv.Key, mejor.o, mejor.p) : null)
+            .OfType<Barato>().OrderBy(b => b.Precio).ToList();
+
     /// <summary>
     /// Objetos que tienes y desbloquean algo que aún no tienes. <paramref name="detalles"/>: los detalles de la API de esos objetos
     /// (los de la pestaña Personajes, guardados en el PC).

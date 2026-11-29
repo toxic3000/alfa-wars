@@ -1198,6 +1198,41 @@ public partial class VentanaAlfa : Window
             Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 8, 0, 6) });
         foreach (var x in ya.Take(40))
             s.Children.Add(FilaObjeto(x.Objeto, x.Nombre, $"{x.Que} · {x.Donde}", ""));
+
+        // Lo que te falta y se compra barato en el Bazar (miles de precios: solo si lo pides)
+        var baratos = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
+        var boton = new Button { Content = "◉ ¿Qué me falta que pueda comprar barato?", HorizontalAlignment = HorizontalAlignment.Left };
+        boton.Click += async (_, _) =>
+        {
+            boton.IsEnabled = false;
+            baratos.Children.Clear();
+            var estado = Linea("Consultando precios del Bazar…");
+            baratos.Children.Add(estado);
+            var tablas = Desbloqueos.Comerciables();
+            var grupos = new[] { ("aspectos", "ASPECTOS", "account/skins"), ("minis", "MINIS", "account/minis"), ("tintes", "TINTES", "account/dyes") };
+            var ids = grupos.SelectMany(g => tablas.GetValueOrDefault(g.Item1)?.Where(kv => !Desbloqueos.Tuyos(g.Item3).Contains(kv.Key)).SelectMany(kv => kv.Value) ?? Enumerable.Empty<int>()).Distinct().ToList();
+            var precios = (await Comercio.Bazar.Precios(ids, new Progress<double>(x => estado.Text = $"Consultando precios del Bazar… {x:P0}")))
+                .Where(kv => kv.Value.Venta > 0).ToDictionary(kv => kv.Key, kv => kv.Value.Venta);
+            baratos.Children.Clear();
+            var dos = new UniformGrid { Columns = 3 };
+            foreach (var (clave, titulo, ruta) in grupos)
+            {
+                var lista = Desbloqueos.MasBaratos(clave, tablas.GetValueOrDefault(clave) ?? new(), Desbloqueos.Tuyos(ruta), precios);
+                var col = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+                var diez = lista.Take(10).ToList();
+                col.Children.Add(new TextBlock { Text = $"{titulo} QUE TE FALTAN ({lista.Count:N0} en el Bazar)", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 6) });
+                foreach (var b in diez)
+                    col.Children.Add(FilaObjeto(b.Objeto, Estado.Catalogo?.Buscar(b.Objeto)?.Nombre ?? $"Objeto {b.Objeto}", "cómpralo en el Bazar", GeneradorRuta.Moneda(b.Precio)));
+                if (diez.Count > 0)
+                    col.Children.Add(new TextBlock { Text = $"Los {diez.Count} más baratos: {GeneradorRuta.Moneda(diez.Sum(b => (long)b.Precio))} en total" + (lista.Count >= 50 ? $" · los 50 más baratos: {GeneradorRuta.Moneda(lista.Take(50).Sum(b => (long)b.Precio))}" : ""),
+                        Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+                dos.Children.Add(col);
+            }
+            baratos.Children.Add(dos);
+            boton.IsEnabled = true;
+        };
+        s.Children.Add(boton);
+        s.Children.Add(baratos);
     }
 
     private async Task PintarCartera(WrapPanel w, DatosCuenta c)

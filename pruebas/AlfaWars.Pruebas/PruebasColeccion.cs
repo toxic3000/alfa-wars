@@ -73,3 +73,34 @@ public class PruebasColeccion
         Assert.Empty(Desbloqueos.QueDesbloquear(c, det, new() { 1 }, new() { 1 }, new() { 1 }));
     }
 }
+
+/// <summary>Pruebas de la 0.5.1: lo que te falta y se compra barato.</summary>
+public class PruebasBaratos
+{
+    [Fact]
+    public void Elige_el_objeto_mas_barato_de_lo_que_te_falta()
+    {
+        // Aspecto 10: dos objetos (300 y 120); aspecto 11: ya lo tienes; aspecto 12: sin precio; aspecto 13: 50
+        var tabla = new Dictionary<int, int[]> { [10] = new[] { 1, 2 }, [11] = new[] { 3 }, [12] = new[] { 4 }, [13] = new[] { 5 } };
+        var precios = new Dictionary<int, int> { [1] = 300, [2] = 120, [3] = 10, [5] = 50 };
+        var r = Desbloqueos.MasBaratos("aspectos", tabla, new HashSet<int> { 11 }, precios);
+        Assert.Equal(new[] { 13, 10 }, r.Select(b => b.Desbloqueo));
+        Assert.Equal(2, r[1].Objeto);
+        Assert.Equal(120, r[1].Precio);
+    }
+
+    [Fact]
+    public void Lee_la_tabla_de_desbloqueos()
+    {
+        var f = System.IO.Path.GetTempFileName();
+        try
+        {
+            System.IO.File.WriteAllText(f, """{ "aspectos": { "10": [1, 2] }, "minis": { "5": [9] }, "tintes": {} }""");
+            var t = Desbloqueos.Comerciables(f);
+            Assert.Equal(new[] { 1, 2 }, t["aspectos"][10]);
+            Assert.Equal(new[] { 9 }, t["minis"][5]);
+            Assert.Empty(t["tintes"]);
+        }
+        finally { System.IO.File.Delete(f); }
+    }
+}
