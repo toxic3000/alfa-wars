@@ -473,18 +473,50 @@ public partial class VentanaAlfa
         var serie = new StackPanel();
         foreach (var (fecha, cobre) in Historial.D.Gemas.Reverse().Take(10)) serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(cobre)));
         if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras esta vista se guarda el precio de la gema.", Style = (Style)FindResource("TextoTenue") });
-        var monedas = new StackPanel();
+        p.Children.Add(Tarjeta("PRECIO DE LA GEMA DÍA A DÍA", serie));
+        await OroMonedas(p);
+    }
+
+    /// <summary>«≈ 1 p 61 c por cada Nota»; si vale menos de 10 c, por cada 1.000 (el karma vale 1,4 c: «1 c» engañaba).</summary>
+    private static string PorUnidad(double cobre, string moneda) =>
+        cobre >= 10 ? $"{M((long)Math.Round(cobre))} por cada {moneda}" : $"{M((long)Math.Round(cobre * 1000))} por cada 1.000 {moneda}";
+
+    /// <summary>Tu cartera en oro: con qué objeto convertir cada moneda, cuánto da por unidad y cuánto admite el Bazar sin hundir el precio.</summary>
+    private async Task OroMonedas(StackPanel p)
+    {
+        var valores = await Analisis.ValorMonedas();
         var pedidas = A.Objetivos.Select(Estado.Ruta).OfType<NodoRuta>().SelectMany(r => GeneradorRuta.CosteVendedores(r).Keys).ToHashSet();
-        foreach (var m in (await Analisis.ValorMonedas()).Where(m => m.CobrePorUnidad > 0).Take(12))
-            monedas.Children.Add(FilaDoble($"{m.Nombre} ({m.Tienes:N0})" + (pedidas.Contains(m.Moneda) ? " · la pide un objetivo" : " · te sobra"),
-                $"≈ {M((long)(m.CobrePorUnidad * m.Tienes))}", $"comprando «{m.MejorCompra}» y vendiéndolo"));
-        if (monedas.Children.Count == 0) monedas.Children.Add(new TextBlock { Text = "Ninguna moneda de tu cartera tiene una equivalencia clara.", Style = (Style)FindResource("TextoTenue") });
-        monedas.Children.Add(new TextBlock { Text = "Estimado con los precios de vendedores de la wiki: comprueba el precio del vendedor en el juego antes de gastar. "
-            + "El karma no aparece porque sus precios en la wiki no son fiables.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
-        var dos = new UniformGrid { Columns = 2 };
-        dos.Children.Add(Tarjeta("PRECIO DE LA GEMA DÍA A DÍA", serie));
-        dos.Children.Add(Tarjeta("TUS MONEDAS EN ORO (ESTIMADO)", monedas));
-        p.Children.Add(dos);
+        var con = valores.Where(m => m.Mejor is not null).ToList();
+        // Lo que de verdad puedes convertir: con lo que tienes y sin vender más de 1 de cada 10 que se piden
+        long Convertible(ValorMoneda m) => m.Mejor is { } b ? (long)(Math.Min(m.Tienes, b.Compras(m.Tienes) * (long)b.Moneda) * b.CobrePorUnidad) : 0;
+        var libres = con.Where(m => !pedidas.Contains(m.Moneda)).ToList();
+        var cifras = new UniformGrid { Columns = 3 };
+        cifras.Children.Add(Cifra("TU CARTERA EN ORO", "≈ " + M(con.Sum(Convertible)), $"{con.Count} de {valores.Count} monedas se pueden convertir", "#E0B04B"));
+        cifras.Children.Add(Cifra("SIN TOCAR TUS OBJETIVOS", "≈ " + M(libres.Sum(Convertible)), "solo las monedas que no pide ninguno", "#8BE04E"));
+        cifras.Children.Add(Cifra("SIN VALOR EN ORO", $"{valores.Count - con.Count} monedas", "lo que venden queda ligado o son cajas al azar", "#9AA0A6"));
+        p.Children.Add(cifras);
+
+        var filas = new StackPanel();
+        foreach (var m in con.OrderByDescending(Convertible))
+        {
+            var b = m.Mejor!;
+            long compras = b.Compras(m.Tienes);
+            string coste = $"{b.Moneda:N0} {m.Nombre}" + (b.Oro > 0 ? $" + {M(b.Oro)}" : "") + (b.Cantidad > 1 ? $" (da {b.Cantidad})" : "");
+            string detalle = compras == 0
+                ? $"te faltan {b.Moneda - m.Tienes:N0} para la primera compra de «{b.Nombre}» ({coste})"
+                : $"compra «{b.Nombre}» por {coste} y véndelo a la mejor oferta: ≈ {PorUnidad(b.CobrePorUnidad, m.Nombre)} · hasta {compras:N0} compras (se piden {b.Demanda:N0})";
+            var otras = m.Opciones.Where(x => x != b).Take(2).ToList();
+            if (otras.Count > 0) detalle += " · también: " + string.Join(", ", otras.Select(x => $"«{x.Nombre}» ({PorUnidad(x.CobrePorUnidad, m.Nombre)})"));
+            if (pedidas.Contains(m.Moneda)) detalle += " · ⚠ la pide uno de tus objetivos";
+            filas.Children.Add(FilaObjeto(b.Id, $"{m.Nombre} · tienes {m.Tienes:N0}", detalle, compras == 0 ? "" : "≈ " + M(Convertible(m))));
+        }
+        if (con.Count == 0) filas.Children.Add(new TextBlock { Text = "Ninguna moneda de tu cartera se puede convertir en oro ahora mismo.", Style = (Style)FindResource("TextoTenue") });
+        var sin = valores.Where(m => m.Mejor is null).Select(m => m.Nombre).ToList();
+        if (sin.Count > 0) filas.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 8, 0, 0),
+            Text = "Sin valor en oro (lo que venden queda ligado a la cuenta, son cajas con contenido al azar o no tiene mercado): " + string.Join(", ", sin) + "." });
+        filas.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0),
+            Text = "Tiendas sacadas de la wiki (vienen con la app). Algunas solo abren en festivales o piden haber hecho algo antes: mira el vendedor en el juego antes de gastar." });
+        p.Children.Add(Tarjeta("TUS MONEDAS EN ORO", filas));
     }
 
     // ---------------- piezas ----------------

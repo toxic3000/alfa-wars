@@ -46,7 +46,23 @@ public sealed record Rentable(Receta Receta, Objeto Salida, long Coste, long Net
     public double Margen => Coste == 0 ? 0 : Beneficio / (double)Coste;
 }
 
-public sealed record ValorMoneda(int Moneda, string Nombre, string Icono, long Tienes, double CobrePorUnidad, string MejorCompra);
+public sealed record ValorMoneda(int Moneda, string Nombre, string Icono, long Tienes, double CobrePorUnidad, string MejorCompra)
+{
+    /// <summary>Las mejores formas de convertirla en oro (hasta 10 objetos distintos), de más a menos oro por unidad.</summary>
+    public IReadOnlyList<Conversion> Opciones { get; init; } = Array.Empty<Conversion>();
+    /// <summary>La mejor que puedes pagar con lo que tienes (si no llega para ninguna, la mejor de todas).</summary>
+    public Conversion? Mejor => Opciones.FirstOrDefault(o => o.Compras(Tienes) > 0) ?? Opciones.FirstOrDefault();
+}
+
+/// <summary>
+/// Comprar <see cref="Cantidad"/> de un objeto a un vendedor por <see cref="Moneda"/> unidades de una moneda (y <see cref="Oro"/> de oro)
+/// y venderlo a la mejor oferta de compra del Bazar. <see cref="CobrePorUnidad"/>: oro que te queda por cada unidad de moneda.
+/// </summary>
+public sealed record Conversion(int Id, string Nombre, int Moneda, int Oro, int Cantidad, double CobrePorUnidad, int Demanda)
+{
+    /// <summary>Cuántas compras puedes hacer con lo que tienes, sin vender más de 1 de cada 10 que se piden en el Bazar (para no hundir el precio).</summary>
+    public long Compras(long tienes) => Math.Min(tienes / Math.Max(1, Moneda), Math.Max(1, Demanda / 10) / Math.Max(1, Cantidad));
+}
 
 /// <summary>
 /// Lo más barato que sale conseguir un objeto para fabricar: comprarlo en el Bazar (al instante o con orden de compra),
@@ -104,6 +120,40 @@ public sealed class CosteFabricar
         var res = (mejor, receta);
         if (prof == 0 || receta is null) _memo[(id, conOrdenes)] = res;   // lo cortado por profundidad no se guarda como definitivo
         return res;
+    }
+}
+
+/// <summary>
+/// Qué se compra con cada moneda de la cartera (contenido/tiendas-monedas.json, sacado de la wiki con tools/extraer_monedas.py).
+/// Viene con la app: no hace falta la wiki para saber cuánto oro vale tu cartera.
+/// </summary>
+public static class TiendasMonedas
+{
+    public sealed record Oferta(int Moneda, int Id, int Valor, int Oro, int Cantidad);
+    private static List<Oferta>? _ofertas;
+
+    public static List<Oferta> Ofertas()
+    {
+        if (_ofertas is not null) return _ofertas;
+        var r = new List<Oferta>();
+        try
+        {
+            var ruta = System.IO.Path.Combine(Guias.Rutas.GuiasIncluidas, "tiendas-monedas.json");
+            if (System.IO.File.Exists(ruta)) r = Leer(System.IO.File.ReadAllText(ruta));
+        }
+        catch (Exception ex) { Registro.Escribir("tiendas-monedas.json: " + ex.Message); }
+        return _ofertas = r;
+    }
+
+    /// <summary>{ moneda: [[objeto, moneda, oro, cantidad], …] }</summary>
+    public static List<Oferta> Leer(string json)
+    {
+        var r = new List<Oferta>();
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        foreach (var m in doc.RootElement.EnumerateObject())
+            foreach (var f in m.Value.EnumerateArray())
+                r.Add(new Oferta(int.Parse(m.Name), f[0].GetInt32(), f[1].GetInt32(), f[2].GetInt32(), Math.Max(1, f[3].GetInt32())));
+        return r;
     }
 }
 
@@ -277,26 +327,40 @@ public static class Analisis
         var cat = Estado.Catalogo; var c = Estado.Cuenta;
         if (cat is null || c is null) return new();
         var monedas = ClienteGw2.MonedasCache ?? await ClienteGw2.Monedas();
-        var candidatos = cat.Vendedores
-            .SelectMany(kv => kv.Value.Where(v => v.Coste.Length == 1 && v.Coste[0].Moneda > 1).Select(v => (id: kv.Key, moneda: v.Coste[0].Moneda, coste: v.Coste[0].Valor / (double)Math.Max(1, v.Cantidad))))
-            .Where(x => x.coste > 0 && cat.Buscar(x.id) is { Ligado: false } && c.Cartera.Any(w => w.id == x.moneda))
-            .ToList();
-        var precios = await Bazar.Precios(candidatos.Select(x => x.id), avance);
+        // Ofertas: las tiendas de cada moneda que vienen con la app (de la wiki) + los vendedores consultados para tus rutas
+        var candidatos = TiendasMonedas.Ofertas()
+            .Concat(cat.Vendedores.SelectMany(kv => kv.Value
+                .Where(v => v.Coste.Length is 1 or 2 && v.Coste.Count(p => p.Moneda > 1) == 1 && v.Coste.All(p => p.Moneda >= 1))
+                .Select(v => new TiendasMonedas.Oferta(v.Coste.First(p => p.Moneda > 1).Moneda, kv.Key, v.Coste.First(p => p.Moneda > 1).Valor,
+                    v.Coste.FirstOrDefault(p => p.Moneda == 1)?.Valor ?? 0, Math.Max(1, v.Cantidad)))))
+            .Where(x => x.Valor > 0 && cat.Buscar(x.Id) is { Ligado: false } && c.Cartera.Any(w => w.id == x.Moneda))
+            .Distinct().ToList();
+        var precios = await Bazar.Precios(candidatos.Select(x => x.Id), avance);
         var r = new List<ValorMoneda>();
-        // Sin oro ni gemas; tampoco karma: los precios en karma de la wiki (ingredientes de cocinero) no cuadran con el juego
-        foreach (var (id, valor) in c.Cartera.Where(w => w.id is not 1 and not 2 and not 4 && w.valor > 0))
+        // Sin oro ni gemas (el cambio de gemas tiene su propia sección)
+        foreach (var (id, tienes) in c.Cartera.Where(w => w.id is not 1 and not 4 && w.valor > 0))
         {
-            // Mediana de las 5 mejores compras con demanda real: un solo objeto con datos raros no dispara el valor.
-            var opciones = candidatos.Where(x => x.moneda == id && precios.TryGetValue(x.id, out var p) && p.Compra > 0 && p.Demanda >= 100 && p.Venta <= p.Compra * 2)
-                .Select(x => (x.id, porUnidad: precios[x.id].Compra * 0.85 / x.coste))
-                .OrderByDescending(x => x.porUnidad).Take(5).ToList();
-            var mejor = opciones.Count == 0 ? default : opciones[opciones.Count / 2];
+            var opciones = OpcionesMoneda(candidatos.Where(x => x.Moneda == id), precios, i => cat.Buscar(i)?.Nombre ?? "");
+            // El valor de referencia es la mediana de las 5 mejores: un solo objeto con datos raros no dispara el valor
+            var top = opciones.Take(5).ToList();
+            var mediana = top.Count == 0 ? null : top[top.Count / 2];
             var m = monedas.GetValueOrDefault(id);
-            r.Add(new ValorMoneda(id, m?.Nombre ?? $"Moneda {id}", m?.Icono ?? "", valor, mejor.porUnidad,
-                mejor.id == 0 ? "" : cat.Buscar(mejor.id)?.Nombre ?? ""));
+            r.Add(new ValorMoneda(id, m?.Nombre ?? $"Moneda {id}", m?.Icono ?? "", tienes, mediana?.CobrePorUnidad ?? 0, mediana?.Nombre ?? "")
+                { Opciones = opciones.DistinctBy(o => o.Id).Take(10).ToList() });
         }
         return r.OrderByDescending(x => x.CobrePorUnidad * x.Tienes).ToList();
     }
+
+    /// <summary>
+    /// Las conversiones de una moneda que dejan oro, de mejor a peor. Solo mercados de verdad: al menos 100 pedidos y una venta que no
+    /// dobla la compra. El oro que cobra el vendedor se descuenta; lo que se vende, a la mejor oferta de compra y sin el 15 %.
+    /// </summary>
+    public static List<Conversion> OpcionesMoneda(IEnumerable<TiendasMonedas.Oferta> ofertas, IReadOnlyDictionary<int, PrecioBazar> precios, Func<int, string> nombre) =>
+        ofertas.Select(o => precios.TryGetValue(o.Id, out var p) && p.Compra > 0 && p.Demanda >= 100 && p.Venta <= p.Compra * 2
+                ? new Conversion(o.Id, nombre(o.Id), o.Valor, o.Oro, o.Cantidad, (Math.Floor(p.Compra * 0.85) * o.Cantidad - o.Oro) / o.Valor, p.Demanda)
+                : null)
+            .OfType<Conversion>().Where(x => x.CobrePorUnidad > 0)
+            .OrderByDescending(x => x.CobrePorUnidad).ToList();
 }
 
 /// <summary>Una oferta de la tienda de la Bóveda con el oro que te da por cada punto de aclamación astral.</summary>
