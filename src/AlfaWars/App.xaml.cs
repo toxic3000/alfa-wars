@@ -34,6 +34,9 @@ public partial class App : Application
             return;
         }
         Datos.Diagnostico.Marca("inicio");
+        // Plan B: precios guardados del Bazar para las rutas, y la carpeta de iconos a raya
+        Comercio.Bazar.SembrarRutas();
+        _ = Task.Run(() => Interfaz.Iconos.Recortar());
         var panel = new Interfaz.Panel();
         MainWindow = panel;
         panel.Show();

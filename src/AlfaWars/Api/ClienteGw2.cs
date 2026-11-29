@@ -491,8 +491,7 @@ public static class AlmacenClave
     {
         try
         {
-            var datos = System.Security.Cryptography.ProtectedData.Unprotect(File.ReadAllBytes(Ruta), null,
-                System.Security.Cryptography.DataProtectionScope.CurrentUser);
+            var datos = Dpapi.Descifrar(File.ReadAllBytes(Ruta));
             return System.Text.Encoding.UTF8.GetString(datos);
         }
         catch { return null; }
@@ -501,9 +500,7 @@ public static class AlmacenClave
     public static void Guardar(string? clave)
     {
         if (string.IsNullOrWhiteSpace(clave)) { File.Delete(Ruta); return; }
-        File.WriteAllBytes(Ruta, System.Security.Cryptography.ProtectedData.Protect(
-            System.Text.Encoding.UTF8.GetBytes(clave.Trim()), null,
-            System.Security.Cryptography.DataProtectionScope.CurrentUser));
+        File.WriteAllBytes(Ruta, Dpapi.Cifrar(System.Text.Encoding.UTF8.GetBytes(clave.Trim())));
     }
 }
 

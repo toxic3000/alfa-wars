@@ -638,8 +638,9 @@ public sealed class GeneradorRuta
         var faltan = todos.Where(x => x.Precio is null).Select(x => x.Id).ToList();
         if (faltan.Count > 0)
         {
-            var precios = await Catalogo.Precios(faltan);
-            foreach (var x in todos) x.Precio ??= precios.TryGetValue(x.Id, out var p) ? p : null;
+            // El cliente del Bazar: con caché, plan B si la API falla y los precios guardados en el PC
+            var precios = await Comercio.Bazar.Precios(faltan);
+            foreach (var x in todos) x.Precio ??= precios.TryGetValue(x.Id, out var p) && p.Venta > 0 ? p.Venta : null;
         }
         return ListaCompra(raiz).Sum(x => (long)(x.precio ?? 0) * x.faltan);
     }

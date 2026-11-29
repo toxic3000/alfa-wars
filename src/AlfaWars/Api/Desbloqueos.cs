@@ -62,9 +62,29 @@ public static class Desbloqueos
             catch (Exception ex) { Registro.Escribir($"Desbloqueos ({c.tuyo}): {ex.Message}"); return null; }
         });
         var r = (await Task.WhenAll(tareas)).OfType<CategoriaDesbloqueo>().ToList();
+        if (r.Count == 0 && Guardada() is { } g)
+        {
+            // Plan B: la API no respondió — lo último que se leyó bien, con su fecha
+            DeLaCopia = g.Fecha;
+            _tuyos = g.Tuyos.ToDictionary(k => k.Key, k => k.Value.ToHashSet()); _ultimas = g.Categorias; _fecha = DateTime.Now;
+            return g.Categorias;
+        }
+        DeLaCopia = null;
         _tuyos = tuyos; _ultimas = r; _fecha = DateTime.Now;
+        if (r.Count > 0)
+        {
+            var copia = new Copia(DateTime.Now, r, tuyos.ToDictionary(k => k.Key, k => k.Value.ToList()));
+            _ = Task.Run(() => { try { Datos.ArchivoSeguro.Escribir(RutaCopia, JsonSerializer.Serialize(copia)); } catch (Exception ex) { Registro.Escribir("coleccion.json: " + ex.Message); } });
+        }
         return r;
     }
+
+    /// <summary>Si lo que se enseña viene de la copia guardada (la API no respondió), de cuándo es.</summary>
+    public static DateTime? DeLaCopia { get; private set; }
+
+    private sealed record Copia(DateTime Fecha, List<CategoriaDesbloqueo> Categorias, Dictionary<string, List<int>> Tuyos);
+    private static string RutaCopia => System.IO.Path.Combine(Guias.Rutas.Datos, "coleccion.json");
+    private static Copia? Guardada() => Datos.ArchivoSeguro.Leer(RutaCopia, t => JsonSerializer.Deserialize<Copia>(t));
 
     /// <summary>Lo tuyo de una categoría (de la última lectura), p. ej. «account/skins».</summary>
     public static HashSet<int> Tuyos(string ruta) => _tuyos?.GetValueOrDefault(ruta) ?? new();

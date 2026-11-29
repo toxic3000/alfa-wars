@@ -44,12 +44,55 @@ public sealed record Transaccion(int Id, int Precio, int Cantidad, DateTime Fech
 public static class Bazar
 {
     private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
-    private static readonly Dictionary<int, PrecioBazar> _precios = new();
+    private static readonly Dictionary<int, PrecioBazar> _precios = CargarGuardados();
+    private static DateTime _guardado = DateTime.MinValue;
+    /// <summary>¿La última consulta falló? (se están usando los precios guardados)</summary>
+    public static bool SinConexion { get; private set; }
+
+    private static string RutaGuardados => Path.Combine(Rutas.Datos, "precios-bazar.json");
+
+    /// <summary>
+    /// Plan B: los últimos precios buenos se guardan en el PC. Al arrancar se leen (para no esperar a la API) y, si la API
+    /// falla, se siguen usando, con su hora. Solo se guardan los de los últimos 7 días.
+    /// </summary>
+    private static Dictionary<int, PrecioBazar> CargarGuardados()
+    {
+        try
+        {
+            var l = ArchivoSeguro.Leer(RutaGuardados, t => JsonSerializer.Deserialize<List<PrecioBazar>>(t));
+            return l?.Where(p => DateTime.Now - p.Fecha < TimeSpan.FromDays(7)).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First()) ?? new();
+        }
+        catch { return new(); }
+    }
+
+    /// <summary>Al arrancar: las rutas usan ya los precios guardados (luego se renuevan con la API).</summary>
+    public static int SembrarRutas()
+    {
+        lock (_precios)
+        {
+            foreach (var p in _precios.Values) if (p.Venta > 0) Estado.Precios.TryAdd(p.Id, p.Venta);
+            return _precios.Count;
+        }
+    }
+
+    /// <summary>Guarda los precios en el PC (como mucho una vez por minuto, sin frenar la ventana).</summary>
+    private static void Guardar()
+    {
+        if (DateTime.Now - _guardado < TimeSpan.FromMinutes(1)) return;
+        _guardado = DateTime.Now;
+        List<PrecioBazar> copia;
+        lock (_precios) copia = _precios.Values.ToList();
+        _ = Task.Run(() =>
+        {
+            try { ArchivoSeguro.Escribir(RutaGuardados, JsonSerializer.Serialize(copia)); }
+            catch (Exception ex) { Registro.Escribir("precios-bazar.json: " + ex.Message); }
+        });
+    }
     private static readonly SemaphoreSlim Turno = new(4);
     public static readonly TimeSpan Validez = TimeSpan.FromMinutes(5);
 
     public static PrecioBazar? Precio(int id) => _precios.GetValueOrDefault(id);
-    public static DateTime? UltimaActualizacion => _precios.Count == 0 ? null : _precios.Values.Max(p => p.Fecha);
+    public static DateTime? UltimaActualizacion { get { lock (_precios) return _precios.Count == 0 ? null : _precios.Values.Max(p => p.Fecha); } }
 
     /// <summary>Pide los precios que falten o estén viejos (lotes de 200, 4 a la vez). Lo que no se vende queda con 0.</summary>
     public static async Task<Dictionary<int, PrecioBazar>> Precios(IEnumerable<int> ids, IProgress<double>? avance = null)
@@ -65,7 +108,11 @@ public static class Bazar
             {
                 using var res = await Http.GetAsync("commerce/prices?ids=" + string.Join(',', lote));
                 var ahora = DateTime.Now;
-                lock (_precios) foreach (var i in lote) _precios[i] = new PrecioBazar(i, 0, 0, 0, 0, ahora); // no se vende
+                // 200/206: lo que no viene no se vende; 404: ninguno se vende. Cualquier otro error (la API caída, 500, 503…):
+                // NO se toca nada y se siguen usando los precios que ya había (antes se ponían todos a 0, como si no se vendieran)
+                bool respuesta = res.IsSuccessStatusCode || (int)res.StatusCode is 206 or 404;
+                SinConexion = !respuesta;
+                if (respuesta) lock (_precios) foreach (var i in lote) _precios[i] = new PrecioBazar(i, 0, 0, 0, 0, ahora); // no se vende
                 if (res.IsSuccessStatusCode || (int)res.StatusCode == 206)
                 {
                     using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
@@ -79,9 +126,10 @@ public static class Bazar
                         }
                 }
             }
-            catch (Exception ex) { Registro.Escribir("Bazar (precios): " + ex.Message); }
+            catch (Exception ex) { SinConexion = true; Registro.Escribir("Bazar (precios): " + ex.Message); }
             finally { Turno.Release(); avance?.Report(Interlocked.Increment(ref hechos) / (double)Math.Max(1, lotes.Count)); }
         }));
+        if (pedir.Count > 0) Guardar();
         // También alimentan la caché que usan las rutas
         foreach (var i in lista) if (_precios.TryGetValue(i, out var p)) Estado.Precios[i] = p.Venta;
         return lista.Where(_precios.ContainsKey).ToDictionary(i => i, i => _precios[i]);

@@ -52,7 +52,9 @@ public partial class VentanaAlfa
                 case "Seguimiento": await OroSeguimiento(p); break;
                 case "Gemas": await OroGemas(p); break;
             }
-            OroEstado.Text = Bazar.UltimaActualizacion is DateTime f ? $"Precios del Bazar de las {f:HH:mm} (se renuevan cada 5 minutos) · comisión del Bazar: 15 %" : "";
+            OroEstado.Text = Bazar.UltimaActualizacion is DateTime f
+                ? (Bazar.SinConexion ? $"⚠ El Bazar no responde: precios guardados del {f:dd/MM HH:mm}" : $"Precios del Bazar de las {f:HH:mm} (se renuevan cada 5 minutos)") + " · comisión del Bazar: 15 %"
+                : "";
         }
         catch (Exception ex) { OroEstado.Text = "No se pudo consultar: " + ex.Message; Api.Registro.Escribir("Oro: " + ex); }
     }

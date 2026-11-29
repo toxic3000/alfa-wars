@@ -42,8 +42,11 @@ public static class Estado
         if (DateTime.Now - _preciosFecha > TimeSpan.FromMinutes(15)) { _preciosPedidos.Clear(); _preciosFecha = DateTime.Now; }
         var nuevos = ids.Where(i => i > 0 && _preciosPedidos.Add(i)).ToList();
         if (nuevos.Count == 0) return false;
-        var r = await Datos.Catalogo.Precios(nuevos);
-        foreach (var i in nuevos) Precios[i] = r.GetValueOrDefault(i); // 0 = no se vende
+        // El cliente del Bazar: si la API falla, no se apunta «no se vende» (0) — se vuelve a pedir la próxima vez
+        var r = await Comercio.Bazar.Precios(nuevos);
+        foreach (var i in nuevos)
+            if (r.TryGetValue(i, out var p)) Precios[i] = p.Venta;   // 0 = no se vende
+            else _preciosPedidos.Remove(i);
         return true;
     }
 

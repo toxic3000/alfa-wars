@@ -1195,7 +1195,8 @@ public partial class VentanaAlfa : Window
             rejilla.Children.Add(f);
         }
         s.Children.Add(rejilla);
-        s.Children.Add(new TextBlock { Text = "Totales de la API: incluyen algunos que ya no se pueden conseguir.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
+        s.Children.Add(new TextBlock { Text = (Desbloqueos.DeLaCopia is DateTime dc ? $"⚠ La API no responde: es lo que se leyó el {dc:dd/MM HH:mm}. " : "")
+            + "Totales de la API: incluyen algunos que ya no se pueden conseguir.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8), TextWrapping = TextWrapping.Wrap });
 
         // Lo que puedes desbloquear ya con objetos que tienes
         var detalles = await Personajes.Fichas.Detalles("items", c.Objetos.Keys);
@@ -1454,9 +1455,13 @@ public partial class VentanaAlfa : Window
         if (_iconos.TryGetValue(url, out var ya)) return ya;
         try
         {
+            // Plan B: cada icono se guarda en el PC la primera vez; después se lee de ahí (también sin conexión)
+            var enDisco = Iconos.Ruta(url);
+            var origen = File.Exists(enDisco) ? new Uri(enDisco) : new Uri(url);
+            if (!File.Exists(enDisco)) Iconos.Guardar(url, enDisco);
             var b = new System.Windows.Media.Imaging.BitmapImage();
             b.BeginInit();
-            b.UriSource = new Uri(url);
+            b.UriSource = origen;
             b.DecodePixelWidth = 64;
             b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
             b.EndInit();
@@ -1467,6 +1472,53 @@ public partial class VentanaAlfa : Window
     }
 
     private static void Abrir(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+}
+
+/// <summary>
+/// Iconos guardados en el PC (%APPDATA%\AlfaWars\iconos): se descargan una vez y sirven sin conexión.
+/// Si la carpeta pasa de 60 MB se vacía y se vuelve a llenar con lo que se use.
+/// </summary>
+public static class Iconos
+{
+    private static readonly System.Net.Http.HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
+    private static readonly HashSet<string> _bajando = new();
+    private static string Carpeta => Directory.CreateDirectory(Path.Combine(Rutas.Datos, "iconos")).FullName;
+
+    public static string Ruta(string url)
+    {
+        var h = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(url)))[..20];
+        return Path.Combine(Carpeta, h + Path.GetExtension(new Uri(url).AbsolutePath));
+    }
+
+    public static void Guardar(string url, string destino)
+    {
+        lock (_bajando) if (!_bajando.Add(url)) return;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var bytes = await Http.GetByteArrayAsync(url);
+                var tmp = destino + ".tmp";
+                await File.WriteAllBytesAsync(tmp, bytes);
+                File.Move(tmp, destino, true);
+            }
+            catch { /* sin conexión: se intentará otro día */ }
+            finally { lock (_bajando) _bajando.Remove(url); }
+        });
+    }
+
+    /// <summary>Tamaño de la carpeta (MB); si pasa de 60 MB, se vacía (al arrancar).</summary>
+    public static double Recortar()
+    {
+        try
+        {
+            var archivos = new DirectoryInfo(Carpeta).GetFiles();
+            double mb = archivos.Sum(f => f.Length) / 1048576.0;
+            if (mb > 60) foreach (var f in archivos) f.Delete();
+            return mb;
+        }
+        catch { return 0; }
+    }
 }
 
 /// <summary>Arranque con Windows (clave Run del usuario).</summary>

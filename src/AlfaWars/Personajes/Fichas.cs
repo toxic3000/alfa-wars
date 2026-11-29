@@ -40,16 +40,44 @@ public static class Fichas
     {
         if (!forzar && _fichas is not null && DateTime.Now - _fecha < TimeSpan.FromMinutes(5)) return _fichas;
         var clave = AlmacenClave.Cargar() ?? throw new InvalidOperationException("Falta la API key");
-        using var req = new HttpRequestMessage(HttpMethod.Get, "characters?ids=all");
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
-        req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
-        using var res = await Http.SendAsync(req);
-        res.EnsureSuccessStatusCode();
-        using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        byte[] bytes;
+        DeLaCopia = null;
+        // La lectura de la cuenta ya pidió lo mismo hace menos de 5 minutos: se reutiliza (esa consulta tarda 3-6 s)
+        if (!forzar && ClienteGw2.SirveLaGuardada("characters?ids=all", clave, DateTime.UtcNow, out var guardados)) bytes = guardados;
+        else
+        {
+            try
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, "characters?ids=all");
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
+                req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
+                using var res = await Http.SendAsync(req);
+                res.EnsureSuccessStatusCode();
+                bytes = await res.Content.ReadAsByteArrayAsync();
+                ClienteGw2.GuardarRespuesta("characters?ids=all", clave, bytes, DateTime.UtcNow);
+            }
+            catch when (File.Exists(RutaCopia))
+            {
+                // Plan B: la API no responde — los personajes de la última vez que se leyeron
+                bytes = File.ReadAllBytes(RutaCopia);
+                DeLaCopia = File.GetLastWriteTime(RutaCopia);
+            }
+        }
+        if (DeLaCopia is null)
+        {
+            // Copia para cuando no haya conexión (venga de la API o de la lectura de la cuenta)
+            var copia = bytes;
+            _ = Task.Run(() => { try { File.WriteAllBytes(RutaCopia, copia); } catch { } });
+        }
+        using var doc = JsonDocument.Parse(bytes);
         _fichas = doc.RootElement.EnumerateArray().Select(LeerFicha).ToList();
         _fecha = DateTime.Now;
         return _fichas;
     }
+
+    /// <summary>Si los personajes vienen de la copia guardada (la API no respondió), de cuándo es.</summary>
+    public static DateTime? DeLaCopia { get; private set; }
+    private static string RutaCopia => Path.Combine(Rutas.Datos, "personajes.json");
 
     private static int[] Enteros(JsonElement e, string prop) =>
         e.TryGetProperty(prop, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToArray() : Array.Empty<int>();
