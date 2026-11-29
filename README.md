@@ -27,7 +27,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 
 ## Ligera junto al juego
 
-Tras arrancar, Alfa Wars devuelve a Windows la memoria que solo necesitaba para cargar: se queda en unos 55–60 MB de RAM y, con el panel funcionando (lectura de la API cada minuto, eventos, avisos), ronda los 70–80 MB al cabo de unos minutos (medido en la 0.6.9 con una cuenta grande y los precios del Bazar entero guardados; hasta la 0.6.8 subía a 90–120 MB). Pide a la API solo lo necesario (los personajes, cada 5 minutos, como indica la propia API) y con respuestas comprimidas. En Ajustes → Diagnóstico ves la RAM en uso, la reservada y cuándo se liberó.
+Tras arrancar, Alfa Wars devuelve a Windows la memoria que solo necesitaba para cargar: se queda en unos 55–60 MB de RAM y, con el panel funcionando (lectura de la API cada minuto, eventos, avisos), sube despacio hasta unos 95 MB a los 10 minutos (medido en la 0.7.0 con una cuenta grande y los precios del Bazar entero guardados). No es una fuga: la memoria reservada no crece (unos 180 MB); es memoria que la app ya tenía y vuelve a usar. Pide a la API solo lo necesario (los personajes, cada 5 minutos, como indica la propia API) y con respuestas comprimidas. En Ajustes → Diagnóstico ves la RAM en uso, la reservada y cuándo se liberó.
 
 ## Al instante y sin conexión
 

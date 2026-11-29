@@ -34,6 +34,8 @@ public sealed class Progreso
     public bool VentanaMaximizada { get; set; }
     public string UltimaPestana { get; set; } = "Inicio";
     public bool AsistenteVisto { get; set; }
+    /// <summary>Última versión cuyas novedades viste en Inicio (null: ninguna todavía).</summary>
+    public string? NovedadesVistas { get; set; }
 
     // 0.2.3 · rutas y objetivos
     public Dictionary<int, string> Modos { get; set; } = new();                       // objetivo → Barato/Fabricar/Comprar

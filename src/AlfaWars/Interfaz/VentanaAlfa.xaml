@@ -119,6 +119,7 @@
             <!-- ============ INICIO ============ -->
             <ScrollViewer x:Name="PagInicio" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
+                    <StackPanel x:Name="InicioNovedades"/>
                     <Border Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="22">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="20,0,0,0">
@@ -722,7 +723,8 @@
                     <TextBlock x:Name="AjCatalogo" Style="{StaticResource TextoTenue}" Margin="0,0,0,8"/>
                     <WrapPanel>
                         <Button Content="⬇  Volver a descargar la enciclopedia" Click="Descargar_Click" Margin="0,0,8,0"/>
-                        <Button Content="📄  Abrir el registro de errores" Click="Registro_Click"/>
+                        <Button Content="📄  Abrir el registro de errores" Click="Registro_Click" Margin="0,0,8,0"/>
+                        <Button Content="✨  Ver las novedades" Click="VerNovedades_Click"/>
                     </WrapPanel>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Tamaño del texto"/>

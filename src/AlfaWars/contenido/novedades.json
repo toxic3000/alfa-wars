@@ -1,0 +1,43 @@
+[
+  {
+    "version": "0.7.0",
+    "titulo": "Más ligera cuando no juegas",
+    "puntos": [
+      "Con el juego cerrado y esta ventana oculta, Alfa Wars lee tu cuenta cada 5 minutos en vez de cada minuto; al abrir el juego la lee al momento.",
+      "Novedades como estas en Inicio después de cada actualización (una vez por versión).",
+      "Ajustes → «Ver las novedades» las vuelve a enseñar."
+    ]
+  },
+  {
+    "version": "0.6.9",
+    "titulo": "Un panel que no gasta de más",
+    "puntos": [
+      "La caja de próximos eventos del panel gasta unas 40 veces menos memoria y tarda 7 veces menos en pintarse."
+    ]
+  },
+  {
+    "version": "0.6.8",
+    "titulo": "El panel del juego y la bandeja",
+    "puntos": [
+      "La ✕ del panel lo oculta en la bandeja (Mayús + clic cierra Alfa Wars). Ctrl + Alt + O lo vuelve a mostrar.",
+      "El icono de la bandeja dice tu oro y cuánto falta para el reinicio; su menú tiene Oro.",
+      "Sin guía activa, el panel ya no enseña una brújula y botones vacíos."
+    ]
+  },
+  {
+    "version": "0.6.7",
+    "titulo": "El primer arranque",
+    "puntos": [
+      "La ventana de la API key se lee bien, tiene botón «Pegar» y te dice qué falla (clave incompleta, el nombre de la cuenta en vez de la clave, sin conexión…).",
+      "Abrir Alfa Wars cuando ya está abierto trae su ventana delante."
+    ]
+  },
+  {
+    "version": "0.6.6",
+    "titulo": "Repaso de todas las pestañas",
+    "puntos": [
+      "Sin API key también puedes usar Revender, Fabricar para ganar, Precios que vigilas y el cambio de gemas.",
+      "Eventos con más nombres en español y textos raros corregidos en todas las pestañas."
+    ]
+  }
+]

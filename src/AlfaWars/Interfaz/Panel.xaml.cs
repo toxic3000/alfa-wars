@@ -41,7 +41,11 @@ public partial class Panel : Window
 
         _reloj.Tick += (_, _) => Actualizar();
         _reloj.Start();
-        _relojApi.Tick += async (_, _) => await LeerApi();
+        // Con el juego cerrado y la ventana oculta no cambia casi nada: se lee cada 5 min en vez de cada minuto
+        _relojApi.Tick += async (_, _) =>
+        {
+            if (TocaLeer(_jugador is not null, _ventana is { IsLoaded: true, IsVisible: true }, DateTime.Now - _ultimaLectura)) await LeerApi();
+        };
         _relojApi.Start();
         Loaded += async (_, _) =>
         {
@@ -154,7 +158,10 @@ public partial class Panel : Window
     private void Actualizar()
     {
         var antes = _jugador?.Personaje;
+        bool estabaFuera = _jugador is null;
         _jugador = _enlace.Leer();
+        // Al volver al juego (o abrirlo) con la cuenta leída hace más de un minuto: se lee ya, sin esperar al reloj
+        if (estabaFuera && _jugador is not null && DateTime.Now - _ultimaLectura > TimeSpan.FromMinutes(1)) _ = LeerApi();
         AlfaWars.Estado.Jugador = _jugador;
         if (++_vueltas % 300 == 0) PintarCuenta(); // cada 30 s
 
@@ -187,8 +194,15 @@ public partial class Panel : Window
 
     // ---------------- API ----------------
 
+    private DateTime _ultimaLectura = DateTime.MinValue;
+
+    /// <summary>Cada minuto si juegas o miras la ventana; si no, cada 5 minutos.</summary>
+    internal static bool TocaLeer(bool jugando, bool ventanaVisible, TimeSpan desdeUltima) =>
+        desdeUltima >= (jugando || ventanaVisible ? TimeSpan.FromSeconds(50) : TimeSpan.FromMinutes(5) - TimeSpan.FromSeconds(10));
+
     private async Task LeerApi()
     {
+        _ultimaLectura = DateTime.Now;
         var clave = AlmacenClave.Cargar();
         if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "🔑 API: sin clave · pulsa aquí para conectarla"; EstadoApi.Cursor = Cursors.Hand; AlfaWars.Estado.Avisar(); return; }
         EstadoApi.Cursor = null;

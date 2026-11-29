@@ -282,8 +282,39 @@ public partial class VentanaAlfa : Window
 
     // ---------------- inicio ----------------
 
+    private bool _novedadesPedidas;
+
+    private void VerNovedades_Click(object s, RoutedEventArgs e) { _novedadesPedidas = true; TabInicio.IsChecked = true; PintarNovedades(); }
+
+    /// <summary>Tras actualizar, lo nuevo de esta versión (y de las que no viste), una sola vez; con «Entendido» desaparece.</summary>
+    private void PintarNovedades()
+    {
+        InicioNovedades.Children.Clear();
+        var actual = App.VersionCorta;
+        // Quien instala por primera vez no necesita «novedades»: empieza ya en esta versión
+        if (!A.AsistenteVisto && A.NovedadesVistas is null) { A.NovedadesVistas = actual; A.Guardar(); return; }
+        var lista = _novedadesPedidas ? Novedades.Todas.Take(3).ToList() : Novedades.Pendientes(Novedades.Todas, A.NovedadesVistas, actual);
+        if (lista.Count == 0) return;
+        var s = new StackPanel();
+        foreach (var n in lista)
+        {
+            s.Children.Add(new TextBlock { Text = $"{n.Version} · {n.Titulo}", FontWeight = FontWeights.SemiBold, FontSize = 14, Margin = new Thickness(0, s.Children.Count == 0 ? 0 : 10, 0, 4) });
+            foreach (var p in n.Puntos)
+                s.Children.Add(new TextBlock { Text = "•  " + p, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(6, 0, 0, 3) });
+        }
+        var ok = new Button { Content = "Entendido", Style = (Style)FindResource("BotonPrincipal"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0) };
+        ok.Click += (_, _) => { A.NovedadesVistas = actual; A.Guardar(); _novedadesPedidas = false; InicioNovedades.Children.Clear(); };
+        s.Children.Add(ok);
+        InicioNovedades.Children.Add(new Border
+        {
+            Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = (Brush)FindResource("Acento"), BorderThickness = new Thickness(3, 0, 0, 0), Margin = new Thickness(0, 0, 0, 12),
+            Child = new StackPanel { Children = { new TextBlock { Text = lista.Count == 1 ? "NOVEDADES DE ESTA VERSIÓN" : "NOVEDADES DESDE TU ÚLTIMA VERSIÓN", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 8) }, s } },
+        });
+    }
+
     private void PintarInicio()
     {
+        PintarNovedades();
         // Si el activo no está entre tus objetivos (o no hay), se muestra el primero que sigues:
         // antes decía «Aún no sigues ningún objeto» al lado de «Objetivos: 2»
         var id = A.ObjetivoMostrado;
