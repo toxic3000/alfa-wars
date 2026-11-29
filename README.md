@@ -90,7 +90,7 @@ Las guías son archivos `.json`. Pon las tuyas en `%APPDATA%\AlfaWars\guias`.
 
 ### Pasos con la API de GW2
 
-Pulsa **🔑** en el panel y pega una API key creada en [account.arena.net/applications](https://account.arena.net/applications) con los permisos `account`, `progression`, `inventories` y `characters`. La clave se guarda cifrada con tu usuario de Windows. Alfa Wars lee la API una vez por minuto (la API oficial se actualiza cada pocos minutos).
+Pulsa **🔑** en el panel y pega una API key creada en [account.arena.net/applications](https://account.arena.net/applications) con todos estos permisos: `account`, `progression`, `inventories`, `characters`, `builds`, `wallet`, `unlocks` y `tradingpost`. Sin `wallet` no verás tu cartera ni si te alcanzan las monedas; sin `unlocks`, tu colección ni las recetas que conoces; sin `tradingpost`, tus órdenes del Bazar; sin `builds`, el equipo y las builds de tus personajes. La pestaña Cuenta te avisa si a tu clave le falta alguno. La clave se guarda cifrada con tu usuario de Windows. Alfa Wars lee la API una vez por minuto (la API oficial se actualiza cada pocos minutos).
 
 ```json
 { "texto": "Junta 250 lingotes de hierro.", "tipo": "objeto", "objeto": 19683, "cantidad": 250 },

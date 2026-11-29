@@ -17,7 +17,10 @@ public sealed class VentanaClave : Window
         Title = "Alfa Wars · API key de Guild Wars 2";
         Width = 520; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Topmost = true;
-        _caja.Text = AlmacenClave.Cargar() ?? "";
+        // La clave guardada no se enseña (por si compartes pantalla o haces stream): solo sus últimos 4 caracteres
+        var guardada = AlmacenClave.Cargar();
+        var actual = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0),
+            Text = guardada is { Length: > 4 } g ? $"Tienes una clave guardada (…{g[^4..]}). Déjalo vacío y pulsa «Probar y guardar» para comprobarla, o pega otra para cambiarla." : "" };
 
         var enlace = new TextBlock { Margin = new Thickness(0, 0, 0, 4) };
         var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Crear una clave en account.arena.net/applications"))
@@ -36,9 +39,9 @@ public sealed class VentanaClave : Window
             Children =
             {
                 new TextBlock { TextWrapping = TextWrapping.Wrap, Text =
-                    "Pega tu API key. Alfa Wars solo la usa para leer tus logros e inventario y la guarda cifrada en este equipo. " +
-                    "Marca los permisos: account, progression, inventories y characters." },
-                enlace, _caja,
+                    "Pega tu API key. Alfa Wars solo la usa para leer tu cuenta (nunca cambia nada) y la guarda cifrada en este equipo.\n\n" +
+                    "Al crearla, marca todos estos permisos:\n" + string.Join("\n", Permisos.Todos.Select(p => $"  • {p.permiso}: {p.para}")) },
+                enlace, actual, _caja,
                 new StackPanel { Orientation = Orientation.Horizontal, Children = { probar, borrar } },
                 _resultado,
             },
@@ -48,14 +51,18 @@ public sealed class VentanaClave : Window
     private async Task Probar()
     {
         var clave = _caja.Text.Trim();
+        if (clave.Length == 0 && AlmacenClave.Cargar() is { } guardada) clave = guardada;   // comprobar la que ya tienes
+        if (clave.Length == 0) { _resultado.Text = "Pega tu API key."; return; }
         _resultado.Text = "Comprobando…";
         try
         {
             var (nombre, permisos) = await ClienteGw2.Validar(clave);
-            var faltan = new[] { "account", "progression", "inventories", "characters" }.Except(permisos).ToArray();
+            var faltan = Permisos.Faltan(permisos);
             AlmacenClave.Guardar(clave);
-            _resultado.Text = $"✔ Clave \"{nombre}\" guardada." + (faltan.Length > 0 ? $" Le faltan permisos: {string.Join(", ", faltan)}." : "");
-            await Task.Delay(1200);
+            _resultado.Text = $"✔ Clave \"{nombre}\" guardada." + (faltan.Count == 0 ? " Tiene todos los permisos."
+                : "\nLe faltan permisos, y sin ellos no verás:\n" + string.Join("\n", faltan.Select(f => $"  • {f.permiso}: {f.para}")) +
+                  "\nPuedes crear otra clave con todos y pegarla aquí.");
+            await Task.Delay(faltan.Count == 0 ? 1200 : 6000);
             DialogResult = true;
         }
         catch (Exception ex) { _resultado.Text = "✖ " + ex.Message; }

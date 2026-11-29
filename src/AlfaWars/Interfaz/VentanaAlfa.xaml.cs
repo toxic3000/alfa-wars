@@ -669,8 +669,10 @@ public partial class VentanaAlfa : Window
             f.Children.Add(new Image { Source = Imagen(m?.Icono ?? ""), Width = 18, Height = 18, Margin = new Thickness(0, 0, 6, 0) });
             f.Children.Add(new TextBlock
             {
-                Text = $"{total:N0} {m?.Nombre ?? "moneda " + id} · tienes {tengo:N0}" + (tengo >= total ? " ✔" : $" (faltan {total - tengo:N0})"),
-                Foreground = (Brush)FindResource(tengo >= total ? "Acento" : "Oro"), FontSize = 12,
+                // Sin API key no se sabe lo que tienes: solo lo que cuesta
+                Text = Estado.Cuenta is null ? $"{total:N0} {m?.Nombre ?? "moneda " + id}"
+                    : $"{total:N0} {m?.Nombre ?? "moneda " + id} · tienes {tengo:N0}" + (tengo >= total ? " ✔" : $" (faltan {total - tengo:N0})"),
+                Foreground = (Brush)FindResource(Estado.Cuenta is not null && tengo >= total ? "Acento" : "Oro"), FontSize = 12,
             });
             ObjMonedas.Children.Add(f);
         }
@@ -1079,6 +1081,10 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta;
         if (c is null) { p.Children.Add(Aviso("Conecta tu API key en Ajustes para ver tu cuenta.")); return; }
 
+        // A la clave le faltan permisos: qué partes no funcionan
+        if (c.PermisosClave.Length > 0 && Permisos.Faltan(c.PermisosClave) is { Count: > 0 } faltan)
+            p.Children.Add(Aviso("A tu API key le faltan permisos, y sin ellos no verás: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) +
+                ". Crea otra clave con todos en account.arena.net/applications y pégala con 🔑."));
         var cifras = new UniformGrid { Columns = 5 };
         cifras.Children.Add(Cifra("CUENTA", c.Cuenta, c.Creada == default ? "" : $"desde {c.Creada:dd/MM/yyyy}", "#8BE04E"));
         cifras.Children.Add(Cifra("HORAS DE JUEGO", c.HorasJugadas.ToString("N0"), $"{c.Personajes.Count} personajes", "#62A4DA"));
@@ -1404,8 +1410,8 @@ public partial class VentanaAlfa : Window
             try
             {
                 var (nombre, permisos) = await ClienteGw2.Validar(clave);
-                var faltan = new[] { "account", "progression", "inventories", "characters", "wallet", "tradingpost", "builds", "unlocks" }.Except(permisos).ToList();
-                lineas.Add($"✔ API key «{nombre}» válida" + (faltan.Count > 0 ? $" · le faltan permisos: {string.Join(", ", faltan)}" : " · tiene todos los permisos que usa Alfa Wars"));
+                var faltan = Permisos.Faltan(permisos);
+                lineas.Add($"✔ API key «{nombre}» válida" + (faltan.Count > 0 ? " · le faltan permisos: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) : " · tiene todos los permisos que usa Alfa Wars"));
             }
             catch (Exception ex) { lineas.Add("✖ La API key no funciona: " + ex.Message); }
         }

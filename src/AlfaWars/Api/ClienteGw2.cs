@@ -81,6 +81,8 @@ public sealed record DatosCuenta
 
     public Boveda? BovedaDiaria { get; init; }
     public Boveda? BovedaSemanal { get; init; }
+    /// <summary>Permisos de la clave con la que se leyó (para avisar de lo que falta).</summary>
+    public string[] PermisosClave { get; init; } = Array.Empty<string>();
     /// <summary>Recetas aprendidas por la cuenta (con hoja o descubiertas). Null si la clave no tiene el permiso «unlocks».</summary>
     public HashSet<int>? RecetasConocidas { get; init; }
     /// <summary>La tienda de la Bóveda del Brujo de ahora, con lo que ya compraste.</summary>
@@ -428,6 +430,7 @@ public sealed class ClienteGw2
             BovedaSemanal = LeerBoveda(tBovedaS.Result),
             TiendaBoveda = LeerTienda(tTienda.Result),
             RecetasConocidas = LeerRecetas(tRecetas.Result),
+            PermisosClave = permisos,
             JefesHoy = Lista(tJefes.Result),
             MazmorrasHoy = Lista(tMazmorras.Result),
             IncursionesSemana = Lista(tIncursiones.Result),
