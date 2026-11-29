@@ -286,6 +286,10 @@ public static class Analisis
     /// Recetas que tus personajes pueden fabricar y que dejan beneficio: venta (menos 15 %) menos lo que cuestan sus ingredientes
     /// comprados al instante (o en un vendedor por oro, si sale más barato).
     /// </summary>
+    /// <summary>«Sastre / Peletero 400»; con más de 3 disciplinas, «cualquier disciplina (9) 400» (antes salía la lista entera de nueve).</summary>
+    public static string TextoDisciplinas(IReadOnlyCollection<string> disciplinas, int nivel) =>
+        (disciplinas.Count > 3 ? $"cualquier disciplina ({disciplinas.Count})" : string.Join(" / ", disciplinas.Select(d => Interfaz.Textos.Disciplinas.GetValueOrDefault(d, d)))) + $" {nivel}";
+
     public static async Task<List<Rentable>> Rentables(bool todas, IProgress<double>? avance = null)
     {
         var cat = Estado.Catalogo; var c = Estado.Cuenta;
@@ -322,7 +326,7 @@ public static class Analisis
             }
             if (!ok || coste <= 0) continue;
             int puedes = c is null ? 0 : rec.Ingredientes.Min(i => c.Cantidad(i.Id) / Math.Max(1, i.Cantidad));
-            string disc = string.Join(" / ", rec.Disciplinas.Select(d => Interfaz.Textos.Disciplinas.GetValueOrDefault(d, d))) + $" {rec.Nivel}";
+            string disc = TextoDisciplinas(rec.Disciplinas, rec.Nivel);
             // Mercado flojo: casi nadie compra, o el precio de venta dobla al de compra (el beneficio sería de papel)
             bool flojo = ps.PocaDemanda || ps.Compra == 0 || ps.Venta > ps.Compra * 2;
             // Coste de oportunidad: lo que te darían hoy tus materiales si los vendieras a la mejor oferta (menos el 15 %)

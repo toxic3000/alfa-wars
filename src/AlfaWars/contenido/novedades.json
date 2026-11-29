@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.7.2",
+    "titulo": "Oro, más fácil de leer",
+    "puntos": [
+      "En Fabricar para ganar, Revender y Qué vender, cada fila va por partes: primero qué hacer y cuánto ganas, debajo los consejos y, en ámbar, los avisos (receta que aprender, poco movimiento, precio que casi nadie paga…).",
+      "Qué vender dice debajo dónde tienes cada cosa."
+    ]
+  },
+  {
     "version": "0.7.1",
     "titulo": "Qué vender, con precios",
     "puntos": [

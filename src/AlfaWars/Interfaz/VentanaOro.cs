@@ -296,7 +296,7 @@ public partial class VentanaAlfa
                 filas.Children.Add(new TextBlock { Text = lugar.ToUpperInvariant(), Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 10, 0, 6) });
                 lugarAnterior = lugar;
             }
-            var f = FilaObjeto(x.Valor.Objeto.Id, $"{x.Valor.Objeto.Nombre} ×{x.Sobran:N0}", $"{x.Motivo} · {x.Valor.Lugares}", M(x.Valor.Rapido));
+            var f = FilaObjeto(x.Valor.Objeto.Id, $"{x.Valor.Objeto.Nombre} ×{x.Sobran:N0}", $"{x.Motivo}\n📍 {x.Valor.Lugares}", M(x.Valor.Rapido));
             var no = new Button { Content = "No vender", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
             var id = x.Valor.Objeto.Id;
             no.Click += (_, _) => { A.NoVender.Add(id); A.Guardar(); _ = PintarOro(); };
@@ -317,6 +317,23 @@ public partial class VentanaAlfa
     }
 
     // ---------------- fabricar ----------------
+
+    /// <summary>Textos de una receta rentable: línea principal, consejos (segunda línea) y avisos (aparte, en ámbar).</summary>
+    internal static (string detalle, string aviso) TextosFabricar(Rentable r, string? nombreHoja, int? precioHoja)
+    {
+        string M(long c) => GeneradorRuta.Moneda(c);
+        var principal = $"{r.Disciplina} · cuesta {M(r.Coste)} → te llevas {M(r.NetoVenta)} (+{r.Margen:P0}) · haz como mucho {r.Tanda} de una vez";
+        var consejos = new List<string>();
+        if (r.BeneficioRapido > 0) consejos.Add($"vendiéndolo ya a la mejor oferta: +{M(r.BeneficioRapido)}");
+        if (r.BeneficioConOrdenes > r.Beneficio * 11 / 10) consejos.Add($"comprando los ingredientes con órdenes: +{M(r.BeneficioConOrdenes)}");
+        if (r.Fabricados.Count > 0) consejos.Add($"fabrica tú: {string.Join(", ", r.Fabricados.Take(2))}{(r.Fabricados.Count > 2 ? $" y {r.Fabricados.Count - 2} más" : "")}");
+        var avisos = new List<string>();
+        if (r.Hoja > 0) avisos.Add($"🔒 antes aprende la receta con «{nombreHoja ?? "su hoja"}»" + (precioHoja is int ph ? $" ({M(ph)})" : ""));
+        if (r.PorDescubrir) avisos.Add("🔍 receta por descubrir: pon sus ingredientes en la estación");
+        if (r.HorquillaAncha) avisos.Add($"se pide {M(r.NetoListado)}, pero casi nadie lo paga");
+        if (r.MercadoFlojo) avisos.Add("⚠ poco movimiento");
+        return (principal + (consejos.Count > 0 ? "\n" + string.Join(" · ", consejos) : ""), string.Join(" · ", avisos));
+    }
 
     private async Task OroFabricar(StackPanel p)
     {
@@ -364,16 +381,8 @@ public partial class VentanaAlfa
         var filas = new StackPanel();
         foreach (var r in lista)
         {
-            var f = FilaObjeto(r.Salida.Id, r.Salida.Nombre + (r.Receta.Cantidad > 1 ? $" ×{r.Receta.Cantidad}" : ""),
-                $"{r.Disciplina} · coste {M(r.Coste)} → te llevas {M(r.NetoVenta)} ({r.Margen:P0})"
-                + (r.BeneficioRapido > 0 ? $" · vendiendo ya: +{M(r.BeneficioRapido)}" : "")
-                + (r.BeneficioConOrdenes > r.Beneficio * 11 / 10 ? $" · comprando los ingredientes con órdenes: +{M(r.BeneficioConOrdenes)}" : "")
-                + (r.Fabricados.Count > 0 ? $" · fabrica tú: {string.Join(", ", r.Fabricados.Take(2))}{(r.Fabricados.Count > 2 ? $" y {r.Fabricados.Count - 2} más" : "")}" : "")
-                + (r.Hoja > 0 ? $" · 🔒 antes aprende la receta con «{Estado.Catalogo?.Buscar(r.Hoja)?.Nombre ?? "su hoja"}»" + (Bazar.Precio(r.Hoja) is { Venta: > 0 } ph ? $" ({M(ph.Venta)})" : "") : "")
-                + (r.PorDescubrir ? " · 🔍 receta por descubrir: pon sus ingredientes en la estación" : "")
-                + $" · haz como mucho {r.Tanda} de una vez"
-                + (r.HorquillaAncha ? $" · se pide {M(r.NetoListado)}, pero casi nadie lo paga" : "")
-                + (r.MercadoFlojo ? " · ⚠ poco movimiento" : ""), $"+{M(r.Beneficio)}");
+            var (detalleFab, avisoFab) = TextosFabricar(r, Estado.Catalogo?.Buscar(r.Hoja)?.Nombre, Bazar.Precio(r.Hoja) is { Venta: > 0 } ph ? ph.Venta : null);
+            var f = FilaObjeto(r.Salida.Id, r.Salida.Nombre + (r.Receta.Cantidad > 1 ? $" ×{r.Receta.Cantidad}" : ""), detalleFab, $"+{M(r.Beneficio)}", avisoFab);
             var seguir = new Button { Content = "🎯", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Seguir como objetivo (lista de compras incluida)", VerticalAlignment = VerticalAlignment.Center };
             var id = r.Salida.Id;
             seguir.Click += (_, _) =>
@@ -393,6 +402,20 @@ public partial class VentanaAlfa
 
     private List<Reventa>? _reventas;
     private DateTime _reventasFecha;
+
+    /// <summary>Textos de una reventa: qué hacer (línea 1), el mercado (línea 2) y avisos aparte (orden tuya, nada vendido, precio inflado).</summary>
+    internal static (string detalle, string aviso) TextosReventa(Reventa r, (int n, int precio)? mia)
+    {
+        string M(long c) => GeneradorRuta.Moneda(c);
+        var principal = $"orden de compra a {M(r.Pagar)} → véndelo a {M(r.Poner)} · +{M(r.Beneficio)} c/u ({r.Roi:P1}) · inviertes {M(r.Inversion)}";
+        var mercado = $"mercado {r.Liquidez} (piden {r.Precio.Demanda:N0}, ofrecen {r.Precio.Oferta:N0})" + (r.Vendidos is int v && v > 0 ? $" · 📦 {v:N0} " + (v == 1 ? "vendido" : "vendidos") : "");
+        var avisos = new List<string>();
+        if (mia is { } m) avisos.Add($"✔ ya tienes una orden de compra de {m.n:N0} a {M(m.precio)}" + (m.precio < r.Precio.Compra ? " (te superaron)" : ""));
+        if (r.Vendidos is 0) avisos.Add("⚠ no se vendió ninguno");
+        // Solo si el precio de venta se recortó por el tope (si ya es la venta más barata − 1 c, el aviso confundía)
+        if (r.Poner < r.Precio.Venta - 1) avisos.Add($"se pide {M(r.Precio.Venta)}, pero casi nadie lo paga");
+        return (principal + "\n" + mercado, string.Join(" · ", avisos));
+    }
 
     private async Task OroReventa(StackPanel p)
     {
@@ -440,16 +463,11 @@ public partial class VentanaAlfa
         if (Estado.Cuenta is not null)
             try { foreach (var g in (await Bazar.Ordenes()).Where(x => x.Compra).GroupBy(x => x.Id)) mias[g.Key] = (g.Sum(x => x.Cantidad), g.Max(x => x.Precio)); }
             catch (Exception) { /* sin permiso o sin conexión: no se marca */ }
-        string Detalle(Reventa r) =>
-            (mias.TryGetValue(r.Id, out var mia) ? $"✔ ya tienes una orden de compra de {mia.n:N0} a {M(mia.precio)}" + (mia.precio < r.Precio.Compra ? " (te superaron)" : "") + " · " : "") +
-            $"orden de compra a {M(r.Pagar)} → véndelo a {M(r.Poner)} · +{M(r.Beneficio)} c/u ({r.Roi:P1}) · mercado {r.Liquidez} (piden {r.Precio.Demanda:N0}, ofrecen {r.Precio.Oferta:N0})"
-            + (r.Vendidos is int v ? (v == 0 ? " · ⚠ no se vendió ninguno" : $" · 📦 {v:N0} vendidos") : "")
-            // Solo si el precio de venta se recortó por el tope (si ya es la venta más barata − 1 c, el aviso confundía)
-            + (r.Poner < r.Precio.Venta - 1 ? $" · se pide {M(r.Precio.Venta)}, pero casi nadie lo paga" : "");
         DockPanel Fila(Reventa r, string derecha)
         {
             var nombre = cat.Buscar(r.Id)?.Nombre ?? $"Objeto {r.Id}";
-            var f = FilaObjeto(r.Id, $"{nombre} ×{r.Cantidad:N0}", $"inviertes {M(r.Inversion)} · " + Detalle(r), derecha);
+            var (detalleRev, avisoRev) = TextosReventa(r, mias.TryGetValue(r.Id, out var mia) ? mia : null);
+            var f = FilaObjeto(r.Id, $"{nombre} ×{r.Cantidad:N0}", detalleRev, derecha, avisoRev);
             var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Copiar el nombre para buscarlo en el Bazar", VerticalAlignment = VerticalAlignment.Center };
             copiar.Click += (_, _) => { Clipboard.SetText(nombre); PieEstado.Text = $"Copiado: {nombre}"; };
             var vigilar = new Button { Content = "👁", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Vigilar su precio: te avisa cuando te paguen lo que pide la reventa", VerticalAlignment = VerticalAlignment.Center };
@@ -691,7 +709,11 @@ public partial class VentanaAlfa
 
     // ---------------- piezas ----------------
 
-    private DockPanel FilaObjeto(int id, string titulo, string detalle, string derecha)
+    /// <summary>
+    /// Fila de objeto. El detalle puede tener varias líneas (\n); <paramref name="aviso"/> va aparte y en ámbar
+    /// (hoja que aprender, poco movimiento, precio que casi nadie paga…): antes todo iba en una sola línea larguísima.
+    /// </summary>
+    private DockPanel FilaObjeto(int id, string titulo, string detalle, string derecha, string? aviso = null)
     {
         var o = Estado.Catalogo?.Buscar(id);
         var f = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent };
@@ -705,7 +727,10 @@ public partial class VentanaAlfa
         var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         textos.Children.Add(new TextBlock { Text = titulo, Foreground = o is null ? (Brush)FindResource("Texto") : (Brush)new ColorRareza().Convert(o.Rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
         // El detalle salta de línea: antes se cortaba con «…» y se perdían avisos (hoja de receta, mercado, horquilla)
-        if (detalle.Length > 0) textos.Children.Add(new TextBlock { Text = detalle, FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
+        foreach (var linea in detalle.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+            textos.Children.Add(new TextBlock { Text = linea, FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
+        if (!string.IsNullOrEmpty(aviso))
+            textos.Children.Add(new TextBlock { Text = aviso, FontSize = 11, Foreground = Textos.Pincel("#E0B04B"), TextWrapping = TextWrapping.Wrap });
         f.Children.Add(textos);
         return f;
     }
