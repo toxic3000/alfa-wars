@@ -34,6 +34,17 @@
     "19678": "Termina la pista de recompensas «Don de la batalla» en Mundo contra Mundo.",
     "20797": "Cómpralo a Miyani en la Forja Mística por 200 esquirlas de espíritu.",
     "19925": "Cómpralas con karma o con laurel en los vendedores de esquirlas de obsidiana.",
-    "19675": "Se crean en la Forja Mística (varios intentos) o salen de recompensas de logros y pistas."
+    "19675": "Se crean en la Forja Mística (varios intentos) o salen de recompensas de logros y pistas.",
+    "46733": "Sale a montones de los cofres de jefes del mundo y metaeventos, y de Mundo contra Mundo.",
+    "46731": "Sale de los cofres de jefes del mundo, las bolsas de campeón, los Fractales y las pistas de recompensas de McM y PvP.",
+    "46735": "Sale de mazmorras, Fractales, Mundo contra Mundo y los cofres de metaeventos.",
+
+    // Materiales de los mapas de la temporada 3 del mundo viviente: se recolectan y salen de los eventos de su mapa
+    "79280": "Se recolecta y sale de los eventos en el Pantano de la Hematites.",
+    "79469": "Se recolecta y sale de los eventos en la Bahía de las Ascuas.",
+    "79899": "Se recolecta y sale de los eventos en la Frontera de Escarchamarga.",
+    "80332": "Se recolecta y sale de los eventos en el Lago Doric.",
+    "81127": "Se recolecta y sale de los eventos en Draconis Mons.",
+    "81706": "Se recolecta y sale de los eventos en el Desembarco de la Sirena."
   }
 }

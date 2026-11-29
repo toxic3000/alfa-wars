@@ -35,6 +35,8 @@ public sealed class NodoRuta
     public List<NodoRuta> Hijos { get; } = new();
     public bool Hecho => Faltan <= 0;
     public bool Manual { get; set; }
+    /// <summary>La misma unidad que ya sale en otra parte de la ruta (registrar en una colección y luego reciclar): no cuenta dos veces.</summary>
+    public bool Reutilizado { get; init; }
     public bool SinDisciplina { get; set; }
     /// <summary>Personaje que puede fabricarlo (el de mejor nivel en la disciplina).</summary>
     public string? Artesano { get; set; }
@@ -185,10 +187,68 @@ public sealed class GeneradorRuta
         if (n.Faltan > 0 && _manuales.Contains(n.Clave)) { n.Tienes = n.Necesitas; n.Manual = true; n.Detalle = "Marcado a mano como hecho"; }
         if (n.Faltan <= 0) { n.Fuente = Fuente.Tienes; return n; }
 
-        if (prof >= ProfundidadMax || !camino.Add(id)) { n.Fuente = Fuente.Desconocida; n.Detalle = "Consulta la wiki para ver de dónde sale"; return n; }
+        // Demasiado hondo o en un ciclo (p. ej. promociones de la Forja que van y vuelven): sin bajar más,
+        // pero si se compra o se sabe de dónde sale, se dice (antes quedaba «sin fuente»).
+        if (prof >= ProfundidadMax || !camino.Add(id)) { SinBajar(n); return n; }
         try { Decidir(n, camino, prof); }
         finally { camino.Remove(id); }
         return n;
+    }
+
+    /// <summary>Fuente de un objeto sin abrir su receta: Bazar, vendedor en oro, nota o descripción del juego.</summary>
+    private void SinBajar(NodoRuta n)
+    {
+        if (n.Objeto is { Ligado: false } && PrecioBazar(n.Id) is int pb)
+        {
+            n.Fuente = Fuente.Bazar; n.Precio = pb; n.Detalle = $"Bazar: {Moneda((long)pb * n.Faltan)}";
+            return;
+        }
+        if (MejorVenta(_cat.Vendedores.GetValueOrDefault(n.Id)) is { Oro: > 0 } v) { Vendedor(n, v, new HashSet<int>(), ProfundidadMax); return; }
+        if (!Nota(n)) { n.Fuente = Fuente.Desconocida; n.Detalle = "Consulta la wiki para ver de dónde sale"; }
+    }
+
+    /// <summary>Nota propia o, si no hay, la descripción del juego cuando explica de dónde sale. True si la puso.</summary>
+    private bool Nota(NodoRuta n)
+    {
+        if (_cat.Fuentes.TryGetValue(n.Id, out var nota)) { n.Fuente = Fuente.Nota; n.Detalle = nota; return true; }
+        if (ComoSeConsigue(n.Objeto?.Descripcion) is { } d) { n.Fuente = Fuente.Nota; n.Detalle = "Según el juego: " + d; return true; }
+        return false;
+    }
+
+    private static readonly string[] PistasDeOrigen =
+    {
+        "se consigue", "se obtiene", "se encuentra", "se gana", "se puede conseguir", "se puede obtener", "dejado por", "lo deja", "la deja",
+        "lo sueltan", "los sueltan", "las sueltan", "sueltan", "botín", "se recicla de", "se recicla a partir", "se recicla en", "reciclado de", "reciclado del",
+        "se compra", "cómpralo", "cómpralas", "cómpralos", "lo vende", "los vende", "que vende", "recompensa de", "sale de", "se crea en", "se recoge",
+        "recolectado", "recogido", "se saquea", "saquea", "de los cofres", "del cofre",
+        "soltado por", "soltada por", "soltados por", "soltadas por", "comprado a", "comprada a", "extraído de", "extraída de", "completa eventos",
+        "completa el ", "completa la ", "completa los ", "completa las ", "derrota a", "después de derrotar", "al derrotar",
+    };
+
+    // Descripciones que cuentan para qué sirve el objeto, no de dónde sale («Combínalo en la Forja…», «En la Forja Mística, combina…»)
+    private static readonly string[] PistasDeUso = { "combínalo", "combina ", "úsalo", "usa esta", "usa este", "se utiliza para", "se usa para", "recicla para", "recicla esta" };
+
+    /// <summary>
+    /// La descripción del objeto si cuenta de dónde sale («Se consigue jugando en los Fractales…», «Dejado por…»),
+    /// sin etiquetas de formato. Null si es genérica («Este objeto solo tiene valor…», «Ingrediente»).
+    /// </summary>
+    internal static string? ComoSeConsigue(string? descripcion)
+    {
+        if (string.IsNullOrWhiteSpace(descripcion)) return null;
+        var d = System.Text.RegularExpressions.Regex.Replace(descripcion, "<[^>]+>", "").Replace('\n', ' ').Trim();
+        while (d.Contains("  ")) d = d.Replace("  ", " ");
+        if (d.Length < 12) return null;
+        // Frase a frase: solo las que cuentan de dónde sale. Una frase que empieza contando su uso («Combínalo… con lo que sale de…»,
+        // «En la Forja Mística, combina…») habla de otro objeto.
+        var frases = System.Text.RegularExpressions.Regex.Split(d, @"(?<=[.!])\s+")
+            .Where(f =>
+            {
+                var m = f.ToLowerInvariant();
+                return PistasDeOrigen.Any(m.Contains) && !PistasDeUso.Any(u => m.StartsWith(u) || m.StartsWith("en la forja mística, " + u));
+            }).ToList();
+        if (frases.Count == 0) return null;
+        var r = string.Join(" ", frases);
+        return r.Length <= 220 ? r : r[..217].TrimEnd() + "…";
     }
 
     private void Decidir(NodoRuta n, HashSet<int> camino, int prof)
@@ -197,9 +257,20 @@ public sealed class GeneradorRuta
         bool comerciable = n.Objeto is { Ligado: false };
         var recetas = _cat.RecetasDe.GetValueOrDefault(id) ?? new List<Receta>();
         // Las recetas de Forja de la wiki para materiales comerciables suelen ser promociones con azar: solo en modo Barato si salen a cuenta.
-        var utiles = recetas.Where(r => !r.Forja || r.Revisada || !comerciable || _modo == ModoRuta.Barato).ToList();
+        // Tampoco sirven las que piden algo que ya se está fabricando más arriba (vial ↔ pegote de esencia de la Niebla…):
+        // llevan a un ciclo sin salida.
+        var utiles = recetas.Where(r => (!r.Forja || r.Revisada || !comerciable || _modo == ModoRuta.Barato)
+                                        && !r.Ingredientes.Any(i => camino.Contains(i.Id))).ToList();
         int? bazar = comerciable ? PrecioBazar(id) : null;
-        var venta = MejorVenta(_cat.Vendedores.GetValueOrDefault(id));
+        var venta = MejorVenta(_cat.Vendedores.GetValueOrDefault(id), camino);
+        // Un vendedor semanal (de festival) solo da unos pocos por semana: si se sabe de dónde sale, mejor eso
+        if (venta is { Oro: <= 0 } && Semanal(venta) && TieneNota(n)) venta = null;
+        // Un vendedor que cobra con objetos, o en monedas que no te alcanzan, pierde ante una nota propia:
+        // el mineral de dragonita sale a montones de jefes y McM (con tiques de torneo serían miles), y el rubí de sangre
+        // se recolecta en su mapa (el vendedor semanal del festival pide 500 vales por cada uno).
+        // Los que cobran en monedas que sí tienes (karma, emblemas…) se quedan.
+        if (venta is { Oro: <= 0 } && _cat.Fuentes.ContainsKey(id)
+            && (venta.Coste.Any(c => c.Moneda < 0) || (_cuenta is not null && !Alcanza(venta, n.Faltan)))) venta = null;
 
         Receta? receta = utiles.Count == 0 ? null
             : utiles.OrderBy(r => CosteReceta(r) ?? long.MaxValue).ThenBy(r => r.Forja ? 1 : 0).First();
@@ -244,10 +315,15 @@ public sealed class GeneradorRuta
         return receta is not null ? "receta" : "otro";
     }
 
-    /// <summary>Elige el vendedor: oro primero; si no, el que puedes pagar con tu cartera; si no, el más simple.</summary>
-    private Venta? MejorVenta(List<Venta>? ventas)
+    /// <summary>
+    /// Elige el vendedor: oro primero; si no, el que puedes pagar con tu cartera; si no, el más simple (los semanales al final).
+    /// Nunca uno que cobra con algo que ya se está consiguiendo más arriba (don ↔ esquirlas que se compran con el don).
+    /// </summary>
+    private Venta? MejorVenta(List<Venta>? ventas, HashSet<int>? camino = null)
     {
         if (ventas is null || ventas.Count == 0) return null;
+        if (camino is { Count: > 0 }) ventas = ventas.Where(v => !v.Coste.Any(c => c.Moneda < 0 && camino.Contains(-c.Moneda))).ToList();
+        if (ventas.Count == 0) return null;
         var oro = ventas.Where(v => v.Oro > 0).OrderBy(v => v.Oro).FirstOrDefault();
         if (oro is not null) return oro;
         if (_cuenta is not null)
@@ -256,7 +332,19 @@ public sealed class GeneradorRuta
             var pagable = ventas.FirstOrDefault(v => v.Coste.All(c => c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= c.Valor));
             if (pagable is not null) return pagable;
         }
-        return ventas.OrderBy(v => v.Coste.Length).First();
+        return ventas.OrderBy(v => Semanal(v) ? 1 : 0).ThenBy(v => v.Coste.Length).First();
+    }
+
+    private static bool Semanal(Venta v) => v.Vendedor.Contains("Weekly", StringComparison.OrdinalIgnoreCase);
+
+    private bool TieneNota(NodoRuta n) => _cat.Fuentes.ContainsKey(n.Id) || ComoSeConsigue(n.Objeto?.Descripcion) is not null;
+
+    /// <summary>¿Te alcanza la cartera para comprar «cantidad» con esta oferta? (solo monedas; el oro se mira aparte)</summary>
+    private bool Alcanza(Venta v, int cantidad)
+    {
+        if (_cuenta is null) return false;
+        var cartera = _cuenta.Cartera.ToDictionary(c => c.id, c => c.valor);
+        return v.Coste.All(c => c.Moneda == 1 || (c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= (long)c.Valor * cantidad));
     }
 
     private void Fabricar(NodoRuta n, Receta r, HashSet<int> camino, int prof)
@@ -316,12 +404,55 @@ public sealed class GeneradorRuta
         {
             n.Fuente = Fuente.Reciclar;
             n.Detalle = $"Sale de reciclar {origen.Nombre}";
-            n.Hijos.Add(Nodo(origen.Id, n.Faltan, camino, prof + 1));
+            // Si ese objeto ya se consigue para registrarlo en una colección, es el mismo: se registra y luego se recicla
+            if (n.Faltan == 1 && SeRegistraSinGastar(origen.Id) && Reutilizar(origen.Id, prof + 1, "El mismo que registras en la colección: regístralo y luego recíclalo") is { } mismo)
+                n.Hijos.Add(mismo);
+            else
+            {
+                var h = Nodo(origen.Id, n.Faltan, camino, prof + 1);
+                if (n.Faltan == 1 && SeRegistraSinGastar(origen.Id) && h.Faltan > 0) _reutilizables[origen.Id] = _reutilizables.GetValueOrDefault(origen.Id) + 1;
+                n.Hijos.Add(h);
+            }
         }
         else if (CofreQueLoContiene(n) is { } cofre)
             Coleccion(n, cofre.logro, cofre.cofre, camino, prof);
-        else { n.Fuente = Fuente.Desconocida; n.Detalle = "Consulta la wiki para ver de dónde sale"; }
+        else if (PasoDeColeccion(id) is { } paso) { n.Fuente = Fuente.Nota; n.Detalle = $"{paso.texto} (colección «{paso.logro.Nombre}»)"; }
+        else if (!Nota(n)) { n.Fuente = Fuente.Desconocida; n.Detalle = "Consulta la wiki para ver de dónde sale"; }
     }
+
+    /// <summary>Unidades ya en la ruta que sirven a la vez para registrar en una colección y para reciclar.</summary>
+    private readonly Dictionary<int, int> _reutilizables = new();
+
+    /// <summary>Armas, armaduras, espaldas y abalorios: una colección los registra al conseguirlos, sin gastarlos.</summary>
+    private bool SeRegistraSinGastar(int id) => _cat.Buscar(id)?.Tipo is "Weapon" or "Armor" or "Back" or "Trinket";
+
+    /// <summary>Si ya hay una unidad en la ruta que sirve para esto, un nodo que la reutiliza (sin volver a fabricarla).</summary>
+    private NodoRuta? Reutilizar(int id, int prof, string detalle)
+    {
+        if (_reutilizables.GetValueOrDefault(id) <= 0) return null;
+        _reutilizables[id]--;
+        return new NodoRuta { Id = id, Objeto = _cat.Buscar(id), Necesitas = 1, Tienes = 1, Fuente = Fuente.Tienes, Detalle = detalle, Profundidad = prof, Reutilizado = true };
+    }
+
+    private Dictionary<int, (Logro logro, string texto)>? _pasosColeccion;
+
+    /// <summary>Si el objeto es un paso de alguna colección, lo que dice esa colección para conseguirlo («Lo deja el Manto Blanco…»).</summary>
+    private (Logro logro, string texto)? PasoDeColeccion(int id)
+    {
+        _pasosColeccion ??= PasosDeColeccion(_cat);
+        return _pasosColeccion.TryGetValue(id, out var p) ? p : null;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Catalogo, Dictionary<int, (Logro, string)>> _pasosPorCatalogo = new();
+
+    private static Dictionary<int, (Logro, string)> PasosDeColeccion(Catalogo cat) => _pasosPorCatalogo.GetValue(cat, c =>
+    {
+        var r = new Dictionary<int, (Logro, string)>();
+        foreach (var l in c.Logros)
+            foreach (var p in l.Pedidos)
+                if (p.Id > 0 && p.Texto.Length > 0) r.TryAdd(p.Id, (l, p.Texto));
+        return r;
+    });
 
     private void Coleccion(NodoRuta n, Logro l, Objeto? cofre, HashSet<int> camino, int prof)
     {
@@ -341,26 +472,43 @@ public sealed class GeneradorRuta
             else if (p.Id == 0 || _cat.Buscar(p.Id) is null)
             {
                 // Paso sin objeto en la API: la propia colección dice qué hacer.
-                h = new NodoRuta { Id = 0, NombreAlt = p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1} de «{l.Nombre}»", Necesitas = 1, Fuente = Fuente.Nota, Detalle = $"Paso {i + 1} de «{l.Nombre}»", Profundidad = prof + 1 };
+                h = new NodoRuta { Id = 0, NombreAlt = p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1} de «{l.Nombre}»", Necesitas = 1, Fuente = Fuente.Nota, Detalle = p.Texto.Length > 0 ? $"Paso {i + 1} de «{l.Nombre}»" : $"Mira este paso en la colección «{l.Nombre}» (pestaña Logros)", Profundidad = prof + 1 };
                 if (_manuales.Contains(h.Clave)) { h.Tienes = 1; h.Manual = true; h.Fuente = Fuente.Tienes; h.Detalle = "Marcado a mano como hecho"; }
             }
+            else if (SeRegistraSinGastar(p.Id) && Reutilizar(p.Id, prof + 1, $"Se registra en «{l.Nombre}» al conseguirlo: vale el mismo que reciclas") is { } mismo)
+                h = mismo;
             else
             {
                 h = Nodo(p.Id, 1, camino, prof + 1);
-                if (p.Texto.Length > 0 && h.Faltan > 0) h.Detalle = p.Texto + (h.Detalle.Length > 0 ? " · " + h.Detalle : "");
+                // Un arma o armadura de colección se registra al conseguirla sin gastarse: luego puede reciclarse (experimentos de precursoras)
+                if (SeRegistraSinGastar(p.Id) && h.Faltan > 0) _reutilizables[p.Id] = _reutilizables.GetValueOrDefault(p.Id) + 1;
+                // La colección dice cómo conseguirlo: eso es una fuente, no un «sin fuente»
+                if (p.Texto.Length > 0 && h.Faltan > 0 && h.Fuente == Fuente.Desconocida) { h.Fuente = Fuente.Nota; h.Detalle = p.Texto; }
+                else if (p.Texto.Length > 0 && h.Faltan > 0 && h.Detalle.StartsWith(p.Texto, StringComparison.Ordinal)) h.Detalle = p.Texto;   // ya venía de esta colección
+                else if (p.Texto.Length > 0 && h.Faltan > 0) h.Detalle = p.Texto + (h.Detalle.Length > 0 ? " · " + h.Detalle : "");
             }
             n.Hijos.Add(h);
         }
     }
 
     private static readonly System.Text.RegularExpressions.Regex PatronReciclado =
-        new(@"^Reciclado (?:de la|del|de los|de las|de el|de) (.+?)\.", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        new(@"^(?:Reciclado|Se recicla) (?:a partir )?(?:de la|del|de los|de las|de el|de) (.+?)\.", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
-    /// <summary>"Reciclado de la X. …" → el objeto X.</summary>
+    /// <summary>
+    /// "Reciclado de la X. …" / "Se recicla del X. …" → el objeto X.
+    /// «experimento de Anochecer» y «experimento Zas» son los objetos «Experimento "Anochecer"» y «Experimento "Zas"».
+    /// </summary>
     private Objeto? Reciclado(NodoRuta n)
     {
         var m = PatronReciclado.Match(n.Objeto?.Descripcion ?? "");
-        return m.Success && _cat.PorNombre.TryGetValue(m.Groups[1].Value.Trim().ToLowerInvariant(), out var o) && o.Id != n.Id ? o : null;
+        if (!m.Success) return null;
+        var x = m.Groups[1].Value.Trim().ToLowerInvariant();
+        var candidatos = new List<string> { x };
+        var exp = System.Text.RegularExpressions.Regex.Match(x, "^experimento (?:de )?(.+)$");
+        if (exp.Success) candidatos.Add($"experimento \"{exp.Groups[1].Value}\"");
+        foreach (var c in candidatos)
+            if (_cat.PorNombre.TryGetValue(c, out var o) && o.Id != n.Id) return o;
+        return null;
     }
 
     /// <summary>Un cofre de premio de colección cuya descripción dice que contiene este objeto.</summary>

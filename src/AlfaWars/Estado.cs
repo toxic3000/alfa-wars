@@ -189,7 +189,7 @@ public static class Estado
             if (c.LogrosHechos.Contains(l.Id)) return 1;
             if (c.AvanceLogros.TryGetValue(l.Id, out var a) && a.total > 0) return Math.Clamp(a.hechos / (double)a.total, 0, 1);
         }
-        var todos = GeneradorRuta.Recorrer(raiz).ToList();
+        var todos = GeneradorRuta.Recorrer(raiz).Where(n => !n.Reutilizado).ToList();
         return todos.Count == 0 ? 0 : todos.Count(n => n.Hecho) / (double)todos.Count;
     }
 }

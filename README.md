@@ -33,6 +33,17 @@ Tras arrancar, Alfa Wars devuelve a Windows la memoria que solo necesitaba para 
 
 Alfa Wars guarda en tu PC la última lectura buena de tu cuenta: al abrirla ves tu oro, objetivos e inventario al momento (en menos de un segundo), y si la API de GW2 no responde sigue funcionando con esos datos, marcando siempre de qué hora son. Lo diario y lo semanal caduca en sus reinicios para no dar nada por hecho.
 
+## Rutas sin huecos
+
+Cada paso de una ruta dice de dónde sale. Puede salir del Bazar, de un vendedor, de una receta o de la Forja. Si no, lo dice el texto del paso de colección, la descripción del juego («Se consigue jugando en los Fractales…») o una nota propia, como «el mineral de dragonita sale de jefes del mundo y McM».
+
+La ruta evita las elecciones absurdas:
+- pagar miles de tiques de torneo o 500 vales de festival por cada material;
+- vendedores que se pagan entre sí en ciclo;
+- fabricar dos veces el arma que se registra en una colección y luego se recicla.
+
+En las 2.280 legendarias y piezas ascendidas, los pasos «sin fuente conocida» bajaron de 7.386 a 561.
+
 ## Instalar
 
 1. Descarga `Instalar-AlfaWars.exe` desde **Releases**.
