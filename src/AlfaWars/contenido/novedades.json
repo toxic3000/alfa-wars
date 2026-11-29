@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.7.6",
+    "titulo": "Tus datos, antes",
+    "puntos": [
+      "Al abrir Alfa Wars, tu oro, banco y Bóveda al día llegan unos 4 s antes: los personajes (lo que más tarda de la API) se piden aparte y, mientras, se usa su última copia.",
+      "Eventos ya no repite el mapa cuando el evento se llama igual («Selvas Brisbanas · Selvas Brisbanas»)."
+    ]
+  },
+  {
     "version": "0.7.5",
     "titulo": "Bóveda y colecciones",
     "puntos": [

@@ -38,6 +38,8 @@ public partial class Panel : Window
         AlfaWars.Estado.Cambio += () => { PintarObjetivo(); PintarCuenta(); AplicarCompacto(); AplicarPanel(); };
         AlfaWars.Estado.GuiaElegida += g => { _motor.Iniciar(g); GuardarProgreso(); Pintar(); };
         AlfaWars.Estado.PedirActualizar += LeerApi;
+        // Llegaron los personajes que se pidieron aparte: se vuelve a leer la cuenta con ellos (o al terminar la lectura en curso)
+        ClienteGw2.PersonajesRenovados += () => Dispatcher.BeginInvoke(async () => { if (_leyendoApi) _releer = true; else await LeerApi(); });
 
         _reloj.Tick += (_, _) => Actualizar();
         _reloj.Start();
@@ -60,6 +62,9 @@ public partial class Panel : Window
             // La enciclopedia (≈ 75.000 objetos) se carga en segundo plano: el panel no espera por ella
             // Tus datos de la última vez, al instante (la API tarda 3–10 s): se ven marcados como «guardados» hasta que llegan los nuevos
             var claveGuardada = AlmacenClave.Cargar();
+            // La primera lectura de la cuenta empieza en cuanto se ve el panel, mientras se cargan la enciclopedia y los mapas
+            // (antes esperaba a todo eso). No antes: al arrancar le quitaba tiempo al panel.
+            if (claveGuardada is { } cl) LecturaTemprana = Task.Run(async () => ((string, DatosCuenta)?)(cl, await ClienteGw2.Leer(cl)));
             var tGuardada = claveGuardada is null ? Task.FromResult<DatosCuenta?>(null) : Task.Run(() => CuentaGuardada.Cargar(claveGuardada));
             var tCatalogo = Task.Run(Catalogo.CargarCache);
             // Oro, reinicio y Bóveda se ven en cuanto se leen tus datos guardados, sin esperar a la enciclopedia
@@ -84,6 +89,7 @@ public partial class Panel : Window
             PintarObjetivo();
             PintarCuenta();
             try { await Mapas.Lista(); await Explorador.Retomar(); } catch (Exception ex) { Registro.Escribir("Mapas: " + ex.Message); }
+            Diagnostico.Marca("mapas");
             Explorador.Cambio += Pintar;
             await LeerApi();
             Diagnostico.Marca("datos de la cuenta leídos");
@@ -195,6 +201,11 @@ public partial class Panel : Window
     // ---------------- API ----------------
 
     private DateTime _ultimaLectura = DateTime.MinValue;
+    private bool _primeraLectura = true;
+    private bool _releer;
+
+    /// <summary>La lectura de la cuenta que empezó al arrancar la app (la usa la primera <see cref="LeerApi"/>).</summary>
+    internal static Task<(string clave, DatosCuenta datos)?>? LecturaTemprana;
 
     /// <summary>Cada minuto si juegas o miras la ventana; si no, cada 5 minutos.</summary>
     internal static bool TocaLeer(bool jugando, bool ventanaVisible, TimeSpan desdeUltima) =>
@@ -211,7 +222,12 @@ public partial class Panel : Window
         try
         {
             var antes = ObjetivoPasosPendientes();
-            AlfaWars.Estado.Cuenta = await ClienteGw2.Leer(clave);
+            // La primera vez se aprovecha la lectura que empezó al arrancar (si es de esta misma clave y salió bien)
+            var temprana = LecturaTemprana; LecturaTemprana = null;
+            (string clave, DatosCuenta datos)? yaLeida = null;
+            if (temprana is not null) try { yaLeida = await temprana; } catch { /* sin conexión al arrancar: se lee ahora */ }
+            AlfaWars.Estado.Cuenta = yaLeida is { } y && y.clave == clave ? y.datos : await ClienteGw2.Leer(clave);
+            if (_primeraLectura) Diagnostico.Marca("api: cuenta");
             AlfaWars.Estado.ErrorApi = null;
             { var leida = AlfaWars.Estado.Cuenta; _ = Task.Run(() => CuentaGuardada.Guardar(leida, clave)); }
             EstadoApi.Text = $"API: {AlfaWars.Estado.Cuenta.Cuenta} · {AlfaWars.Estado.Cuenta.Cuando(DateTime.Now)}";
@@ -220,11 +236,16 @@ public partial class Panel : Window
             EstadoApi.Text = $"API: {c.Cuenta} · {c.Cuando(DateTime.Now)}" + (c.Errores.Count > 0 ? $" · {c.Errores.Count} partes sin leer" : "");
             if (_motor.Actualizar(_jugador, c)) PasoCumplido();
             AlfaWars.Estado.Avisar();
+            if (_primeraLectura) Diagnostico.Marca("api: monedas y avisos");
             await AlfaWars.Estado.CompletarPrecios();
+            if (_primeraLectura) Diagnostico.Marca("api: precios");
             await AlfaWars.Estado.CompletarVendedores();
+            if (_primeraLectura) Diagnostico.Marca("api: vendedores");
             AlfaWars.Estado.AnotarHistorial();
             foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); Sonar(true); }
             foreach (var aviso in await Comercio.Avisos.Revisar()) { Avisar(aviso); Sonar(); }
+            if (_primeraLectura) Diagnostico.Marca("api: avisos del Bazar");
+            _primeraLectura = false;
             var despues = ObjetivoPasosPendientes();
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: " + (d == 1 ? "queda 1 paso" : $"quedan {d} pasos"));
             Pintar();
@@ -238,7 +259,11 @@ public partial class Panel : Window
             Registro.Escribir("API: " + ex.Message);
             AlfaWars.Estado.Avisar();
         }
-        finally { _leyendoApi = false; }
+        finally
+        {
+            _leyendoApi = false;
+            if (_releer) { _releer = false; _ = Dispatcher.BeginInvoke(async () => await LeerApi()); }
+        }
     }
 
     // ---------------- objetivo activo ----------------

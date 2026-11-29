@@ -172,11 +172,16 @@ public partial class VentanaAlfa
         t.MouseLeftButtonUp += (_, _) => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); };
         t.Children.Add(new TextBlock { Text = (hecho ? "✔ " : "") + Traducir(o.Fase.Nombre), ToolTip = $"{o.Fase.Nombre} · {o.Grupo.Nombre}", FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource(hecho ? "Tenue" : "Texto"), TextTrimming = TextTrimming.CharacterEllipsis });
         var lugar = Calendario.Lugar(o.Fase.Chat);
-        string donde = lugar is { } l ? $"{l.mapa} · {l.punto}" : Calendario.Nombre(o.Grupo.Nombre, A.NombresEnIngles);
-        t.Children.Add(new TextBlock { Text = $"{donde} · {Calendario.Categoria(o.Grupo.Categoria)}" + (hecho ? " · ya lo hiciste hoy" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
+        string donde = TextoDonde(Traducir(o.Fase.Nombre), lugar, Calendario.Nombre(o.Grupo.Nombre, A.NombresEnIngles));
+        t.Children.Add(new TextBlock { Text = (donde.Length > 0 ? donde + " · " : "") + Calendario.Categoria(o.Grupo.Categoria) + (hecho ? " · ya lo hiciste hoy" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
         f.Children.Add(t);
         return f;
     }
+
+    /// <summary>Mapa y punto de ruta, sin repetir el mapa si el evento se llama igual («Selvas Brisbanas · Selvas Brisbanas · …»).</summary>
+    internal static string TextoDonde(string evento, (string punto, string mapa)? lugar, string grupo) =>
+        lugar is { } l ? (string.Equals(l.mapa, evento, StringComparison.OrdinalIgnoreCase) ? l.punto : $"{l.mapa} · {l.punto}")
+                       : string.Equals(grupo, evento, StringComparison.OrdinalIgnoreCase) ? "" : grupo;
 
     private TextBox? _buscarEventos;
 

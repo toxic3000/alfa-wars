@@ -61,6 +61,8 @@ public static class CuentaGuardada
     public static void Borrar()
     {
         foreach (var f in new[] { Ruta, Ruta + ".bak" }) try { File.Delete(f); } catch { }
+        // Y las copias de personajes de la API (una por clave)
+        try { foreach (var f in Directory.GetFiles(Guias.Rutas.Datos, "personajes-api-*.json")) File.Delete(f); } catch { }
     }
 
     /// <summary>Último reinicio diario (00:00 UTC) y semanal (lunes 07:30 UTC) antes de «ahora».</summary>

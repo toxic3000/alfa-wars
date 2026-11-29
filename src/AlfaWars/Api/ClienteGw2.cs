@@ -157,6 +157,65 @@ public sealed class ClienteGw2
         if (!Reutilizar.ContainsKey(ruta)) return;
         lock (_guardadas) _guardadas[(clave.GetHashCode(), ruta)] = (json, ahora);
     }
+
+    internal const string RutaPersonajes = "characters?ids=all";
+
+    /// <summary>Se avisa cuando llegan los personajes nuevos que se pidieron aparte (para volver a leer la cuenta con ellos).</summary>
+    public static event Action? PersonajesRenovados;
+    private static Task? _renovando;
+
+    /// <summary>Copia en el PC de la respuesta de personajes, con una huella de la clave en el nombre (nunca la clave): otra clave, otra copia.</summary>
+    internal static string RutaCopiaPersonajes(string clave)
+    {
+        var huella = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(clave)))[..12];
+        return Path.Combine(Guias.Rutas.Datos, $"personajes-api-{huella}.json");
+    }
+
+    /// <summary>La última respuesta de personajes que haya (en memoria o en el PC), sea de cuando sea.</summary>
+    internal static bool CopiaVieja(string clave, out byte[] json)
+    {
+        lock (_guardadas)
+            if (_guardadas.TryGetValue((clave.GetHashCode(), RutaPersonajes), out var g)) { json = g.json; return true; }
+        try
+        {
+            var f = RutaCopiaPersonajes(clave);
+            if (File.Exists(f)) { json = File.ReadAllBytes(f); if (json.Length > 2) return true; }
+        }
+        catch (Exception ex) { Registro.Escribir("Copia de personajes: " + ex.Message); }
+        json = Array.Empty<byte>();
+        return false;
+    }
+
+    /// <summary>Pide los personajes en segundo plano (una sola vez a la vez), los guarda y avisa.</summary>
+    private static void Renovar(string clave)
+    {
+        lock (_guardadas)
+        {
+            if (_renovando is { IsCompleted: false }) return;
+            _renovando = Task.Run(async () =>
+            {
+                try
+                {
+                    var bytes = await PedirBytes(RutaPersonajes, clave);
+                    GuardarRespuesta(RutaPersonajes, clave, bytes, DateTime.UtcNow);
+                    GuardarCopiaPersonajes(clave, bytes);
+                    PersonajesRenovados?.Invoke();
+                }
+                catch (Exception ex) { Registro.Escribir("Personajes (en segundo plano): " + ex.Message); }
+            });
+        }
+    }
+
+    private static void GuardarCopiaPersonajes(string clave, byte[] bytes)
+    {
+        try
+        {
+            var f = RutaCopiaPersonajes(clave);
+            File.WriteAllBytes(f + ".tmp", bytes);
+            File.Move(f + ".tmp", f, true);
+        }
+        catch (Exception ex) { Registro.Escribir("Copia de personajes: " + ex.Message); }
+    }
     private static Dictionary<int, Moneda>? _monedas;
     private static bool _monedasDeLaApi;
 
@@ -235,8 +294,11 @@ public sealed class ClienteGw2
             {
                 if (!Reutilizar.ContainsKey(ruta)) return await Pedir(ruta, clave);
                 if (SirveLaGuardada(ruta, clave, DateTime.UtcNow, out var guardada)) return JsonDocument.Parse(guardada);
+                // Personajes (lo que más tarda: hasta 11 s en frío): si hay una copia, aunque sea vieja, se usa ya y la nueva se pide aparte
+                if (ruta == RutaPersonajes && CopiaVieja(clave, out var vieja)) { Renovar(clave); return JsonDocument.Parse(vieja); }
                 var bytes = await PedirBytes(ruta, clave);
                 GuardarRespuesta(ruta, clave, bytes, DateTime.UtcNow);
+                if (ruta == RutaPersonajes) GuardarCopiaPersonajes(clave, bytes);
                 return JsonDocument.Parse(bytes);
             }
             catch (Exception ex) { lock (errores) errores.Add($"{ruta}: {ex.Message}"); return null; }
