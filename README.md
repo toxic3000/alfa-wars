@@ -8,7 +8,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 
 ## Qué hace
 
-- **Enciclopedia completa**: todos los objetos del juego (más de 74.000), con buscador y filtros por tipo y rareza, aunque no los tengas.
+- **Enciclopedia completa**: todos los objetos del juego (más de 74.000), aunque no los tengas, con un buscador que entiende tildes, palabras en cualquier orden, erratas, nombres en inglés («Glob of Ectoplasm»), códigos de chat pegados del juego y números de objeto; con filtros por tipo y rareza.
 - **Rutas automáticas para cualquier objeto**: eliges un objeto y Alfa Wars arma solo el camino para conseguirlo, juntando:
   - recetas de fabricación (de la API oficial), con disciplina y nivel;
   - recetas de la Forja Mística (más de 2.000, de la wiki oficial, porque la API no las publica);

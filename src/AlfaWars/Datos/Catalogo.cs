@@ -280,7 +280,18 @@ public sealed class Catalogo
         return c;
     }
 
-    private static async Task Paginar(string ruta, string fase, IProgress<(string, double)> progreso, CancellationToken ct, Action<JsonElement> leer)
+    /// <summary>Nombre en inglés de cada objeto (para el buscador). Va despacio a propósito: es en segundo plano.</summary>
+    public static async Task<Dictionary<int, string>> NombresEn(CancellationToken ct = default)
+    {
+        var r = new Dictionary<int, string>();
+        await Paginar("items?lang=en", "Nombres en inglés", new Progress<(string, double)>(_ => { }), ct, e =>
+        {
+            if (e.TryGetProperty("name", out var n) && n.GetString() is { Length: > 0 } nombre) r[e.GetProperty("id").GetInt32()] = nombre;
+        }, paralelo: 2);
+        return r;
+    }
+
+    private static async Task Paginar(string ruta, string fase, IProgress<(string, double)> progreso, CancellationToken ct, Action<JsonElement> leer, int paralelo = 4)
     {
         var sep = ruta.Contains('?') ? '&' : '?';
         var (doc0, paginas) = await Pedir($"{ruta}{sep}page_size=200&page=0", ct);
@@ -289,7 +300,7 @@ public sealed class Catalogo
         progreso.Report((fase, 1.0 / total));
         int hechas = 1;
         var bloqueo = new object();
-        await Parallel.ForEachAsync(Enumerable.Range(1, total - 1), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct },
+        await Parallel.ForEachAsync(Enumerable.Range(1, total - 1), new ParallelOptions { MaxDegreeOfParallelism = paralelo, CancellationToken = ct },
             async (p, t) =>
             {
                 var (doc, _) = await Pedir($"{ruta}{sep}page_size=200&page={p}", t);

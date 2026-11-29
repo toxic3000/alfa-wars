@@ -67,6 +67,8 @@ public partial class VentanaAlfa : Window
 
         Estado.Cambio += Refrescar;
         Closed += (_, _) => { Estado.Cambio -= Refrescar; _reloj.Stop(); };
+        // El índice del buscador (~20 MB) solo vive con la ventana a la vista: al ocultarla se suelta y el panel sigue ligero
+        IsVisibleChanged += (_, e) => { if (e.NewValue is false) { _buscador = null; _buscadorDe = null; } };
         Escala.Value = A.EscalaTexto;
         AplicarEscala();
         PreviewKeyDown += Atajos;
@@ -345,14 +347,35 @@ public partial class VentanaAlfa : Window
     private void Filtro_Cambio(object s, SelectionChangedEventArgs e) { if (!_iniciando) Filtrar(); }
     private void Filtro_Click(object s, RoutedEventArgs e) => Filtrar();
 
+    private Buscador? _buscador;
+    private Catalogo? _buscadorDe;
+    private DateTime _buscadorIngles;
+    private Task? _preparando;
+
+    /// <summary>El buscador (índice sin tildes, en español e inglés). Se prepara en segundo plano y vive solo mientras la ventana está abierta.</summary>
+    private Buscador? BuscadorListo()
+    {
+        var cat = Estado.Catalogo;
+        if (cat is null) return null;
+        if (_buscador is not null && _buscadorDe == cat && _buscadorIngles == NombresIngles.Fecha) return _buscador;
+        if (_preparando is null)
+        {
+            var fecha = NombresIngles.Fecha;
+            _preparando = Task.Run(() => new Buscador(cat, NombresIngles.Cargar())).ContinueWith(t => Dispatcher.Invoke(() =>
+            {
+                _preparando = null;
+                if (t.IsCompletedSuccessfully) { _buscador = t.Result; _buscadorDe = cat; _buscadorIngles = fecha; Filtrar(); }
+            }));
+        }
+        return _buscador is not null && _buscadorDe == cat ? _buscador : null;   // mientras se rehace con los nombres nuevos, se usa el anterior
+    }
+
     private void Filtrar()
     {
         var cat = Estado.Catalogo;
         if (cat is null) { Resultados.Text = "Primero descarga la enciclopedia en Inicio."; Lista.ItemsSource = Array.Empty<FilaVM>(); return; }
 
         var texto = Buscar.Text.Trim();
-        var cmp = CultureInfo.InvariantCulture.CompareInfo;
-        const CompareOptions op = CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace;
         string? tipo = FiltroTipo.SelectedIndex > 0 ? (string)FiltroTipo.SelectedItem : null;
         string? rareza = FiltroRareza.SelectedIndex > 0 ? Textos.Rarezas.First(r => r.Value.nombre == (string)FiltroRareza.SelectedItem).Key : null;
         var cuenta = Estado.Cuenta;
@@ -362,21 +385,30 @@ public partial class VentanaAlfa : Window
         bool PuedoFabricar(int id) => cuenta is not null && cat.RecetasDe.TryGetValue(id, out var rs)
             && rs.Any(r => !r.Forja && r.Disciplinas.Any(d => cuenta.MejorNivel(d) >= r.Nivel));
 
-        var q = cat.Objetos.Where(o => o.Nombre.Length > 0
-            && (texto.Length == 0 || cmp.IndexOf(o.Nombre, texto, op) >= 0)
-            && (tipo is null || Textos.Tipo(o.Tipo) == tipo)
+        bool Pasa(Objeto o) => (tipo is null || Textos.Tipo(o.Tipo) == tipo)
             && (rareza is null || o.Rareza == rareza)
             && (!favs || favoritos.Contains(o.Id))
             && (!tengo || cuenta?.Cantidad(o.Id) > 0)
-            && (!fabricar || PuedoFabricar(o.Id)));
-        q = texto.Length > 0
-            ? q.OrderBy(o => cmp.IsPrefix(o.Nombre, texto, op) ? 0 : 1).ThenBy(o => o.Nombre.Length)
-            : q.OrderByDescending(o => o.Rareza == "Legendary").ThenBy(o => o.Nombre);
+            && (!fabricar || PuedoFabricar(o.Id));
 
-        var lista = q.Take(400).Select(o => new FilaVM(o.Id, o.Nombre, o.Rareza, Textos.Tipo(o.Tipo), o.Nivel, o.Icono,
-            (favoritos.Contains(o.Id) ? "★" : "") + (cuenta?.Cantidad(o.Id) is > 0 and var n ? $" ×{n}" : ""))).ToList();
+        List<Hallazgo> hallados;
+        string? corregida = null;
+        if (texto.Length == 0)
+            hallados = cat.Objetos.Where(o => o.Nombre.Length > 0 && Pasa(o)).OrderByDescending(o => o.Rareza == "Legendary").ThenBy(o => o.Nombre)
+                .Take(400).Select(o => new Hallazgo(o, null, 0)).ToList();
+        else
+        {
+            var b = BuscadorListo();
+            if (b is null) { Resultados.Text = "Preparando el buscador…"; return; }
+            (hallados, corregida) = b.Buscar(texto, Pasa);
+        }
+
+        var lista = hallados.Select(h => new FilaVM(h.Objeto.Id, h.Ingles is null ? h.Objeto.Nombre : $"{h.Objeto.Nombre}  ·  {h.Ingles}", h.Objeto.Rareza, Textos.Tipo(h.Objeto.Tipo), h.Objeto.Nivel, h.Objeto.Icono,
+            (favoritos.Contains(h.Objeto.Id) ? "★" : "") + (cuenta?.Cantidad(h.Objeto.Id) is > 0 and var n ? $" ×{n}" : ""))).ToList();
         Lista.ItemsSource = lista;
-        Resultados.Text = lista.Count >= 400 ? "Más de 400 resultados: escribe más para afinar" : $"{lista.Count} resultados";
+        Resultados.Text = (corregida is not null ? $"Nada con «{texto}»: mostrando «{corregida}». " : "")
+            + (lista.Count >= 400 ? "Más de 400 resultados: escribe más para afinar" : $"{lista.Count} resultados")
+            + (texto.Length > 0 && !(_buscador?.ConIngles ?? false) ? " · los nombres en inglés se están descargando" : "");
     }
 
     private void Lista_Cambio(object s, SelectionChangedEventArgs e)
@@ -385,8 +417,9 @@ public partial class VentanaAlfa : Window
         _ = MostrarFicha(f, true);
         if (Buscar.Text.Trim().Length >= 3)
         {
-            A.Recientes.Remove(f.Nombre);
-            A.Recientes.Insert(0, f.Nombre);
+            var nombre = Estado.Catalogo?.Buscar(f.Id)?.Nombre ?? f.Nombre;   // sin el nombre en inglés añadido
+            A.Recientes.Remove(nombre);
+            A.Recientes.Insert(0, nombre);
             if (A.Recientes.Count > 8) A.Recientes.RemoveAt(8);
             A.Guardar();
         }
@@ -406,7 +439,8 @@ public partial class VentanaAlfa : Window
         _seleccion = f;
         FichaVacia.Visibility = Visibility.Collapsed;
         Ficha.Visibility = Visibility.Visible;
-        FichaNombre.Text = f.Nombre;
+        FichaNombre.Text = Estado.Catalogo?.Buscar(f.Id)?.Nombre ?? f.Nombre;
+        if (_buscador?.Ingles(f.Id) is { } en && en != FichaNombre.Text) FichaNombre.Text += $"  ({en})";
         FichaNombre.Foreground = (Brush)new ColorRareza().Convert(f.Rareza, null!, null!, null!);
         FichaMarco.BorderBrush = FichaNombre.Foreground;
         FichaTipo.Text = $"{f.Tipo.ToUpperInvariant()} · {Textos.Rarezas.GetValueOrDefault(f.Rareza).nombre?.ToUpperInvariant()} · NIVEL {f.Nivel}";

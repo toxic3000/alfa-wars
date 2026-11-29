@@ -88,6 +88,9 @@ public partial class Panel : Window
             _ = Task.Delay(11_000).ContinueWith(_ => Diagnostico.GuardarArranque());
             try { await Calendario.Actualizar(); await Calendario.CargarNombres(); _ultimosEventos = DateTime.MinValue; } catch (Exception ex) { Registro.Escribir("Eventos: " + ex.Message); }
             await ActualizarCatalogoSiViejo();
+            // Nombres en inglés para el buscador: una vez, en segundo plano y sin prisa
+            if (AlfaWars.Estado.Catalogo is { } cat && await NombresIngles.ActualizarSiHaceFalta(cat.Fecha))
+                Diagnostico.SoltarMemoria("nombres en inglés descargados");
         };
         Pintar();
     }
