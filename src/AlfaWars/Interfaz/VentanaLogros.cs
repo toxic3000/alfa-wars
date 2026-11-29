@@ -70,7 +70,7 @@ public partial class VentanaAlfa
             LogrosCifras.Children.Add(Cifra("PUNTOS DE LOGRO", $"{puntos:N0}", extra.Count > 0 ? "incluye " + string.Join(" y ", extra) : "según la API", "#E0B04B"));
             LogrosCifras.Children.Add(Cifra("LOGROS", $"{hechos:N0} / {posibles.Count:N0}", "completados (sin los históricos que ya no se pueden hacer)", "#8BE04E"));
             LogrosCifras.Children.Add(Cifra("COLECCIONES", $"{colecciones:N0} / {posibles.Count(l => l.Coleccion):N0}", "completadas", "#B57BFF"));
-            LogrosCifras.Children.Add(Cifra("CASI LOS TIENES", casi.ToString("N0"), "al 75 % o más", "#62A4DA"));
+            LogrosCifras.Children.Add(Cifra("CASI LOS TIENES", casi.ToString("N0"), "al 75 % o más (en «Casi completados»)", "#62A4DA"));
         }
 
         if (!_logrosPintados || ListaCategorias.ItemsSource is null)
@@ -170,7 +170,8 @@ public partial class VentanaAlfa
         }).ToList();
         var antes = _logroFicha?.Id;
         ListaLogros.ItemsSource = lista;
-        LogrosResumen.Text = $"{titulo} · {lista.Count} logros" + (lista.Count >= 400 ? " (afina la búsqueda)" : "");
+        LogrosResumen.Text = $"{titulo} · {lista.Count} logros" + (lista.Count >= 400 ? " (afina la búsqueda)" : "")
+            + (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados } ? $" ({lista.Count(x => x.Avance >= 0.75)} al 75 % o más)" : "");
         if (antes is int id && lista.FirstOrDefault(v => v.Logro.Id == id) is { } sel) ListaLogros.SelectedItem = sel;
     }
 

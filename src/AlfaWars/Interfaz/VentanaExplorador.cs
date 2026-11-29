@@ -67,7 +67,7 @@ public partial class VentanaAlfa
             }).ToList();
         var antes = _mapaFicha?.Id;
         ListaMapas.ItemsSource = lista;
-        MapasResumen.Text = $"{lista.Count} mapas · progreso de {Explorador.Personaje}";
+        MapasResumen.Text = $"{lista.Count} mapas" + (Explorador.Personaje == "(sin personaje)" ? " · el progreso se guarda por personaje: abre el juego" : $" · progreso de {Explorador.Personaje}");
         if (antes is int a) ListaMapas.SelectedItem = lista.FirstOrDefault(v => v.Mapa.Id == a);
     }
 

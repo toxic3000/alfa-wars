@@ -52,8 +52,31 @@ public partial class VentanaAlfa
         var p = OroContenido;
         p.Children.Clear();
         if (Estado.Catalogo is null) { p.Children.Add(Aviso("Descarga la enciclopedia primero (Inicio).")); return; }
-        bool necesitaCuenta = _seccionOro is "Resumen" or "Vender" or "Bazar" or "Gemas";
-        if (necesitaCuenta && Estado.Cuenta is null) { p.Children.Add(Aviso("Conecta tu API key (Ajustes) para ver tu oro, tus objetos y tus órdenes.")); return; }
+        bool necesitaCuenta = _seccionOro is "Resumen" or "Vender" or "Bazar";
+        if (necesitaCuenta && Estado.Cuenta is null)
+        {
+            p.Children.Add(AvisoClave(_seccionOro switch
+            {
+                "Vender" => "Conecta tu API key para saber qué te sobra y cuánto te dan por ello.",
+                "Bazar" => "Conecta tu API key (con el permiso tradingpost) para ver tus órdenes y tu historial del Bazar.",
+                _ => "Conecta tu API key para ver tu oro, lo que vale tu cuenta y cómo ganar oro hoy con lo que tienes.",
+            }));
+            if (_seccionOro == "Resumen")
+            {
+                // Lo que funciona sin clave, con su botón
+                var t = new StackPanel();
+                foreach (var (sec, texto) in new[] { (SecOroReventa, "Revender: qué comprar barato en el Bazar y a cuánto venderlo"), (SecOroFabricar, "Fabricar para ganar: recetas que dejan beneficio"),
+                             (SecOroSeguimiento, "Precios que vigilas: avisos cuando un objeto baja o sube"), (SecOroGemas, "Gemas: cuánto oro cuesta una gema y cuánto te dan por ellas") })
+                {
+                    var b = new Button { Content = texto, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 6) };
+                    var destino = sec;
+                    b.Click += (_, _) => destino.IsChecked = true;
+                    t.Children.Add(b);
+                }
+                p.Children.Add(Tarjeta("ESTO FUNCIONA SIN CLAVE", t));
+            }
+            return;
+        }
         OroEstado.Text = "Consultando el Bazar…";
         try
         {
@@ -295,7 +318,9 @@ public partial class VentanaAlfa
         var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 0) };
         fila.Children.Add(new TextBlock { Text = "Beneficio mínimo (plata):", VerticalAlignment = VerticalAlignment.Center });
         fila.Children.Add(margen);
-        opciones.Children.Add(todas); opciones.Children.Add(flojos);
+        if (Estado.Cuenta is not null) opciones.Children.Add(todas);
+        else opciones.Children.Add(new TextBlock { Text = "Sin API key: todas las recetas (no se sabe qué disciplinas tienen tus personajes).", Style = (Style)FindResource("TextoTenue"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) });
+        opciones.Children.Add(flojos);
         if (Estado.Cuenta?.RecetasConocidas is not null) opciones.Children.Add(conocidas);
         opciones.Children.Add(fila);
         p.Children.Add(opciones);
@@ -578,14 +603,15 @@ public partial class VentanaAlfa
 
     private async Task OroGemas(StackPanel p)
     {
-        var c = Estado.Cuenta!;
-        var conTuOro = await Bazar.OroAGemas(c.Oro);
+        // Sin clave también sirve: el cambio de gemas es público (lo de tu oro y tu cartera, no)
+        var c = Estado.Cuenta;
+        var conTuOro = await Bazar.OroAGemas(c is { Oro: > 0 } ? c.Oro : 1_000_000);
         var cifras = new UniformGrid { Columns = 4 };
         if (conTuOro is { } g)
         {
             Historial.AnotarGemas(g.cobrePorGema);
             cifras.Children.Add(Cifra("COMPRAR 1 GEMA", M(g.cobrePorGema), "con oro, ahora mismo", "#62A4DA"));
-            cifras.Children.Add(Cifra("CON TU ORO", $"{g.gemas:N0} gemas", $"cambiando tus {M(c.Oro)}", "#62A4DA"));
+            if (c is { Oro: > 0 }) cifras.Children.Add(Cifra("CON TU ORO", $"{g.gemas:N0} gemas", $"cambiando tus {M(c.Oro)}", "#62A4DA"));
         }
         foreach (var n in new[] { 400, 2000 })
             if (await Bazar.GemasAOro(n) is { } x) cifras.Children.Add(Cifra($"{n:N0} GEMAS → ORO", M(x.cobre), $"te pagan {M(x.cobrePorGema)} por gema", "#E0B04B"));
@@ -603,6 +629,7 @@ public partial class VentanaAlfa
         foreach (var (fecha, cobre) in Historial.D.Gemas.Reverse().Take(10)) serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(cobre)));
         if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras esta vista se guarda el precio de la gema.", Style = (Style)FindResource("TextoTenue") });
         p.Children.Add(Tarjeta("PRECIO DE LA GEMA DÍA A DÍA", serie));
+        if (c is null) { p.Children.Add(AvisoClave("Conecta tu API key para ver cuánto oro valen las monedas de tu cartera.")); return; }
         await OroMonedas(p);
     }
 

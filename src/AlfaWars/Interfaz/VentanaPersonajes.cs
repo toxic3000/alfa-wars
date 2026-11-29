@@ -39,7 +39,7 @@ public partial class VentanaAlfa
 
     private async Task PintarPersonajes(bool forzar = false)
     {
-        if (Estado.Cuenta is null) { PjContenido.Children.Clear(); PjContenido.Children.Add(Aviso("Conecta tu API key (Ajustes) para ver tus personajes.")); return; }
+        if (Estado.Cuenta is null) { PjContenido.Children.Clear(); PjContenido.Children.Add(AvisoClave("Conecta tu API key para ver tus personajes: equipo, atributos, build y plantillas.")); return; }
         PjResumen.Text = "Leyendo tus personajes…";
         try
         {

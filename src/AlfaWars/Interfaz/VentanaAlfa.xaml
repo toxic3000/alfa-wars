@@ -12,6 +12,7 @@
     <Window.Resources>
         <i:ColorRareza x:Key="ColorRareza"/>
         <i:NombreRareza x:Key="NombreRareza"/>
+        <i:TextoNivel x:Key="TextoNivel"/>
         <i:ColorFuente x:Key="ColorFuente"/>
 
         <DataTemplate x:Key="FilaObjeto">
@@ -24,7 +25,7 @@
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Nombre}" FontSize="13" Foreground="{Binding Rareza, Converter={StaticResource ColorRareza}}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
                     <TextBlock FontSize="11" Foreground="{StaticResource Tenue}">
-                        <Run Text="{Binding Rareza, Converter={StaticResource NombreRareza}, Mode=OneWay}"/> · <Run Text="{Binding Tipo, Mode=OneWay}"/> · Nv <Run Text="{Binding Nivel, Mode=OneWay}"/>
+                        <Run Text="{Binding Rareza, Converter={StaticResource NombreRareza}, Mode=OneWay}"/> · <Run Text="{Binding Tipo, Mode=OneWay}"/><Run Text="{Binding Nivel, Converter={StaticResource TextoNivel}, Mode=OneWay}"/>
                     </TextBlock>
                 </StackPanel>
             </DockPanel>
@@ -422,8 +423,8 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="▲" Padding="8,2" Margin="0,0,4,0" Click="Subir_Click" ToolTip="Subir prioridad (los objetivos de arriba usan primero tu inventario)"/>
-                            <Button Content="▼" Padding="8,2" Click="Bajar_Click" ToolTip="Bajar prioridad"/>
+                            <Button x:Name="BotonSubir" Content="▲" Padding="8,2" Margin="0,0,4,0" Click="Subir_Click" ToolTip="Subir prioridad (los objetivos de arriba usan primero tu inventario)"/>
+                            <Button x:Name="BotonBajar" Content="▼" Padding="8,2" Click="Bajar_Click" ToolTip="Bajar prioridad"/>
                         </StackPanel>
                         <TextBlock Text="Lo que sigues" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </DockPanel>
@@ -456,6 +457,8 @@
                 </DockPanel>
 
                 <Border Grid.Column="2" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" Padding="20">
+                    <Grid>
+                    <TextBlock x:Name="ObjEligeTexto" Style="{StaticResource TextoTenue}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="520" LineHeight="20"/>
                     <DockPanel x:Name="DetalleObjetivo" Visibility="Hidden">
                         <DockPanel DockPanel.Dock="Top">
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
@@ -569,6 +572,7 @@
                             </DockPanel>
                         </Grid>
                     </DockPanel>
+                    </Grid>
                 </Border>
             </Grid>
 
@@ -701,7 +705,7 @@
                     <CheckBox x:Name="ChkWindows" Content="Iniciar Alfa Wars con Windows" Click="IniciarWindows_Click"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Atajos de teclado"/>
-                    <TextBlock Foreground="{StaticResource Tenue}" LineHeight="22">
+                    <TextBlock Foreground="{StaticResource Tenue}" LineHeight="22" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left">
                         Ctrl + Alt + A   abrir o cerrar esta ventana<LineBreak/>
                         Ctrl + Alt + O   mostrar u ocultar el panel del juego<LineBreak/>
                         Ctrl + Alt + →   siguiente paso de la guía<LineBreak/>

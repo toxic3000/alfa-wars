@@ -454,7 +454,7 @@ public partial class VentanaAlfa : Window
         if (_buscador?.Ingles(f.Id) is { } en && en != FichaNombre.Text) FichaNombre.Text += $"  ({en})";
         FichaNombre.Foreground = (Brush)new ColorRareza().Convert(f.Rareza, null!, null!, null!);
         FichaMarco.BorderBrush = FichaNombre.Foreground;
-        FichaTipo.Text = $"{f.Tipo.ToUpperInvariant()} · {Textos.Rarezas.GetValueOrDefault(f.Rareza).nombre?.ToUpperInvariant()} · NIVEL {f.Nivel}";
+        FichaTipo.Text = $"{f.Tipo.ToUpperInvariant()} · {Textos.Rarezas.GetValueOrDefault(f.Rareza).nombre?.ToUpperInvariant()}" + (f.Nivel > 0 ? $" · NIVEL {f.Nivel}" : "");
         FichaIcono.Source = Imagen(f.Icono);
 
         _rutaFicha = Estado.Catalogo is null ? null : new GeneradorRuta(Estado.Catalogo, Estado.Cuenta, null, Estado.Precios).Generar(f.Id);
@@ -594,6 +594,11 @@ public partial class VentanaAlfa : Window
         var antes = (ListaObjetivos.SelectedItem as ObjetivoVM)?.Id;
         ListaObjetivos.ItemsSource = lista;
         ObjVacio.Visibility = lista.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        BotonSubir.IsEnabled = BotonBajar.IsEnabled = lista.Count > 1;
+        ObjEligeTexto.Text = lista.Count == 0
+            ? "Aquí verás la ruta completa de lo que sigas: qué comprar, qué fabricar, qué hacer y cuánto oro falta.\n"
+              + (Estado.Cuenta is null ? "Busca en la Enciclopedia lo que quieras conseguir y pulsa «Seguir este objetivo»." : "Empieza por una de las legendarias más cercanas (abajo a la izquierda) o búscala en la Enciclopedia.")
+            : "Elige un objetivo de la lista.";
         ListaObjetivos.SelectedItem = lista.FirstOrDefault(o => o.Id == antes) ?? lista.FirstOrDefault(o => o.Id == activo) ?? lista.FirstOrDefault();
     }
 
@@ -601,8 +606,8 @@ public partial class VentanaAlfa : Window
 
     private async void ListaObjetivos_Cambio(object s, SelectionChangedEventArgs e)
     {
-        if (ListaObjetivos.SelectedItem is not ObjetivoVM o) { DetalleObjetivo.Visibility = Visibility.Hidden; return; }
-        DetalleObjetivo.Visibility = Visibility.Visible;
+        if (ListaObjetivos.SelectedItem is not ObjetivoVM o) { DetalleObjetivo.Visibility = Visibility.Hidden; ObjEligeTexto.Visibility = Visibility.Visible; return; }
+        DetalleObjetivo.Visibility = Visibility.Visible; ObjEligeTexto.Visibility = Visibility.Collapsed;
         var ruta = _rutaObjetivo = Estado.Ruta(o.Id)!;
         _pintandoObjetivo = true;
         ObjTitulo.Text = ruta.Nombre;
@@ -942,7 +947,15 @@ public partial class VentanaAlfa : Window
         reinicios.Children.Add(Cifra("ORO DE LA SESIÓN", Comercio.Avisos.OroSesion is long os ? (os >= 0 ? "+" : "−") + GeneradorRuta.Moneda(Math.Abs(os)) : "—", "desde que abriste Alfa Wars", "#E0B04B"));
         p.Children.Add(reinicios);
 
-        if (c is null) { p.Children.Add(Aviso("Conecta tu API key (Ajustes) para ver la Bóveda del Brujo y lo que ya hiciste hoy.")); }
+        if (c is null)
+        {
+            p.Children.Add(AvisoClave("Conecta tu API key para ver la Bóveda del Brujo y lo que ya hiciste hoy."));
+            // Sin clave no se sabe qué hiciste, pero sí qué se puede hacer cada día (antes la pestaña quedaba vacía)
+            var cada = new UniformGrid { Columns = 2 };
+            cada.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Length} al día", Diarios.Jefes, Array.Empty<string>(), "En la pestaña Eventos ves a qué hora sale cada uno."));
+            cada.Children.Add(TarjetaLista($"COFRES DE METAEVENTO · {Diarios.Cofres.Length} al día", Diarios.Cofres, Array.Empty<string>(), "El cofre «A elección del héroe» de cada mapa, una vez al día."));
+            p.Children.Add(cada);
+        }
         else
         {
             var dos = new UniformGrid { Columns = 2 };
@@ -1097,7 +1110,7 @@ public partial class VentanaAlfa : Window
         var textoDonde = _buscarDonde?.Text ?? "";
         p.Children.Clear();
         var c = Estado.Cuenta;
-        if (c is null) { p.Children.Add(Aviso("Conecta tu API key en Ajustes para ver tu cuenta.")); return; }
+        if (c is null) { p.Children.Add(AvisoClave("Conecta tu API key para ver tu cuenta: cartera, colección, personajes, maestrías y Bazar.")); return; }
 
         // A la clave le faltan permisos: qué partes no funcionan
         if (c.PermisosClave.Length > 0 && Permisos.Faltan(c.PermisosClave) is { Count: > 0 } faltan)
@@ -1135,7 +1148,7 @@ public partial class VentanaAlfa : Window
                 Foreground = (Brush)FindResource("Tenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6) });
             // Primero las dos activas; las inactivas se dicen tal cual (antes llevaban un «·» suelto que parecía un fallo)
             foreach (var d in pj.Disciplinas.OrderByDescending(d => d.Activa).ThenByDescending(d => d.Nivel))
-                s.Children.Add(new TextBlock { Text = d.Activa ? $"⚒ {Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}" : $"    {Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel} (inactiva)",
+                s.Children.Add(new TextBlock { Text = (d.Activa ? "⚒ " : "    ") + Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre) + (d.Nivel > 0 ? $" {d.Nivel}" : " (sin subir)") + (d.Activa ? "" : " (inactiva)"),
                     FontSize = 11, Foreground = (Brush)FindResource(d.Activa ? "Texto" : "Tenue") });
             var tarjetaPj = new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(col), BorderThickness = new Thickness(0, 3, 0, 0), Child = s,
                 Cursor = Cursors.Hand, ToolTip = "Ver su equipo y su build" };
@@ -1160,7 +1173,7 @@ public partial class VentanaAlfa : Window
         dos.Children.Add(Tarjeta("PUNTOS DE MAESTRÍA (GASTADOS / GANADOS)", mae));
 
         var baz = new StackPanel();
-        baz.Children.Add(Linea($"Oro por recoger: {GeneradorRuta.Moneda(c.BazarOroPorRecoger)}"));
+        baz.Children.Add(Linea(c.BazarOroPorRecoger > 0 ? $"Oro por recoger: {GeneradorRuta.Moneda(c.BazarOroPorRecoger)}" : "Oro por recoger: nada"));
         baz.Children.Add(Linea($"Objetos por recoger: {c.BazarObjetosPorRecoger}"));
         baz.Children.Add(Linea($"Órdenes de compra activas: {c.BazarCompras}"));
         baz.Children.Add(Linea($"Objetos a la venta: {c.BazarVentas}"));
@@ -1277,7 +1290,7 @@ public partial class VentanaAlfa : Window
             var s = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 18, 8), ToolTip = m?.Nombre };
             s.Children.Add(new Image { Source = Imagen(m?.Icono ?? ""), Width = 20, Height = 20, Margin = new Thickness(0, 0, 6, 0) });
             s.Children.Add(new TextBlock { Text = id == 1 ? GeneradorRuta.Moneda(valor) : valor.ToString("N0"), VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.SemiBold });
-            s.Children.Add(new TextBlock { Text = " " + (m?.Nombre ?? $"moneda {id}"), VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("Tenue"), FontSize = 11 });
+            s.Children.Add(new TextBlock { Text = id == 1 ? "" : " " + (m?.Nombre ?? $"moneda {id}"), VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("Tenue"), FontSize = 11 });
             w.Children.Add(s);
         }
     }
@@ -1335,6 +1348,18 @@ public partial class VentanaAlfa : Window
         Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = (Brush)FindResource("Oro"), BorderThickness = new Thickness(3, 0, 0, 0),
         Child = new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap },
     };
+
+    /// <summary>Aviso de que falta la API key, con el botón para conectarla ahí mismo.</summary>
+    private Border AvisoClave(string t)
+    {
+        var d = new DockPanel();
+        var b = new Button { Content = "🔑  Conectar mi API key", Style = (Style)FindResource("BotonPrincipal"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        b.Click += Clave_Click;
+        DockPanel.SetDock(b, Dock.Right);
+        d.Children.Add(b);
+        d.Children.Add(new TextBlock { Text = t, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+        return new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = (Brush)FindResource("Oro"), BorderThickness = new Thickness(3, 0, 0, 0), Child = d };
+    }
 
     // ---------------- guías y ajustes ----------------
 

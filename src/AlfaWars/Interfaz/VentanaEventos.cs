@@ -139,14 +139,14 @@ public partial class VentanaAlfa
     /// <summary>Traducción de las pocas palabras sueltas que sí conviene traducir.</summary>
     private string Traducir(string n) => Calendario.Nombre(n, A.NombresEnIngles);
 
-    private static string Restante(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min" : "menos de 1 min";
+    private static string Restante(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes} min" : "< 1 min";
 
     private DockPanel FilaEvento(Ocurrencia o, DateTime ahora)
     {
         var f = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent };
         bool enCurso = o.EnCurso(ahora);
         bool hecho = Calendario.Hecho(o);
-        var hora = new StackPanel { Width = 84 };
+        var hora = new StackPanel { Width = 96 };
         hora.Children.Add(new TextBlock { Text = o.InicioUtc.ToLocalTime().ToString("HH:mm"), FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(enCurso ? "#8BE04E" : "#E8EDE6") });
         hora.Children.Add(new TextBlock { Text = enCurso ? $"quedan {Restante(o.FinUtc - ahora)}" : $"en {Restante(o.InicioUtc - ahora)}", FontSize = 10, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
         DockPanel.SetDock(hora, Dock.Left);
@@ -172,7 +172,7 @@ public partial class VentanaAlfa
         t.MouseLeftButtonUp += (_, _) => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); };
         t.Children.Add(new TextBlock { Text = (hecho ? "✔ " : "") + Traducir(o.Fase.Nombre), ToolTip = $"{o.Fase.Nombre} · {o.Grupo.Nombre}", FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource(hecho ? "Tenue" : "Texto"), TextTrimming = TextTrimming.CharacterEllipsis });
         var lugar = Calendario.Lugar(o.Fase.Chat);
-        string donde = lugar is { } l ? $"{l.mapa} · {l.punto}" : Calendario.MapaEs(o.Grupo.Nombre);
+        string donde = lugar is { } l ? $"{l.mapa} · {l.punto}" : Calendario.Nombre(o.Grupo.Nombre, A.NombresEnIngles);
         t.Children.Add(new TextBlock { Text = $"{donde} · {Calendario.Categoria(o.Grupo.Categoria)}" + (hecho ? " · ya lo hiciste hoy" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
         f.Children.Add(t);
         return f;
@@ -268,7 +268,7 @@ public partial class VentanaAlfa
             var ocurr = Calendario.Proximos(desde, minutos / 60.0, new[] { g });
             if (ocurr.Count == 0) continue;
             var fila = new Canvas { Width = etiqueta + ancho, Height = alto, Margin = new Thickness(0, 0, 0, 3) };
-            fila.Children.Add(new TextBlock { Text = Calendario.MapaEs(g.Nombre), Width = etiqueta - 8, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 11, Foreground = Textos.Pincel(ColorDe(g)) });
+            fila.Children.Add(new TextBlock { Text = Calendario.Nombre(g.Nombre, A.NombresEnIngles), Width = etiqueta - 8, TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 11, Foreground = Textos.Pincel(ColorDe(g)) });
             foreach (var o in ocurr)
             {
                 double x0 = Math.Max(0, (o.InicioUtc - desde).TotalMinutes) / minutos * ancho;

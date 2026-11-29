@@ -96,6 +96,13 @@ public sealed class NombreRareza : IValueConverter
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 
+/// <summary>« · Nv 80»; nada si el objeto no tiene nivel (antes salía «Nv 0»).</summary>
+public sealed class TextoNivel : IValueConverter
+{
+    public object Convert(object v, Type t, object p, CultureInfo c) => v is int n && n > 0 ? $" · Nv {n}" : "";
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
 public sealed class ColorFuente : IValueConverter
 {
     public object Convert(object v, Type t, object p, CultureInfo c) => Textos.Pincel(v is Fuente f ? f switch
