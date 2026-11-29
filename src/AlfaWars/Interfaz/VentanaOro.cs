@@ -396,10 +396,17 @@ public partial class VentanaAlfa
             ? $"📦 Vendidos: lo que bajó la oferta desde la lectura de las {d:HH:mm} del {d:dd/MM} (como mínimo; la API no da las ventas). Los que no vendieron ninguno no entran en el plan."
             : "📦 La API oficial no dice cuánto se vende. Alfa Wars lo mide comparando dos lecturas: vuelve en 10 minutos o más y verás cuántos se vendieron de cada uno." });
 
+        // Tus órdenes de compra actuales: si ya tienes una de ese objeto, se dice (para no duplicarla sin querer)
+        var mias = new Dictionary<int, (int n, int precio)>();
+        if (Estado.Cuenta is not null)
+            try { foreach (var g in (await Bazar.Ordenes()).Where(x => x.Compra).GroupBy(x => x.Id)) mias[g.Key] = (g.Sum(x => x.Cantidad), g.Max(x => x.Precio)); }
+            catch (Exception) { /* sin permiso o sin conexión: no se marca */ }
         string Detalle(Reventa r) =>
+            (mias.TryGetValue(r.Id, out var mia) ? $"✔ ya tienes una orden de compra de {mia.n:N0} a {M(mia.precio)}" + (mia.precio < r.Precio.Compra ? " (te superaron)" : "") + " · " : "") +
             $"orden de compra a {M(r.Pagar)} → véndelo a {M(r.Poner)} · +{M(r.Beneficio)} c/u ({r.Roi:P1}) · mercado {r.Liquidez} (piden {r.Precio.Demanda:N0}, ofrecen {r.Precio.Oferta:N0})"
             + (r.Vendidos is int v ? (v == 0 ? " · ⚠ no se vendió ninguno" : $" · 📦 {v:N0} vendidos") : "")
-            + (r.Precio.HorquillaAncha ? $" · se pide {M(r.Precio.Venta)}, pero casi nadie lo paga" : "");
+            // Solo si el precio de venta se recortó por el tope (si ya es la venta más barata − 1 c, el aviso confundía)
+            + (r.Poner < r.Precio.Venta - 1 ? $" · se pide {M(r.Precio.Venta)}, pero casi nadie lo paga" : "");
         DockPanel Fila(Reventa r, string derecha)
         {
             var nombre = cat.Buscar(r.Id)?.Nombre ?? $"Objeto {r.Id}";

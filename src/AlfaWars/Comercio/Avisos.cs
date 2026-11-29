@@ -9,6 +9,8 @@ public static class Avisos
     private static readonly HashSet<string> _yaAvisados = new();
     private static List<Orden> _ordenes = new();
     private static DateTime _ultimasOrdenes = DateTime.MinValue;
+    /// <summary>Desde cuándo se miran compras y ventas nuevas en tu historial (al abrir la app: desde ese momento).</summary>
+    private static DateTime? _historialDesde;
 
     /// <summary>Oro al abrir la app, para saber cuánto ganas en la sesión.</summary>
     public static long? OroInicial { get; private set; }
@@ -50,9 +52,16 @@ public static class Avisos
                     _ordenes = await Bazar.Ordenes();
                     await Bazar.Precios(_ordenes.Select(o => o.Id));
                     foreach (var o in OrdenesSuperadas)
-                        Nuevo($"orden{o.Id}{o.Compra}{o.Precio}", o.Compra ? $"⚠ Te superaron la orden de compra de {Nombre(o.Id)}" : $"⚠ Alguien vende {Nombre(o.Id)} más barato que tú");
+                        Nuevo($"orden{o.Id}{o.Compra}{o.Precio}", TextoSuperada(o, Nombre(o.Id), Bazar.Precio(o.Id)));
+                    // Órdenes que se llenaron y ventas hechas desde la última vez (con el historial del Bazar)
+                    var desde = _historialDesde ?? DateTime.Now;
+                    _historialDesde = DateTime.Now;
+                    var historial = await Bazar.Historial();
+                    await Bazar.Precios(historial.Where(h => h.Fecha > desde).Select(h => h.Id));
+                    foreach (var (clave, texto) in Llenadas(historial, desde, Nombre, Bazar.Precio)) Nuevo(clave, texto);
                 }
                 catch (InvalidOperationException) { /* sin permiso tradingpost: no se avisa */ }
+                catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException) { /* sin conexión: se mira en 5 minutos (antes se anotaba un error cada minuto) */ }
             }
 
             // Cambio de gemas
@@ -64,6 +73,45 @@ public static class Avisos
         }
         catch (Exception ex) { Registro.Escribir("Avisos de oro: " + ex.Message); }
         return nuevos;
+    }
+
+    /// <summary>
+    /// «Te superaron»: y, si es una orden de compra, si subirla aún deja beneficio al revender (y a cuánto).
+    /// Si es de venta, a cuánto está la venta más barata.
+    /// </summary>
+    public static string TextoSuperada(Orden o, string nombre, PrecioBazar? p)
+    {
+        if (!o.Compra) return $"⚠ Alguien vende {nombre} más barato que tú" + (p is { Venta: > 0 } ? $" ({GeneradorRuta.Moneda(p.Venta)}; tú, {GeneradorRuta.Moneda(o.Precio)})" : "");
+        var texto = $"⚠ Te superaron la orden de compra de {nombre}";
+        if (p is null) return texto;
+        return Reventas.Evaluar(p) is { } r
+            ? texto + $": súbela a {GeneradorRuta.Moneda(r.Pagar)} y aún deja +{GeneradorRuta.Moneda(r.Beneficio)} c/u al revender"
+            : texto + $" (la mejor oferta es {GeneradorRuta.Moneda(p.Compra)}; subirla ya no deja beneficio al revender)";
+    }
+
+    /// <summary>
+    /// Compras y ventas de tu historial más nuevas que <paramref name="desde"/>, juntadas por objeto: «✔ se llenó tu orden de compra»
+    /// (con a cuánto ponerlo a la venta para revenderlo) y «💰 vendiste» (lo que cobras ya sin el 15 %).
+    /// </summary>
+    public static List<(string clave, string texto)> Llenadas(IEnumerable<Transaccion> historial, DateTime desde, Func<int, string> nombre, Func<int, PrecioBazar?> precio)
+    {
+        var r = new List<(string, string)>();
+        foreach (var g in historial.Where(h => h.Fecha > desde).GroupBy(h => (h.Id, h.Compra)))
+        {
+            int n = g.Sum(h => h.Cantidad);
+            long total = g.Sum(h => (long)h.Precio * h.Cantidad);
+            string clave = $"llena{g.Key.Id}{g.Key.Compra}{g.Max(h => h.Fecha):HHmmss}";
+            if (g.Key.Compra)
+            {
+                var texto = $"✔ Se llenó tu orden de compra: {n:N0} × {nombre(g.Key.Id)} ({GeneradorRuta.Moneda(total)})";
+                if (precio(g.Key.Id) is { } p && Reventas.Evaluar(p) is { } rv)
+                    texto += $". Para revenderlo, ponlo a la venta a {GeneradorRuta.Moneda(rv.Poner)}";
+                r.Add((clave, texto));
+            }
+            else
+                r.Add((clave, $"💰 Vendiste {n:N0} × {nombre(g.Key.Id)}: cobras {GeneradorRuta.Moneda((long)Math.Floor(total * 0.85))} (ya sin el 15 %). Recógelo en el Bazar"));
+        }
+        return r;
     }
 
     /// <summary>Oro ganado (o gastado) desde que abriste la app.</summary>
