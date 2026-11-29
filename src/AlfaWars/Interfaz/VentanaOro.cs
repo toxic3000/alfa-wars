@@ -112,7 +112,7 @@ public partial class VentanaAlfa
         if (_valoracion is not { } v) return;
         var c = Estado.Cuenta!;
         var semana = Historial.Diferencia(Historial.D.ValorCuenta, 7);
-        var cifras = new UniformGrid { Columns = 4 };
+        var cifras = new RejillaAdaptable { Columnas = 4 };
         cifras.Children.Add(Cifra("VALOR DE TU CUENTA", M(v.Total), "oro + objetos si vendes ya", "#E0B04B"));
         cifras.Children.Add(Cifra("ORO", M(v.Oro), Avisos.OroSesion is long s && s != 0 ? $"{(s > 0 ? "+" : "")}{M(Math.Abs(s))} en esta sesión" : "en la cartera", "#E0B04B"));
         cifras.Children.Add(Cifra("SI VENDES YA", M(v.Rapido), $"a la venta: {M(v.Venta)} (ya sin el 15 %)", "#8BE04E"));
@@ -125,7 +125,7 @@ public partial class VentanaAlfa
         p.Children.Add(hueco);
         _ = RellenarHoy(hueco, v);
 
-        var dos = new UniformGrid { Columns = 2 };
+        var dos = new RejillaAdaptable { Columnas = 2 };
         var lugares = new StackPanel();
         foreach (var (lugar, valor) in v.PorLugar)
             lugares.Children.Add(FilaDoble(lugar, M(valor)));
@@ -141,7 +141,7 @@ public partial class VentanaAlfa
 
         var cats = await Analisis.PorCategoriaDeMaterial(v);
         var dup = Analisis.Duplicados(v);
-        var dos2 = new UniformGrid { Columns = 2 };
+        var dos2 = new RejillaAdaptable { Columnas = 2 };
         var mat = new StackPanel();
         foreach (var (categoria, valor, n) in cats) mat.Children.Add(FilaDoble($"{categoria} ({n})", M(valor)));
         if (mat.Children.Count == 0) mat.Children.Add(new TextBlock { Text = "Tu almacén de materiales está vacío.", Style = (Style)FindResource("TextoTenue") });
@@ -485,7 +485,7 @@ public partial class VentanaAlfa
         {
             long presupuesto = oro * A.ReventaPorcentaje / 100;
             var plan = Reventas.Plan(todas, presupuesto);
-            var cifras = new UniformGrid { Columns = 3 };
+            var cifras = new RejillaAdaptable { Columnas = 3 };
             cifras.Children.Add(Cifra("PRESUPUESTO", M(presupuesto), $"{A.ReventaPorcentaje} % de tu oro", "#E0B04B"));
             cifras.Children.Add(Cifra("INVIERTES", M(plan.Sum(r => r.Inversion)), $"{Textos.N(plan.Count, "orden", "órdenes")} de compra", "#E0674B"));
             cifras.Children.Add(Cifra("GANARÍAS", "+" + M(plan.Sum(r => r.Ganancia)), "si se llenan y se venden todas", "#8BE04E"));
@@ -559,13 +559,13 @@ public partial class VentanaAlfa
 
         var vendido = historial.Where(h => !h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
         var comprado = historial.Where(h => h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
-        var res = new UniformGrid { Columns = 3 };
+        var res = new RejillaAdaptable { Columnas = 3 };
         res.Children.Add(Cifra("VENDISTE (90 DÍAS)", M((long)(vendido * 0.85)), $"ya sin el 15 % · {Textos.N(historial.Count(h => !h.Compra), "venta", "ventas")}", "#8BE04E"));
         res.Children.Add(Cifra("COMPRASTE (90 DÍAS)", M(comprado), $"{Textos.N(historial.Count(h => h.Compra), "compra", "compras")}", "#E0674B"));
         res.Children.Add(Cifra("BALANCE", (vendido * 0.85 - comprado >= 0 ? "+" : "−") + M((long)Math.Abs(vendido * 0.85 - comprado)), "ventas − compras", "#E0B04B"));
         p.Children.Add(res);
 
-        var dos = new UniformGrid { Columns = 2 };
+        var dos = new RejillaAdaptable { Columnas = 2 };
         foreach (var compra in new[] { false, true })
         {
             var t = new StackPanel();
@@ -638,7 +638,7 @@ public partial class VentanaAlfa
         // Sin clave también sirve: el cambio de gemas es público (lo de tu oro y tu cartera, no)
         var c = Estado.Cuenta;
         var conTuOro = await Bazar.OroAGemas(c is { Oro: > 0 } ? c.Oro : 1_000_000);
-        var cifras = new UniformGrid { Columns = 4 };
+        var cifras = new RejillaAdaptable { Columnas = 4 };
         if (conTuOro is { } g)
         {
             Historial.AnotarGemas(g.cobrePorGema);
@@ -678,7 +678,7 @@ public partial class VentanaAlfa
         // Lo que de verdad puedes convertir: con lo que tienes y sin vender más de 1 de cada 10 que se piden
         long Convertible(ValorMoneda m) => Analisis.Convertible(m);
         var libres = con.Where(m => !pedidas.Contains(m.Moneda)).ToList();
-        var cifras = new UniformGrid { Columns = 3 };
+        var cifras = new RejillaAdaptable { Columnas = 3 };
         cifras.Children.Add(Cifra("TU CARTERA EN ORO", "≈ " + M(con.Sum(Convertible)), $"{con.Count} de {Textos.N(valores.Count, "moneda", "monedas")} se pueden convertir", "#E0B04B"));
         cifras.Children.Add(Cifra("SIN TOCAR TUS OBJETIVOS", "≈ " + M(libres.Sum(Convertible)), "solo las monedas que no pide ninguno", "#8BE04E"));
         cifras.Children.Add(Cifra("SIN VALOR EN ORO", $"{Textos.N(valores.Count - con.Count, "moneda", "monedas")}", "lo que venden queda ligado o son cajas al azar", "#9AA0A6"));
@@ -738,10 +738,11 @@ public partial class VentanaAlfa
     private DockPanel FilaDoble(string izquierda, string derecha, string? ayuda = null)
     {
         var f = new DockPanel { Margin = new Thickness(0, 0, 0, 5), ToolTip = ayuda };
-        var d = new TextBlock { Text = derecha, Foreground = (Brush)FindResource("Oro") };
+        var d = new TextBlock { Text = derecha, Foreground = (Brush)FindResource("Oro"), VerticalAlignment = VerticalAlignment.Top };
         DockPanel.SetDock(d, Dock.Right);
         f.Children.Add(d);
-        f.Children.Add(new TextBlock { Text = izquierda, TextTrimming = TextTrimming.CharacterEllipsis });
+        // Salta de línea en vez de cortarse con «…» (con la ventana estrecha o el texto grande se perdía el final)
+        f.Children.Add(new TextBlock { Text = izquierda, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 8, 0) });
         return f;
     }
 }

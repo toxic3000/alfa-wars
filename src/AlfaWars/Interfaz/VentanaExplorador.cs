@@ -32,7 +32,7 @@ public partial class VentanaAlfa
         {
             MapasResumen.Text = "Cargando mapas…";
             try { _mapas = await Mapas.Lista(); }
-            catch (Exception ex) { MapasResumen.Text = "No se pudo leer la lista de mapas: " + ex.Message; return; }
+            catch (Exception ex) { MapasResumen.Text = "No se pudo leer la lista de mapas: " + Textos.Error(ex); Api.Registro.Escribir("Mapas: " + ex.Message); return; }
             _llenandoRegiones = true;
             FiltroRegion.ItemsSource = new[] { "Todas las regiones" }.Concat(_mapas.Select(m => m.Region).Where(r => r.Length > 0).Distinct()).ToList();
             FiltroRegion.SelectedIndex = 0;

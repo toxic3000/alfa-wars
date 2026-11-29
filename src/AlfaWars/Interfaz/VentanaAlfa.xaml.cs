@@ -157,6 +157,8 @@ public partial class VentanaAlfa : Window
 
     private void PintarCabecera()
     {
+        // Al cambiar los textos puede dejar de caber (o volver a caber)
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => { if (CabFila.IsLoaded) CabFila_Cambio(this, null!); });
         var c = Estado.Cuenta;
         CabCuenta.Text = c is null ? "Sin API key" : c.Cuenta;
         CabDetalle.Text = c is null ? "Ajustes → API key para ver tu progreso"
@@ -1017,12 +1019,12 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta;
         var (diario, semanal) = Estado.Reinicios();
 
-        var reinicios = new UniformGrid { Columns = 4 };
+        var reinicios = new RejillaAdaptable { Columnas = 4 };
         reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), "00:00 UTC", "#8BE04E"));
         reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), "lunes 07:30 UTC", "#62A4DA"));
         reinicios.Children.Add(Cifra("JEFES DEL MUNDO", c is null ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} / {Diarios.Jefes.Length}", "hechos hoy", "#E0B04B"));
         reinicios.Children.Add(Cifra("COFRES DE MAPA", c is null ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", "hechos hoy", "#B57BFF"));
-        reinicios.Columns = 5;
+        reinicios.Columnas = 5;
         reinicios.Children.Add(Cifra("ORO DE LA SESIÓN", Comercio.Avisos.OroSesion is long os ? (os >= 0 ? "+" : "−") + GeneradorRuta.Moneda(Math.Abs(os)) : "—", "desde que abriste Alfa Wars", "#E0B04B"));
         p.Children.Add(reinicios);
 
@@ -1030,20 +1032,20 @@ public partial class VentanaAlfa : Window
         {
             p.Children.Add(AvisoClave("Conecta tu API key para ver la Bóveda del Brujo y lo que ya hiciste hoy."));
             // Sin clave no se sabe qué hiciste, pero sí qué se puede hacer cada día (antes la pestaña quedaba vacía)
-            var cada = new UniformGrid { Columns = 2 };
+            var cada = new RejillaAdaptable { Columnas = 2 };
             cada.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Length} al día", Diarios.Jefes, Array.Empty<string>(), "En la pestaña Eventos ves a qué hora sale cada uno."));
             cada.Children.Add(TarjetaLista($"COFRES DE METAEVENTO · {Diarios.Cofres.Length} al día", Diarios.Cofres, Array.Empty<string>(), "El cofre «A elección del héroe» de cada mapa, una vez al día."));
             p.Children.Add(cada);
         }
         else
         {
-            var dos = new UniformGrid { Columns = 2 };
+            var dos = new RejillaAdaptable { Columnas = 2 };
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · DIARIA", c.BovedaDiaria));
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · SEMANAL", c.BovedaSemanal));
             p.Children.Add(dos);
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTienda(c));
 
-            var hecho = new UniformGrid { Columns = 2 };
+            var hecho = new RejillaAdaptable { Columnas = 2 };
             var art = new StackPanel();
             foreach (var (id, nombre) in ArtesaniaDiaria)
                 art.Children.Add(Linea((c.ArtesaniaHoy.Any(x => x.Equals(id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase)) ? "✔ " : "○ ") + nombre));
@@ -1051,7 +1053,7 @@ public partial class VentanaAlfa : Window
             hecho.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} de {Diarios.Jefes.Length} hoy",
                 Diarios.Jefes, c.JefesHoy, "En la pestaña Eventos ves a qué hora sale cada uno."));
             p.Children.Add(hecho);
-            var mas = new UniformGrid { Columns = 2 };
+            var mas = new RejillaAdaptable { Columnas = 2 };
             mas.Children.Add(TarjetaLista($"COFRES DE METAEVENTO · {Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} de {Diarios.Cofres.Length} hoy",
                 Diarios.Cofres, c.CofresMapaHoy, "El cofre «A elección del héroe» de cada mapa, una vez al día."));
             var maz = new StackPanel();
@@ -1106,7 +1108,7 @@ public partial class VentanaAlfa : Window
     private Border TarjetaLista(string titulo, (string id, string nombre)[] todos, string[] hechos, string pie)
     {
         var s = new StackPanel();
-        var rejilla = new UniformGrid { Columns = 2 };
+        var rejilla = new RejillaAdaptable { Columnas = 2 };
         foreach (var (id, nombre) in todos.OrderBy(t => Diarios.Hecho(hechos, t.id) ? 1 : 0))
         {
             bool h = Diarios.Hecho(hechos, id);
@@ -1128,7 +1130,7 @@ public partial class VentanaAlfa : Window
         var abiertas = c.TiendaBoveda.Where(o => o.Quedan > 0).ToList();
         s.Children.Add(new TextBlock { Text = $"Tienes {aclamacion:N0} de aclamación astral · te quedan {Textos.N(abiertas.Count(o => o.Tipo != "Legacy"), "oferta", "ofertas")} de esta temporada por comprar (y {abiertas.Count(o => o.Tipo == "Legacy")} de temporadas anteriores)",
             FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
-        var dos = new UniformGrid { Columns = 2 };
+        var dos = new RejillaAdaptable { Columnas = 2 };
         var oro = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
         oro.Children.Add(new TextBlock { Text = "PARA SACAR ORO (POR CADA PUNTO DE ACLAMACIÓN)", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 6) });
         var calculando = Linea("Consultando precios…");
@@ -1195,7 +1197,7 @@ public partial class VentanaAlfa : Window
         if (c.PermisosClave.Length > 0 && Permisos.Faltan(c.PermisosClave) is { Count: > 0 } faltan)
             p.Children.Add(Aviso("A tu API key le faltan permisos, y sin ellos no verás: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) +
                 ". Crea otra clave con todos en account.arena.net/applications y pégala con 🔑."));
-        var cifras = new UniformGrid { Columns = 5 };
+        var cifras = new RejillaAdaptable { Columnas = 5 };
         cifras.Children.Add(Cifra("CUENTA", c.Cuenta, c.Creada == default ? "" : $"desde {c.Creada:dd/MM/yyyy}", "#8BE04E"));
         cifras.Children.Add(Cifra("HORAS DE JUEGO", c.HorasJugadas.ToString("N0"), $"{Textos.N(c.Personajes.Count, "personaje", "personajes")}", "#62A4DA"));
         cifras.Children.Add(Cifra("FRACTALES", c.NivelFractales.ToString(), "nivel de dominio", "#B57BFF"));
@@ -1216,7 +1218,7 @@ public partial class VentanaAlfa : Window
         _ = PintarColeccion(coleccion, c);
         _ = PintarCartera(cartera, c);
 
-        var pjs = new UniformGrid { Columns = 4 };
+        var pjs = new RejillaAdaptable { Columnas = 4 };
         foreach (var pj in c.Personajes.OrderByDescending(x => x.Horas))
         {
             var col = Textos.ColorProfesion(pj.Profesion);
@@ -1238,7 +1240,7 @@ public partial class VentanaAlfa : Window
         p.Children.Add(Titulo("PERSONAJES"));
         p.Children.Add(pjs);
 
-        var dos = new UniformGrid { Columns = 2 };
+        var dos = new RejillaAdaptable { Columnas = 2 };
         var mae = new StackPanel();
         foreach (var m in c.Maestrias)
         {
@@ -1290,10 +1292,10 @@ public partial class VentanaAlfa : Window
         if (AlmacenClave.Cargar() is not { } clave) return;
         List<CategoriaDesbloqueo> cats;
         try { cats = await Desbloqueos.Leer(clave); }
-        catch (Exception ex) { s.Children.Clear(); s.Children.Add(Linea("No se pudo leer: " + ex.Message)); return; }
+        catch (Exception ex) { s.Children.Clear(); s.Children.Add(Linea("No se pudo leer: " + Textos.Error(ex))); Api.Registro.Escribir("Colección: " + ex.Message); return; }
         s.Children.Clear();
         if (cats.Count == 0) { s.Children.Add(Linea("Tu API key necesita el permiso «unlocks» para ver lo que tienes desbloqueado.")); return; }
-        var rejilla = new UniformGrid { Columns = 3 };
+        var rejilla = new RejillaAdaptable { Columnas = 3 };
         foreach (var k in cats)
         {
             var f = new StackPanel { Margin = new Thickness(0, 0, 12, 10) };
@@ -1337,7 +1339,7 @@ public partial class VentanaAlfa : Window
             var precios = (await Comercio.Bazar.Precios(ids, new Progress<double>(x => estado.Text = $"Consultando precios del Bazar… {x:P0}")))
                 .Where(kv => kv.Value.Venta > 0).ToDictionary(kv => kv.Key, kv => kv.Value.Venta);
             baratos.Children.Clear();
-            var dos = new UniformGrid { Columns = 3 };
+            var dos = new RejillaAdaptable { Columnas = 3 };
             foreach (var (clave, titulo, ruta) in grupos.Where(g => tablas.ContainsKey(g.Item1)))
             {
                 var lista = Desbloqueos.MasBaratos(clave, tablas.GetValueOrDefault(clave) ?? new(), Desbloqueos.Tuyos(ruta), precios);
@@ -1460,6 +1462,21 @@ public partial class VentanaAlfa : Window
 
     // ---------------- calidad: escala, atajos, copias, diagnóstico ----------------
 
+    /// <summary>
+    /// La caja de tu cuenta y oro de la cabecera se oculta si no cabe entera (ventana estrecha o texto grande): recortada enseñaba
+    /// «31 o 75 p» en vez de «831 o 75 p». El oro sigue en Inicio y en el panel del juego.
+    /// </summary>
+    private void CabFila_Cambio(object s, SizeChangedEventArgs e)
+    {
+        double otros = CabFila.Children.OfType<FrameworkElement>().Where(c => c != CabCaja)
+            .Sum(c => { c.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity)); return c.DesiredSize.Width; });
+        // Lo que no puede recortarse es el oro (a la derecha de la caja); la cuenta y su detalle se recortan con «…»
+        var oro = (FrameworkElement)CabOro.Parent;
+        oro.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        double hace = oro.DesiredSize.Width + 16 + 26 + 110;   // margen, bordes y un mínimo para el nombre de la cuenta
+        CabCaja.Visibility = CabFila.ActualWidth - otros >= hace ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     private void AplicarEscala()
     {
         if (Content is FrameworkElement raiz) raiz.LayoutTransform = Math.Abs(A.EscalaTexto - 1) < 0.01 ? Transform.Identity : new ScaleTransform(A.EscalaTexto, A.EscalaTexto);
@@ -1523,7 +1540,7 @@ public partial class VentanaAlfa : Window
         var d = new SaveFileDialog { FileName = $"alfawars-copia-{DateTime.Now:yyyy-MM-dd}.zip", Filter = "Copia de Alfa Wars|*.zip" };
         if (d.ShowDialog(this) != true) return;
         try { A.Guardar(); Copias.Crear(d.FileName); CopiasTexto.Text = $"✔ Copia guardada en {d.FileName}"; }
-        catch (Exception ex) { CopiasTexto.Text = "No se pudo guardar: " + ex.Message; }
+        catch (Exception ex) { CopiasTexto.Text = "No se pudo guardar: " + Textos.Error(ex); Api.Registro.Escribir("Copia: " + ex.Message); }
     }
 
     private void CopiaRestaurar_Click(object s, RoutedEventArgs e)
@@ -1533,7 +1550,7 @@ public partial class VentanaAlfa : Window
         if (MessageBox.Show(this, "Se reemplazarán tus ajustes, objetivos e historial por los de la copia (antes se guarda una copia de lo actual). Alfa Wars se cerrará para aplicarlo. ¿Seguir?",
                 "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try { Copias.Restaurar(d.FileName); Application.Current.Shutdown(); }
-        catch (Exception ex) { CopiasTexto.Text = "No se pudo restaurar: " + ex.Message; }
+        catch (Exception ex) { CopiasTexto.Text = "No se pudo restaurar: " + Textos.Error(ex); Api.Registro.Escribir("Restaurar copia: " + ex.Message); }
     }
 
     private void CopiaCarpeta_Click(object s, RoutedEventArgs e) => Abrir(Copias.Carpeta);

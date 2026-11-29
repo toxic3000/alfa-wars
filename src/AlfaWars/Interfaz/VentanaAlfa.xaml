@@ -55,7 +55,7 @@
         <!-- ============ Cabecera con barra de título propia ============ -->
         <Border DockPanel.Dock="Top" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="0,0,0,1">
             <StackPanel>
-                <DockPanel Height="56">
+                <DockPanel x:Name="CabFila" Height="56" SizeChanged="CabFila_Cambio">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                         <Button Style="{StaticResource BotonTitulo}" Content="—" Click="Minimizar_Click" ToolTip="Minimizar"/>
                         <Button Style="{StaticResource BotonTitulo}" Content="☐" Click="Maximizar_Click" ToolTip="Maximizar"/>
@@ -73,20 +73,20 @@
                             <TextBox x:Name="BuscarArriba" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" TextChanged="BuscarArriba_Cambio"/>
                         </Grid>
                     </Border>
-                    <Border BorderBrush="{StaticResource Oro}" BorderThickness="2,0,0,0" Padding="12,4" Background="{StaticResource Fondo}" VerticalAlignment="Center" HorizontalAlignment="Left" MinWidth="320">
+                    <Border BorderBrush="{StaticResource Oro}" BorderThickness="2,0,0,0" Padding="12,4" Background="{StaticResource Fondo}" VerticalAlignment="Center" HorizontalAlignment="Left" x:Name="CabCaja">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
                                 <TextBlock x:Name="CabOro" Foreground="{StaticResource Oro}" FontSize="13" HorizontalAlignment="Right"/>
                                 <TextBlock x:Name="CabReinicio" Foreground="{StaticResource Tenue}" FontSize="10" HorizontalAlignment="Right"/>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock x:Name="CabCuenta" Text="Sin API key" Foreground="{StaticResource Oro}" FontSize="13"/>
-                                <TextBlock x:Name="CabDetalle" Text="Ajustes → API key para ver tu progreso" Foreground="{StaticResource Tenue}" FontSize="10"/>
+                                <TextBlock x:Name="CabCuenta" Text="Sin API key" Foreground="{StaticResource Oro}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="CabDetalle" Text="Ajustes → API key para ver tu progreso" Foreground="{StaticResource Tenue}" FontSize="10" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </DockPanel>
                     </Border>
                 </DockPanel>
-                <StackPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
+                <WrapPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
                     <RadioButton x:Name="TabInicio" Tag="Inicio" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabHoy" Tag="Hoy" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabEventos" Tag="Eventos" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
@@ -98,7 +98,7 @@
                     <RadioButton x:Name="TabObjetivos" Tag="Objetivos" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabGuias" Tag="Guias" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabAjustes" Tag="Ajustes" Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
-                </StackPanel>
+                </WrapPanel>
             </StackPanel>
         </Border>
 
@@ -139,7 +139,7 @@
                         </DockPanel>
                     </Border>
 
-                    <UniformGrid x:Name="InicioCifras" Columns="4" Margin="0,14,0,0"/>
+                    <i:RejillaAdaptable x:Name="InicioCifras" Columnas="4" Margin="0,14,0,0"/>
 
                     <Border x:Name="CajaCatalogo" Background="{StaticResource Tarjeta}" Padding="18" Margin="0,2,12,0">
                         <DockPanel>
@@ -153,7 +153,7 @@
                     </Border>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,18,0,8" Text="▍ Otras opciones"/>
-                    <UniformGrid Columns="3">
+                    <i:RejillaAdaptable Columnas="3">
                         <i:Tesela Icono="⚔" Titulo="Personajes" Texto="Equipo, estadísticas, build y plantillas de cada uno." Click="IrPersonajes_Click"/>
                         <i:Tesela Icono="🏆" Titulo="Logros" Texto="Lo que tienes casi, colecciones y tus puntos." Click="IrLogros_Click"/>
                         <i:Tesela Icono="☀" Titulo="Hoy" Texto="Bóveda del Brujo, jefes, reinicios y tus pendientes." Click="IrHoy_Click"/>
@@ -163,7 +163,7 @@
                         <i:Tesela Icono="💰" Titulo="Oro" Texto="Cómo ganar oro hoy: vender, fabricar, monedas y reventa." Click="IrOro_Click"/>
                         <i:Tesela Icono="⏰" Titulo="Eventos" Texto="Qué empieza ahora, el tren de jefes y tus favoritos." Click="IrEventos_Click"/>
                         <i:Tesela Icono="🧭" Titulo="Guías" Texto="Guías paso a paso y exploración de mapas." Click="IrGuias_Click"/>
-                    </UniformGrid>
+                    </i:RejillaAdaptable>
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,6,0,8" Text="▍ Búsquedas recientes y favoritos"/>
                     <WrapPanel x:Name="InicioAccesos"/>
                 </StackPanel>
@@ -222,7 +222,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition/>
                 </Grid.RowDefinitions>
-                <UniformGrid x:Name="LogrosCifras" Columns="4"/>
+                <i:RejillaAdaptable x:Name="LogrosCifras" Columnas="4"/>
                 <Grid Grid.Row="1" Margin="0,4,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="270"/>
@@ -345,10 +345,10 @@
                             <TextBox x:Name="Buscar" TextChanged="Buscar_Cambio" FontSize="14" Background="Transparent" BorderThickness="0"/>
                         </Grid>
                     </Border>
-                    <UniformGrid DockPanel.Dock="Top" Columns="2" Margin="0,0,0,8">
+                    <i:RejillaAdaptable DockPanel.Dock="Top" Columnas="2" AnchoMinimo="120" Margin="0,0,0,8">
                         <ComboBox x:Name="FiltroTipo" Margin="0,0,4,0" SelectionChanged="Filtro_Cambio"/>
                         <ComboBox x:Name="FiltroRareza" Margin="4,0,0,0" SelectionChanged="Filtro_Cambio"/>
-                    </UniformGrid>
+                    </i:RejillaAdaptable>
                     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox x:Name="FiltroFabricar" Content="Lo que puedo fabricar" Click="Filtro_Click" Margin="0,0,16,0"/>
                         <CheckBox x:Name="FiltroTengo" Content="Lo que tengo" Click="Filtro_Click" Margin="0,0,16,0"/>

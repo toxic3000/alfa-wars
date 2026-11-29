@@ -211,6 +211,19 @@ public partial class Panel : Window
     internal static bool TocaLeer(bool jugando, bool ventanaVisible, TimeSpan desdeUltima) =>
         desdeUltima >= (jugando || ventanaVisible ? TimeSpan.FromSeconds(50) : TimeSpan.FromMinutes(5) - TimeSpan.FromSeconds(10));
 
+    /// <summary>
+    /// El error de la API en una línea y en español (antes, tal cual: «API: API de GW2 (503): API not active»).
+    /// </summary>
+    internal static string TextoErrorApi(Exception ex) => ex switch
+    {
+        System.Net.Http.HttpRequestException or TaskCanceledException => "API: sin respuesta, revisa tu conexión (se reintenta cada minuto)",
+        InvalidOperationException e when e.Message.Contains("(401)") || e.Message.Contains("(403)") || e.Message.Contains("(400)")
+            => "API: la clave ya no vale; pega otra en ☰ → Ajustes",
+        InvalidOperationException e when e.Message.Contains("(429)") => "API: demasiadas consultas; se reintenta en un minuto",
+        InvalidOperationException e when System.Text.RegularExpressions.Regex.IsMatch(e.Message, @"\(5\d\d\)") => "API: GW2 en mantenimiento o sin servicio; se reintenta cada minuto",
+        _ => "API: " + ex.Message,
+    };
+
     private async Task LeerApi()
     {
         _ultimaLectura = DateTime.Now;
@@ -254,8 +267,8 @@ public partial class Panel : Window
         {
             EstadoApi.Text = AlfaWars.Estado.Cuenta is { } ultima
                 ? $"API sin respuesta · {ultima.Cuenta} · {(ultima.Guardada ? ultima.Cuando(DateTime.Now) : $"datos de las {ultima.Fecha:HH:mm}")}"
-                : ex is System.Net.Http.HttpRequestException or TaskCanceledException ? "API sin respuesta: revisa tu conexión (se reintenta cada minuto)" : "API: " + ex.Message;
-            AlfaWars.Estado.ErrorApi = ex is System.Net.Http.HttpRequestException or TaskCanceledException ? "sin conexión con la API (se reintenta cada minuto)" : ex.Message;
+                : TextoErrorApi(ex);
+            AlfaWars.Estado.ErrorApi = TextoErrorApi(ex)["API: ".Length..];
             Registro.Escribir("API: " + ex.Message);
             AlfaWars.Estado.Avisar();
         }
@@ -372,6 +385,9 @@ public partial class Panel : Window
         _sinGuia = sin;
         Brujula.Visibility = sin ? Visibility.Collapsed : Visibility.Visible;
         BarraGuia.Visibility = sin ? Visibility.Collapsed : Visibility.Visible;
+        // Las líneas vacías (distancia, «después») también ocupaban sitio: dejaban un hueco bajo «Sin guía activa»
+        Distancia.Visibility = sin ? Visibility.Collapsed : Visibility.Visible;
+        if (sin) Proximo.Visibility = Visibility.Collapsed;
         ColBrujula.Width = new GridLength(sin ? 0 : 62);
         CajaGuia.Cursor = sin ? Cursors.Hand : null;
         CajaGuia.ToolTip = sin ? "Elegir una guía o un mapa para explorar (pestaña Guías)" : null;

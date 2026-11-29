@@ -34,7 +34,7 @@ public partial class VentanaAlfa
         if (grupos.Count == 0) { p.Children.Add(Aviso("No hay datos de eventos. Comprueba la conexión en Ajustes → Diagnóstico.")); return; }
 
         // Cifras: reloj, día/noche y reinicio
-        var cifras = new UniformGrid { Columns = 4 };
+        var cifras = new RejillaAdaptable { Columnas = 4 };
         cifras.Children.Add(Cifra("HORA", DateTime.Now.ToString("HH:mm"), $"{ahora:HH:mm} UTC", "#8BE04E"));
         foreach (var (id, nombre) in new[] { ("core-dn", "TYRIA"), ("eod-dn", "CANTHA") })
             if (grupos.FirstOrDefault(g => g.Id == id) is { } dn && Calendario.Proximos(ahora, 0.01, new[] { dn }).FirstOrDefault(o => o.EnCurso(ahora)) is { } o)

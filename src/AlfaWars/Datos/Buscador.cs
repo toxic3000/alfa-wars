@@ -123,21 +123,34 @@ public sealed class Buscador
     }
 
     /// <summary>
-    /// Puntos (menos es mejor, −1 si no coincide): 0 nombre exacto · 2 empieza igual · 4 todas las palabras al principio de una palabra
-    /// · 6 todas las palabras dentro del nombre (en cualquier orden).
+    /// Puntos (menos es mejor, −1 si no coincide): 0 nombre exacto · 2 empieza igual · 3 todas las palabras como palabras enteras
+    /// · 4 todas al principio de una palabra · 6 todas dentro del nombre (en cualquier orden).
+    /// El 3 hace que «infusion +1» dé antes la «Infusión de +1…» que la «… de natación +12».
     /// </summary>
     internal static int Puntuar(string nombre, string q, string[] palabras)
     {
         if (nombre == q) return 0;
         if (nombre.StartsWith(q, StringComparison.Ordinal)) return 2;
-        bool inicios = true;
+        bool inicios = true, enteras = true;
         foreach (var w in palabras)
         {
             int i = nombre.IndexOf(w, StringComparison.Ordinal);
             if (i < 0) return -1;
             if (!(i == 0 || nombre[i - 1] == ' ') && !EmpiezaPalabra(nombre, w)) inicios = false;
+            if (!PalabraEntera(nombre, w)) enteras = false;
         }
-        return inicios ? 4 : 6;
+        return inicios ? (enteras ? 3 : 4) : 6;
+    }
+
+    /// <summary>Si «w» aparece como palabra completa (con espacio o el borde a los dos lados).</summary>
+    internal static bool PalabraEntera(string nombre, string w)
+    {
+        for (int i = nombre.IndexOf(w, StringComparison.Ordinal); i >= 0; i = nombre.IndexOf(w, i + 1, StringComparison.Ordinal))
+        {
+            int fin = i + w.Length;
+            if ((i == 0 || nombre[i - 1] == ' ') && (fin == nombre.Length || nombre[fin] == ' ')) return true;
+        }
+        return false;
     }
 
     private static bool EmpiezaPalabra(string nombre, string w) =>

@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.8.0",
+    "titulo": "Para ventanas pequeñas y texto grande",
+    "puntos": [
+      "Con la ventana pequeña o el texto al 130 %, las pestañas pasan a dos filas (antes Mis objetivos, Guías y Ajustes quedaban fuera) y las tarjetas se reparten en menos columnas en vez de aplastarse.",
+      "La caja de tu cuenta de la cabecera se oculta si no cabe, en vez de enseñar el oro cortado.",
+      "Errores claros en el panel y en varias pantallas («la clave ya no vale», «GW2 en mantenimiento»…) en lugar del mensaje técnico.",
+      "El buscador pone primero lo que coincide con palabras enteras: «infusion +1» da la Infusión de +1."
+    ]
+  },
+  {
     "version": "0.7.9",
     "titulo": "Tus datos, a salvo",
     "puntos": [

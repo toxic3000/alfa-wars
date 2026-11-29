@@ -53,7 +53,7 @@ public partial class VentanaAlfa
             _habsPj = await Fichas.Detalles("skills", _fichas.SelectMany(f => f.Builds.SelectMany(b => b.Habilidades.OfType<int>())));
             _titulosPj = await Fichas.Detalles("titles", _fichas.Where(f => f.Titulo is int).Select(f => f.Titulo!.Value));
         }
-        catch (Exception ex) { PjResumen.Text = "No se pudieron leer: " + ex.Message; return; }
+        catch (Exception ex) { PjResumen.Text = "No se pudieron leer: " + Textos.Error(ex); Api.Registro.Escribir("Personajes: " + ex.Message); return; }
 
         var enJuego = Estado.Jugador?.Personaje;
         var lista = _fichas.OrderByDescending(f => f.Nombre == enJuego).ThenByDescending(f => f.Horas).Select(f =>
@@ -111,7 +111,7 @@ public partial class VentanaAlfa
         string[] importantes = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1").ToArray();
         int asc = importantes.Count(r => rarezas.GetValueOrDefault(r) is "Ascended" or "Legendary");
         int leg = importantes.Count(r => rarezas.GetValueOrDefault(r) == "Legendary");
-        var cifras = new UniformGrid { Columns = 5 };
+        var cifras = new RejillaAdaptable { Columnas = 5 };
         cifras.Children.Add(Cifra("RESISTENCIA A LA AGONÍA", atrib.GetValueOrDefault("AgonyResistance").ToString(), "para fractales altos hace falta 150+", "#B57BFF"));
         cifras.Children.Add(Cifra("ASCENDIDO O MEJOR", $"{asc} / {importantes.Length}", leg > 0 ? $"{leg} legendarias" : "armadura, abalorios y arma", "#FB3E8D"));
         cifras.Children.Add(Cifra("HORAS", f.Horas.ToString("N0"), $"{f.Muertes:N0} muertes", "#62A4DA"));
@@ -119,7 +119,7 @@ public partial class VentanaAlfa
         cifras.Children.Add(Cifra("OFICIOS", f.Disciplinas.Count(d => d.Activa).ToString(), string.Join(", ", f.Disciplinas.Where(d => d.Activa).Select(d => $"{Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}")), "#E0B04B"));
         p.Children.Add(cifras);
 
-        var dos = new UniformGrid { Columns = 2 };
+        var dos = new RejillaAdaptable { Columnas = 2 };
         dos.Children.Add(Tarjeta(TituloEquipo(f), PanelEquipo(f)));
         var der = new StackPanel();
         der.Children.Add(Tarjeta("ATRIBUTOS", PanelAtributos(f, atrib)));
@@ -127,7 +127,7 @@ public partial class VentanaAlfa
         dos.Children.Add(der);
         p.Children.Add(dos);
 
-        var tres = new UniformGrid { Columns = 2 };
+        var tres = new RejillaAdaptable { Columnas = 2 };
         tres.Children.Add(Tarjeta("PLANTILLAS", PanelPlantillas(f)));
         tres.Children.Add(Tarjeta("MEJORAR A ASCENDIDO", PanelMejorar(f, rarezas)));
         p.Children.Add(tres);
@@ -163,7 +163,7 @@ public partial class VentanaAlfa
             fila.Children.Add(img);
             var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             t.Children.Add(new TextBlock { Text = nombre, Foreground = (Brush)new ColorRareza().Convert(rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
-            t.Children.Add(new TextBlock { Text = string.Join(" · ", partes), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
+            t.Children.Add(new TextBlock { Text = string.Join(" · ", partes), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });   // las armas con dos sellos e infusiones no cabían
             fila.Children.Add(t);
             s.Children.Add(fila);
         }

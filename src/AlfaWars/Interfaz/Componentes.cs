@@ -81,8 +81,50 @@ public static class Textos
     public static string ColorProfesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.color : "#8F998F";
     public static Brush Pincel(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
 
+    /// <summary>
+    /// Un error dicho para personas, en una frase (antes se enseñaba el mensaje técnico, a veces en inglés o con rutas de Windows).
+    /// El detalle sigue yendo al registro.
+    /// </summary>
+    public static string Error(Exception ex) => ex switch
+    {
+        System.Net.Http.HttpRequestException or TaskCanceledException => "sin conexión con la API de GW2; vuelve a intentarlo en un rato",
+        InvalidOperationException e when e.Message.Contains("(401)") || e.Message.Contains("(403)") => "la API key no vale o le faltan permisos (Ajustes → API key)",
+        InvalidOperationException e when e.Message.Contains("(429)") => "demasiadas consultas a la API; prueba en un minuto",
+        InvalidOperationException e when System.Text.RegularExpressions.Regex.IsMatch(e.Message, @"\(5\d\d\)") => "la API de GW2 está en mantenimiento o sin servicio; prueba en un rato",
+        UnauthorizedAccessException => "Windows no deja escribir en esa carpeta",
+        System.IO.IOException e when e.HResult is unchecked((int)0x80070070) or unchecked((int)0x80070027) => "no queda sitio en el disco",
+        System.IO.IOException => "el archivo está en uso por otro programa",
+        _ => ex.Message,
+    };
+
     /// <summary>«1 paso», «3 pasos»: el número con la palabra en singular o plural (antes salía «1 pasos», «1 órdenes»…).</summary>
     public static string N(long n, string uno, string varios) => $"{n:N0} {(n == 1 ? uno : varios)}";
+}
+
+/// <summary>
+/// Rejilla de tarjetas que quita columnas cuando no caben (ventana pequeña o texto al 130 %): antes las cifras se aplastaban
+/// hasta «1 h 08…» o «9…». <see cref="Columnas"/> es el máximo; cada columna necesita al menos <see cref="AnchoMinimo"/>.
+/// </summary>
+public class RejillaAdaptable : System.Windows.Controls.Primitives.UniformGrid
+{
+    public int Columnas { get; set; } = 4;
+
+    /// <summary>Ancho mínimo de cada columna; si es 0, se elige según cuántas columnas pide (tarjetas de cifra, de 3 o de 2).</summary>
+    public double AnchoMinimo { get; set; }
+
+    internal static int ColumnasPara(double ancho, int maximo, double minimo)
+    {
+        if (double.IsInfinity(ancho) || double.IsNaN(ancho) || ancho <= 0) return Math.Max(1, maximo);
+        return Math.Clamp((int)(ancho / minimo), 1, Math.Max(1, maximo));
+    }
+
+    protected override Size MeasureOverride(Size disponible)
+    {
+        double minimo = AnchoMinimo > 0 ? AnchoMinimo : Columnas >= 4 ? 170 : Columnas == 3 ? 230 : 330;
+        int n = ColumnasPara(disponible.Width, Columnas, minimo);
+        if (Columns != n) Columns = n;
+        return base.MeasureOverride(disponible);
+    }
 }
 
 public sealed class ColorRareza : IValueConverter
