@@ -44,6 +44,35 @@ public class PruebasConOro
     }
 
     [Fact]
+    public void Con_monedas_que_tienes_tambien_sale()
+    {
+        // La de karma: si tienes 500 de karma, se puede terminar
+        var cuenta = new DatosCuenta { LogrosHechos = new() { Hecha }, Cartera = new() { (2, 10_000) } };
+        var r = ColeccionesConOro.Calcular(Nuevo(), cuenta, new Dictionary<int, int> { [Barata] = 120 });
+        var k = r.Single(x => x.Logro.Id == Col3);
+        Assert.Equal(500, k.Monedas[2]);
+        Assert.False(k.SoloOro);
+        Assert.True(r.Single(x => x.Logro.Id == Col1).SoloOro);
+    }
+
+    [Fact]
+    public void Si_falta_nivel_de_artesania_dice_que_disciplina_subir()
+    {
+        var c = Nuevo();
+        const int Fabricada = 9_700_010;
+        c.Objetos.Add(new(Fabricada, "Espada fabricada", "Weapon", "Rare", 80, "", true));
+        c.Recetas.Add(new(9_700_900, Fabricada, 1, new[] { "Huntsman" }, 400, new[] { new Ingrediente(Barata, 2) }));
+        c.Logros.Add(new(9_700_105, "Con artesanía", "", Array.Empty<int>(), new[] { new Pedido(Fabricada, "") }, 1, Tipo: "ItemSet"));
+        c.Indexar();
+        var cuenta = new DatosCuenta { Personajes = new() { new Personaje("Pj", "Warrior", "Human", 80, 1, new() { new Disciplina("Huntsman", 100, true) }) } };
+        var r = ColeccionesConOro.Calcular(c, cuenta, new Dictionary<int, int> { [Barata] = 120 });
+        var x = r.Single(y => y.Logro.Id == 9_700_105);
+        Assert.Equal(("Huntsman", 400), x.Disciplinas.Single());
+        Assert.Equal(240, x.Oro);
+        Assert.Equal(("Huntsman", 400, 1), ColeccionesConOro.QueSubir(r).Single());
+    }
+
+    [Fact]
     public void Un_objeto_sin_precio_no_cuenta_como_comprable()
     {
         var r = new GeneradorRuta(Nuevo(), null).GenerarLogro(Col2);

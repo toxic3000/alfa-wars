@@ -79,7 +79,7 @@ public partial class VentanaAlfa
             {
                 new(CasiCompletados, "★ Casi completados", "", "", Brushes.Transparent, "PARA TI"),
                 new(ColeccionesEnCurso, "📚 Colecciones en curso", "", "", Brushes.Transparent, ""),
-                new(TerminarConOro, "💰 Termínalas con oro", "", "", Brushes.Transparent, ""),
+                new(TerminarConOro, "💰 Termínalas comprando", "", "", Brushes.Transparent, ""),
                 new(LogrosQueSigues, "🎯 Los que sigues", "", "", Brushes.Transparent, ""),
             };
             var verde = Textos.Pincel("#8BE04E"); var tenue = (Brush)FindResource("Tenue");
@@ -153,10 +153,19 @@ public partial class VentanaAlfa
             double av = AvanceDe(l);
             var a = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
             string marca = Hecho(l) ? "✔" : a is { total: > 0 } x ? $"{x.hechos}/{x.total}" : l.Puntos > 0 ? $"{l.Puntos} PL" : "";
+            var detalle = (l.Coleccion ? "Colección · " : "") + (l.Descripcion.Length > 0 ? l.Requisito : l.Texto);
             if (_conOro?.FirstOrDefault(x => x.Logro.Id == l.Id) is { } co && ListaCategorias.SelectedItem is CategoriaVM { Id: TerminarConOro })
-                marca = $"~{GeneradorRuta.Moneda(co.Oro)}";
+            {
+                var monedas = Api.ClienteGw2.MonedasCache;
+                // Si no cuesta oro, a la derecha va lo que sí cuesta (p. ej. el karma)
+                marca = co.Oro > 0 || co.Monedas.Count == 0 ? $"~{GeneradorRuta.Moneda(co.Oro)}"
+                    : $"{co.Monedas.First().Value:N0} {monedas?.GetValueOrDefault(co.Monedas.First().Key)?.Nombre ?? ""}".Trim();
+                var extra = new List<string>();
+                foreach (var (m, n) in co.Monedas) extra.Add($"{n:N0} {monedas?.GetValueOrDefault(m)?.Nombre ?? "moneda " + m}");
+                foreach (var (d, nivel) in co.Disciplinas) extra.Add($"sube {Textos.Disciplinas.GetValueOrDefault(d, d)} a {nivel}");
+                detalle = $"Colección · {co.Pasos} pasos" + (extra.Count > 0 ? " · " + string.Join(" · ", extra) : " · solo con oro");
+            }
             string icono = l.Icono.Length > 0 ? l.Icono : cat.CategoriaDe.GetValueOrDefault(l.Id)?.Icono ?? "";
-            string detalle = (l.Coleccion ? "Colección · " : "") + (l.Descripcion.Length > 0 ? l.Requisito : l.Texto);
             return new LogroVM(l, l.Nombre, detalle, icono, av, marca, Hecho(l) ? verde : oro);
         }).ToList();
         var antes = _logroFicha?.Id;
@@ -177,7 +186,10 @@ public partial class VentanaAlfa
                 _calculandoConOro = false;
                 _conOro = t.IsCompletedSuccessfully ? t.Result : new();
                 FiltrarLogros();
-                LogrosResumen.Text = $"Termínalas con oro · {_conOro.Count} colecciones que se acaban solo comprando y fabricando, de la más barata a la más cara · {_conOro.Sum(x => x.Logro.Puntos)} PL en total";
+                var subir = ColeccionesConOro.QueSubir(_conOro).FirstOrDefault();
+                LogrosResumen.Text = $"Termínalas comprando · {_conOro.Count(x => x.SoloOro)} solo con oro, {_conOro.Count(x => !x.SoloOro && x.Disciplinas.Count == 0)} con oro y monedas que ya tienes"
+                    + $" y {_conOro.Count(x => x.Disciplinas.Count > 0)} si subes una disciplina · {_conOro.Sum(x => x.Logro.Puntos)} PL en total"
+                    + (subir.colecciones > 0 ? $" · subir {Textos.Disciplinas.GetValueOrDefault(subir.disciplina, subir.disciplina)} a {subir.nivel} te abre {subir.colecciones}" : "");
             }));
         }
         return Enumerable.Empty<Logro>();
