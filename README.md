@@ -10,7 +10,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 
 - **Enciclopedia completa**: todos los objetos del juego (más de 74.000), aunque no los tengas, con un buscador que entiende tildes, palabras en cualquier orden, erratas, nombres en inglés («Glob of Ectoplasm»), códigos de chat pegados del juego y números de objeto; con filtros por tipo y rareza.
 - **Rutas automáticas para cualquier objeto**: eliges un objeto y Alfa Wars arma solo el camino para conseguirlo, juntando:
-  - recetas de fabricación (de la API oficial), con disciplina y nivel;
+  - recetas de fabricación (de la API oficial), con disciplina y nivel, y la hoja de receta que hay que aprender antes si tu cuenta aún no la conoce;
   - recetas de la Forja Mística (más de 2.000, de la wiki oficial, porque la API no las publica);
   - vendedores y lo que cobran en cada moneda (karma, laurel, magia volátil…);
   - colecciones y logros, con las instrucciones de cada paso y cuáles ya hiciste;
@@ -103,6 +103,7 @@ Los ids de logros y objetos se buscan en la wiki oficial de GW2 o en `https://ap
 
 La API oficial no publica la Forja Mística ni los vendedores, así que salen de la [wiki oficial de Guild Wars 2](https://wiki.guildwars2.com) (licencia GNU FDL 1.2):
 
+- **Recetas que hay que aprender** (qué hoja enseña cada receta y cuáles se descubren): vienen incluidas, sacadas de la API oficial con `python -I tools/extraer_recetas.py`.
 - **Recetas de la Forja**: vienen incluidas en la app. Solo cambian cuando salen legendarias o expansiones; se refrescan en unos minutos con `python -I tools/extraer_wiki.py`.
 - **Vendedores**: la app los pide **a demanda**, solo para los objetos de tus rutas (una consulta pequeña por objeto) y los guarda en tu PC 30 días. Si la wiki falla, se reintenta otro día sin bloquear nada.
 

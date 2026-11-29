@@ -66,6 +66,10 @@ public sealed class Catalogo
     [JsonIgnore] public Dictionary<int, List<Receta>> RecetasDe { get; private set; } = new();
     [JsonIgnore] public Dictionary<int, List<Logro>> LogrosQueDan { get; private set; } = new();
     [JsonIgnore] public Dictionary<int, string> Fuentes { get; private set; } = new();
+    /// <summary>Id de receta → la hoja de receta («Receta: …») que la enseña (de la API, ver tools/extraer_recetas.py).</summary>
+    [JsonIgnore] public Dictionary<int, int> HojaDeReceta { get; private set; } = new();
+    /// <summary>Recetas que no se aprenden solas ni con hoja: se descubren en la estación de artesanía.</summary>
+    [JsonIgnore] public HashSet<int> RecetasPorDescubrir { get; private set; } = new();
     /// <summary>Id de objeto → lo que cuesta en vendedores (de la wiki).</summary>
     [JsonIgnore] public Dictionary<int, List<Venta>> Vendedores { get; private set; } = new();
     [JsonIgnore] public string FechaWiki { get; private set; } = "";
@@ -98,6 +102,7 @@ public sealed class Catalogo
         textos = null!;
         PorId = Objetos.GroupBy(o => o.Id).ToDictionary(g => g.Key, g => g.First());
         CargarForja();
+        CargarRecetasAprender();
         VendedoresWiki.Aplicar(this);   // lo ya consultado a demanda manda sobre los datos incluidos
         RecetasDe = Recetas.GroupBy(r => r.Salida).ToDictionary(g => g.Key, g => g.ToList());
         LogroPorId = Logros.GroupBy(l => l.Id).ToDictionary(g => g.Key, g => g.First());
@@ -118,6 +123,23 @@ public sealed class Catalogo
         PorNombre = new Dictionary<string, Objeto>(StringComparer.OrdinalIgnoreCase);
         foreach (var o in Objetos) if (o.Nombre.Length > 0) PorNombre.TryAdd(o.Nombre, o);
     }
+
+    /// <summary>Qué hoja enseña cada receta y cuáles se descubren (contenido/recetas-aprender.json).</summary>
+    private void CargarRecetasAprender()
+    {
+        var ruta = Path.Combine(Rutas.GuiasIncluidas, "recetas-aprender.json");
+        if (!File.Exists(ruta)) return;
+        try
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(ruta), OpcionesJson);
+            HojaDeReceta = doc.RootElement.GetProperty("hojas").EnumerateObject().ToDictionary(p => int.Parse(p.Name), p => p.Value.GetInt32());
+            RecetasPorDescubrir = doc.RootElement.GetProperty("descubrir").EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+        }
+        catch (Exception ex) { Api.Registro.Escribir("recetas-aprender.json: " + ex.Message); }
+    }
+
+    /// <summary>Para las pruebas: qué hoja enseña cada receta y cuáles se descubren.</summary>
+    internal void PonerRecetasAprender(Dictionary<int, int> hojas, IEnumerable<int> descubrir) { HojaDeReceta = hojas; RecetasPorDescubrir = descubrir.ToHashSet(); }
 
     private static readonly JsonDocumentOptions OpcionesJson = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 

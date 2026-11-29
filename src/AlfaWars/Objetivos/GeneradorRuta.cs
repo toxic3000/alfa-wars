@@ -37,6 +37,8 @@ public sealed class NodoRuta
     public bool Manual { get; set; }
     /// <summary>La misma unidad que ya sale en otra parte de la ruta (registrar en una colección y luego reciclar): no cuenta dos veces.</summary>
     public bool Reutilizado { get; init; }
+    /// <summary>Es la hoja de receta que hay que usar antes de fabricar el paso de arriba.</summary>
+    public bool AprendeReceta { get; set; }
     public bool SinDisciplina { get; set; }
     /// <summary>Personaje que puede fabricarlo (el de mejor nivel en la disciplina).</summary>
     public string? Artesano { get; set; }
@@ -394,9 +396,38 @@ public sealed class GeneradorRuta
                 }
             }
         }
+        // Una receta que tu cuenta aún no conoce: primero hay que aprenderla (con su hoja o descubriéndola en la estación)
+        if (r.Id > 0 && !r.Forja && _cuenta?.RecetasConocidas is { } conocidas && !conocidas.Contains(r.Id) && _recetasPorAprender.Add(r.Id))
+        {
+            if (_cat.HojaDeReceta.TryGetValue(r.Id, out var hoja) && _cat.Buscar(hoja) is not null)
+            {
+                // Una misma hoja puede enseñar varias recetas (la de la mochila ascendida enseña todas sus piezas): una vez basta
+                if (!_hojasPedidas.Add(hoja)) { n.Detalle += $" · se aprende con «{_cat.Buscar(hoja)!.Nombre}»"; goto ingredientes; }
+                var h = Nodo(hoja, 1, camino, prof + 1);
+                h.AprendeReceta = true;
+                // Las cajas de recetas de las precursoras vienen en los cofres de premio de sus colecciones
+                if (h.Faltan > 0 && h.Fuente == Fuente.Desconocida && h.Nombre.StartsWith("Caja de recetas", StringComparison.OrdinalIgnoreCase))
+                {
+                    h.Fuente = Fuente.Nota;
+                    h.Detalle = "Viene en el cofre de premio de una colección de esta precursora (pestaña Logros)";
+                }
+                // Si ya tienes la hoja, solo falta usarla; si no, es un paso más de la ruta (comprarla, fabricarla…)
+                n.Detalle += h.Faltan <= 0 ? $" · antes usa «{h.Nombre}», que ya tienes (doble clic), para aprender la receta"
+                                           : $" · antes aprende la receta con «{h.Nombre}»";
+                n.Hijos.Add(h);
+            }
+            else if (_cat.RecetasPorDescubrir.Contains(r.Id))
+                n.Detalle += " · receta por descubrir: pon sus ingredientes en la estación de artesanía";
+        }
+    ingredientes:
         foreach (var ing in r.Ingredientes)
             n.Hijos.Add(Nodo(ing.Id, ing.Cantidad * veces, camino, prof + 1));
     }
+
+    /// <summary>Recetas que ya pidieron su hoja en esta ruta (se aprende una vez aunque se fabrique varias veces).</summary>
+    private readonly HashSet<int> _recetasPorAprender = new();
+    /// <summary>Hojas de receta ya pedidas en esta ruta.</summary>
+    private readonly HashSet<int> _hojasPedidas = new();
 
     private void Vendedor(NodoRuta n, Venta v, HashSet<int> camino, int prof)
     {

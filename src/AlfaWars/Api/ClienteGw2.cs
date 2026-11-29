@@ -81,6 +81,8 @@ public sealed record DatosCuenta
 
     public Boveda? BovedaDiaria { get; init; }
     public Boveda? BovedaSemanal { get; init; }
+    /// <summary>Recetas aprendidas por la cuenta (con hoja o descubiertas). Null si la clave no tiene el permiso «unlocks».</summary>
+    public HashSet<int>? RecetasConocidas { get; init; }
     /// <summary>La tienda de la Bóveda del Brujo de ahora, con lo que ya compraste.</summary>
     public List<OfertaBoveda> TiendaBoveda { get; init; } = new();
     public string[] JefesHoy { get; init; } = Array.Empty<string>();
@@ -247,6 +249,7 @@ public sealed class ClienteGw2
         var tCartera = P("wallet") ? Intentar("account/wallet") : Task.FromResult<JsonDocument?>(null);
         var tMaestrias = P("progression") ? Intentar("account/mastery/points") : Task.FromResult<JsonDocument?>(null);
         var tLegendarias = P("inventories") && P("unlocks") ? Intentar("account/legendaryarmory") : Task.FromResult<JsonDocument?>(null);
+        var tRecetas = P("unlocks") ? Intentar("account/recipes") : Task.FromResult<JsonDocument?>(null);
         var tBovedaD = P("progression") ? Intentar("account/wizardsvault/daily?lang=es") : Task.FromResult<JsonDocument?>(null);
         var tBovedaS = P("progression") ? Intentar("account/wizardsvault/weekly?lang=es") : Task.FromResult<JsonDocument?>(null);
         var tTienda = P("progression") ? Intentar("account/wizardsvault/listings") : Task.FromResult<JsonDocument?>(null);
@@ -259,7 +262,7 @@ public sealed class ClienteGw2
         var tCompras = P("tradingpost") ? Intentar("commerce/transactions/current/buys?page_size=200") : Task.FromResult<JsonDocument?>(null);
         var tVentas = P("tradingpost") ? Intentar("commerce/transactions/current/sells?page_size=200") : Task.FromResult<JsonDocument?>(null);
         await Task.WhenAll(tCuenta, tLogros, tBanco, tMateriales, tCompartido, tPersonajes, tCartera, tMaestrias, tLegendarias,
-            tBovedaD, tBovedaS, tTienda, tJefes, tMazmorras, tIncursiones, tCofres, tArtesania, tEntrega, tCompras, tVentas);
+            tBovedaD, tBovedaS, tTienda, tRecetas, tJefes, tMazmorras, tIncursiones, tCofres, tArtesania, tEntrega, tCompras, tVentas);
 
         // Logros
         var logros = new HashSet<int>();
@@ -366,6 +369,12 @@ public sealed class ClienteGw2
             }
         }
 
+        static HashSet<int>? LeerRecetas(JsonDocument? d)
+        {
+            if (d is null) return null;
+            using (d) return d.RootElement.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToHashSet();
+        }
+
         static List<OfertaBoveda> LeerTienda(JsonDocument? d)
         {
             if (d is null) return new();
@@ -418,6 +427,7 @@ public sealed class ClienteGw2
             BovedaDiaria = LeerBoveda(tBovedaD.Result),
             BovedaSemanal = LeerBoveda(tBovedaS.Result),
             TiendaBoveda = LeerTienda(tTienda.Result),
+            RecetasConocidas = LeerRecetas(tRecetas.Result),
             JefesHoy = Lista(tJefes.Result),
             MazmorrasHoy = Lista(tMazmorras.Result),
             IncursionesSemana = Lista(tIncursiones.Result),
