@@ -96,11 +96,38 @@ public static class Calendario
     /// Todas las veces que ocurre cada evento en un día UTC. El día empieza a las 00:00 UTC con el tramo «parcial»
     /// y luego se repite el patrón hasta completar las 24 h (así funciona el temporizador de la wiki).
     /// </summary>
+    // El horario de un día no cambia: se calcula una vez por día y lista de grupos (antes, el panel rehacía
+    // tres días enteros de todos los eventos cada 5 s: ~480 KB de basura cada vez, el 85 % de lo que asignaba en reposo)
+    private static readonly Dictionary<DateTime, List<Ocurrencia>> _dias = new();
+    private static List<Grupo>? _diasDe;
+
+    /// <summary>Todo lo de un día UTC (de los grupos indicados, o de todos), en orden.</summary>
     public static List<Ocurrencia> Dia(DateTime diaUtc, IEnumerable<Grupo>? grupos = null)
+    {
+        var todos = Grupos;
+        var lista = grupos as IReadOnlyCollection<Grupo> ?? grupos?.ToList();
+        // Grupos sueltos que no son los del calendario (p. ej. en las pruebas): se calcula sin caché
+        if (lista is not null && !lista.All(g => todos.Contains(g))) return Calcular(diaUtc, lista);
+        List<Ocurrencia> dia;
+        lock (_dias)
+        {
+            if (!ReferenceEquals(_diasDe, todos)) { _dias.Clear(); _diasDe = todos; }
+            if (!_dias.TryGetValue(diaUtc.Date, out dia!))
+            {
+                if (_dias.Count >= 4) _dias.Remove(_dias.Keys.Min());
+                _dias[diaUtc.Date] = dia = Calcular(diaUtc, todos);
+            }
+        }
+        if (lista is null || lista.Count == todos.Count) return dia;
+        var set = new HashSet<Grupo>(lista);
+        return dia.Where(o => set.Contains(o.Grupo)).ToList();
+    }
+
+    private static List<Ocurrencia> Calcular(DateTime diaUtc, IEnumerable<Grupo> grupos)
     {
         var inicio = diaUtc.Date;
         var r = new List<Ocurrencia>();
-        foreach (var g in grupos ?? Grupos)
+        foreach (var g in grupos)
         {
             int t = 0;
             void Añadir((int fase, int min) x)
@@ -122,9 +149,12 @@ public static class Calendario
     {
         var lista = grupos?.ToList();
         var hasta = ahoraUtc.AddHours(horas);
-        return Dia(ahoraUtc.AddDays(-1), lista).Concat(Dia(ahoraUtc, lista)).Concat(Dia(ahoraUtc.AddDays(1), lista))
-            .Where(o => o.FinUtc > ahoraUtc && o.InicioUtc < hasta)
-            .OrderBy(o => o.InicioUtc).ThenBy(o => o.Grupo.Nombre).ToList();
+        var dias = new List<Ocurrencia>();
+        // El día anterior (lo que sigue en curso), hoy y los siguientes que caigan dentro de la ventana
+        for (var d = ahoraUtc.Date.AddDays(-1); d < hasta; d = d.AddDays(1))
+            foreach (var o in Dia(d, lista))
+                if (o.FinUtc > ahoraUtc && o.InicioUtc < hasta) dias.Add(o);
+        return dias.OrderBy(o => o.InicioUtc).ThenBy(o => o.Grupo.Nombre).ToList();
     }
 
     /// <summary>La próxima vez (o la actual) de una fase concreta.</summary>
@@ -150,7 +180,7 @@ public static class Calendario
             var json = JsonSerializer.Serialize(conFuente);
             if (Leer(json).Count < 10) throw new InvalidDataException("la wiki devolvió muy pocos eventos");
             ArchivoSeguro.Escribir(RutaGuardada, json);
-            _grupos = null;
+            _grupos = null;   // la caché de días se rehace sola al cambiar la lista
         }
         catch (Exception ex) { Registro.Escribir("Eventos de la wiki: " + ex.Message + " (se siguen usando los guardados)"); }
     }

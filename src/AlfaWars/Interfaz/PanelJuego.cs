@@ -54,6 +54,8 @@ public partial class Panel
     private DateTime _ultimosEventos;
 
     /// <summary>Los próximos eventos: tus favoritos o, si no tienes, los jefes del mundo. Avisa N minutos antes de un favorito.</summary>
+    private string? _firmaEventos;
+
     private void PintarEventos()
     {
         var ahora = DateTime.UtcNow;
@@ -62,7 +64,8 @@ public partial class Panel
         bool hayFav = _ajustes.EventosFavoritos.Count > 0;
         CajaEventos.Visibility = _ajustes.PanelVerEventos && !_ajustes.PanelCompacto ? Visibility.Visible : Visibility.Collapsed;
 
-        // Avisos de favoritos (aunque la caja esté oculta)
+        // Avisos de favoritos (aunque la caja esté oculta); sin favoritos no hay nada que buscar
+        if (hayFav)
         foreach (var o in Calendario.Proximos(ahora, Math.Max(1, _ajustes.AvisoEventosMin) / 60.0 + 0.01).Where(o => _ajustes.EventosFavoritos.Contains(o.Clave)))
         {
             var id = $"{o.Clave}@{o.InicioUtc:O}";
@@ -83,11 +86,16 @@ public partial class Panel
             .Where(o => !Calendario.Hecho(o) || o.EnCurso(ahora))
             .Take(3).ToList();
         TituloEventos.Text = hayFav ? "TUS EVENTOS" : "PRÓXIMOS JEFES DEL MUNDO";
+        string Cuando(Ocurrencia o) => o.EnCurso(ahora) ? "ahora" : (o.InicioUtc - ahora).TotalMinutes < 60 ? $"{(int)Math.Ceiling((o.InicioUtc - ahora).TotalMinutes)} min" : o.InicioUtc.ToLocalTime().ToString("HH:mm");
+        // Las filas solo se rehacen si cambia algo (antes, cada 5 s aunque fuera lo mismo)
+        var firma = string.Join("|", lista.Select(o => o.Clave + Cuando(o))) + _ajustes.NombresEnIngles;
+        if (firma == _firmaEventos && ListaEventos.Children.Count > 0) return;
+        _firmaEventos = firma;
         ListaEventos.Children.Clear();
         foreach (var o in lista)
         {
             bool enCurso = o.EnCurso(ahora);
-            var t = enCurso ? "ahora" : (o.InicioUtc - ahora).TotalMinutes < 60 ? $"{(int)Math.Ceiling((o.InicioUtc - ahora).TotalMinutes)} min" : o.InicioUtc.ToLocalTime().ToString("HH:mm");
+            var t = Cuando(o);
             var fila = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
             var cuando = new TextBlock { Text = t, Width = 48, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(enCurso ? "#8BE04E" : "#E0B04B") };
             DockPanel.SetDock(cuando, Dock.Left);
@@ -401,7 +409,8 @@ public partial class Panel
         if (_bandeja is null) return;
         if (_bandejaAtravesable is not null) _bandejaAtravesable.Checked = _ajustes.PanelAtravesable;
         if (_bandejaPanel is not null) _bandejaPanel.Checked = !_ocultoPorUsuario;
-        _bandeja.Text = TextoBandeja(_ajustes.PanelAtravesable, _ocultoPorUsuario, AlfaWars.Estado.Cuenta?.Oro, AlfaWars.Estado.Reinicios().diario);
+        var texto = TextoBandeja(_ajustes.PanelAtravesable, _ocultoPorUsuario, AlfaWars.Estado.Cuenta?.Oro, AlfaWars.Estado.Reinicios().diario);
+        if (_bandeja.Text != texto) _bandeja.Text = texto;   // solo si cambia (se mira cada 5 s)
     }
 
     /// <summary>Notificación de Windows (globo de la bandeja). Si no hay icono, solo queda el aviso del panel.</summary>
