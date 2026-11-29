@@ -1093,6 +1093,11 @@ public partial class VentanaAlfa : Window
 
         var cartera = new WrapPanel();
         p.Children.Add(Tarjeta("CARTERA", cartera));
+
+        var coleccion = new StackPanel();
+        coleccion.Children.Add(Linea("Leyendo lo que tienes desbloqueado…"));
+        p.Children.Add(Tarjeta("TU COLECCIÓN", coleccion));
+        _ = PintarColeccion(coleccion, c);
         _ = PintarCartera(cartera, c);
 
         var pjs = new UniformGrid { Columns = 4 };
@@ -1159,6 +1164,40 @@ public partial class VentanaAlfa : Window
         donde.Children.Add(_resultadosDonde);
         p.Children.Add(Tarjeta("¿DÓNDE LO TENGO?", donde));
         BuscarDonde();
+    }
+
+    /// <summary>Lo que tienes desbloqueado (aspectos, minis, tintes…) y lo que puedes desbloquear ya con objetos que tienes.</summary>
+    private async Task PintarColeccion(StackPanel s, DatosCuenta c)
+    {
+        if (AlmacenClave.Cargar() is not { } clave) return;
+        List<CategoriaDesbloqueo> cats;
+        try { cats = await Desbloqueos.Leer(clave); }
+        catch (Exception ex) { s.Children.Clear(); s.Children.Add(Linea("No se pudo leer: " + ex.Message)); return; }
+        s.Children.Clear();
+        if (cats.Count == 0) { s.Children.Add(Linea("Tu API key necesita el permiso «unlocks» para ver lo que tienes desbloqueado.")); return; }
+        var rejilla = new UniformGrid { Columns = 3 };
+        foreach (var k in cats)
+        {
+            var f = new StackPanel { Margin = new Thickness(0, 0, 12, 10) };
+            var cab = new DockPanel();
+            var cifra = new TextBlock { Text = $"{k.Tienes:N0} / {k.Total:N0}", Foreground = (Brush)FindResource(k.Tienes >= k.Total && k.Total > 0 ? "Acento" : "Tenue") };
+            DockPanel.SetDock(cifra, Dock.Right);
+            cab.Children.Add(cifra);
+            cab.Children.Add(new TextBlock { Text = k.Nombre + (k.Tienes >= k.Total && k.Total > 0 ? " ✔" : "") });
+            f.Children.Add(cab);
+            f.Children.Add(new ProgressBar { Maximum = Math.Max(1, k.Total), Value = k.Tienes, Height = 4, Margin = new Thickness(0, 3, 0, 0) });
+            rejilla.Children.Add(f);
+        }
+        s.Children.Add(rejilla);
+        s.Children.Add(new TextBlock { Text = "Totales de la API: incluyen algunos que ya no se pueden conseguir.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
+
+        // Lo que puedes desbloquear ya con objetos que tienes
+        var detalles = await Personajes.Fichas.Detalles("items", c.Objetos.Keys);
+        var ya = Desbloqueos.QueDesbloquear(c, detalles, Desbloqueos.Tuyos("account/skins"), Desbloqueos.Tuyos("account/minis"), Desbloqueos.Tuyos("account/dyes"));
+        s.Children.Add(new TextBlock { Text = ya.Count == 0 ? "No tienes objetos que desbloqueen algo nuevo." : $"PUEDES DESBLOQUEAR YA ({ya.Count}) CON LO QUE TIENES",
+            Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 8, 0, 6) });
+        foreach (var x in ya.Take(40))
+            s.Children.Add(FilaObjeto(x.Objeto, x.Nombre, $"{x.Que} · {x.Donde}", ""));
     }
 
     private async Task PintarCartera(WrapPanel w, DatosCuenta c)
