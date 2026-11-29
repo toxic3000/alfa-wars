@@ -70,6 +70,8 @@ public sealed class Catalogo
     [JsonIgnore] public Dictionary<int, int> HojaDeReceta { get; private set; } = new();
     /// <summary>Recetas que no se aprenden solas ni con hoja: se descubren en la estación de artesanía.</summary>
     [JsonIgnore] public HashSet<int> RecetasPorDescubrir { get; private set; } = new();
+    /// <summary>Id de objeto → cajas (cofres, libros de recetas…) en las que viene (de la wiki, a demanda).</summary>
+    [JsonIgnore] public Dictionary<int, List<int>> ContenidoEn { get; private set; } = new();
     /// <summary>Id de objeto → lo que cuesta en vendedores (de la wiki).</summary>
     [JsonIgnore] public Dictionary<int, List<Venta>> Vendedores { get; private set; } = new();
     [JsonIgnore] public string FechaWiki { get; private set; } = "";

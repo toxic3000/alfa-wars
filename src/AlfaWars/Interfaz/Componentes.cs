@@ -101,7 +101,7 @@ public sealed class ColorFuente : IValueConverter
     public object Convert(object v, Type t, object p, CultureInfo c) => Textos.Pincel(v is Fuente f ? f switch
     {
         Fuente.Tienes => "#8BE04E", Fuente.Receta => "#62A4DA", Fuente.Forja => "#B57BFF",
-        Fuente.Coleccion => "#E0B04B", Fuente.Reciclar => "#4BC0C0", Fuente.Bazar => "#FFA405", Fuente.Nota => "#3FB83A", _ => "#E0674B",
+        Fuente.Coleccion => "#E0B04B", Fuente.Reciclar => "#4BC0C0", Fuente.Abrir => "#4BC0C0", Fuente.Bazar => "#FFA405", Fuente.Nota => "#3FB83A", _ => "#E0674B",
     } : "#8F998F");
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }

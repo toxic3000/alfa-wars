@@ -20,14 +20,19 @@ public static class VendedoresWiki
     private static Dictionary<int, Entrada>? _cache;
     private static readonly HashSet<int> _fallidosHoy = new();
 
-    /// <summary>2: con la cantidad por compra («10 por 1»), sin ofertas retiradas y con los pagos en objetos por su id.</summary>
-    private const int VersionDatos = 2;
+    /// <summary>
+    /// 2: con la cantidad por compra («10 por 1»), sin ofertas retiradas y con los pagos en objetos por su id.
+    /// 3: también las cajas en las que viene el objeto (si no tiene receta ni vendedor).
+    /// </summary>
+    private const int VersionDatos = 3;
 
     private sealed class Entrada
     {
         public int Version { get; set; }
         public DateTime Fecha { get; set; }
         public List<VentaGuardada> Ventas { get; set; } = new();
+        /// <summary>Ids de las cajas (cofres, libros de recetas…) que contienen el objeto.</summary>
+        public List<int> Cajas { get; set; } = new();
     }
 
     public sealed class VentaGuardada
@@ -77,6 +82,7 @@ public static class VendedoresWiki
     {
         foreach (var (id, e) in Cache)
         {
+            if (e.Cajas.Count > 0) cat.ContenidoEn[id] = e.Cajas;
             if (e.Ventas.Count == 0) continue;
             cat.Vendedores[id] = e.Ventas.Select(v => v.AVenta()).ToList();
         }
@@ -106,11 +112,18 @@ public static class VendedoresWiki
             try
             {
                 var ventas = await Pedir(id, objetosEn);
-                lock (Cache) Cache[id] = new Entrada { Version = VersionDatos, Fecha = DateTime.Now, Ventas = ventas };
+                // Si no tiene vendedor ni receta, ¿en qué cajas viene? (libros de recetas, cofres de premio…)
+                var cajas = ventas.Count == 0 && !cat.RecetasDe.ContainsKey(id) ? await PedirCajas(id) : new List<int>();
+                lock (Cache) Cache[id] = new Entrada { Version = VersionDatos, Fecha = DateTime.Now, Ventas = ventas, Cajas = cajas };
                 if (ventas.Count > 0)
                 {
                     var lista = ventas.Select(v => v.AVenta()).ToList();
                     lock (cat.Vendedores) cat.Vendedores[id] = lista;
+                    Interlocked.Increment(ref nuevos);
+                }
+                if (cajas.Count > 0)
+                {
+                    lock (cat.ContenidoEn) cat.ContenidoEn[id] = cajas;
                     Interlocked.Increment(ref nuevos);
                 }
             }
@@ -179,6 +192,22 @@ public static class VendedoresWiki
         }
         // Primero los que cobran solo en oro, luego los más simples.
         return lista.OrderBy(x => x.Coste.Count == 1 && x.Coste[0].Moneda == 1 ? 0 : 1).ThenBy(x => x.Coste.Count).ToList();
+    }
+
+    /// <summary>Las cajas que contienen un objeto, por su id de juego (la wiki guarda «Contains item» en cada caja).</summary>
+    private static async Task<List<int>> PedirCajas(int id)
+    {
+        var q = $"[[Contains item.Has game id::{id}]]|limit=20";
+        using var doc = JsonDocument.Parse(await Http.GetStringAsync(Wiki + "?action=ask&format=json&query=" + Uri.EscapeDataString(q)));
+        if (!doc.RootElement.GetProperty("query").TryGetProperty("results", out var res) || res.ValueKind != JsonValueKind.Object) return new();
+        var paginas = res.EnumerateObject().Select(f => f.Name.Split('#')[0]).Distinct().Take(10).ToList();
+        if (paginas.Count == 0) return new();
+        var q2 = "[[" + string.Join("||", paginas) + "]]|?Has game id|limit=20";
+        using var doc2 = JsonDocument.Parse(await Http.GetStringAsync(Wiki + "?action=ask&format=json&query=" + Uri.EscapeDataString(q2)));
+        if (!doc2.RootElement.GetProperty("query").TryGetProperty("results", out var res2) || res2.ValueKind != JsonValueKind.Object) return new();
+        return res2.EnumerateObject()
+            .Select(f => f.Value.GetProperty("printouts").TryGetProperty("Has game id", out var g) && g.GetArrayLength() > 0 && g[0].ValueKind == JsonValueKind.Number ? g[0].GetInt32() : 0)
+            .Where(x => x > 0 && x != id).Distinct().ToList();
     }
 
     /// <summary>La wiki nombra las monedas en inglés: se traducen a su id con la API oficial (una sola vez).</summary>

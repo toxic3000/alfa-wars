@@ -14,7 +14,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
   - recetas de la Forja Mística (más de 2.000, de la wiki oficial, porque la API no las publica);
   - vendedores y lo que cobran en cada moneda (karma, laurel, magia volátil…);
   - colecciones y logros, con las instrucciones de cada paso y cuáles ya hiciste;
-  - objetos que salen de reciclar otros o de cofres de premio;
+  - objetos que salen de reciclar otros, de cofres de premio o de abrir una caja (libros de recetas, cajas «a elegir»…; de la wiki);
   - el Bazar, con precio actual y lista de compras.
 - **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
 - **Hoy**: Bóveda del Brujo diaria y semanal, y su tienda (qué te queda, las destacadas y qué da más oro por cada punto de aclamación), cuenta atrás de los reinicios, y lo hecho y lo que te falta: los 15 jefes del mundo, los 19 cofres de metaevento, las 33 rutas de mazmorra, los 30 encuentros de incursión de la semana y la artesanía diaria; además, tu lista de pendientes.

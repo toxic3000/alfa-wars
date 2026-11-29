@@ -3,7 +3,7 @@ using AlfaWars.Datos;
 
 namespace AlfaWars.Objetivos;
 
-public enum Fuente { Tienes, Receta, Forja, Coleccion, Reciclar, Nota, Vendedor, Bazar, Desconocida }
+public enum Fuente { Tienes, Receta, Forja, Coleccion, Reciclar, Nota, Vendedor, Bazar, Desconocida, Abrir }
 
 /// <summary>Cómo se decide entre fabricar y comprar.</summary>
 public enum ModoRuta { Barato, Fabricar, Comprar }
@@ -54,6 +54,7 @@ public sealed class NodoRuta
         Fuente.Nota => "Cómo se consigue",
         Fuente.Vendedor => "Vendedor",
         Fuente.Bazar => "Bazar",
+        Fuente.Abrir => "Abrir una caja",
         _ => "Sin fuente conocida",
     };
 
@@ -472,7 +473,31 @@ public sealed class GeneradorRuta
         else if (CofreQueLoContiene(n) is { } cofre)
             Coleccion(n, cofre.logro, cofre.cofre, camino, prof);
         else if (PasoDeColeccion(id) is { } paso) { n.Fuente = Fuente.Nota; n.Detalle = $"{paso.texto} (colección «{paso.logro.Nombre}»)"; }
+        else if (n.Objeto?.Nombre is { } nc && nc.Contains("Cofre de elección del héroe", StringComparison.OrdinalIgnoreCase))
+        {
+            // «Umbral Verdeante: Cofre de elección del héroe»: el cofre diario del metaevento de ese mapa
+            n.Fuente = Fuente.Nota;
+            n.Detalle = $"Completa el metaevento de {nc.Split(':')[0].Trim()}: da este cofre una vez al día (mira la hora en la pestaña Eventos)";
+        }
+        else if (CajaQueLoTrae(id, camino) is { } caja)
+        {
+            // Viene en una caja (libro de recetas, cofre…): se abre la caja, y la caja tiene su propia fuente
+            n.Fuente = Fuente.Abrir;
+            n.Detalle = $"Viene en «{caja.Nombre}»";
+            n.Hijos.Add(Nodo(caja.Id, n.Faltan, camino, prof + 1));
+        }
         else if (!Nota(n)) { n.Fuente = Fuente.Desconocida; n.Detalle = "Consulta la wiki para ver de dónde sale"; }
+    }
+
+    /// <summary>
+    /// La caja en la que viene el objeto (de la wiki): la primera de la que se sabe de dónde sale, y nunca una que se está
+    /// consiguiendo más arriba (sería un ciclo).
+    /// </summary>
+    private Objeto? CajaQueLoTrae(int id, HashSet<int> camino)
+    {
+        if (!_cat.ContenidoEn.TryGetValue(id, out var cajas)) return null;
+        var posibles = cajas.Where(c => !camino.Contains(c)).Select(_cat.Buscar).OfType<Objeto>().ToList();
+        return posibles.FirstOrDefault(o => SeSabeDeDondeSale(o.Id)) ?? posibles.FirstOrDefault();
     }
 
     /// <summary>Unidades ya en la ruta que sirven a la vez para registrar en una colección y para reciclar.</summary>
@@ -663,6 +688,7 @@ public sealed class GeneradorRuta
             Fuente.Forja => $"Forja {n.Nombre}{cant}",
             Fuente.Coleccion => $"Completa «{n.Logro!.Nombre}»",
             Fuente.Reciclar => $"Recicla para sacar {n.Nombre}{cant}",
+            Fuente.Abrir => $"Abre la caja para sacar {n.Nombre}{cant}",
             Fuente.Vendedor => $"Compra {n.Nombre}{cant} a un vendedor",
             Fuente.Bazar => $"Compra {n.Nombre}{cant} en el Bazar",
             Fuente.Nota when n.Objeto is null => n.Nombre,
