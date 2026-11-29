@@ -79,10 +79,10 @@ public partial class Panel : Window
             Diagnostico.Marca("enciclopedia cargada");
             Diagnostico.CompactarMemoria();
             AlfaWars.Estado.Avisar();
-            foreach (var f in Datos.ArchivoSeguro.Recuperados) Avisar($"⚠ {f} estaba dañado: se recuperó tu copia de seguridad");
+            foreach (var aviso in Datos.ArchivoSeguro.Avisos.ToList()) Avisar(aviso);
             if (AlfaWars.Estado.Catalogo is null)
             {
-                if (Catalogo.HayCache) _ = ActualizarCatalogo("⟳ Esta versión trae datos nuevos: actualizando la enciclopedia…");
+                if (Catalogo.HayCache) _ = ActualizarCatalogo(Catalogo.Danada ? "⚠ La enciclopedia guardada estaba dañada: descargándola de nuevo…" : "⟳ Esta versión trae datos nuevos: actualizando la enciclopedia…");
                 else AbrirVentana(); // primera vez: que vea la bienvenida
             }
             AplicarCompacto();

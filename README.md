@@ -33,7 +33,7 @@ Tras arrancar, Alfa Wars devuelve a Windows la memoria que solo necesitaba para 
 
 Alfa Wars guarda en tu PC la última lectura buena de tu cuenta: al abrirla ves tu oro, objetivos e inventario al momento (en menos de un segundo), y si la API de GW2 no responde sigue funcionando con esos datos, marcando siempre de qué hora son. Lo diario y lo semanal caduca en sus reinicios para no dar nada por hecho.
 
-Lo mismo vale para el resto: los **precios del Bazar** (los de los últimos 7 días), **tu colección** (aspectos, minis y tintes), **tus personajes** y los **iconos** se guardan en el PC. Si la API o la web de iconos fallan, la app sigue con esa copia y te dice de cuándo es («⚠ El Bazar no responde: precios guardados del …»). Un fallo del Bazar ya no deja los precios a 0.
+Lo mismo vale para el resto: los **precios del Bazar** (los de los últimos 7 días), **tu colección** (aspectos, minis y tintes), **tus personajes** y los **iconos** se guardan en el PC. Si la API o la web de iconos fallan, la app sigue con esa copia y te dice de cuándo es («⚠ El Bazar no responde: precios guardados del …»). Un fallo del Bazar ya no deja los precios a 0. Tus ajustes y objetivos se guardan a prueba de cortes (con una copia .bak) y la app hace además una copia automática cada día: si un archivo se daña y su .bak tampoco vale, se recupera de esa copia y el dañado se guarda aparte, nunca se pierde.
 
 **Sin dependencias**: Alfa Wars no usa ningún add-on del juego ni paquetes de terceros; solo .NET 8 y Windows (la clave se cifra con la protección de datos de Windows, DPAPI). Lo único obligatorio es la API oficial de GW2; la wiki es opcional y sus datos vienen incluidos.
 

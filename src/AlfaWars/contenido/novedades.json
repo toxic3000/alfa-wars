@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.9",
+    "titulo": "Tus datos, a salvo",
+    "puntos": [
+      "Si tus ajustes y objetivos se dañan (un corte de luz, un disco lleno…) y no hay copia .bak, Alfa Wars los recupera de su copia automática diaria.",
+      "El archivo dañado se guarda aparte en vez de perderse al guardar encima.",
+      "Si la enciclopedia guardada está dañada, lo dice y la vuelve a descargar."
+    ]
+  },
+  {
     "version": "0.7.8",
     "titulo": "Un instalador más seguro",
     "puntos": [

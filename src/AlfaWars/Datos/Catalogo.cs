@@ -213,10 +213,21 @@ public sealed class Catalogo
             var c = JsonSerializer.Deserialize<Catalogo>(gz);
             if (c is null || c.Version != VersionCache) return null;
             c.Indexar();
+            Danada = false;
             return c;
         }
-        catch { return null; }
+        catch (FileNotFoundException) { return null; }
+        catch (Exception ex)
+        {
+            // Antes, sin rastro: no quedaba nada en el registro y el aviso hablaba de «datos nuevos»
+            Danada = true;
+            Api.Registro.Escribir("catalogo-es.json.gz dañado (se vuelve a descargar): " + ex.Message);
+            return null;
+        }
     }
+
+    /// <summary>La enciclopedia guardada en el PC no se pudo leer (archivo dañado o cortado).</summary>
+    public static bool Danada { get; private set; }
 
     private void Guardar()
     {

@@ -31,12 +31,31 @@ public static class ArchivoSeguro
         }
     }
 
+    /// <summary>Lo que hay que contarte al arrancar: archivos recuperados (y de dónde) o dañados sin copia.</summary>
+    public static List<string> Avisos { get; } = new();
+
     /// <summary>
-    /// Lee y convierte un archivo; si falla o está vacío, prueba con su «.bak». Devuelve null si no hay nada válido.
+    /// Lee y convierte un archivo; si falla o está vacío, prueba con su «.bak» y, si tampoco vale, con la copia diaria más reciente
+    /// (copias/*.zip). Si nada vale, el dañado se guarda aparte (nunca se pierde al guardar encima). Devuelve null si no hay nada válido.
     /// </summary>
+    public static T? Leer<T>(string ruta, Func<string, T?> convertir) where T : class => LeerCon(ruta, b => convertir(Texto(b)));
+
     /// <summary>Igual, pero con los bytes del archivo (para leer sin pasar por un texto: menos memoria con archivos grandes).</summary>
-    public static T? LeerBytes<T>(string ruta, Func<byte[], T?> convertir) where T : class
+    public static T? LeerBytes<T>(string ruta, Func<byte[], T?> convertir) where T : class => LeerCon(ruta, convertir);
+
+    /// <summary>Texto UTF-8 (con o sin BOM), como File.ReadAllText.</summary>
+    private static string Texto(byte[] b)
     {
+        using var r = new StreamReader(new MemoryStream(b), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return r.ReadToEnd();
+    }
+
+    private static T? LeerCon<T>(string ruta, Func<byte[], T?> convertir) where T : class
+    {
+        var nombre = Path.GetFileName(ruta);
+        // «Dañado» = no se puede leer (vacío o JSON roto). Un archivo bueno que simplemente no sirve (p. ej. cuenta.json de otra clave)
+        // no cuenta: no se aparta ni se avisa
+        bool danado = false;
         foreach (var candidato in new[] { ruta, ruta + ".bak" })
         {
             if (!File.Exists(candidato)) continue;
@@ -44,40 +63,84 @@ public static class ArchivoSeguro
             {
                 var bytes = File.ReadAllBytes(candidato);
                 if (bytes.Length == 0) throw new InvalidDataException("archivo vacío");
-                var r = convertir(bytes) ?? throw new InvalidDataException("contenido no válido");
+                if (convertir(bytes) is not { } r) { Registro.Escribir($"{Path.GetFileName(candidato)} no sirve ahora (no está dañado)"); continue; }
                 if (candidato != ruta)
                 {
-                    lock (Recuperados) Recuperados.Add(Path.GetFileName(ruta));
-                    Registro.Escribir($"{Path.GetFileName(ruta)} estaba dañado: se recuperó la copia .bak");
+                    Anotar(nombre, $"⚠ {nombre} estaba dañado: se recuperó tu copia de seguridad");
+                    Registro.Escribir($"{nombre} estaba dañado: se recuperó la copia .bak");
                     try { File.Copy(candidato, ruta, true); } catch { }
                 }
                 return r;
             }
-            catch (Exception ex) { Registro.Escribir($"No se pudo leer {Path.GetFileName(candidato)}: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                if (candidato == ruta) danado = true;
+                Registro.Escribir($"No se pudo leer {Path.GetFileName(candidato)}: {ex.Message}");
+            }
         }
+        if (!danado) return null;   // no había nada, o no servía: no es un fallo
+
+        // Ni el archivo ni su .bak valen: el dañado se aparta para que guardar encima no lo borre
+        Apartar(ruta);
+        // La copia diaria más reciente que lo tenga (las hace la app sola cada día: progreso, historial de oro y vendedores)
+        foreach (var (zip, fecha, bytes) in CopiasDiarias(Path.GetDirectoryName(ruta)!, nombre))
+        {
+            try
+            {
+                if (convertir(bytes) is not { } r) continue;
+                File.WriteAllBytes(ruta, bytes);
+                Anotar(nombre, $"⚠ {nombre} estaba dañado: se recuperó la copia automática del {fecha:dd/MM HH:mm}");
+                Registro.Escribir($"{nombre} estaba dañado (y su .bak): se recuperó de {zip}");
+                return r;
+            }
+            catch (Exception ex) { Registro.Escribir($"La copia {zip} no sirve para {nombre}: {ex.Message}"); }
+        }
+        Anotar(nombre, $"⚠ {nombre} estaba dañado y no había copia buena: se empieza de nuevo (el dañado se guardó aparte, en la carpeta de datos)");
         return null;
     }
 
-    public static T? Leer<T>(string ruta, Func<string, T?> convertir) where T : class
+    private static void Anotar(string nombre, string aviso)
     {
-        foreach (var candidato in new[] { ruta, ruta + ".bak" })
+        lock (Recuperados) { Recuperados.Add(nombre); Avisos.Add(aviso); }
+    }
+
+    /// <summary>Guarda el archivo dañado como «nombre.dañado-AAAAMMDD-HHMMSS» (solo si existe).</summary>
+    internal static string? Apartar(string ruta)
+    {
+        if (!File.Exists(ruta)) return null;
+        try
         {
-            if (!File.Exists(candidato)) continue;
+            // Si ya se apartó este mismo archivo (sigue igual de dañado), no se guarda otra copia en cada arranque
+            var actual = File.ReadAllBytes(ruta);
+            foreach (var ya in Directory.GetFiles(Path.GetDirectoryName(ruta)!, Path.GetFileName(ruta) + ".dañado-*"))
+                if (new FileInfo(ya).Length == actual.Length && File.ReadAllBytes(ya).AsSpan().SequenceEqual(actual)) return ya;
+            var destino = $"{ruta}.dañado-{DateTime.Now:yyyyMMdd-HHmmss}";
+            File.Copy(ruta, destino, true);
+            Registro.Escribir($"{Path.GetFileName(ruta)} dañado: se guardó aparte como {Path.GetFileName(destino)}");
+            return destino;
+        }
+        catch (Exception ex) { Registro.Escribir($"No se pudo apartar {Path.GetFileName(ruta)}: {ex.Message}"); return null; }
+    }
+
+    /// <summary>Las copias diarias (copias/*.zip) que tienen ese archivo, de la más nueva a la más vieja.</summary>
+    internal static IEnumerable<(string zip, DateTime fecha, byte[] bytes)> CopiasDiarias(string carpetaDatos, string nombre)
+    {
+        var carpeta = Path.Combine(carpetaDatos, "copias");
+        if (!Directory.Exists(carpeta)) yield break;
+        foreach (var z in new DirectoryInfo(carpeta).GetFiles("*.zip").OrderByDescending(f => f.LastWriteTime))
+        {
+            byte[]? bytes = null;
             try
             {
-                var texto = File.ReadAllText(candidato);
-                if (string.IsNullOrWhiteSpace(texto)) throw new InvalidDataException("archivo vacío");
-                var r = convertir(texto) ?? throw new InvalidDataException("contenido no válido");
-                if (candidato != ruta)
+                using var zip = System.IO.Compression.ZipFile.OpenRead(z.FullName);
+                if (zip.GetEntry(nombre) is { } e)
                 {
-                    lock (Recuperados) Recuperados.Add(Path.GetFileName(ruta));
-                    Registro.Escribir($"{Path.GetFileName(ruta)} estaba dañado: se recuperó la copia .bak");
-                    try { File.Copy(candidato, ruta, true); } catch { }
+                    using var s = e.Open(); using var m = new MemoryStream();
+                    s.CopyTo(m); bytes = m.ToArray();
                 }
-                return r;
             }
-            catch (Exception ex) { Registro.Escribir($"No se pudo leer {Path.GetFileName(candidato)}: {ex.Message}"); }
+            catch (Exception ex) { Registro.Escribir($"No se pudo abrir la copia {z.Name}: {ex.Message}"); }
+            if (bytes is { Length: > 0 }) yield return (z.Name, z.LastWriteTime, bytes);
         }
-        return null;
     }
 }
