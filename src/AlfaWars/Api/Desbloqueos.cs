@@ -144,6 +144,20 @@ public static class Desbloqueos
     }
 
     /// <summary>
+    /// Qué objetos desbloquean cada novedad o cartero: la API lo dice en cada uno («unlock_item» / «unlock_items»).
+    /// </summary>
+    public static async Task<Dictionary<int, int[]>> TablaDeLaApi(string ruta, string campo)
+    {
+        using var doc = JsonDocument.Parse(await Http.GetStringAsync($"{ruta}?ids=all"));
+        return LeerTabla(doc.RootElement, campo);
+    }
+
+    internal static Dictionary<int, int[]> LeerTabla(JsonElement lista, string campo) => lista.EnumerateArray()
+        .Where(x => x.TryGetProperty("id", out _))
+        .ToDictionary(x => x.GetProperty("id").GetInt32(), x => x.TryGetProperty(campo, out var u) && u.ValueKind == JsonValueKind.Array
+            ? u.EnumerateArray().Where(i => i.ValueKind == JsonValueKind.Number).Select(i => i.GetInt32()).ToArray() : Array.Empty<int>());
+
+    /// <summary>
     /// Para cada cosa que te falta (aspecto, mini o tinte) y se vende en el Bazar, el objeto más barato que la da.
     /// <paramref name="precios"/>: precio de compra al instante (venta más barata) por objeto. Ordenado de más barato a más caro.
     /// </summary>

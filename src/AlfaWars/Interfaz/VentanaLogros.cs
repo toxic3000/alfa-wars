@@ -19,7 +19,9 @@ public sealed record LogroVM(Logro Logro, string Nombre, string Detalle, string 
 /// <summary>Pestaña Logros: categorías, progreso de la cuenta, ficha y seguir como objetivo.</summary>
 public partial class VentanaAlfa
 {
-    private const int CasiCompletados = -1, ColeccionesEnCurso = -2, LogrosQueSigues = -3;
+    private const int CasiCompletados = -1, ColeccionesEnCurso = -2, LogrosQueSigues = -3, TerminarConOro = -4;
+    private List<ColeccionConOro>? _conOro;
+    private bool _calculandoConOro;
     private Logro? _logroFicha;
     private bool _logrosPintados;
 
@@ -77,6 +79,7 @@ public partial class VentanaAlfa
             {
                 new(CasiCompletados, "★ Casi completados", "", "", Brushes.Transparent, "PARA TI"),
                 new(ColeccionesEnCurso, "📚 Colecciones en curso", "", "", Brushes.Transparent, ""),
+                new(TerminarConOro, "💰 Termínalas con oro", "", "", Brushes.Transparent, ""),
                 new(LogrosQueSigues, "🎯 Los que sigues", "", "", Brushes.Transparent, ""),
             };
             var verde = Textos.Pincel("#8BE04E"); var tenue = (Brush)FindResource("Tenue");
@@ -136,6 +139,7 @@ public partial class VentanaAlfa
                 CasiCompletados => cat.Logros.Where(l => Cuenta(l) && !Hecho(l) && ParaCasi(l) && AvanceDe(l) is > 0 and < 1).OrderByDescending(AvanceDe).Take(80),
                 ColeccionesEnCurso => cat.Logros.Where(l => Cuenta(l) && l.Coleccion && !Hecho(l) && !PuntosLogro.Historico(cat, l) && AvanceDe(l) > 0).OrderByDescending(AvanceDe),
                 LogrosQueSigues => A.Objetivos.Where(o => o < 0).Select(o => cat.LogroPorId.GetValueOrDefault(-o)).OfType<Logro>(),
+                TerminarConOro => ColeccionesQueSeTerminanConOro(),
                 _ => (cat.Categorias.FirstOrDefault(x => x.Id == c.Id)?.Logros ?? Array.Empty<int>()).Select(cat.LogroPorId.GetValueOrDefault).OfType<Logro>().Where(Cuenta),
             };
         }
@@ -149,6 +153,8 @@ public partial class VentanaAlfa
             double av = AvanceDe(l);
             var a = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
             string marca = Hecho(l) ? "✔" : a is { total: > 0 } x ? $"{x.hechos}/{x.total}" : l.Puntos > 0 ? $"{l.Puntos} PL" : "";
+            if (_conOro?.FirstOrDefault(x => x.Logro.Id == l.Id) is { } co && ListaCategorias.SelectedItem is CategoriaVM { Id: TerminarConOro })
+                marca = $"~{GeneradorRuta.Moneda(co.Oro)}";
             string icono = l.Icono.Length > 0 ? l.Icono : cat.CategoriaDe.GetValueOrDefault(l.Id)?.Icono ?? "";
             string detalle = (l.Coleccion ? "Colección · " : "") + (l.Descripcion.Length > 0 ? l.Requisito : l.Texto);
             return new LogroVM(l, l.Nombre, detalle, icono, av, marca, Hecho(l) ? verde : oro);
@@ -157,6 +163,24 @@ public partial class VentanaAlfa
         ListaLogros.ItemsSource = lista;
         LogrosResumen.Text = $"{titulo} · {lista.Count} logros" + (lista.Count >= 400 ? " (afina la búsqueda)" : "");
         if (antes is int id && lista.FirstOrDefault(v => v.Logro.Id == id) is { } sel) ListaLogros.SelectedItem = sel;
+    }
+
+    /// <summary>Las colecciones que se terminan solo con oro (se calculan la primera vez que se piden: unos segundos).</summary>
+    private IEnumerable<Logro> ColeccionesQueSeTerminanConOro()
+    {
+        if (_conOro is not null) return _conOro.Select(x => x.Logro);
+        if (!_calculandoConOro && Estado.Catalogo is { } cat)
+        {
+            _calculandoConOro = true;
+            _ = ColeccionesConOro.CalcularAsync(cat, Estado.Cuenta).ContinueWith(t => Dispatcher.Invoke(() =>
+            {
+                _calculandoConOro = false;
+                _conOro = t.IsCompletedSuccessfully ? t.Result : new();
+                FiltrarLogros();
+                LogrosResumen.Text = $"Termínalas con oro · {_conOro.Count} colecciones que se acaban solo comprando y fabricando, de la más barata a la más cara · {_conOro.Sum(x => x.Logro.Puntos)} PL en total";
+            }));
+        }
+        return Enumerable.Empty<Logro>();
     }
 
     private void Logro_Cambio(object s, SelectionChangedEventArgs e)

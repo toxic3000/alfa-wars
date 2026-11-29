@@ -657,6 +657,22 @@ public sealed class GeneradorRuta
         }
     }
 
+    /// <summary>
+    /// ¿Se termina solo con oro? Todo lo que falta se compra en el Bazar (con precio: alguien lo vende), a un vendedor por oro,
+    /// sale de abrir una caja que también se compra, o se fabrica o forja con eso. Sin monedas, sin pasos de colección
+    /// por hacer en el juego, sin nada «sin fuente».
+    /// </summary>
+    public static bool SoloConOro(NodoRuta raiz) =>
+        Recorrer(raiz).Where(n => n != raiz && n.Faltan > 0).All(n => n.Fuente switch
+        {
+            Fuente.Bazar => n.Precio is > 0,
+            Fuente.Vendedor => n.Venta?.Oro > 0,
+            Fuente.Receta or Fuente.Forja => !n.SinDisciplina,
+            Fuente.Abrir => n.Hijos.Count > 0,
+            Fuente.Tienes => true,
+            _ => false,
+        });
+
     /// <summary>Oro que falta pagar (Bazar + vendedores en oro) según los precios ya conocidos.</summary>
     public static long OroRestante(NodoRuta raiz) =>
         ListaCompra(raiz).Sum(x => (long)(x.precio ?? 0) * x.faltan) + CosteVendedores(raiz).GetValueOrDefault(1);

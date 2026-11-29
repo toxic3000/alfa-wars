@@ -1208,14 +1208,18 @@ public partial class VentanaAlfa : Window
             baratos.Children.Clear();
             var estado = Linea("Consultando precios del Bazar…");
             baratos.Children.Add(estado);
-            var tablas = Desbloqueos.Comerciables();
-            var grupos = new[] { ("aspectos", "ASPECTOS", "account/skins"), ("minis", "MINIS", "account/minis"), ("tintes", "TINTES", "account/dyes") };
+            var tablas = new Dictionary<string, Dictionary<int, int[]>>(Desbloqueos.Comerciables());
+            // Novedades y carteros: la API dice qué objeto da cada uno
+            try { tablas["novedades"] = await Desbloqueos.TablaDeLaApi("novelties", "unlock_item"); tablas["carteros"] = await Desbloqueos.TablaDeLaApi("mailcarriers", "unlock_items"); }
+            catch (Exception ex) { Registro.Escribir("Novedades y carteros: " + ex.Message); }
+            var grupos = new[] { ("aspectos", "ASPECTOS", "account/skins"), ("minis", "MINIS", "account/minis"), ("tintes", "TINTES", "account/dyes"),
+                                 ("novedades", "NOVEDADES", "account/novelties"), ("carteros", "CARTEROS", "account/mailcarriers") };
             var ids = grupos.SelectMany(g => tablas.GetValueOrDefault(g.Item1)?.Where(kv => !Desbloqueos.Tuyos(g.Item3).Contains(kv.Key)).SelectMany(kv => kv.Value) ?? Enumerable.Empty<int>()).Distinct().ToList();
             var precios = (await Comercio.Bazar.Precios(ids, new Progress<double>(x => estado.Text = $"Consultando precios del Bazar… {x:P0}")))
                 .Where(kv => kv.Value.Venta > 0).ToDictionary(kv => kv.Key, kv => kv.Value.Venta);
             baratos.Children.Clear();
             var dos = new UniformGrid { Columns = 3 };
-            foreach (var (clave, titulo, ruta) in grupos)
+            foreach (var (clave, titulo, ruta) in grupos.Where(g => tablas.ContainsKey(g.Item1)))
             {
                 var lista = Desbloqueos.MasBaratos(clave, tablas.GetValueOrDefault(clave) ?? new(), Desbloqueos.Tuyos(ruta), precios);
                 var col = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
