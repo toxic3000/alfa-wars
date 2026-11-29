@@ -217,7 +217,7 @@
             </Grid>
 
             <!-- ============ LOGROS ============ -->
-            <Grid x:Name="PagLogros" Visibility="Collapsed">
+            <Grid x:Name="PagLogros" Visibility="Collapsed" SizeChanged="Logros_TamanoCambio">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition/>
@@ -225,9 +225,9 @@
                 <i:RejillaAdaptable x:Name="LogrosCifras" Columnas="4"/>
                 <Grid Grid.Row="1" Margin="0,4,0,0">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="270"/>
+                        <ColumnDefinition x:Name="LogColCat" Width="270"/>
                         <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="360"/>
+                        <ColumnDefinition x:Name="LogColLista" Width="360"/>
                         <ColumnDefinition Width="12"/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
@@ -332,9 +332,9 @@
             </DockPanel>
 
             <!-- ============ ENCICLOPEDIA ============ -->
-            <Grid x:Name="PagEnciclopedia" Visibility="Collapsed">
+            <Grid x:Name="PagEnciclopedia" Visibility="Collapsed" SizeChanged="Enciclopedia_TamanoCambio">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="420"/>
+                    <ColumnDefinition x:Name="EncColIzq" Width="420"/>
                     <ColumnDefinition Width="16"/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
@@ -364,7 +364,8 @@
                 <Border Grid.Column="2" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" Padding="20">
                     <Grid>
                         <TextBlock x:Name="FichaVacia" Text="Elige un objeto de la lista para ver cómo se consigue." Foreground="{StaticResource Tenue}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <ScrollViewer x:Name="FichaScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
                         <DockPanel x:Name="Ficha" Visibility="Collapsed">
                             <DockPanel DockPanel.Dock="Top">
                                 <Border DockPanel.Dock="Left" Width="56" Height="56" BorderThickness="1.5" x:Name="FichaMarco" Margin="0,0,14,0" VerticalAlignment="Top">
@@ -384,8 +385,9 @@
                                 <Button Content="⧉  Código de chat" Click="Chat_Click" Margin="0,0,8,6" ToolTip="Copia el enlace del objeto para pegarlo en el chat del juego"/>
                                 <Button x:Name="BotonVigilar" Content="👁  Vigilar precio" Click="Vigilar_Click" Margin="0,0,8,6" ToolTip="Avisarme cuando cambie su precio"/>
                             </WrapPanel>
-                            <Grid DockPanel.Dock="Top" Margin="0,6,0,0">
+                            <Grid x:Name="FichaInfo" DockPanel.Dock="Top" Margin="0,6,0,0">
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="BAZAR" Style="{StaticResource Etiqueta}" Foreground="{StaticResource Oro}"/>
                                     <TextBlock x:Name="FichaPrecio" FontSize="12" TextWrapping="Wrap"/>
@@ -393,7 +395,7 @@
                                     <TextBlock x:Name="FichaMercado" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource Tenue}" Margin="0,4,0,0"/>
                                     <TextBlock x:Name="FichaVendedores" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                 </StackPanel>
-                                <StackPanel Grid.Column="1">
+                                <StackPanel Grid.Column="1" x:Name="FichaDondeCaja">
                                     <TextBlock Text="DÓNDE LO TIENES" Style="{StaticResource Etiqueta}"/>
                                     <TextBlock x:Name="FichaDonde" FontSize="12" TextWrapping="Wrap"/>
                                     <TextBlock Text="SE USA PARA" Style="{StaticResource Etiqueta}" Margin="0,8,0,0"/>
@@ -410,6 +412,7 @@
                                 </TreeView.ItemContainerStyle>
                             </TreeView>
                         </DockPanel>
+                        </ScrollViewer>
                     </Grid>
                 </Border>
             </Grid>
@@ -588,9 +591,9 @@
             </Grid>
 
             <!-- ============ GUÍAS: EXPLORADOR ============ -->
-            <Grid x:Name="PagGuias" Visibility="Collapsed">
+            <Grid x:Name="PagGuias" Visibility="Collapsed" SizeChanged="Guias_TamanoCambio">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition x:Name="GuiaColIzq" Width="380"/>
                     <ColumnDefinition Width="16"/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
@@ -641,10 +644,11 @@
 
                 <Border Grid.Column="2" Background="{StaticResource Fondo2}" BorderBrush="{StaticResource Borde}" BorderThickness="1" Padding="20">
                     <Grid>
-                        <TextBlock x:Name="MapaVacio" Text="Elige un mapa de la lista." Foreground="{StaticResource Tenue}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="MapaVacio" Text="Elige un mapa de la lista." Foreground="{StaticResource Tenue}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <ScrollViewer x:Name="MapaScroll" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
                         <DockPanel x:Name="MapaFicha" Visibility="Collapsed">
                             <DockPanel DockPanel.Dock="Top">
-                                <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
+                                <StackPanel x:Name="MapaBotones" DockPanel.Dock="Right" VerticalAlignment="Top">
                                     <Button x:Name="BotonGuiar" Style="{StaticResource BotonPrincipal}" Content="▶  Guiar en el juego" Click="GuiarMapa_Click"/>
                                     <WrapPanel HorizontalAlignment="Right" Margin="0,8,0,0">
                                         <Button Content="⧉ Puntos de ruta" Padding="8,3" Click="CopiarRutas_Click" ToolTip="Copia los códigos de chat de todos los puntos de ruta"/>
@@ -676,6 +680,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </DockPanel>
+                        </ScrollViewer>
                     </Grid>
                 </Border>
             </Grid>

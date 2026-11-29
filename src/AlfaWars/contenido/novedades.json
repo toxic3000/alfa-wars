@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.2",
+    "titulo": "Enciclopedia, Logros y Guías en pantalla pequeña",
+    "puntos": [
+      "Con la ventana pequeña o el texto grande, la ficha de un objeto y la de un mapa se desplazan (antes solo se veía la cabecera).",
+      "Logros reparte mejor el ancho: el detalle del logro ya no se queda en una franja estrecha.",
+      "Los nombres de los mapas y de los objetos ya no se cortan: los botones pasan encima cuando no caben al lado."
+    ]
+  },
+  {
     "version": "0.8.1",
     "titulo": "Oro y tus objetivos, también en pantalla pequeña",
     "puntos": [

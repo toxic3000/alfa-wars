@@ -670,6 +670,53 @@ public partial class VentanaAlfa : Window
         ObjCuerpo.Height = bajo ? (estrecho ? 560 : 340) : double.NaN;
     }
 
+    /// <summary>
+    /// La Enciclopedia en una ventana estrecha o con el texto grande: la lista se estrecha, «Bazar» y «Dónde lo tienes» van uno
+    /// debajo del otro y, si falta altura, la ficha se desplaza entera (antes solo se veía la cabecera del objeto).
+    /// </summary>
+    private void Enciclopedia_TamanoCambio(object s, SizeChangedEventArgs e)
+    {
+        EncColIzq.Width = new GridLength(e.NewSize.Width < 1100 ? 320 : 420);
+        double ficha = e.NewSize.Width - EncColIzq.Width.Value - 16 - 42;
+        bool estrecha = ficha < 560;
+        Grid.SetColumn(FichaDondeCaja, estrecha ? 0 : 1);
+        Grid.SetRow(FichaDondeCaja, estrecha ? 1 : 0);
+        FichaDondeCaja.Margin = new Thickness(0, estrecha ? 10 : 0, 0, 0);
+        FichaInfo.ColumnDefinitions[1].Width = estrecha ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        bool baja = e.NewSize.Height < 520;
+        FichaScroll.VerticalScrollBarVisibility = baja ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        Arbol.Height = baja ? 360 : double.NaN;
+    }
+
+    /// <summary>
+    /// Logros en una ventana estrecha o con el texto grande: categorías y lista más estrechas (antes el detalle se quedaba en
+    /// una franja de ~80 px) y, si falta altura, sin las cuatro cifras de arriba (que ocupaban casi todo).
+    /// </summary>
+    private void Logros_TamanoCambio(object s, SizeChangedEventArgs e)
+    {
+        bool estrecho = e.NewSize.Width < 1150;
+        LogColCat.Width = new GridLength(estrecho ? 210 : 270);
+        LogColLista.Width = new GridLength(estrecho ? 290 : 360);
+        LogrosCifras.Visibility = e.NewSize.Height < 560 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>
+    /// Guías en una ventana estrecha o con el texto grande: la lista de mapas se estrecha y los botones van encima del nombre del mapa
+    /// (antes se cortaba: «Estepas Cr…»).
+    /// </summary>
+    private void Guias_TamanoCambio(object s, SizeChangedEventArgs e)
+    {
+        GuiaColIzq.Width = new GridLength(e.NewSize.Width < 1100 ? 300 : 380);
+        bool estrecho = e.NewSize.Width - GuiaColIzq.Width.Value - 16 - 42 < 620;
+        DockPanel.SetDock(MapaBotones, estrecho ? Dock.Top : Dock.Right);
+        MapaBotones.HorizontalAlignment = estrecho ? HorizontalAlignment.Left : HorizontalAlignment.Stretch;
+        MapaBotones.Margin = new Thickness(0, 0, 0, estrecho ? 10 : 0);
+        // Con poca altura, la ficha del mapa se desplaza entera y la lista de puntos tiene altura fija (con su barra)
+        bool baja = e.NewSize.Height < 520;
+        MapaScroll.VerticalScrollBarVisibility = baja ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        ListaPuntos.Height = baja ? 360 : double.NaN;
+    }
+
     private bool _pintandoObjetivo;
 
     private async void ListaObjetivos_Cambio(object s, SelectionChangedEventArgs e)
