@@ -13,10 +13,16 @@ public sealed record Ingrediente(int Id, int Cantidad);
 public sealed record Receta(int Id, int Salida, int Cantidad, string[] Disciplinas, int Nivel, Ingrediente[] Ingredientes, bool Forja = false, string? Nota = null, bool Revisada = false);
 /// <summary>Un precio de vendedor: moneda (id &gt; 0), objeto que se entrega (id &lt; 0) o nombre si no se conoce.</summary>
 public sealed record Precio(int Moneda, string? MonedaTexto, int Valor);
-/// <summary>Lo que vende un vendedor de la wiki.</summary>
-public sealed record Venta(string Vendedor, Precio[] Coste)
+/// <summary>
+/// Lo que vende un vendedor de la wiki. <see cref="Cantidad"/> es lo que se recibe en cada compra
+/// («10 por 1»: una caja de marcas de gran maestro da 10 esquirlas).
+/// </summary>
+public sealed record Venta(string Vendedor, Precio[] Coste, int Cantidad = 1)
 {
-    public int Oro => Coste.Length == 1 && Coste[0].Moneda == 1 ? Coste[0].Valor : -1;
+    /// <summary>Precio en oro (cobre) de cada unidad si solo se paga en oro; -1 si no.</summary>
+    public int Oro => Coste.Length == 1 && Coste[0].Moneda == 1 ? (Coste[0].Valor + Math.Max(1, Cantidad) - 1) / Math.Max(1, Cantidad) : -1;
+    /// <summary>Cuántas compras hacen falta para tener <paramref name="unidades"/>.</summary>
+    public int Compras(int unidades) => (unidades + Math.Max(1, Cantidad) - 1) / Math.Max(1, Cantidad);
 }
 public sealed record Pedido(int Id, string Texto);
 /// <summary>Logro o colección. <see cref="Pedidos"/> son sus pasos (bits), en orden: objeto a conseguir (Id) o solo texto (Id 0).</summary>
@@ -159,7 +165,8 @@ public sealed class Catalogo
                 var ventas = o.Value.EnumerateArray().Select(v => new Venta(v[0].GetString() ?? "",
                     v[1].EnumerateArray().Select(c => c[0].ValueKind == JsonValueKind.Number
                         ? new Precio(c[0].GetInt32(), null, c[1].GetInt32())
-                        : new Precio(0, c[0].GetString(), c[1].GetInt32())).ToArray())).ToList();
+                        : new Precio(0, c[0].GetString(), c[1].GetInt32())).ToArray(),
+                    v.GetArrayLength() > 2 ? v[2].GetInt32() : 1)).ToList();
                 Vendedores[int.Parse(o.Name)] = ventas;
             }
         }

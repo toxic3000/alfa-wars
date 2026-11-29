@@ -20,8 +20,12 @@ public static class VendedoresWiki
     private static Dictionary<int, Entrada>? _cache;
     private static readonly HashSet<int> _fallidosHoy = new();
 
+    /// <summary>2: con la cantidad por compra («10 por 1»), sin ofertas retiradas y con los pagos en objetos por su id.</summary>
+    private const int VersionDatos = 2;
+
     private sealed class Entrada
     {
+        public int Version { get; set; }
         public DateTime Fecha { get; set; }
         public List<VentaGuardada> Ventas { get; set; } = new();
     }
@@ -30,6 +34,8 @@ public static class VendedoresWiki
     {
         public string Vendedor { get; set; } = "";
         public List<PrecioGuardado> Coste { get; set; } = new();
+        public int Cantidad { get; set; } = 1;
+        public Venta AVenta() => new(Vendedor, Coste.Select(c => new Precio(c.Moneda, c.Texto, c.Valor)).ToArray(), Math.Max(1, Cantidad));
     }
 
     public sealed class PrecioGuardado
@@ -72,14 +78,13 @@ public static class VendedoresWiki
         foreach (var (id, e) in Cache)
         {
             if (e.Ventas.Count == 0) continue;
-            cat.Vendedores[id] = e.Ventas.Select(v => new Venta(v.Vendedor,
-                v.Coste.Select(c => new Precio(c.Moneda, c.Texto, c.Valor)).ToArray())).ToList();
+            cat.Vendedores[id] = e.Ventas.Select(v => v.AVenta()).ToList();
         }
     }
 
     /// <summary>¿Hace falta preguntar por este objeto? (no lo sabemos, o lo que sabemos es viejo).</summary>
     public static bool HaceFalta(int id) =>
-        id > 0 && !_fallidosHoy.Contains(id) && (!Cache.TryGetValue(id, out var e) || DateTime.Now - e.Fecha > Validez);
+        id > 0 && !_fallidosHoy.Contains(id) && (!Cache.TryGetValue(id, out var e) || e.Version < VersionDatos || DateTime.Now - e.Fecha > Validez);
 
     /// <summary>
     /// Pregunta a la wiki por los objetos indicados (como mucho <paramref name="maximo"/> por llamada).
@@ -91,6 +96,8 @@ public static class VendedoresWiki
         if (pendientes.Count == 0) return 0;
         try { _monedasEn ??= await MonedasEnIngles(); }
         catch (Exception ex) { Registro.Escribir("Monedas en inglés: " + ex.Message); return 0; }
+        // Los pagos con objetos («4 × Engranaje…») vienen por su nombre en inglés: solo durante la consulta, para no ocupar memoria
+        var objetosEn = ObjetosPorNombre(cat);
 
         int nuevos = 0;
         await Task.WhenAll(pendientes.Select(async id =>
@@ -98,11 +105,11 @@ public static class VendedoresWiki
             await Turnos.WaitAsync();
             try
             {
-                var ventas = await Pedir(id);
-                lock (Cache) Cache[id] = new Entrada { Fecha = DateTime.Now, Ventas = ventas };
+                var ventas = await Pedir(id, objetosEn);
+                lock (Cache) Cache[id] = new Entrada { Version = VersionDatos, Fecha = DateTime.Now, Ventas = ventas };
                 if (ventas.Count > 0)
                 {
-                    var lista = ventas.Select(v => new Venta(v.Vendedor, v.Coste.Select(c => new Precio(c.Moneda, c.Texto, c.Valor)).ToArray())).ToList();
+                    var lista = ventas.Select(v => v.AVenta()).ToList();
                     lock (cat.Vendedores) cat.Vendedores[id] = lista;
                     Interlocked.Increment(ref nuevos);
                 }
@@ -118,9 +125,45 @@ public static class VendedoresWiki
         return nuevos;
     }
 
-    private static async Task<List<VentaGuardada>> Pedir(int id)
+    /// <summary>Nombre en inglés → id, solo de objetos que existen en la enciclopedia (vacío si aún no se descargaron).</summary>
+    private static Dictionary<string, int> ObjetosPorNombre(Catalogo cat)
     {
-        var q = $"[[Sells item.Has game id::{id}]]|?Has vendor|?Has item cost|limit=20";
+        var r = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, nombre) in NombresIngles.Cargar() ?? new())
+            if (nombre.Length > 0 && cat.Buscar(id) is not null) r.TryAdd(nombre, id);
+        return r;
+    }
+
+    /// <summary>Lee una oferta de la wiki (internal para las pruebas). Null si ya no existe (histórica) o no se entiende su coste.</summary>
+    internal static VentaGuardada? LeerOferta(JsonElement p, IReadOnlyDictionary<string, int> monedas, IReadOnlyDictionary<string, int> objetos)
+    {
+        if (p.TryGetProperty("Is historical", out var h) && h.ValueKind == JsonValueKind.Array && h.GetArrayLength() > 0
+            && (h[0].ValueKind == JsonValueKind.True || h[0].ToString() is "t" or "true")) return null;
+        var venta = new VentaGuardada
+        {
+            Vendedor = p.TryGetProperty("Has vendor", out var v) && v.GetArrayLength() > 0 ? v[0].GetProperty("fulltext").GetString() ?? "" : "",
+        };
+        if (p.TryGetProperty("Has item quantity", out var q) && q.ValueKind == JsonValueKind.Array && q.GetArrayLength() > 0
+            && q[0].ValueKind == JsonValueKind.Number && q[0].GetDouble() > 1) venta.Cantidad = (int)q[0].GetDouble();
+        if (p.TryGetProperty("Has item cost", out var costes))
+            foreach (var c in costes.EnumerateArray())
+            {
+                try
+                {
+                    int valor = int.Parse(c.GetProperty("Has item value").GetProperty("item")[0].ToString().Replace(",", ""));
+                    var moneda = c.GetProperty("Has item currency").GetProperty("item")[0].GetString() ?? "";
+                    venta.Coste.Add(monedas.TryGetValue(moneda, out var mid) ? new PrecioGuardado { Moneda = mid, Valor = valor }
+                        : objetos.TryGetValue(moneda, out var oid) ? new PrecioGuardado { Moneda = -oid, Valor = valor }
+                        : new PrecioGuardado { Moneda = 0, Texto = moneda, Valor = valor });
+                }
+                catch { /* un coste raro no invalida la venta */ }
+            }
+        return venta.Coste.Count > 0 ? venta : null;
+    }
+
+    private static async Task<List<VentaGuardada>> Pedir(int id, IReadOnlyDictionary<string, int> objetos)
+    {
+        var q = $"[[Sells item.Has game id::{id}]]|?Has vendor|?Has item cost|?Has item quantity|?Is historical|limit=20";
         var url = Wiki + "?action=ask&format=json&query=" + Uri.EscapeDataString(q);
         using var doc = JsonDocument.Parse(await Http.GetStringAsync(url));
         var lista = new List<VentaGuardada>();
@@ -128,25 +171,11 @@ public static class VendedoresWiki
             return lista;
         foreach (var fila in res.EnumerateObject())
         {
-            var p = fila.Value.GetProperty("printouts");
-            var venta = new VentaGuardada
-            {
-                Vendedor = p.TryGetProperty("Has vendor", out var v) && v.GetArrayLength() > 0 ? v[0].GetProperty("fulltext").GetString() ?? "" : "",
-            };
-            if (p.TryGetProperty("Has item cost", out var costes))
-                foreach (var c in costes.EnumerateArray())
-                {
-                    try
-                    {
-                        int valor = int.Parse(c.GetProperty("Has item value").GetProperty("item")[0].ToString().Replace(",", ""));
-                        var moneda = c.GetProperty("Has item currency").GetProperty("item")[0].GetString() ?? "";
-                        venta.Coste.Add(_monedasEn!.TryGetValue(moneda, out var mid)
-                            ? new PrecioGuardado { Moneda = mid, Valor = valor }
-                            : new PrecioGuardado { Moneda = 0, Texto = moneda, Valor = valor });
-                    }
-                    catch { /* un coste raro no invalida la venta */ }
-                }
-            if (venta.Coste.Count > 0 && lista.Count < 6 && !lista.Any(x => x.Vendedor == venta.Vendedor)) lista.Add(venta);
+            var venta = LeerOferta(fila.Value.GetProperty("printouts"), _monedasEn!, objetos);
+            // El mismo precio en otro vendedor no aporta y dejaría fuera una oferta distinta
+            if (venta is not null && lista.Count < 6 && !lista.Any(x => x.Cantidad == venta.Cantidad
+                    && x.Coste.Select(c => (c.Moneda, c.Texto, c.Valor)).SequenceEqual(venta.Coste.Select(c => (c.Moneda, c.Texto, c.Valor)))))
+                lista.Add(venta);
         }
         // Primero los que cobran solo en oro, luego los más simples.
         return lista.OrderBy(x => x.Coste.Count == 1 && x.Coste[0].Moneda == 1 ? 0 : 1).ThenBy(x => x.Coste.Count).ToList();

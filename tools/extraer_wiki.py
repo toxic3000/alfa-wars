@@ -18,7 +18,7 @@ import urllib.request
 
 WIKI = "https://wiki.guildwars2.com/api.php"
 API = "https://api.guildwars2.com/v2/"
-UA = "AlfaWars/0.2.3 (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)"
+UA = "AlfaWars/0.3.7 (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)"
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "src" / "AlfaWars" / "contenido" / "fuentes-wiki.json"
 CACHE = RAIZ / "tools" / ".cache-wiki"
@@ -53,7 +53,7 @@ def _preguntar(consulta):
     filas, desde = {}, 0
     while True:
         antes = len(filas)
-        q = f"{consulta}|limit=250|offset={desde}"
+        q = f"{consulta}|limit=100|offset={desde}"
         r = pedir(WIKI + "?" + urllib.parse.urlencode({"action": "ask", "format": "json", "query": q}))
         res = r["query"]["results"]
         filas.update(res if isinstance(res, dict) else {})
@@ -127,7 +127,7 @@ def vendedores(objetos, monedas):
     # Se parte por el comienzo del nombre del objeto; si un trozo llega al límite de la wiki, se parte más.
     filas = {}
     def bajar(prefijo, nivel=1):
-        trozo = preguntar(f"[[Sells item::~{prefijo}*]]|?Sells item|?Has vendor|?Has item cost")
+        trozo = preguntar(f"[[Sells item::~{prefijo}*]]|?Sells item|?Has vendor|?Has item cost|?Has item quantity|?Is historical")
         if len(trozo) >= 4900 and nivel < 3:
             for c in "abcdefghijklmnopqrstuvwxyz '-":
                 bajar(prefijo + c, nivel + 1)
@@ -139,6 +139,9 @@ def vendedores(objetos, monedas):
     for f in filas.values():
         p = f["printouts"]
         if not p.get("Sells item") or not p.get("Has item cost"):
+            continue
+        # Ofertas que ya no existen (de eventos pasados, vendedores retirados): fuera
+        if p.get("Is historical") and p["Is historical"][0] in (True, "t", "true"):
             continue
         item = objetos.get(p["Sells item"][0]["fulltext"])
         if item is None:
@@ -160,9 +163,13 @@ def vendedores(objetos, monedas):
         if not coste:
             continue
         vendedor = p["Has vendor"][0]["fulltext"] if p.get("Has vendor") else ""
+        # «10 por 1»: lo que se recibe en cada compra (la caja de marcas da 10 esquirlas)
+        cantidad = int((numeros(f, "Has item quantity") or [1])[0]) or 1
+        fila = [vendedor, coste] + ([cantidad] if cantidad > 1 else [])
+        # Hasta 6 ofertas distintas: el mismo precio en otro vendedor no aporta y dejaría fuera una oferta mejor
         lista = salida.setdefault(str(item), [])
-        if len(lista) < 4 and [vendedor, coste] not in lista:
-            lista.append([vendedor, coste])
+        if len(lista) < 6 and not any(x[1:] == fila[1:] for x in lista):
+            lista.append(fila)
     print(f"  {len(salida)} objetos con vendedor", file=sys.stderr)
     return salida
 

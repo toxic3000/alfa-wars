@@ -329,10 +329,32 @@ public sealed class GeneradorRuta
         if (_cuenta is not null)
         {
             var cartera = _cuenta.Cartera.ToDictionary(c => c.id, c => c.valor);
-            var pagable = ventas.FirstOrDefault(v => v.Coste.All(c => c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= c.Valor));
+            // De las que puedes pagar, la más simple y barata (25 reliquias mejor que 500 reliquias y plata)
+            var pagable = ventas.Where(v => v.Coste.All(c => c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= c.Valor))
+                .OrderBy(v => v.Coste.Length).ThenBy(v => v.Coste.Sum(c => (long)c.Valor) / Math.Max(1, v.Cantidad)).FirstOrDefault();
             if (pagable is not null) return pagable;
         }
-        return ventas.OrderBy(v => Semanal(v) ? 1 : 0).ThenBy(v => v.Coste.Length).First();
+        // Si no: los semanales al final; luego los que cobran con un objeto del que no se sabe de dónde sale
+        // (el Don de la ascensión por 4 engranajes conmemorativos, en vez de por 25 reliquias fractales);
+        // y mejor las monedas de la cartera que los objetos.
+        return ventas.OrderBy(v => Semanal(v) ? 1 : 0)
+            .ThenBy(v => v.Coste.Any(c => c.Moneda < 0 && !SeSabeDeDondeSale(-c.Moneda)) ? 1 : 0)
+            .ThenBy(v => v.Coste.Any(c => c.Moneda <= 0) ? 1 : 0)
+            .ThenBy(v => v.Coste.Length).First();
+    }
+
+    /// <summary>
+    /// Mirada rápida (sin abrir la ruta): ¿se compra en el Bazar, se fabrica, se vende por monedas, lo da un logro
+    /// o hay una nota o descripción que lo diga?
+    /// </summary>
+    private bool SeSabeDeDondeSale(int id)
+    {
+        var o = _cat.Buscar(id);
+        if (o is null) return false;
+        if (!o.Ligado && PrecioBazar(id) is not null) return true;
+        if (_cat.RecetasDe.ContainsKey(id) || _cat.LogrosQueDan.ContainsKey(id) || _cat.Fuentes.ContainsKey(id)) return true;
+        if (_cat.Vendedores.TryGetValue(id, out var vs) && vs.Any(v => v.Coste.All(c => c.Moneda > 0))) return true;
+        return ComoSeConsigue(o.Descripcion) is not null || PasoDeColeccion(id) is not null;
     }
 
     private static bool Semanal(Venta v) => v.Vendedor.Contains("Weekly", StringComparison.OrdinalIgnoreCase);
@@ -344,7 +366,7 @@ public sealed class GeneradorRuta
     {
         if (_cuenta is null) return false;
         var cartera = _cuenta.Cartera.ToDictionary(c => c.id, c => c.valor);
-        return v.Coste.All(c => c.Moneda == 1 || (c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= (long)c.Valor * cantidad));
+        return v.Coste.All(c => c.Moneda == 1 || (c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= (long)c.Valor * v.Compras(cantidad)));
     }
 
     private void Fabricar(NodoRuta n, Receta r, HashSet<int> camino, int prof)
@@ -380,18 +402,20 @@ public sealed class GeneradorRuta
     {
         n.Fuente = Fuente.Vendedor;
         n.Venta = v;
+        int compras = v.Compras(n.Faltan);
         var monedas = ClienteGw2.MonedasCache;
         string Pago(Precio p) => p.Moneda switch
         {
-            1 => Moneda((long)p.Valor * n.Faltan),
-            > 0 => $"{(long)p.Valor * n.Faltan:N0} {monedas?.GetValueOrDefault(p.Moneda)?.Nombre ?? "moneda " + p.Moneda}",
-            < 0 => $"{(long)p.Valor * n.Faltan:N0} × {_cat.Buscar(-p.Moneda)?.Nombre ?? "objeto"}",
-            _ => $"{(long)p.Valor * n.Faltan:N0} {p.MonedaTexto}",
+            1 => Moneda((long)p.Valor * compras),
+            > 0 => $"{(long)p.Valor * compras:N0} {monedas?.GetValueOrDefault(p.Moneda)?.Nombre ?? "moneda " + p.Moneda}",
+            < 0 => $"{(long)p.Valor * compras:N0} × {_cat.Buscar(-p.Moneda)?.Nombre ?? "objeto"}",
+            _ => $"{(long)p.Valor * compras:N0} {p.MonedaTexto}",
         };
-        n.Detalle = $"Vendedor: {(v.Vendedor.Length > 0 ? v.Vendedor : "ver la wiki")} · {string.Join(" + ", v.Coste.Select(Pago))}";
+        n.Detalle = $"Vendedor: {(v.Vendedor.Length > 0 ? v.Vendedor : "ver la wiki")} · {string.Join(" + ", v.Coste.Select(Pago))}"
+            + (v.Cantidad > 1 ? $" · da {v.Cantidad} por compra" : "");
         // Si se paga con objetos, también hay que conseguirlos.
         foreach (var p in v.Coste.Where(p => p.Moneda < 0))
-            n.Hijos.Add(Nodo(-p.Moneda, p.Valor * n.Faltan, camino, prof + 1));
+            n.Hijos.Add(Nodo(-p.Moneda, p.Valor * compras, camino, prof + 1));
     }
 
     private void Otros(NodoRuta n, HashSet<int> camino, int prof)
@@ -566,7 +590,7 @@ public sealed class GeneradorRuta
         var total = new Dictionary<int, long>();
         foreach (var n in Recorrer(raiz).Where(x => x.Fuente == Fuente.Vendedor && x.Faltan > 0 && x.Venta is not null))
             foreach (var p in n.Venta!.Coste.Where(p => p.Moneda > 0))
-                total[p.Moneda] = total.GetValueOrDefault(p.Moneda) + (long)p.Valor * n.Faltan;
+                total[p.Moneda] = total.GetValueOrDefault(p.Moneda) + (long)p.Valor * n.Venta.Compras(n.Faltan);
         return total;
     }
 

@@ -758,7 +758,7 @@ public partial class VentanaAlfa : Window
             > 0 => $"{c.Valor:N0} {m?.GetValueOrDefault(c.Moneda)?.Nombre ?? "moneda " + c.Moneda}",
             < 0 => $"{c.Valor:N0} × {Estado.Catalogo?.Buscar(-c.Moneda)?.Nombre ?? "objeto"}",
             _ => $"{c.Valor:N0} {c.MonedaTexto}",
-        }));
+        })) + (v.Cantidad > 1 ? $" por {v.Cantidad}" : "");
     }
 
     private void CantidadRapida_Click(object s, RoutedEventArgs e)

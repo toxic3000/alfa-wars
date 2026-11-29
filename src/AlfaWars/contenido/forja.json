@@ -45,6 +45,24 @@
     "79899": "Se recolecta y sale de los eventos en la Frontera de Escarchamarga.",
     "80332": "Se recolecta y sale de los eventos en el Lago Doric.",
     "81127": "Se recolecta y sale de los eventos en Draconis Mons.",
-    "81706": "Se recolecta y sale de los eventos en el Desembarco de la Sirena."
+    "81706": "Se recolecta y sale de los eventos en el Desembarco de la Sirena.",
+
+    // Dones de mapa (legendarias de 2.ª generación): la recompensa de completar el mapa al 100 %, que la API no publica
+    "70797": "Completa el 100 % del mapa Umbral Verdeante (Heart of Thorns).",
+    "71943": "Completa el 100 % del mapa Valle Áurico (Heart of Thorns).",
+    "74528": "Completa el 100 % del mapa Profundidades Enredadas (Heart of Thorns).",
+    "70698": "Completa el 100 % del mapa Defensa del Dragón (Heart of Thorns).",
+    "96993": "Completa el 100 % del mapa Provincia de Seitung (End of Dragons). También viene en el Cofre del explorador de jade.",
+    "95621": "Completa el 100 % del mapa Ciudad de Nueva Kaineng (End of Dragons). También viene en el Cofre del explorador de jade.",
+    "97232": "Completa el 100 % del mapa Las Selvas de Echovald (End of Dragons). También viene en el Cofre del explorador de jade.",
+    "96083": "Completa el 100 % del mapa Muerte del Dragón (End of Dragons). También viene en el Cofre del explorador de jade.",
+
+    "84438": "Viene en las cajas de recuerdos de la 1.ª temporada del mundo viviente.",
+
+    // PvP y McM
+    "77520": "Junta 4 fragmentos de núcleo de la Niebla y haz doble clic en ellos.",
+    "77531": "Salen de las cajas de armadura gloriosa de las pistas de recompensas de las ligas de PvP.",
+    "81346": "Premio de las pistas de recompensas de las ligas de PvP (una vez por temporada).",
+    "87557": "Sale al terminar la pista de recompensas de escaramuzas de McM y de los eventos de asaltar o defender torres y fortalezas de nivel 3."
   }
 }

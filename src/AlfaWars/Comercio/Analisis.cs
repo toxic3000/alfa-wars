@@ -179,7 +179,7 @@ public static class Analisis
         if (cat is null || c is null) return new();
         var monedas = ClienteGw2.MonedasCache ?? await ClienteGw2.Monedas();
         var candidatos = cat.Vendedores
-            .SelectMany(kv => kv.Value.Where(v => v.Coste.Length == 1 && v.Coste[0].Moneda > 1).Select(v => (id: kv.Key, moneda: v.Coste[0].Moneda, coste: v.Coste[0].Valor)))
+            .SelectMany(kv => kv.Value.Where(v => v.Coste.Length == 1 && v.Coste[0].Moneda > 1).Select(v => (id: kv.Key, moneda: v.Coste[0].Moneda, coste: v.Coste[0].Valor / (double)Math.Max(1, v.Cantidad))))
             .Where(x => x.coste > 0 && cat.Buscar(x.id) is { Ligado: false } && c.Cartera.Any(w => w.id == x.moneda))
             .ToList();
         var precios = await Bazar.Precios(candidatos.Select(x => x.id), avance);

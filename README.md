@@ -42,7 +42,12 @@ La ruta evita las elecciones absurdas:
 - vendedores que se pagan entre sí en ciclo;
 - fabricar dos veces el arma que se registra en una colección y luego se recicla.
 
-En las 2.280 legendarias y piezas ascendidas, los pasos «sin fuente conocida» bajaron de 7.386 a 561.
+Los vendedores se leen bien de la wiki:
+- cuentan lo que da cada compra («da 10 por compra»);
+- se descartan las ofertas que ya no existen;
+- se prefiere pagar con monedas que tienes antes que con objetos que no se sabe de dónde sacar.
+
+En las 2.280 legendarias y piezas ascendidas, los pasos «sin fuente conocida» bajaron de 7.386 a 191.
 
 ## Instalar
 
