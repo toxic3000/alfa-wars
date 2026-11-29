@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.8",
+    "titulo": "Un instalador más seguro",
+    "puntos": [
+      "Arreglado: en el instalador, «Atrás» y luego «Siguiente» rompía la página de Opciones.",
+      "El instalador ya no toca una carpeta que no sea de Alfa Wars, comprueba que haya sitio en el disco y dice cuánto ocupa.",
+      "Avisa si vas a instalar una versión más vieja que la que tienes; el desinstalador solo borra la carpeta si es de Alfa Wars."
+    ]
+  },
+  {
     "version": "0.7.7",
     "titulo": "Menos datos, mismas cosas",
     "puntos": [

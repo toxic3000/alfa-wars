@@ -51,6 +51,30 @@ public static class Motor
 
     public sealed record Opciones(string Carpeta, bool Escritorio, bool Menu, bool ConWindows);
 
+    /// <summary>Si la versión que ya tienes es más nueva que la de este instalador.</summary>
+    public static bool EsMasNueva(string instalada, string esta) =>
+        System.Version.TryParse(instalada, out var a) && System.Version.TryParse(esta, out var b) && a > b;
+
+    /// <summary>
+    /// Una carpeta que ya existe, tiene cosas y no es una instalación de Alfa Wars: no se toca (antes se apartaba y,
+    /// si la instalación salía bien, se borraba con lo que tuviera dentro).
+    /// </summary>
+    public static bool CarpetaAjena(string carpeta) =>
+        Directory.Exists(carpeta) && !File.Exists(Path.Combine(carpeta, "AlfaWars.exe")) && Directory.EnumerateFileSystemEntries(carpeta).Any();
+
+    /// <summary>Lo que ocupa el programa instalado (el propio .exe y su contenido), en bytes.</summary>
+    public static long Tamano => (Environment.ProcessPath is { } p && File.Exists(p) ? new FileInfo(p).Length : 0) + 2_000_000;
+
+    /// <summary>Megas libres en el disco de esa carpeta (o null si no se puede saber).</summary>
+    public static long? LibresMb(string carpeta)
+    {
+        try { return new DriveInfo(Path.GetPathRoot(Path.GetFullPath(carpeta))!).AvailableFreeSpace / 1_048_576; }
+        catch { return null; }
+    }
+
+    /// <summary>Hace falta sitio para la copia nueva y un margen (la anterior se aparta en el mismo disco: no ocupa más).</summary>
+    public static bool FaltaEspacio(long? libresMb, long tamano) => libresMb is long l && l * 1_048_576 < tamano + 50_000_000;
+
     /// <summary>Instala o actualiza. Si algo falla, deja la versión anterior como estaba.</summary>
     public static void Instalar(Opciones o, IProgress<(double, string)> avance)
     {
@@ -58,6 +82,10 @@ public static class Motor
         CerrarOtros();
 
         var destino = o.Carpeta;
+        if (CarpetaAjena(destino))
+            throw new InvalidOperationException($"La carpeta «{destino}» ya existe y no es de Alfa Wars. Elige otra (o una vacía) para no tocar lo que hay dentro.");
+        if (FaltaEspacio(LibresMb(destino), Tamano))
+            throw new IOException($"No hay sitio en el disco: hacen falta unos {Tamano / 1_048_576 + 50} MB y quedan {LibresMb(destino)} MB.");
         var respaldo = destino.TrimEnd('\\', '/') + ".anterior";
         if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true);
         bool habia = Directory.Exists(destino);
@@ -119,8 +147,10 @@ public static class Motor
         Registry.CurrentUser.DeleteSubKeyTree(ClaveDesinstalar, false);
         using (var run = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)) run?.DeleteValue("AlfaWars", false);
         if (borrarDatos && Directory.Exists(Datos)) Directory.Delete(Datos, true);
-        // El desinstalador vive dentro de la carpeta: se borra cuando se cierra.
-        Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 >nul & rmdir /s /q \"{carpeta}\"") { CreateNoWindow = true, UseShellExecute = false });
+        // El desinstalador vive dentro de la carpeta: se borra cuando se cierra. Solo si de verdad es la de Alfa Wars
+        // (antes se borraba la carpeta que dijera el registro, sin comprobarlo)
+        if (File.Exists(Path.Combine(carpeta, "AlfaWars.exe")))
+            Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 >nul & rmdir /s /q \"{carpeta}\"") { CreateNoWindow = true, UseShellExecute = false });
     }
 
     private static void Borrar(string f) { try { File.Delete(f); } catch { } }
@@ -193,7 +223,7 @@ public sealed class Asistente : Window
     private readonly CheckBox _menu = Casilla("Crear un acceso en el menú Inicio", true);
     private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows", false);
     private readonly CheckBox _abrir = Casilla("Abrir Alfa Wars ahora", true);
-    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis ajustes, objetivos y la enciclopedia descargada", false);
+    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis ajustes, objetivos, la API key guardada y la enciclopedia descargada", false);
     private readonly ProgressBar _barra = new() { Height = 6, Maximum = 1, Foreground = Pincel("#8BE04E"), Background = Pincel("#323B33"), BorderThickness = new Thickness(0) };
     private readonly TextBlock _estado = new() { Foreground = Pincel("#8F998F"), Margin = new Thickness(0, 10, 0, 0) };
     private string? _error;
@@ -273,7 +303,10 @@ public sealed class Asistente : Window
         s.Children.Add(Titulo("Bienvenido"));
         s.Children.Add(Parrafo("Este asistente instala Alfa Wars en tu equipo. Solo tarda unos segundos y no pide permisos de administrador."));
         var ya = Motor.Instalada();
-        s.Children.Add(Aviso(ya is null ? "Instalación nueva." : $"Ya tienes Alfa Wars {ya.Value.version}. Se actualizará a la {Motor.Version} y conservarás tus ajustes, objetivos y enciclopedia.", Acento));
+        if (ya is { } y && Motor.EsMasNueva(y.version, Motor.Version))
+            s.Children.Add(Aviso($"Ya tienes Alfa Wars {y.version}, más nueva que esta ({Motor.Version}). Si sigues, volverás a la {Motor.Version}; tus ajustes y objetivos se conservan.", Pincel("#E0B04B")));
+        else
+            s.Children.Add(Aviso(ya is null ? "Instalación nueva." : $"Ya tienes Alfa Wars {ya.Value.version}. Se actualizará a la {Motor.Version} y conservarás tus ajustes, objetivos y enciclopedia.", Acento));
         if (!Motor.HayGuildWars2())
             s.Children.Add(Aviso("No encontré Guild Wars 2 en este equipo. Alfa Wars se instala igual; el panel del juego se activa cuando abras GW2.", Pincel("#E0B04B")));
         s.Children.Add(Parrafo("Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial. No toca el juego ni automatiza nada."));
@@ -297,7 +330,9 @@ public sealed class Asistente : Window
         };
         fila.Children.Add(cambiar); fila.Children.Add(texto);
         s.Children.Add(fila);
-        s.Children.Add(_escritorio); s.Children.Add(_menu); s.Children.Add(_conWindows);
+        s.Children.Add(new TextBlock { Text = $"Ocupa unos {Motor.Tamano / 1_048_576} MB" + (Motor.LibresMb(_carpeta) is long l ? $" (quedan {l:N0} MB libres en ese disco)" : "") +
+            ". Tus ajustes y la enciclopedia van aparte, en tu carpeta de usuario.", Foreground = Tenue, FontSize = 12, Margin = new Thickness(0, -10, 0, 14), TextWrapping = TextWrapping.Wrap });
+        s.Children.Add(Suelto(_escritorio)); s.Children.Add(Suelto(_menu)); s.Children.Add(Suelto(_conWindows));
         return s;
     }
 
@@ -307,8 +342,8 @@ public sealed class Asistente : Window
         s.Children.Add(Titulo(Motor.Instalada() is null ? "Instalando…" : "Actualizando…"));
         s.Children.Add(Parrafo("No cierres esta ventana."));
         s.Children.Add(new Border { Height = 20 });
-        s.Children.Add(_barra);
-        s.Children.Add(_estado);
+        s.Children.Add(Suelto(_barra));
+        s.Children.Add(Suelto(_estado));
         return s;
     }
 
@@ -328,7 +363,7 @@ public sealed class Asistente : Window
         s.Children.Add(Aviso("Para empezar: abre Alfa Wars, conecta tu API key y descarga la enciclopedia (el asistente te guía).", Acento));
         s.Children.Add(Parrafo("· Pon Guild Wars 2 en «ventana sin bordes» para ver el panel encima del juego.\n· Ctrl + Alt + A abre la ventana de Alfa Wars en cualquier momento."));
         s.Children.Add(new Border { Height = 8 });
-        s.Children.Add(_abrir);
+        s.Children.Add(Suelto(_abrir));
         return s;
     }
 
@@ -338,6 +373,7 @@ public sealed class Asistente : Window
         var avance = new Progress<(double v, string t)>(p => { _barra.Value = p.v; _estado.Text = p.t; });
         try { await Task.Run(() => Motor.Instalar(o, avance)); }
         catch (UnauthorizedAccessException) { _error = "Windows no deja escribir en esa carpeta. Elige otra (por ejemplo, la que viene por defecto)."; }
+        catch (InvalidOperationException ex) { _error = ex.Message; }
         catch (IOException ex) { _error = "Algún archivo está en uso: " + ex.Message; }
         catch (Exception ex) { _error = ex.Message; }
         Ir(3);
@@ -364,7 +400,7 @@ public sealed class Asistente : Window
         {
             s.Children.Add(Titulo("Desinstalar Alfa Wars"));
             s.Children.Add(Parrafo("Se quitarán el programa, los accesos directos y el inicio con Windows."));
-            s.Children.Add(_borrarDatos);
+            s.Children.Add(Suelto(_borrarDatos));
             s.Children.Add(Parrafo("Si no marcas la casilla, tus ajustes y objetivos se quedan por si vuelves a instalarlo."));
             _siguiente.Content = "Desinstalar";
         }
@@ -390,17 +426,18 @@ public sealed class Asistente : Window
     private async Task HacerCapturas()
     {
         Directory.CreateDirectory(Capturas!);
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < (_desinstalar ? 2 : 4); i++)
         {
-            if (i == 2) { _pagina.Content = Instalando(); _barra.Value = 0.6; _estado.Text = "Copiando AlfaWars.exe…"; }
-            else if (i == 3) { _pagina.Content = Listo(); }
-            else Ir(i);
+            if (_desinstalar) { Ir(i); }
+            else if (i == 2) { Ir(1); _pagina.Content = Instalando(); _barra.Value = 0.6; _estado.Text = "Copiando AlfaWars.exe…"; _siguiente.Content = "…"; _siguiente.IsEnabled = false; _atras.Visibility = _cancelar.Visibility = Visibility.Hidden; _paso.Text = "Paso 3 de 4"; }
+            else if (i == 1) { Ir(1); Ir(0); Ir(1); }   // ida y vuelta: es lo que rompía la página de Opciones
+            else Ir(i);   // la 3 es «Listo» con sus botones de verdad (Ir no instala nada)
             await Task.Delay(400);
             UpdateLayout();
             var bmp = new RenderTargetBitmap((int)ActualWidth, (int)ActualHeight, 96, 96, PixelFormats.Pbgra32);
             bmp.Render((Visual)Content);
             var enc = new PngBitmapEncoder(); enc.Frames.Add(BitmapFrame.Create(bmp));
-            using var f = File.Create(Path.Combine(Capturas!, $"instalador-{i + 1}.png"));
+            using var f = File.Create(Path.Combine(Capturas!, $"{(_desinstalar ? "desinstalador" : "instalador")}-{i + 1}.png"));
             enc.Save(f);
         }
         Close();
@@ -409,6 +446,16 @@ public sealed class Asistente : Window
     // ---------------- piezas ----------------
 
     private static StackPanel Pila() => new();
+
+    /// <summary>
+    /// Las casillas y la barra se crean una vez y se reutilizan en cada página: antes de ponerlas en la nueva hay que quitarlas de la
+    /// anterior. Sin esto, «Atrás» y luego «Siguiente» rompía la página de Opciones (WPF no deja un control en dos sitios).
+    /// </summary>
+    private static T Suelto<T>(T e) where T : FrameworkElement
+    {
+        if (e.Parent is Panel p) p.Children.Remove(e);
+        return e;
+    }
     private static TextBlock Titulo(string t) => new() { Text = t, FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = Texto, Margin = new Thickness(0, 0, 0, 10) };
     private static TextBlock Parrafo(string t) => new() { Text = t, Foreground = Tenue, FontSize = 13, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 6), LineHeight = 20 };
     private static Border Aviso(string t, Brush color) => new()
