@@ -1123,7 +1123,7 @@ public partial class VentanaAlfa : Window
             var der = new TextBlock { Text = $"{m.Gastados} / {m.Ganados}", Foreground = (Brush)FindResource("Tenue") };
             DockPanel.SetDock(der, Dock.Right);
             f.Children.Add(der);
-            f.Children.Add(new TextBlock { Text = Textos.Regiones.GetValueOrDefault(m.Region, m.Region) + (m.Ganados > m.Gastados ? $"  · {m.Ganados - m.Gastados} sin gastar" : "") });
+            f.Children.Add(new TextBlock { Text = Textos.Regiones.GetValueOrDefault(m.Region, m.Region) + (m.Ganados > m.Gastados ? $" · {m.Ganados - m.Gastados} sin gastar" : "") });
             mae.Children.Add(f);
         }
         dos.Children.Add(Tarjeta("PUNTOS DE MAESTRÍA (GASTADOS / GANADOS)", mae));

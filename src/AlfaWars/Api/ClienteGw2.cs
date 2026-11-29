@@ -154,8 +154,21 @@ public sealed class ClienteGw2
         lock (_guardadas) _guardadas[(clave.GetHashCode(), ruta)] = (json, ahora);
     }
     private static Dictionary<int, Moneda>? _monedas;
-    /// <summary>Monedas ya cargadas (o null si aún no se pidieron).</summary>
-    public static Dictionary<int, Moneda>? MonedasCache => _monedas;
+    private static bool _monedasDeLaApi;
+
+    /// <summary>
+    /// Nombres de las monedas. Se guardan en el PC: así están desde el arranque, antes de leer la API, y también sin conexión.
+    /// Antes solo se tenían tras la primera lectura buena (7–10 s al arrancar) y hasta entonces salía «moneda 7».
+    /// </summary>
+    public static Dictionary<int, Moneda>? MonedasCache => _monedas ??= MonedasGuardadas();
+
+    private static string RutaMonedas => System.IO.Path.Combine(Guias.Rutas.Datos, "monedas-es.json");
+
+    private static Dictionary<int, Moneda>? MonedasGuardadas()
+    {
+        var lista = Datos.ArchivoSeguro.Leer(RutaMonedas, t => JsonSerializer.Deserialize<List<Moneda>>(t));
+        return lista is { Count: > 0 } ? lista.ToDictionary(m => m.Id) : null;
+    }
 
     /// <summary>Comprueba la clave y devuelve su nombre y permisos.</summary>
     public static async Task<(string nombre, string[] permisos)> Validar(string clave)
@@ -168,11 +181,18 @@ public sealed class ClienteGw2
     /// <summary>Nombres e iconos de todas las monedas (público, se pide una vez).</summary>
     public static async Task<Dictionary<int, Moneda>> Monedas()
     {
-        if (_monedas is not null) return _monedas;
-        using var doc = await Pedir("currencies?ids=all&lang=es", null);
-        _monedas = doc.RootElement.EnumerateArray().Select(m => new Moneda(m.GetProperty("id").GetInt32(), m.GetProperty("name").GetString() ?? "",
-            m.GetProperty("icon").GetString() ?? "", m.GetProperty("order").GetInt32())).ToDictionary(m => m.Id);
-        return _monedas;
+        if (_monedas is not null && _monedasDeLaApi) return _monedas;
+        try
+        {
+            using var doc = await Pedir("currencies?ids=all&lang=es", null);
+            _monedas = doc.RootElement.EnumerateArray().Select(m => new Moneda(m.GetProperty("id").GetInt32(), m.GetProperty("name").GetString() ?? "",
+                m.GetProperty("icon").GetString() ?? "", m.GetProperty("order").GetInt32())).ToDictionary(m => m.Id);
+            _monedasDeLaApi = true;
+            try { Datos.ArchivoSeguro.Escribir(RutaMonedas, JsonSerializer.Serialize(_monedas.Values.ToList())); }
+            catch (Exception ex) { Registro.Escribir("monedas-es.json: " + ex.Message); }
+            return _monedas;
+        }
+        catch when (MonedasCache is { } guardadas) { return guardadas; }   // sin conexión: los guardados
     }
 
     /// <summary>Tope de puntos de cada logro repetible (no cambia: se pide una vez y se recuerda).</summary>
