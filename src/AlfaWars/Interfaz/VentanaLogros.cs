@@ -281,11 +281,21 @@ public partial class VentanaAlfa
         // Pasos (bits)
         LogroPasos.Children.Clear();
         var hechos = Estado.Cuenta?.PasosHechos.GetValueOrDefault(l.Id);
-        for (int i = 0; i < l.Pedidos.Length; i++)
+        // Primero lo que te falta (antes, en «50 de 51» el único pendiente quedaba al final de la lista), en el orden del juego
+        foreach (int i in Enumerable.Range(0, l.Pedidos.Length).OrderBy(i => Hecho(l) || hechos?.Contains(i) == true))
         {
             var p = l.Pedidos[i];
             bool ok = Hecho(l) || hechos?.Contains(i) == true;
             var o = p.Id > 0 ? cat.Buscar(p.Id) : null;
+            // Pasos que piden una mini o un aspecto: su nombre y el objeto que lo da (antes salía «Paso 1», «Paso 2»…)
+            string? nombrePaso = null, comoPaso = null;
+            if (o is null && p.Texto.Length == 0 && Api.Desbloqueos.PasoDeColeccion(l.Id, i) is { } pc)
+            {
+                nombrePaso = Api.Desbloqueos.Nombre(pc.tipo, pc.id) ?? (pc.tipo == 'm' ? "Una mini" : "Un aspecto");
+                var (comerciables, ligados) = Api.Desbloqueos.ObjetosQueDan(pc.tipo, pc.id);
+                o = comerciables.Concat(ligados).Select(cat.Buscar).FirstOrDefault(x => x is not null);
+                comoPaso = (pc.tipo == 'm' ? "mini" : "aspecto") + (o is not null && o.Nombre != nombrePaso ? $" · lo da «{o.Nombre}»" : "");
+            }
             var f = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             var marca = new TextBlock { Text = ok ? "✔" : "○", Width = 20, Foreground = Textos.Pincel(ok ? "#8BE04E" : "#8F998F") };
             DockPanel.SetDock(marca, Dock.Left);
@@ -299,8 +309,9 @@ public partial class VentanaAlfa
                 f.MouseLeftButtonUp += (_, _) => AbrirFicha(o.Id);
             }
             var textos = new StackPanel();
-            textos.Children.Add(new TextBlock { Text = o?.Nombre ?? (p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1}"), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource(ok ? "Tenue" : "Texto") });
-            if (o is not null && p.Texto.Length > 0) textos.Children.Add(new TextBlock { Text = p.Texto, FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Tenue") });
+            textos.Children.Add(new TextBlock { Text = nombrePaso ?? o?.Nombre ?? (p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1}"), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource(ok ? "Tenue" : "Texto") });
+            var sub = comoPaso ?? (o is not null && p.Texto.Length > 0 ? p.Texto : null);
+            if (sub is not null) textos.Children.Add(new TextBlock { Text = sub, FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Tenue") });
             f.Children.Add(textos);
             LogroPasos.Children.Add(f);
         }

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.5",
+    "titulo": "Bóveda y colecciones",
+    "puntos": [
+      "Si sigues varios objetivos, la tienda de la Bóveda reparte tu aclamación por orden de prioridad (antes cada uno contaba con toda).",
+      "Las colecciones de minis y aspectos dicen el nombre de cada paso («Miniatura de Ryland Atrapacero») en vez de «Paso 1».",
+      "Los pasos que te faltan de un logro salen primero."
+    ]
+  },
+  {
     "version": "0.7.4",
     "titulo": "Tu ruta, más clara",
     "puntos": [

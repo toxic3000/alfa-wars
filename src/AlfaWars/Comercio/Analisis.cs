@@ -421,20 +421,32 @@ public static class TiendaBoveda
     /// </summary>
     public static List<Pista> Ahorro(DatosCuenta c, IEnumerable<(int id, int faltan, int precio)> compras)
     {
-        int aclamacion = (int)Math.Min(int.MaxValue, c.Cartera.FirstOrDefault(w => w.id == 63).valor);
+        int aclamacion = Aclamacion(c);
+        return Ahorro(c, compras, ref aclamacion, new Dictionary<OfertaBoveda, int>());
+    }
+
+    public static int Aclamacion(DatosCuenta c) => (int)Math.Min(int.MaxValue, c.Cartera.FirstOrDefault(w => w.id == 63).valor);
+
+    /// <summary>
+    /// Igual, pero con la aclamación y las compras de cada oferta que ya se llevaron otros objetivos de más prioridad
+    /// (antes cada objetivo contaba con toda tu aclamación: dos objetivos podían «gastar» 189 + 450 de 450).
+    /// </summary>
+    public static List<Pista> Ahorro(DatosCuenta c, IEnumerable<(int id, int faltan, int precio)> compras, ref int aclamacion, Dictionary<OfertaBoveda, int> usadas)
+    {
         var r = new List<Pista>();
-        var opciones = compras.SelectMany(x => c.TiendaBoveda.Where(o => o.Objeto == x.id && o.Quedan > 0 && o.Coste > 0 && o.Cantidad > 0)
+        var opciones = compras.SelectMany(x => c.TiendaBoveda.Where(o => o.Objeto == x.id && o.Quedan - usadas.GetValueOrDefault(o) > 0 && o.Coste > 0 && o.Cantidad > 0)
                 .Select(o => (x, o, porPunto: (double)x.precio * o.Cantidad / o.Coste)))
             .OrderByDescending(t => t.porPunto).ToList();
         var hechos = new HashSet<int>();
         foreach (var (x, o, _) in opciones)
         {
             if (!hechos.Add(x.id)) continue;   // una oferta por objeto (la mejor)
-            int veces = Math.Min(Math.Min(o.Quedan, aclamacion / o.Coste), (x.faltan + o.Cantidad - 1) / o.Cantidad);
+            int veces = Math.Min(Math.Min(o.Quedan - usadas.GetValueOrDefault(o), aclamacion / o.Coste), (x.faltan + o.Cantidad - 1) / o.Cantidad);
             if (veces <= 0) continue;
             int unidades = Math.Min(x.faltan, veces * o.Cantidad);
             r.Add(new Pista(x.id, unidades, veces * o.Coste, (long)unidades * x.precio));
             aclamacion -= veces * o.Coste;
+            usadas[o] = usadas.GetValueOrDefault(o) + veces;
         }
         return r;
     }

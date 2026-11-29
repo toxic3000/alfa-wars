@@ -694,7 +694,8 @@ public partial class VentanaAlfa : Window
         _pistasBoveda = new();
         if (Estado.Cuenta is { } cb)
         {
-            var bov = Comercio.TiendaBoveda.Ahorro(cb, compra.Where(c => c.precio is > 0).Select(c => (c.nodo.Id, c.faltan, c.precio!.Value)));
+            var bov = await PistasBoveda(cb, o.Id, compra.Where(c => c.precio is > 0).Select(c => (c.nodo.Id, c.faltan, c.precio!.Value)).ToList());
+            if (_rutaObjetivo != ruta) return;
             foreach (var x in bov) _pistasBoveda[x.Id] = x;
             foreach (var x in bov)
                 ObjCoste.Text += $"\n💡 Tienda de la Bóveda: {x.Unidades:N0} × {Estado.Catalogo?.Buscar(x.Id)?.Nombre} por {x.Aclamacion:N0} de aclamación astral (ahorras ~{GeneradorRuta.Moneda(x.Ahorro)} del Bazar)";
@@ -741,6 +742,25 @@ public partial class VentanaAlfa : Window
     }
 
     private Dictionary<int, Comercio.TiendaBoveda.Pista> _pistasBoveda = new();
+
+    /// <summary>
+    /// Lo que este objetivo puede sacar de la tienda de la Bóveda después de lo que ya se llevan los de más prioridad
+    /// (los de arriba en «Lo que sigues»), para no contar dos veces la misma aclamación.
+    /// </summary>
+    private async Task<List<Comercio.TiendaBoveda.Pista>> PistasBoveda(DatosCuenta c, int actual, List<(int id, int faltan, int precio)> comprasActual)
+    {
+        int aclamacion = Comercio.TiendaBoveda.Aclamacion(c);
+        var usadas = new Dictionary<OfertaBoveda, int>();
+        foreach (var id in A.Objetivos.ToList())
+        {
+            if (id == actual) return Comercio.TiendaBoveda.Ahorro(c, comprasActual, ref aclamacion, usadas);
+            if (Estado.Ruta(id) is not { Hecho: false } otra) continue;
+            await GeneradorRuta.PonerPrecios(otra);
+            var compras = GeneradorRuta.ListaCompra(otra).Where(x => x.precio is > 0).Select(x => (x.nodo.Id, x.faltan, x.precio!.Value)).ToList();
+            Comercio.TiendaBoveda.Ahorro(c, compras, ref aclamacion, usadas);
+        }
+        return Comercio.TiendaBoveda.Ahorro(c, comprasActual, ref aclamacion, usadas);
+    }
 
     private void PintarPasos()
     {
