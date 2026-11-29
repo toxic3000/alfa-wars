@@ -135,7 +135,7 @@ public partial class VentanaAlfa
         var filas = new StackPanel();
         // Huecos: cada montón (hasta 250) fuera del almacén de materiales ocupa uno
         int huecos = lista.Sum(x => (Estado.Cuenta!.Ubicaciones.GetValueOrDefault(x.Valor.Objeto.Id) ?? new())
-            .Where(l => l.lugar != "Almacén de materiales").Sum(l => (int)Math.Ceiling(l.n / 250.0)));
+            .Where(l => l.lugar != "Almacén de materiales" && l.lugar != Api.DatosCuenta.Entrega && !Api.DatosCuenta.NoSeVende(l.lugar)).Sum(l => (int)Math.Ceiling(l.n / 250.0)));
         filas.Children.Add(new TextBlock { Text = huecos > 0 ? $"Venderlo todo libera ~{huecos} huecos en bolsas y banco (el almacén de materiales no ocupa sitio)." : "Casi todo está en el almacén de materiales: venderlo no libera bolsa.",
             Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
         string? lugarAnterior = null;

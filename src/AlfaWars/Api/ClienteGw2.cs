@@ -70,6 +70,16 @@ public sealed record DatosCuenta
     public List<string> Errores { get; init; } = new();
 
     public int Cantidad(int objeto) => Objetos.TryGetValue(objeto, out var n) ? n : 0;
+
+    /// <summary>Sufijo del lugar para lo que un personaje lleva puesto («Tosiic (puesto)»): equipo y bolsas.</summary>
+    public const string Puesto = " (puesto)";
+    public const string Armeria = "Armería legendaria", Entrega = "Entrega del Bazar";
+
+    /// <summary>Lugares de los que no se sugiere vender: lo que llevas puesto y la armería legendaria.</summary>
+    public static bool NoSeVende(string lugar) => lugar.EndsWith(Puesto) || lugar == Armeria;
+
+    /// <summary>Unidades de un objeto que no se sugiere vender (puestas o en la armería).</summary>
+    public int NoVendibles(int objeto) => Ubicaciones.TryGetValue(objeto, out var l) ? l.Where(x => NoSeVende(x.lugar)).Sum(x => x.n) : 0;
     [System.Text.Json.Serialization.JsonIgnore] public int Oro => Cartera.FirstOrDefault(c => c.id == 1).valor;
 
     /// <summary>Nivel más alto de una disciplina entre todos los personajes.</summary>
@@ -231,12 +241,16 @@ public sealed class ClienteGw2
                 if (o.ValueKind != JsonValueKind.Object) continue; // huecos vacíos vienen como null
                 int id = o.GetProperty("id").GetInt32();
                 int n = o.TryGetProperty("count", out var c) ? c.GetInt32() : 1;
-                if (n <= 0) continue;
-                objetos[id] = objetos.GetValueOrDefault(id) + n;
-                var l = lugares.TryGetValue(id, out var x) ? x : lugares[id] = new();
-                int i = l.FindIndex(p => p.Item1 == lugar);
-                if (i >= 0) l[i] = (lugar, l[i].Item2 + n); else l.Add((lugar, n));
+                Uno(id, n, lugar);
             }
+        }
+        void Uno(int id, int n, string lugar)
+        {
+            if (n <= 0) return;
+            objetos[id] = objetos.GetValueOrDefault(id) + n;
+            var l = lugares.TryGetValue(id, out var x) ? x : lugares[id] = new();
+            int i = l.FindIndex(p => p.Item1 == lugar);
+            if (i >= 0) l[i] = (lugar, l[i].Item2 + n); else l.Add((lugar, n));
         }
         using (var d = tBanco.Result) if (d is not null) Guardar(d.RootElement, "Banco");
         using (var d = tMateriales.Result) if (d is not null) Guardar(d.RootElement, "Almacén de materiales");
@@ -251,8 +265,18 @@ public sealed class ClienteGw2
                     var nombre = pj.GetProperty("name").GetString() ?? "";
                     if (pj.TryGetProperty("bags", out var bolsas))
                         foreach (var b in bolsas.EnumerateArray())
-                            if (b.ValueKind == JsonValueKind.Object && b.TryGetProperty("inventory", out var inv))
-                                Guardar(inv, nombre);
+                            if (b.ValueKind == JsonValueKind.Object)
+                            {
+                                if (b.TryGetProperty("inventory", out var inv)) Guardar(inv, nombre);
+                                // La propia bolsa también es tuya (y está puesta)
+                                if (b.TryGetProperty("id", out var bid)) Uno(bid.GetInt32(), 1, nombre + DatosCuenta.Puesto);
+                            }
+                    // Lo que lleva puesto (en cualquier plantilla de equipo). Lo que viene de la armería legendaria se cuenta allí.
+                    if (pj.TryGetProperty("equipment", out var equipo))
+                        foreach (var e in equipo.EnumerateArray())
+                            if (e.ValueKind == JsonValueKind.Object && e.TryGetProperty("id", out var eid)
+                                && (!e.TryGetProperty("location", out var lo) || lo.GetString() is "Equipped" or "Armory"))
+                                Uno(eid.GetInt32(), e.TryGetProperty("count", out var ec) ? ec.GetInt32() : 1, nombre + DatosCuenta.Puesto);
                     var disc = pj.TryGetProperty("crafting", out var cr)
                         ? cr.EnumerateArray().Select(x => new Disciplina(x.GetProperty("discipline").GetString() ?? "", x.GetProperty("rating").GetInt32(), x.GetProperty("active").GetBoolean())).ToList()
                         : new();
@@ -272,7 +296,11 @@ public sealed class ClienteGw2
                     x.GetProperty("earned").GetInt32(), x.GetProperty("spent").GetInt32())).ToList();
 
         int legendarias;
-        using (var d = tLegendarias.Result) legendarias = d?.RootElement.GetArrayLength() ?? 0;
+        using (var d = tLegendarias.Result)
+        {
+            legendarias = d?.RootElement.GetArrayLength() ?? 0;
+            if (d is not null) Guardar(d.RootElement, DatosCuenta.Armeria);
+        }
 
         static Boveda? LeerBoveda(JsonDocument? d)
         {
@@ -301,6 +329,8 @@ public sealed class ClienteGw2
             {
                 oroPorRecoger = d.RootElement.GetProperty("coins").GetInt32();
                 objPorRecoger = d.RootElement.GetProperty("items").EnumerateArray().Sum(x => x.GetProperty("count").GetInt32());
+                // Lo comprado que espera en la entrega del Bazar ya es tuyo
+                Guardar(d.RootElement.GetProperty("items"), DatosCuenta.Entrega);
             }
         int compras, ventas;
         using (var d = tCompras.Result) compras = d?.RootElement.GetArrayLength() ?? 0;

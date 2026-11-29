@@ -48,12 +48,15 @@ public static class Analisis
         var porLugar = new Dictionary<string, long>();
         var objetos = new List<ValorObjeto>();
         int ligados = 0;
-        foreach (var (id, n) in c.Objetos)
+        foreach (var (id, total) in c.Objetos)
         {
             var o = cat.Buscar(id);
             if (o is null) continue;
+            // Lo que llevas puesto y la armería legendaria no cuentan como «para vender»
+            int n = total - c.NoVendibles(id);
+            if (n <= 0) continue;
             if (o.Ligado || !precios.TryGetValue(id, out var p) || p.Compra == 0 && p.Venta == 0) { ligados++; continue; }
-            var lugares = c.Ubicaciones.GetValueOrDefault(id) ?? new();
+            var lugares = (c.Ubicaciones.GetValueOrDefault(id) ?? new()).Where(l => !Api.DatosCuenta.NoSeVende(l.lugar)).ToList();
             objetos.Add(new ValorObjeto(o, n, p, string.Join(" · ", lugares.Select(l => $"{l.lugar} ×{l.n}"))));
             foreach (var (lugar, k) in lugares) porLugar[lugar] = porLugar.GetValueOrDefault(lugar) + p.NetoRapido(k);
         }
@@ -118,7 +121,7 @@ public static class Analisis
         {
             if (noVender.Contains(x.Objeto.Id)) continue;
             int guardar = reservado.GetValueOrDefault(x.Objeto.Id);
-            int sobran = x.Cantidad - guardar;
+            int sobran = x.Cantidad - guardar;   // x.Cantidad ya no incluye lo puesto ni la armería
             if (sobran <= 0) continue;
             long valor = x.Precio.NetoRapido(sobran);
             if (valor < minimo) continue;
