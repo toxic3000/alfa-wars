@@ -113,15 +113,38 @@ public static class Bazar
         return JsonDocument.Parse(await res.Content.ReadAsStringAsync());
     }
 
+    /// <summary>
+    /// Todas las páginas de una lista de la API (de 200 en 200). Sin esto, la API da solo las primeras 50:
+    /// quien tiene muchas órdenes o mucho historial veía las cifras cortadas.
+    /// </summary>
+    internal static async Task<List<T>> TodasLasPaginas<T>(Func<int, Task<List<T>>> pagina, int tamano = 200, int maximo = 50)
+    {
+        var r = new List<T>();
+        for (int i = 0; i < maximo; i++)
+        {
+            var lote = await pagina(i);
+            r.AddRange(lote);
+            if (lote.Count < tamano) break;
+        }
+        return r;
+    }
+
+    private static Task<List<T>> Paginas<T>(string ruta, Func<JsonElement, T> leer) => TodasLasPaginas(async i =>
+    {
+        try
+        {
+            using var doc = await PedirCuenta($"{ruta}?page_size=200&page={i}");
+            return doc.RootElement.EnumerateArray().Select(leer).ToList();
+        }
+        catch (HttpRequestException) when (i > 0) { return new List<T>(); }   // la API responde con error al pasarse de la última página
+    });
+
     public static async Task<List<Orden>> Ordenes()
     {
         var r = new List<Orden>();
         foreach (var (ruta, compra) in new[] { ("commerce/transactions/current/buys", true), ("commerce/transactions/current/sells", false) })
-        {
-            using var doc = await PedirCuenta(ruta);
-            r.AddRange(doc.RootElement.EnumerateArray().Select(o => new Orden(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
+            r.AddRange(await Paginas(ruta, o => new Orden(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
                 o.GetProperty("quantity").GetInt32(), o.GetProperty("created").GetDateTime(), compra)));
-        }
         return r;
     }
 
@@ -130,11 +153,8 @@ public static class Bazar
     {
         var r = new List<Transaccion>();
         foreach (var (ruta, compra) in new[] { ("commerce/transactions/history/buys", true), ("commerce/transactions/history/sells", false) })
-        {
-            using var doc = await PedirCuenta(ruta + "?page_size=200");
-            r.AddRange(doc.RootElement.EnumerateArray().Select(o => new Transaccion(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
+            r.AddRange(await Paginas(ruta, o => new Transaccion(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
                 o.GetProperty("quantity").GetInt32(), o.GetProperty("purchased").GetDateTime(), compra)));
-        }
         return r.OrderByDescending(t => t.Fecha).ToList();
     }
 

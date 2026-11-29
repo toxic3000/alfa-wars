@@ -9,6 +9,32 @@ public sealed record Disciplina(string Nombre, int Nivel, bool Activa);
 public sealed record Personaje(string Nombre, string Profesion, string Raza, int Nivel, int Horas, List<Disciplina> Disciplinas);
 public sealed record TareaBoveda(string Titulo, string Pista, int Actual, int Total, int Aclamacion, bool Reclamada);
 public sealed record Boveda(int MetaActual, int MetaTotal, bool MetaReclamada, List<TareaBoveda> Tareas);
+
+/// <summary>
+/// Una oferta de la tienda de la Bóveda del Brujo. <see cref="Limite"/> null = sin límite de compras.
+/// Tipo: «Featured» (destacada de la temporada), «Normal» o «Legacy» (de temporadas anteriores).
+/// </summary>
+public sealed record OfertaBoveda(int Objeto, int Cantidad, string Tipo, int Coste, int Compradas, int? Limite)
+{
+    /// <summary>Cuántas puedes comprar aún (int.MaxValue si no hay límite).</summary>
+    public int Quedan => Limite is int l ? Math.Max(0, l - Compradas) : int.MaxValue;
+
+    internal static List<OfertaBoveda> Leer(JsonElement lista) => lista.EnumerateArray()
+        .Where(x => x.TryGetProperty("item_id", out _) && x.TryGetProperty("cost", out _))
+        .Select(x => new OfertaBoveda(x.GetProperty("item_id").GetInt32(),
+            x.TryGetProperty("item_count", out var n) ? n.GetInt32() : 1,
+            x.TryGetProperty("type", out var t) ? t.GetString() ?? "" : "",
+            x.GetProperty("cost").GetInt32(),
+            x.TryGetProperty("purchased", out var p) && p.ValueKind == JsonValueKind.Number ? p.GetInt32() : 0,
+            x.TryGetProperty("purchase_limit", out var l) && l.ValueKind == JsonValueKind.Number ? l.GetInt32() : null)).ToList();
+
+    /// <summary>Oro que da un saco de monedas por su nombre («Saco de monedas (1 de oro)» → 10.000 cobres). Null si no es un saco de oro.</summary>
+    public static long? OroDeSaco(string nombre)
+    {
+        var m = System.Text.RegularExpressions.Regex.Match(nombre, @"\((\d+)\s+de\s+oro\)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return m.Success ? long.Parse(m.Groups[1].Value) * 10_000 : null;
+    }
+}
 public sealed record Maestria(string Region, int Ganados, int Gastados);
 public sealed record Moneda(int Id, string Nombre, string Icono, int Orden);
 
@@ -55,6 +81,8 @@ public sealed record DatosCuenta
 
     public Boveda? BovedaDiaria { get; init; }
     public Boveda? BovedaSemanal { get; init; }
+    /// <summary>La tienda de la Bóveda del Brujo de ahora, con lo que ya compraste.</summary>
+    public List<OfertaBoveda> TiendaBoveda { get; init; } = new();
     public string[] JefesHoy { get; init; } = Array.Empty<string>();
     public string[] MazmorrasHoy { get; init; } = Array.Empty<string>();
     public string[] IncursionesSemana { get; init; } = Array.Empty<string>();
@@ -201,16 +229,17 @@ public sealed class ClienteGw2
         var tLegendarias = P("inventories") && P("unlocks") ? Intentar("account/legendaryarmory") : Task.FromResult<JsonDocument?>(null);
         var tBovedaD = P("progression") ? Intentar("account/wizardsvault/daily?lang=es") : Task.FromResult<JsonDocument?>(null);
         var tBovedaS = P("progression") ? Intentar("account/wizardsvault/weekly?lang=es") : Task.FromResult<JsonDocument?>(null);
+        var tTienda = P("progression") ? Intentar("account/wizardsvault/listings") : Task.FromResult<JsonDocument?>(null);
         var tJefes = P("progression") ? Intentar("account/worldbosses") : Task.FromResult<JsonDocument?>(null);
         var tMazmorras = P("progression") ? Intentar("account/dungeons") : Task.FromResult<JsonDocument?>(null);
         var tIncursiones = P("progression") ? Intentar("account/raids") : Task.FromResult<JsonDocument?>(null);
         var tCofres = P("progression") ? Intentar("account/mapchests") : Task.FromResult<JsonDocument?>(null);
         var tArtesania = P("progression") ? Intentar("account/dailycrafting") : Task.FromResult<JsonDocument?>(null);
         var tEntrega = P("tradingpost") ? Intentar("commerce/delivery") : Task.FromResult<JsonDocument?>(null);
-        var tCompras = P("tradingpost") ? Intentar("commerce/transactions/current/buys") : Task.FromResult<JsonDocument?>(null);
-        var tVentas = P("tradingpost") ? Intentar("commerce/transactions/current/sells") : Task.FromResult<JsonDocument?>(null);
+        var tCompras = P("tradingpost") ? Intentar("commerce/transactions/current/buys?page_size=200") : Task.FromResult<JsonDocument?>(null);
+        var tVentas = P("tradingpost") ? Intentar("commerce/transactions/current/sells?page_size=200") : Task.FromResult<JsonDocument?>(null);
         await Task.WhenAll(tCuenta, tLogros, tBanco, tMateriales, tCompartido, tPersonajes, tCartera, tMaestrias, tLegendarias,
-            tBovedaD, tBovedaS, tJefes, tMazmorras, tIncursiones, tCofres, tArtesania, tEntrega, tCompras, tVentas);
+            tBovedaD, tBovedaS, tTienda, tJefes, tMazmorras, tIncursiones, tCofres, tArtesania, tEntrega, tCompras, tVentas);
 
         // Logros
         var logros = new HashSet<int>();
@@ -317,6 +346,12 @@ public sealed class ClienteGw2
             }
         }
 
+        static List<OfertaBoveda> LeerTienda(JsonDocument? d)
+        {
+            if (d is null) return new();
+            using (d) return OfertaBoveda.Leer(d.RootElement);
+        }
+
         static string[] Lista(JsonDocument? d)
         {
             if (d is null) return Array.Empty<string>();
@@ -362,6 +397,7 @@ public sealed class ClienteGw2
             Legendarias = legendarias,
             BovedaDiaria = LeerBoveda(tBovedaD.Result),
             BovedaSemanal = LeerBoveda(tBovedaS.Result),
+            TiendaBoveda = LeerTienda(tTienda.Result),
             JefesHoy = Lista(tJefes.Result),
             MazmorrasHoy = Lista(tMazmorras.Result),
             IncursionesSemana = Lista(tIncursiones.Result),

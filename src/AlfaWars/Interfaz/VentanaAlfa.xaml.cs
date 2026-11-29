@@ -929,6 +929,7 @@ public partial class VentanaAlfa : Window
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · DIARIA", c.BovedaDiaria));
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · SEMANAL", c.BovedaSemanal));
             p.Children.Add(dos);
+            if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTienda(c));
 
             var hecho = new UniformGrid { Columns = 2 };
             var art = new StackPanel();
@@ -1004,6 +1005,43 @@ public partial class VentanaAlfa : Window
         s.Children.Add(rejilla);
         s.Children.Add(new TextBlock { Text = pie, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap });
         return Tarjeta(titulo, s);
+    }
+
+    /// <summary>Tienda de la Bóveda: tu aclamación, lo que da más oro por aclamación y las destacadas que te quedan.</summary>
+    private Border TarjetaTienda(DatosCuenta c)
+    {
+        var s = new StackPanel();
+        int aclamacion = c.Cartera.FirstOrDefault(x => x.id == 63).valor;
+        var cat = Estado.Catalogo;
+        var abiertas = c.TiendaBoveda.Where(o => o.Quedan > 0).ToList();
+        s.Children.Add(new TextBlock { Text = $"Tienes {aclamacion:N0} de aclamación astral · te quedan {abiertas.Count(o => o.Tipo != "Legacy")} ofertas de esta temporada por comprar (y {abiertas.Count(o => o.Tipo == "Legacy")} de temporadas anteriores)",
+            FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
+        var dos = new UniformGrid { Columns = 2 };
+        var oro = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
+        oro.Children.Add(new TextBlock { Text = "PARA SACAR ORO (POR CADA PUNTO DE ACLAMACIÓN)", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 6) });
+        var calculando = Linea("Consultando precios…");
+        oro.Children.Add(calculando);
+        if (cat is not null)
+            _ = Comercio.TiendaBoveda.ParaOro(cat, c.TiendaBoveda).ContinueWith(t => Dispatcher.Invoke(() =>
+            {
+                oro.Children.Remove(calculando);
+                if (!t.IsCompletedSuccessfully || t.Result.Count == 0) { oro.Children.Add(Linea("Ahora mismo nada de la tienda se puede convertir en oro.")); return; }
+                foreach (var x in t.Result.Take(5))
+                    oro.Children.Add(FilaDoble($"{x.Objeto?.Nombre ?? "Objeto " + x.Oferta.Objeto}{(x.Oferta.Cantidad > 1 ? $" ×{x.Oferta.Cantidad}" : "")} · {x.Oferta.Coste} de aclamación · {x.Como}"
+                        + (x.Oferta.Limite is int ? $" · quedan {x.Oferta.Quedan}" : ""), $"{GeneradorRuta.Moneda((long)Math.Round(x.OroPorAclamacion))}"));
+                var mejor = t.Result[0];
+                int veces = Math.Min(mejor.Oferta.Quedan, aclamacion / Math.Max(1, mejor.Oferta.Coste));
+                if (veces > 0) oro.Children.Add(new TextBlock { Text = $"Con tu aclamación podrías comprar {veces} × {mejor.Objeto?.Nombre}: ~{GeneradorRuta.Moneda(mejor.OroPorCompra * veces)}.",
+                    Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
+            }));
+        dos.Children.Add(oro);
+        var dest = new StackPanel();
+        dest.Children.Add(new TextBlock { Text = "DESTACADAS DE ESTA TEMPORADA", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 6) });
+        foreach (var o in c.TiendaBoveda.Where(o => o.Tipo == "Featured"))
+            dest.Children.Add(Linea($"{(o.Quedan > 0 ? "○" : "✔")} {cat?.Buscar(o.Objeto)?.Nombre ?? "Objeto " + o.Objeto} · {o.Coste} de aclamación" + (o.Limite is int l ? $" · {o.Compradas}/{l}" : "")));
+        dos.Children.Add(dest);
+        s.Children.Add(dos);
+        return Tarjeta("TIENDA DE LA BÓVEDA DEL BRUJO", s);
     }
 
     private Border TarjetaBoveda(string titulo, Boveda? b)

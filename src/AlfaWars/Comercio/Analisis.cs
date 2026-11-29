@@ -209,3 +209,35 @@ public static class Analisis
         return r.OrderByDescending(x => x.CobrePorUnidad * x.Tienes).ToList();
     }
 }
+
+/// <summary>Una oferta de la tienda de la Bóveda con el oro que te da por cada punto de aclamación astral.</summary>
+public sealed record OroBoveda(OfertaBoveda Oferta, Objeto? Objeto, long OroPorCompra, double OroPorAclamacion, string Como);
+
+public static class TiendaBoveda
+{
+    /// <summary>
+    /// Las ofertas que aún puedes comprar y te dan oro: lo que se vende en el Bazar (a la mejor oferta de compra, ya sin el 15 %)
+    /// y los sacos de monedas. De más a menos oro por aclamación.
+    /// </summary>
+    public static async Task<List<OroBoveda>> ParaOro(Catalogo cat, IEnumerable<OfertaBoveda> tienda)
+    {
+        var abiertas = tienda.Where(o => o.Quedan > 0 && o.Coste > 0).ToList();
+        var precios = await Bazar.Precios(abiertas.Where(o => cat.Buscar(o.Objeto) is { Ligado: false }).Select(o => o.Objeto));
+        return Calcular(cat, abiertas, precios);
+    }
+
+    internal static List<OroBoveda> Calcular(Catalogo cat, IEnumerable<OfertaBoveda> abiertas, IReadOnlyDictionary<int, PrecioBazar> precios)
+    {
+        var r = new List<OroBoveda>();
+        foreach (var o in abiertas)
+        {
+            var obj = cat.Buscar(o.Objeto);
+            long oro; string como;
+            if (obj is { Ligado: false } && precios.TryGetValue(o.Objeto, out var p) && p.Compra > 0) { oro = p.NetoRapido(o.Cantidad); como = "vendiéndolo ya en el Bazar"; }
+            else if (obj is not null && OfertaBoveda.OroDeSaco(obj.Nombre) is long s) { oro = s * o.Cantidad; como = "oro directo"; }
+            else continue;
+            r.Add(new OroBoveda(o, obj, oro, oro / (double)o.Coste, como));
+        }
+        return r.OrderByDescending(x => x.OroPorAclamacion).ToList();
+    }
+}
