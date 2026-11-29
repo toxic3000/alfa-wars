@@ -51,7 +51,7 @@ En las 2.280 legendarias y piezas ascendidas, los pasos «sin fuente conocida» 
 
 ## Oro que de verdad se paga
 
-En el Bazar, la venta más barata a veces casi dobla la mejor oferta de compra: alguien pide ese precio, pero casi nadie lo paga. En esos casos, Alfa Wars cuenta como mucho un 25 % por encima de la mejor compra. Así las recetas «rentables» y el valor de tu inventario no dependen de precios de papel, y la ficha te avisa cuando lo que se pide está muy por encima de lo que se paga.
+En el Bazar, la venta más barata a veces casi dobla la mejor oferta de compra: alguien pide ese precio, pero casi nadie lo paga. En esos casos, Alfa Wars cuenta como mucho un 25 % por encima de la mejor compra. Así las recetas «rentables», el valor de tu inventario y la reventa de cada objeto no dependen de precios de papel, y la ficha te avisa cuando lo que se pide está muy por encima de lo que se paga.
 
 ## Instalar
 

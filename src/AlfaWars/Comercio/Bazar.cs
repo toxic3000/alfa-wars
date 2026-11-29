@@ -15,8 +15,13 @@ public sealed record PrecioBazar(int Id, int Compra, int Venta, int Demanda, int
     public long NetoRapido(int n) => (long)Math.Floor(Compra * 0.85) * n;
     /// <summary>Lo que te llevas si pones a la venta al precio más barato (menos el 15 %).</summary>
     public long NetoVenta(int n) => (long)Math.Floor(Venta * 0.85) * n;
-    /// <summary>Beneficio de comprar con orden y revender al precio más bajo, por unidad.</summary>
-    public int Margen => (int)Math.Floor(Venta * 0.85) - Compra;
+    /// <summary>
+    /// Beneficio de comprar con orden y revender, por unidad, a un precio que de verdad se paga (<see cref="VentaRealista"/>):
+    /// en un mercado con mucha distancia entre compra y venta, el precio más bajo que se pide no es el que se paga.
+    /// </summary>
+    public int Margen => (int)Math.Floor(VentaRealista * 0.85) - Compra;
+    /// <summary>Lo mismo, pero vendiendo al precio más bajo que se pide ahora (el «de papel» si la distancia es grande).</summary>
+    public int MargenListado => (int)Math.Floor(Venta * 0.85) - Compra;
     public bool PocaDemanda => Demanda < 50;
 
     /// <summary>

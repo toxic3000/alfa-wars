@@ -504,7 +504,8 @@ public partial class VentanaAlfa : Window
             var (ordenesCompra, ordenesVenta) = await Comercio.Bazar.Profundidad(id);
             FichaMercado.Text = $"Piden {bz.Demanda:N0} · ofrecen {bz.Oferta:N0}" + (bz.PocaDemanda ? " · ⚠ poca demanda" : "")
                 + $"\nReventa (comprar con orden y vender): {(bz.Margen >= 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(bz.Margen))} por unidad"
-                + $"\nSi lo vendes ya te llevas {GeneradorRuta.Moneda(bz.NetoRapido(1))}; a la venta, {GeneradorRuta.Moneda(bz.NetoVenta(1))} (ya sin el 15 %)"
+                + $"\nSi lo vendes ya te llevas {GeneradorRuta.Moneda(bz.NetoRapido(1))}; a la venta, ~{GeneradorRuta.Moneda(bz.NetoRealista(1))} (ya sin el 15 %)"
+                + (bz.HorquillaAncha ? $"\n⚠ Hay quien pide {GeneradorRuta.Moneda(bz.Venta)}, pero casi nadie paga más de un 25 % sobre la mejor compra: se cuenta {GeneradorRuta.Moneda(bz.VentaRealista)}" : "")
                 + (ordenesCompra.Count > 0 ? "\nÓrdenes de compra: " + string.Join(" · ", ordenesCompra.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "")
                 + (ordenesVenta.Count > 0 ? "\nA la venta: " + string.Join(" · ", ordenesVenta.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "");
         }

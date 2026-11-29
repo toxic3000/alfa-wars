@@ -46,3 +46,23 @@ public class PruebasCuenta
     public void Donde_lo_tengo_solo_busca_entre_lo_tuyo() =>
         Assert.DoesNotContain(19719, Crear().Buscar("ectoplasma", o => Tuyos.Contains(o.Id)).resultados.Select(h => h.Objeto.Id));
 }
+
+/// <summary>Pruebas de la 0.4.5: la reventa de la ficha con un precio que de verdad se paga.</summary>
+public class PruebasReventa
+{
+    [Fact]
+    public void Con_un_precio_de_troleo_la_reventa_no_se_dispara()
+    {
+        // Se compra a 15 o y alguien pide 1.473 o: la reventa «de papel» serían 1.237 o por unidad
+        var p = new PrecioBazar(8936, 150_000, 14_733_700, 5000, 3, DateTime.Now);
+        Assert.True(p.MargenListado > 12_000_000);
+        Assert.Equal((int)Math.Floor(187_500 * 0.85) - 150_000, p.Margen);   // vendiendo a 18 o 75 p: casi nada
+    }
+
+    [Fact]
+    public void En_un_mercado_sano_la_reventa_es_la_de_siempre()
+    {
+        var p = new PrecioBazar(19721, 1711, 1845, 400_000, 2_000_000, DateTime.Now);
+        Assert.Equal(p.MargenListado, p.Margen);
+    }
+}

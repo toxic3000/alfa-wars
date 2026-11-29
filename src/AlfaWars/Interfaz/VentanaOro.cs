@@ -290,7 +290,7 @@ public partial class VentanaAlfa
                     tendencia += pr.Venta > ayer ? $" · 📈 sube {(pr.Venta - ayer) * 100 / ayer} % desde ayer" : $" · 📉 baja {(ayer - pr.Venta) * 100 / ayer} % desde ayer";
             }
             var f = FilaObjeto(v.Id, cat.Buscar(v.Id)?.Nombre ?? $"Objeto {v.Id}",
-                pr is null ? "sin precio" : $"compra {M(pr.Compra)} · venta {M(pr.Venta)} · margen de reventa {M(pr.Margen)}{tendencia}", "");
+                pr is null ? "sin precio" : $"compra {M(pr.Compra)} · venta {M(pr.Venta)} · margen de reventa {M(pr.Margen)}" + (pr.HorquillaAncha ? " (casi nadie paga lo que se pide)" : "") + tendencia, "");
             var bajo = CajaPrecio(v.Bajo, "Avisar si se vende por menos de… (en plata)");
             var sobre = CajaPrecio(v.Sobre, "Avisar si te pagan más de… (en plata)");
             bajo.LostFocus += (_, _) => { v.Bajo = LeerPlata(bajo.Text); A.Guardar(); };
