@@ -13,17 +13,17 @@ public static class Diarios
         ("claw_of_jormag", "Garra de Jormag"),
         ("drakkar", "Drakkar"),
         ("fire_elemental", "Elemental de fuego"),
-        ("great_jungle_wurm", "Gran sierpe de la jungla"),
-        ("inquest_golem_mark_ii", "Gólem Mark II"),
+        ("great_jungle_wurm", "Gran sierpe de la selva"),
+        ("inquest_golem_mark_ii", "Gólem de la Inquisa serie II"),
         ("karka_queen", "Reina karka"),
         ("megadestroyer", "Megadestructor"),
-        ("mists_and_monsters_titans", "De nieblas y monstruos (titanes)"),
-        ("modniir_ulgoth", "Ulgoth el Modniir"),
+        ("mists_and_monsters_titans", "De Niebla y monstruos (titanes)"),
+        ("modniir_ulgoth", "Ulgoth modniir"),
         ("shadow_behemoth", "Behemot de las sombras"),
         ("svanir_shaman_chief", "Jefe chamán svanir"),
         ("tequatl_the_sunless", "Tequatl el Sombrío"),
         ("the_shatterer", "El Asolador"),
-        ("triple_trouble_wurm", "Triple amenaza"),
+        ("triple_trouble_wurm", "Problema x3"),
     };
 
     /// <summary>Cofres «A elección del héroe» de los metaeventos (uno al día por mapa).</summary>

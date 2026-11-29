@@ -161,7 +161,7 @@ public static class Calendario
     public static string Categoria(string c) => c switch
     {
         "Core Tyria" => "Tyria central", "Living World Season 2" => "Mundo viviente T2", "Living World Season 3" => "Mundo viviente T3",
-        "Living World Season 4" => "Mundo viviente T4", "The Icebrood Saga" => "La Saga de la Progenie Gélida", "Public Instances" => "Instancias públicas",
+        "Living World Season 4" => "Mundo viviente T4", "The Icebrood Saga" => "Sangre y Hielo", "Public Instances" => "Instancias públicas",
         "Special Events" => "Eventos especiales", _ => c,
     };
 

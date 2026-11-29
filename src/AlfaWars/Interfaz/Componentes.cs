@@ -72,7 +72,7 @@ public static class Textos
     public static readonly Dictionary<string, string> Regiones = new()
     {
         ["Central Tyria"] = "Tyria central", ["Heart of Thorns"] = "Heart of Thorns", ["Path of Fire"] = "Path of Fire",
-        ["Icebrood Saga"] = "Saga de la Progenie Gélida", ["End of Dragons"] = "End of Dragons",
+        ["Icebrood Saga"] = "Sangre y Hielo", ["End of Dragons"] = "End of Dragons",
         ["Secrets of the Obscure"] = "Secrets of the Obscure", ["Janthir Wilds"] = "Janthir Wilds",
     };
 
