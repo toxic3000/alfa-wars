@@ -60,13 +60,13 @@ public partial class VentanaAlfa
         {
             string elite = Elite(f) is string el ? $" · {el}" : "";
             return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + f.Nombre, $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
-                $"{f.Horas:N0} h · RA {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {f.HuecosTotales - f.HuecosUsados} huecos libres",
+                $"{f.Horas:N0} h · RA {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres",
                 Textos.Pincel(Textos.ColorProfesion(f.Profesion)));
         }).ToList();
         var antes = (PjLista.SelectedItem as PersonajeVM)?.Ficha.Nombre ?? _pjPendiente;
         _pjPendiente = null;
         PjLista.ItemsSource = lista;
-        PjResumen.Text = $"{lista.Count} personajes · {lista.Sum(v => v.Ficha.Horas):N0} h en total · {lista.Sum(v => v.Ficha.Muertes):N0} muertes"
+        PjResumen.Text = $"{Textos.N(lista.Count, "personaje", "personajes")} · {lista.Sum(v => v.Ficha.Horas):N0} h en total · {lista.Sum(v => v.Ficha.Muertes):N0} muertes"
             + (Fichas.DeLaCopia is DateTime dc ? $" · ⚠ la API no responde: datos del {dc:dd/MM HH:mm}" : "");
         PjLista.SelectedItem = lista.FirstOrDefault(v => v.Ficha.Nombre == antes) ?? lista.FirstOrDefault();
     }
@@ -153,7 +153,7 @@ public partial class VentanaAlfa
             var partes = new List<string> { Fichas.NombreRanura(ranura) };
             if (Prefijo(pz) is int pr && Fichas.Nombre(_statsPj, pr) is { Length: > 0 } pn) partes.Add(pn);
             partes.AddRange(pz.Mejoras.Select(m => Fichas.Nombre(_objPj, m)).Where(x => x.Length > 0));
-            if (pz.Infusiones.Length > 0) partes.Add(pz.Infusiones.Length == 1 ? "1 infusión" : $"{pz.Infusiones.Length} infusiones");
+            if (pz.Infusiones.Length > 0) partes.Add(pz.Infusiones.Length == 1 ? "1 infusión" : $"{Textos.N(pz.Infusiones.Length, "infusión", "infusiones")}");
             if (pz.Ubicacion.Contains("Legendary")) partes.Add("armería legendaria");
             var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
             var id = pz.Id;
@@ -276,7 +276,7 @@ public partial class VentanaAlfa
                 Foreground = (Brush)FindResource(b.Activa ? "Texto" : "Tenue"), Margin = new Thickness(0, 0, 0, 3) });
         s.Children.Add(new TextBlock { Text = "Equipo", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 8, 0, 4) });
         foreach (var (tab, nombre) in f.PlantillasEquipo)
-            s.Children.Add(new TextBlock { Text = $"{(tab == f.PlantillaEquipo ? "▶" : "·")} {tab}. {(string.IsNullOrWhiteSpace(nombre) ? "(sin nombre)" : nombre)} · {f.Equipo.Count(p => p.Plantillas.Contains(tab))} piezas",
+            s.Children.Add(new TextBlock { Text = $"{(tab == f.PlantillaEquipo ? "▶" : "·")} {tab}. {(string.IsNullOrWhiteSpace(nombre) ? "(sin nombre)" : nombre)} · {Textos.N(f.Equipo.Count(p => p.Plantillas.Contains(tab)), "pieza", "piezas")}",
                 Foreground = (Brush)FindResource(tab == f.PlantillaEquipo ? "Texto" : "Tenue"), Margin = new Thickness(0, 0, 0, 3) });
         return s;
     }

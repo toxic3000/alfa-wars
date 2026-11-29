@@ -160,7 +160,7 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta;
         CabCuenta.Text = c is null ? "Sin API key" : c.Cuenta;
         CabDetalle.Text = c is null ? "Ajustes → API key para ver tu progreso"
-            : $"{c.Personajes.Count} personajes · {c.LogrosHechos.Count:N0} logros · {c.Cuando(DateTime.Now)}";
+            : $"{Textos.N(c.Personajes.Count, "personaje", "personajes")} · {Textos.N(c.LogrosHechos.Count, "logro", "logros")} · {c.Cuando(DateTime.Now)}";
         CabOro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro);
         CabReinicio.Text = $"Reinicio diario en {Estado.Duracion(Estado.Reinicios().diario)}";
     }
@@ -171,7 +171,7 @@ public partial class VentanaAlfa : Window
         PieApi.Text = Estado.ErrorApi is string err ? $"● API: {err}" + (Estado.Cuenta is { } u ? $" · mostrando datos de las {u.Fecha:HH:mm}" : "")
             : Estado.Cuenta is null ? "● API sin conectar" : $"● API: {Estado.Cuenta.Cuenta}" + (Estado.Cuenta.Guardada ? " · datos guardados, actualizando…" : "");
         PieApi.Foreground = Estado.ErrorApi is not null ? Textos.Pincel("#E0674B") : Estado.Cuenta is null ? gris : Estado.Cuenta.Guardada ? Textos.Pincel("#E0B04B") : verde;
-        PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Estado.Catalogo.Objetos.Count:N0} objetos";
+        PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Textos.N(Estado.Catalogo.Objetos.Count, "objeto", "objetos")}";
         PieCatalogo.Foreground = Estado.Catalogo is null ? gris : verde;
         var j = Estado.Jugador;
         PieJuego.Text = j is null ? "● Juego cerrado" : $"● En el juego: {j.Personaje}";
@@ -236,13 +236,13 @@ public partial class VentanaAlfa : Window
     {
         var cat = Estado.Catalogo;
         bool hay = cat is not null;
-        CatTitulo.Text = hay ? $"Enciclopedia lista: {cat!.Objetos.Count:N0} objetos" : "La enciclopedia todavía no está en este equipo";
-        CatSub.Text = hay ? $"{cat!.Recetas.Count:N0} recetas y {cat.Logros.Count:N0} logros y colecciones · descargada el {cat.Fecha:dd/MM/yyyy}"
+        CatTitulo.Text = hay ? $"Enciclopedia lista: {Textos.N(cat!.Objetos.Count, "objeto", "objetos")}" : "La enciclopedia todavía no está en este equipo";
+        CatSub.Text = hay ? $"{Textos.N(cat!.Recetas.Count, "receta", "recetas")} y {Textos.N(cat.Logros.Count, "logro", "logros")} y colecciones · descargada el {cat.Fecha:dd/MM/yyyy}"
                           : "Se descarga una vez de la API oficial: todos los objetos, recetas, logros y colecciones del juego (unos 3 minutos).";
         BotonDescargar.Content = hay ? "⟳  Actualizar" : "⬇  Descargar enciclopedia";
         AjCatalogo.Text = CatSub.Text + (hay ? " · se actualiza sola cada 7 días" : "");
-        AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {cat.Vendedores.Count:N0} objetos con vendedor. Tiendas de las monedas de la cartera: {Comercio.TiendasMonedas.Ofertas().Count:N0} ofertas (incluidas). "
-            + $"Los vendedores se consultan a demanda (solo los de tus rutas) y se guardan 30 días: {VendedoresWiki.EnCache:N0} consultados. Licencia GNU FDL 1.2." : "";
+        AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {Textos.N(cat.Vendedores.Count, "objeto", "objetos")} con vendedor. Tiendas de las monedas de la cartera: {Textos.N(Comercio.TiendasMonedas.Ofertas().Count, "oferta", "ofertas")} (incluidas). "
+            + $"Los vendedores se consultan a demanda (solo los de tus rutas) y se guardan 30 días: {Textos.N(VendedoresWiki.EnCache, "consultado", "consultados")}. Licencia GNU FDL 1.2." : "";
         AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Estado.Cuenta.Cuenta} ✓";
         AsisPaso2.Text = hay ? "2 · Enciclopedia descargada ✓" : "2 · Descarga la enciclopedia";
         // Lo ya hecho se ve en los botones; y sin clave, qué se puede usar igualmente
@@ -336,7 +336,7 @@ public partial class VentanaAlfa : Window
             InicioTitulo.Text = ruta.Nombre + (ruta.Necesitas > 1 ? $" ×{ruta.Necesitas}" : "");
             InicioIcono.Source = Imagen(ruta.Icono);
             InicioBarra.Value = Estado.Avance(ruta);
-            InicioSub.Text = ruta.Hecho ? "¡Conseguido! Elige tu siguiente objetivo." : $"Llevas {InicioBarra.Value:P0}. Quedan {pasos.Count} pasos; el panel del juego te dice el siguiente.";
+            InicioSub.Text = ruta.Hecho ? "¡Conseguido! Elige tu siguiente objetivo." : $"Llevas {InicioBarra.Value:P0}. Quedan {Textos.N(pasos.Count, "paso", "pasos")}; el panel del juego te dice el siguiente.";
             InicioSiguiente.Text = pasos.Count > 0 ? $"Siguiente: {pasos[0].Texto}" : "";
         }
 
@@ -510,7 +510,7 @@ public partial class VentanaAlfa : Window
         }
         if (cat.Vendedores.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Lo vende un vendedor", "#4BC0C0"));
         FichaVendedores.Text = cat.Vendedores.TryGetValue(f.Id, out var ventas)
-            ? "Vendedores: " + string.Join(" · ", ventas.Take(3).Select(v => $"{v.Vendedor} ({TextoPrecio(v)})")) : "";
+            ? "Vendedores: " + string.Join(" · ", ventas.Take(3).Select(v => $"{v.Vendedor}: " + (v.Cantidad > 1 ? $"{v.Cantidad} por {TextoPrecio(v)}" : TextoPrecio(v)))) : "";
         FichaUsos.Children.Clear();
         foreach (var u in cat.SeUsaPara.GetValueOrDefault(f.Id, new()).Select(cat.Buscar).OfType<Objeto>()
                      .OrderByDescending(o => o.Rareza == "Legendary").ThenBy(o => o.Nombre).Take(8))
@@ -550,8 +550,9 @@ public partial class VentanaAlfa : Window
         {
             var (ordenesCompra, ordenesVenta) = await Comercio.Bazar.Profundidad(id);
             FichaMercado.Text = $"Piden {bz.Demanda:N0} · ofrecen {bz.Oferta:N0}" + (bz.PocaDemanda ? " · ⚠ poca demanda" : "")
-                + $"\nReventa (comprar con orden y vender): {(bz.Margen >= 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(bz.Margen))} por unidad"
-                + $"\nSi lo vendes ya te llevas {GeneradorRuta.Moneda(bz.NetoRapido(1))}; a la venta, ~{GeneradorRuta.Moneda(bz.NetoRealista(1))} (ya sin el 15 %)"
+                + (bz.Margen > 0 ? $"\nReventa (comprar con orden y vender): +{GeneradorRuta.Moneda(bz.Margen)} por unidad"
+                                 : $"\nReventa: no compensa (perderías {GeneradorRuta.Moneda(Math.Abs(bz.Margen))} por unidad tras el 15 %)")
+                + $"\nSi lo vendes ya te llevas {GeneradorRuta.Moneda(bz.NetoRapido(1))}; a la venta, ~{GeneradorRuta.Moneda((long)Math.Floor(Comercio.Analisis.PrecioPoner(bz) * 0.85))} poniéndolo a {GeneradorRuta.Moneda(Comercio.Analisis.PrecioPoner(bz))} (ya sin el 15 %)"
                 + (bz.HorquillaAncha ? $"\n⚠ Hay quien pide {GeneradorRuta.Moneda(bz.Venta)}, pero casi nadie paga más de un 25 % sobre la mejor compra: se cuenta {GeneradorRuta.Moneda(bz.VentaRealista)}" : "")
                 + (ordenesCompra.Count > 0 ? "\nÓrdenes de compra: " + string.Join(" · ", ordenesCompra.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "")
                 + (ordenesVenta.Count > 0 ? "\nA la venta: " + string.Join(" · ", ordenesVenta.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "");
@@ -623,7 +624,7 @@ public partial class VentanaAlfa : Window
                 total += oro;
                 var modo = Estado.Modo(id) switch { ModoRuta.Fabricar => "fabricar todo", ModoRuta.Comprar => "comprar todo", _ => "lo más barato" };
                 lista.Add(new ObjetivoVM(id, ruta.Nombre + (ruta.Necesitas > 1 ? $" ×{ruta.Necesitas}" : ""), ruta.Icono, Estado.Avance(ruta),
-                    ruta.Hecho ? "¡Conseguido! 🏆" : $"{pasos.Count} pasos · {modo}", id == activo ? "📌 " : "",
+                    ruta.Hecho ? "¡Conseguido! 🏆" : $"{Textos.N(pasos.Count, "paso", "pasos")} · {modo}", id == activo ? "📌 " : "",
                     oro > 0 ? $"faltan ~{GeneradorRuta.Moneda(oro)}" : ""));
             }
         ObjTotal.Text = lista.Count > 1 ? $"Todos tus objetivos: ~{GeneradorRuta.Moneda(total)} en oro" : "";
@@ -747,7 +748,7 @@ public partial class VentanaAlfa : Window
             .Select(n => new PasoRuta(n, n.Nombre, "Marcado a mano como hecho", (Fase)99));
         _pasosObjetivo = pendientes.Concat(manuales).ToList();
         int desconocidos = pendientes.Count(p => p.Nodo.Fuente == Fuente.Desconocida);
-        ObjResumen.Text = ruta.Hecho ? "¡Ya lo tienes!" : $"{pendientes.Count} pasos pendientes · llevas {Estado.Avance(ruta):P0}"
+        ObjResumen.Text = ruta.Hecho ? "¡Ya lo tienes!" : $"{Textos.N(pendientes.Count, "paso pendiente", "pasos pendientes")} · llevas {Estado.Avance(ruta):P0}"
             + (desconocidos > 0 ? $" · {desconocidos} sin fuente conocida" : "")
             + (Estado.Cuenta is null ? " · conecta la API key para descontar lo que ya tienes" : "");
 
@@ -820,7 +821,7 @@ public partial class VentanaAlfa : Window
             > 0 => $"{c.Valor:N0} {m?.GetValueOrDefault(c.Moneda)?.Nombre ?? "moneda " + c.Moneda}",
             < 0 => $"{c.Valor:N0} × {Estado.Catalogo?.Buscar(-c.Moneda)?.Nombre ?? "objeto"}",
             _ => $"{c.Valor:N0} {c.MonedaTexto}",
-        })) + (v.Cantidad > 1 ? $" por {v.Cantidad}" : "");
+        }));
     }
 
     private void CantidadRapida_Click(object s, RoutedEventArgs e)
@@ -1024,8 +1025,8 @@ public partial class VentanaAlfa : Window
                     string.Join(" · ", es.Select(e => (Diarios.Hecho(c.IncursionesSemana, e.id) ? "✔ " : "") + e.nombre))));
             foreach (var x in Diarios.Desconocidos(c.IncursionesSemana, Diarios.Incursiones.SelectMany(i => i.encuentros.Select(e => e.id)))) inc.Children.Add(Linea("✔ " + x));
             var dosMas = new StackPanel();
-            dosMas.Children.Add(Tarjeta($"MAZMORRAS · {rutas} de {Diarios.TotalRutas} rutas hoy", maz));
-            dosMas.Children.Add(Tarjeta($"INCURSIONES · {encuentros} de {Diarios.TotalEncuentros} encuentros esta semana", inc));
+            dosMas.Children.Add(Tarjeta($"MAZMORRAS · {rutas} de {Textos.N(Diarios.TotalRutas, "ruta", "rutas")} hoy", maz));
+            dosMas.Children.Add(Tarjeta($"INCURSIONES · {encuentros} de {Textos.N(Diarios.TotalEncuentros, "encuentro", "encuentros")} esta semana", inc));
             mas.Children.Add(dosMas);
             p.Children.Add(mas);
 
@@ -1083,7 +1084,7 @@ public partial class VentanaAlfa : Window
         int aclamacion = c.Cartera.FirstOrDefault(x => x.id == 63).valor;
         var cat = Estado.Catalogo;
         var abiertas = c.TiendaBoveda.Where(o => o.Quedan > 0).ToList();
-        s.Children.Add(new TextBlock { Text = $"Tienes {aclamacion:N0} de aclamación astral · te quedan {abiertas.Count(o => o.Tipo != "Legacy")} ofertas de esta temporada por comprar (y {abiertas.Count(o => o.Tipo == "Legacy")} de temporadas anteriores)",
+        s.Children.Add(new TextBlock { Text = $"Tienes {aclamacion:N0} de aclamación astral · te quedan {Textos.N(abiertas.Count(o => o.Tipo != "Legacy"), "oferta", "ofertas")} de esta temporada por comprar (y {abiertas.Count(o => o.Tipo == "Legacy")} de temporadas anteriores)",
             FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         var dos = new UniformGrid { Columns = 2 };
         var oro = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
@@ -1117,7 +1118,7 @@ public partial class VentanaAlfa : Window
     {
         var s = new StackPanel();
         if (b is null) { s.Children.Add(Linea("Sin datos")); return Tarjeta(titulo, s); }
-        s.Children.Add(new TextBlock { Text = $"{b.MetaActual} de {b.MetaTotal} tareas" + (b.MetaReclamada ? " · premio reclamado ✔" : ""), FontSize = 14, FontWeight = FontWeights.SemiBold });
+        s.Children.Add(new TextBlock { Text = $"{b.MetaActual} de {Textos.N(b.MetaTotal, "tarea", "tareas")}" + (b.MetaReclamada ? " · premio reclamado ✔" : ""), FontSize = 14, FontWeight = FontWeights.SemiBold });
         s.Children.Add(new ProgressBar { Maximum = b.MetaTotal, Value = b.MetaActual, Margin = new Thickness(0, 6, 0, 10) });
         foreach (var t in b.Tareas)
         {
@@ -1154,7 +1155,7 @@ public partial class VentanaAlfa : Window
                 ". Crea otra clave con todos en account.arena.net/applications y pégala con 🔑."));
         var cifras = new UniformGrid { Columns = 5 };
         cifras.Children.Add(Cifra("CUENTA", c.Cuenta, c.Creada == default ? "" : $"desde {c.Creada:dd/MM/yyyy}", "#8BE04E"));
-        cifras.Children.Add(Cifra("HORAS DE JUEGO", c.HorasJugadas.ToString("N0"), $"{c.Personajes.Count} personajes", "#62A4DA"));
+        cifras.Children.Add(Cifra("HORAS DE JUEGO", c.HorasJugadas.ToString("N0"), $"{Textos.N(c.Personajes.Count, "personaje", "personajes")}", "#62A4DA"));
         cifras.Children.Add(Cifra("FRACTALES", c.NivelFractales.ToString(), "nivel de dominio", "#B57BFF"));
         cifras.Children.Add(Cifra("MUNDO CONTRA MUNDO", c.RangoWvw.ToString("N0"), "rango", "#E0674B"));
         cifras.Children.Add(Cifra("LEGENDARIAS", c.Legendarias.ToString(), "en la armería legendaria", "#E0B04B"));

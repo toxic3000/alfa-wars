@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.3",
+    "titulo": "La ficha y los plurales",
+    "puntos": [
+      "La ficha de un objeto dice si revenderlo no compensa, y a qué precio ponerlo a la venta.",
+      "Los vendedores se entienden: «5 por 1 × Calavera balbuciente».",
+      "Adiós a «1 pasos», «1 órdenes» o «1 personajes» en toda la app."
+    ]
+  },
+  {
     "version": "0.7.2",
     "titulo": "Oro, más fácil de leer",
     "puntos": [

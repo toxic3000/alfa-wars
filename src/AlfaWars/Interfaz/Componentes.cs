@@ -80,6 +80,9 @@ public static class Textos
     public static string Profesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.nombre : p;
     public static string ColorProfesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.color : "#8F998F";
     public static Brush Pincel(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+
+    /// <summary>«1 paso», «3 pasos»: el número con la palabra en singular o plural (antes salía «1 pasos», «1 órdenes»…).</summary>
+    public static string N(long n, string uno, string varios) => $"{n:N0} {(n == 1 ? uno : varios)}";
 }
 
 public sealed class ColorRareza : IValueConverter

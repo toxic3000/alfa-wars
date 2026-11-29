@@ -163,14 +163,14 @@ public partial class VentanaAlfa
                 var extra = new List<string>();
                 foreach (var (m, n) in co.Monedas) extra.Add($"{n:N0} {monedas?.GetValueOrDefault(m)?.Nombre ?? "moneda " + m}");
                 foreach (var (d, nivel) in co.Disciplinas) extra.Add($"sube {Textos.Disciplinas.GetValueOrDefault(d, d)} a {nivel}");
-                detalle = $"Colección · {co.Pasos} pasos" + (extra.Count > 0 ? " · " + string.Join(" · ", extra) : " · solo con oro");
+                detalle = $"Colección · {Textos.N(co.Pasos, "paso", "pasos")}" + (extra.Count > 0 ? " · " + string.Join(" · ", extra) : " · solo con oro");
             }
             string icono = l.Icono.Length > 0 ? l.Icono : cat.CategoriaDe.GetValueOrDefault(l.Id)?.Icono ?? "";
             return new LogroVM(l, l.Nombre, detalle, icono, av, marca, Hecho(l) ? verde : oro);
         }).ToList();
         var antes = _logroFicha?.Id;
         ListaLogros.ItemsSource = lista;
-        LogrosResumen.Text = $"{titulo} · {lista.Count} logros" + (lista.Count >= 400 ? " (afina la búsqueda)" : "")
+        LogrosResumen.Text = $"{titulo} · {Textos.N(lista.Count, "logro", "logros")}" + (lista.Count >= 400 ? " (afina la búsqueda)" : "")
             + (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados } ? $" ({lista.Count(x => x.Avance >= 0.75)} al 75 % o más)" : "");
         if (antes is int id && lista.FirstOrDefault(v => v.Logro.Id == id) is { } sel) ListaLogros.SelectedItem = sel;
     }

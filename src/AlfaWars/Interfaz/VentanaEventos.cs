@@ -244,7 +244,7 @@ public partial class VentanaAlfa
             });
         }
         s.Children.Add(w);
-        s.Children.Add(new TextBlock { Text = $"{horas.Count} veces hoy (hora local)", Style = (Style)FindResource("TextoTenue") });
+        s.Children.Add(new TextBlock { Text = $"{Textos.N(horas.Count, "vez", "veces")} hoy (hora local)", Style = (Style)FindResource("TextoTenue") });
         return s;
     }
 

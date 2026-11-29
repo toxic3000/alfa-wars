@@ -226,7 +226,7 @@ public partial class Panel : Window
             foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); Sonar(true); }
             foreach (var aviso in await Comercio.Avisos.Revisar()) { Avisar(aviso); Sonar(); }
             var despues = ObjetivoPasosPendientes();
-            if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: quedan {d} pasos");
+            if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: " + (d == 1 ? "queda 1 paso" : $"quedan {d} pasos"));
             Pintar();
         }
         catch (Exception ex)
@@ -256,7 +256,7 @@ public partial class Panel : Window
         ObjIcono.Source = VentanaAlfa.Imagen(ruta.Icono);
         ObjBarra.Value = AlfaWars.Estado.Avance(ruta);
         ObjPaso.Text = ruta.Hecho ? "¡Conseguido! 🐺" : pasos.Count > 0 ? $"▶ {pasos[0].Texto}" : "";
-        if (!ruta.Hecho && pasos.Count > 0) ObjNombre.Text = $"{ruta.Nombre} · {GeneradorRuta.NombreFase(pasos[0].Fase)[4..]} · quedan {pasos.Count}";
+        if (!ruta.Hecho && pasos.Count > 0) ObjNombre.Text = $"{ruta.Nombre} · {GeneradorRuta.NombreFase(pasos[0].Fase)[4..]} · {(pasos.Count == 1 ? "queda 1" : $"quedan {pasos.Count}")}";
         BotonHecho.Visibility = ruta.Hecho || pasos.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         ObjNota.Text = ruta.Hecho ? "" : (pasos.Count > 0 ? pasos[0].Nota : "") + (pasos.Count > 1 ? $"\nDespués: {pasos[1].Texto}" : "");
     }

@@ -539,7 +539,7 @@ public sealed class GeneradorRuta
         n.Fuente = Fuente.Coleccion;
         n.Logro = l;
         var av = _cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
-        n.Detalle = l.Nombre + (av is { total: > 0 } a ? $" · {a.hechos}/{a.total}" : l.Pasos > 0 ? $" · {l.Pasos} pasos" : "")
+        n.Detalle = l.Nombre + (av is { total: > 0 } a ? $" · {a.hechos}/{a.total}" : l.Pasos > 0 ? $" · {AlfaWars.Interfaz.Textos.N(l.Pasos, "paso", "pasos")}" : "")
             + (cofre is null ? "" : $" · premio: {cofre.Nombre}");
         if (_cuenta?.LogrosHechos.Contains(l.Id) == true) return;
         var hechos = _cuenta?.PasosHechos.GetValueOrDefault(l.Id);

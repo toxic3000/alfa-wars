@@ -149,7 +149,7 @@ public partial class VentanaAlfa
         var du = new StackPanel();
         foreach (var x in dup.Take(8)) du.Children.Add(FilaObjeto(x.Objeto.Id, x.Objeto.Nombre, x.Lugares, ""));
         if (du.Children.Count == 0) du.Children.Add(new TextBlock { Text = "Nada repartido: cada objeto está en un solo personaje.", Style = (Style)FindResource("TextoTenue") });
-        else du.Children.Add(new TextBlock { Text = $"{dup.Count} objetos están en varios personajes: júntalos en el banco para liberar huecos.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
+        else du.Children.Add(new TextBlock { Text = $"{Textos.N(dup.Count, "objeto", "objetos")} están en varios personajes: júntalos en el banco para liberar huecos.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
         dos2.Children.Add(Tarjeta("REPARTIDO ENTRE PERSONAJES", du));
         p.Children.Add(dos2);
 
@@ -183,7 +183,7 @@ public partial class VentanaAlfa
                 c.BazarOroPorRecoger, "ya", null));
         var vender = Analisis.QueVender(v);
         if (vender.Count > 0)
-            ideas.Add(new("💰", "Vende lo que te sobra", $"{vender.Count} objetos que no piden tus objetivos, a la mejor oferta de compra (ya sin el 15 %)",
+            ideas.Add(new("💰", "Vende lo que te sobra", $"{Textos.N(vender.Count, "objeto", "objetos")} que no piden tus objetivos, a la mejor oferta de compra (ya sin el 15 %)",
                 vender.Sum(x => x.Valor.Rapido), "ya", "Vender"));
         try
         {
@@ -192,8 +192,8 @@ public partial class VentanaAlfa
             var fab = rentables.Where(r => r.Puedes > 0 && !r.MercadoFlojo && r.FrenteAVender > 0)
                 .OrderByDescending(r => r.FrenteAVender * Math.Min(r.Puedes, r.Tanda)).ToList();
             if (fab.FirstOrDefault() is { } f)
-                ideas.Add(new("🔨", $"Fabrica {f.Salida.Nombre}", $"con lo que ya tienes, {Math.Min(f.Puedes, f.Tanda)} veces: ganas eso de más que vendiendo los materiales"
-                    + (fab.Count > 1 ? $" (y {fab.Count - 1} recetas más; comparten materiales, así que solo cuenta la mejor)" : ""),
+                ideas.Add(new("🔨", $"Fabrica {f.Salida.Nombre}", $"con lo que ya tienes, {Textos.N(Math.Min(f.Puedes, f.Tanda), "vez", "veces")}: ganas eso de más que vendiendo los materiales"
+                    + (fab.Count > 1 ? $" (y {Textos.N(fab.Count - 1, "receta", "recetas")} más; comparten materiales, así que solo cuenta la mejor)" : ""),
                     f.FrenteAVender * Math.Min(f.Puedes, f.Tanda), "unos minutos", "Fabricar"));
         }
         catch (Exception ex) { Api.Registro.Escribir("Oro hoy (fabricar): " + ex.Message); }
@@ -211,7 +211,7 @@ public partial class VentanaAlfa
         if (_reventas is not null && DateTime.Now - _reventasFecha < TimeSpan.FromHours(1))
         {
             var plan = Reventas.Plan(_reventas.Where(r => r.Precio.Compra >= 100 && r.Roi >= 0.03), presupuesto);
-            if (plan.Count > 0) ideas.Add(new("🔁", "Revende en el Bazar", $"{plan.Count} órdenes de compra con el {A.ReventaPorcentaje} % de tu oro ({M(plan.Sum(r => r.Inversion))})",
+            if (plan.Count > 0) ideas.Add(new("🔁", "Revende en el Bazar", $"{Textos.N(plan.Count, "orden", "órdenes")} de compra con el {A.ReventaPorcentaje} % de tu oro ({M(plan.Sum(r => r.Inversion))})",
                 plan.Sum(r => r.Ganancia), "horas o días", "Reventa"));
         }
         else if (presupuesto >= 10_000)
@@ -487,7 +487,7 @@ public partial class VentanaAlfa
             var plan = Reventas.Plan(todas, presupuesto);
             var cifras = new UniformGrid { Columns = 3 };
             cifras.Children.Add(Cifra("PRESUPUESTO", M(presupuesto), $"{A.ReventaPorcentaje} % de tu oro", "#E0B04B"));
-            cifras.Children.Add(Cifra("INVIERTES", M(plan.Sum(r => r.Inversion)), $"{plan.Count} órdenes de compra", "#E0674B"));
+            cifras.Children.Add(Cifra("INVIERTES", M(plan.Sum(r => r.Inversion)), $"{Textos.N(plan.Count, "orden", "órdenes")} de compra", "#E0674B"));
             cifras.Children.Add(Cifra("GANARÍAS", "+" + M(plan.Sum(r => r.Ganancia)), "si se llenan y se venden todas", "#8BE04E"));
             p.Children.Add(cifras);
             var t = new StackPanel();
@@ -514,7 +514,7 @@ public partial class VentanaAlfa
                 long total = hechas.Sum(h => h.Beneficio);
                 t.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6), Text = hechas.Count == 0
                     ? "No compraste y vendiste el mismo objeto en los últimos 90 días."
-                    : $"{hechas.Count} objetos comprados y vendidos · en total {(total >= 0 ? "ganaste" : "perdiste")} {M(Math.Abs(total))} (ya sin el 15 %, con el precio medio de cada uno)" });
+                    : $"{Textos.N(hechas.Count, "objeto", "objetos")} comprados y vendidos · en total {(total >= 0 ? "ganaste" : "perdiste")} {M(Math.Abs(total))} (ya sin el 15 %, con el precio medio de cada uno)" });
                 foreach (var h in hechas.Take(5).Concat(hechas.Where(h => h.Beneficio < 0).TakeLast(3)).Distinct())
                     t.Children.Add(FilaObjeto(h.Id, $"{cat.Buscar(h.Id)?.Nombre} ×{h.Unidades:N0}", $"pagaste {M(h.Gastado)} · cobraste {M(h.Cobrado)}", (h.Beneficio >= 0 ? "+" : "−") + M(Math.Abs(h.Beneficio))));
                 p.Children.Add(Tarjeta("TUS REVENTAS (90 DÍAS)", t));
@@ -560,8 +560,8 @@ public partial class VentanaAlfa
         var vendido = historial.Where(h => !h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
         var comprado = historial.Where(h => h.Compra).Sum(h => (long)h.Precio * h.Cantidad);
         var res = new UniformGrid { Columns = 3 };
-        res.Children.Add(Cifra("VENDISTE (90 DÍAS)", M((long)(vendido * 0.85)), $"ya sin el 15 % · {historial.Count(h => !h.Compra)} ventas", "#8BE04E"));
-        res.Children.Add(Cifra("COMPRASTE (90 DÍAS)", M(comprado), $"{historial.Count(h => h.Compra)} compras", "#E0674B"));
+        res.Children.Add(Cifra("VENDISTE (90 DÍAS)", M((long)(vendido * 0.85)), $"ya sin el 15 % · {Textos.N(historial.Count(h => !h.Compra), "venta", "ventas")}", "#8BE04E"));
+        res.Children.Add(Cifra("COMPRASTE (90 DÍAS)", M(comprado), $"{Textos.N(historial.Count(h => h.Compra), "compra", "compras")}", "#E0674B"));
         res.Children.Add(Cifra("BALANCE", (vendido * 0.85 - comprado >= 0 ? "+" : "−") + M((long)Math.Abs(vendido * 0.85 - comprado)), "ventas − compras", "#E0B04B"));
         p.Children.Add(res);
 
@@ -679,9 +679,9 @@ public partial class VentanaAlfa
         long Convertible(ValorMoneda m) => Analisis.Convertible(m);
         var libres = con.Where(m => !pedidas.Contains(m.Moneda)).ToList();
         var cifras = new UniformGrid { Columns = 3 };
-        cifras.Children.Add(Cifra("TU CARTERA EN ORO", "≈ " + M(con.Sum(Convertible)), $"{con.Count} de {valores.Count} monedas se pueden convertir", "#E0B04B"));
+        cifras.Children.Add(Cifra("TU CARTERA EN ORO", "≈ " + M(con.Sum(Convertible)), $"{con.Count} de {Textos.N(valores.Count, "moneda", "monedas")} se pueden convertir", "#E0B04B"));
         cifras.Children.Add(Cifra("SIN TOCAR TUS OBJETIVOS", "≈ " + M(libres.Sum(Convertible)), "solo las monedas que no pide ninguno", "#8BE04E"));
-        cifras.Children.Add(Cifra("SIN VALOR EN ORO", $"{valores.Count - con.Count} monedas", "lo que venden queda ligado o son cajas al azar", "#9AA0A6"));
+        cifras.Children.Add(Cifra("SIN VALOR EN ORO", $"{Textos.N(valores.Count - con.Count, "moneda", "monedas")}", "lo que venden queda ligado o son cajas al azar", "#9AA0A6"));
         p.Children.Add(cifras);
 
         var filas = new StackPanel();
