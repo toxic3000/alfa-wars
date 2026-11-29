@@ -121,7 +121,7 @@ public partial class VentanaAlfa
         var dos = new UniformGrid { Columns = 2 };
         dos.Children.Add(Tarjeta(TituloEquipo(f), PanelEquipo(f)));
         var der = new StackPanel();
-        der.Children.Add(Tarjeta("ESTADÍSTICAS DEL EQUIPO", PanelAtributos(f, atrib)));
+        der.Children.Add(Tarjeta("ATRIBUTOS", PanelAtributos(f, atrib)));
         der.Children.Add(Tarjeta("BUILD ACTIVA", PanelBuild(f)));
         dos.Children.Add(der);
         p.Children.Add(dos);
@@ -173,11 +173,18 @@ public partial class VentanaAlfa
     private UIElement PanelAtributos(Ficha f, Dictionary<string, int> atrib)
     {
         var s = new StackPanel();
-        int max = Math.Max(1, atrib.Where(x => x.Key != "AgonyResistance").Select(x => x.Value).DefaultIfEmpty(1).Max());
-        foreach (var (a, n) in atrib.Where(x => x.Key != "AgonyResistance").OrderByDescending(x => x.Value))
+        var totales = Fichas.AtributosTotales(f, _objPj);
+        var runas = Fichas.Runas(f, _objPj);
+        int max = Math.Max(1, totales.Values.DefaultIfEmpty(1).Max());
+        foreach (var (a, n) in totales.OrderBy(x => Array.IndexOf(OrdenAtributos, x.Key) is int i && i >= 0 ? i : 99))
         {
-            var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 5) };
-            var valor = new TextBlock { Text = $"+{n:N0}", Width = 60, TextAlignment = TextAlignment.Right };
+            int deEquipo = atrib.GetValueOrDefault(a), deRunas = runas.GetValueOrDefault(a), deBase = n - deEquipo - deRunas;
+            var partes = new List<string>();
+            if (deBase > 0) partes.Add($"{deBase:N0} de base");
+            if (deEquipo > 0) partes.Add($"{deEquipo:N0} del equipo");
+            if (deRunas > 0) partes.Add($"{deRunas:N0} de runas");
+            var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 5), ToolTip = string.Join(" + ", partes), Background = Brushes.Transparent };
+            var valor = new TextBlock { Text = $"{n:N0}", Width = 60, TextAlignment = TextAlignment.Right };
             DockPanel.SetDock(valor, Dock.Right);
             var nombre = new TextBlock { Text = Fichas.NombreAtributo(a), Width = 150 };
             DockPanel.SetDock(nombre, Dock.Left);
@@ -185,10 +192,22 @@ public partial class VentanaAlfa
             fila.Children.Add(new ProgressBar { Maximum = max, Value = n, Height = 6, VerticalAlignment = VerticalAlignment.Center });
             s.Children.Add(fila);
         }
-        s.Children.Add(new TextBlock { Text = "Suma de prefijos e infusiones de lo que lleva puesto (armadura, abalorios y arma A). No incluye runas, rasgos ni comida: la API los da como texto.",
-            Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        if (f.Nivel >= 80)
+        {
+            var d = Fichas.Calcular(f, totales, _objPj);
+            var der = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+            foreach (var (t, v) in new[] { ("Crítico", $"{d.Critico:0.#} %"), ("Daño crítico", $"{d.DanoCritico:0.#} %"), ("Salud", $"{d.Salud:N0}"), ("Armadura", $"{d.Armadura:N0}"),
+                                           ("Duración de condiciones", $"+{d.DuracionCondiciones:0.#} %"), ("Duración de ventajas", $"+{d.DuracionVentajas:0.#} %") })
+                der.Children.Add(Chip.Crear($"{t}: {v}", "#62A4DA"));
+            s.Children.Add(der);
+        }
+        s.Children.Add(new TextBlock { Text = (f.Nivel >= 80 ? "Como en el panel de héroe: base de nivel 80 + prefijos e infusiones de lo que lleva puesto (armadura, abalorios y arma A) + runas. " : "Prefijos, infusiones y runas de lo que lleva puesto (la base cambia con el nivel y no se suma). ")
+                                            + "Sin rasgos, ventajas ni comida. Pasa el ratón por un atributo para ver de dónde sale.",
+            Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap });
         return s;
     }
+
+    private static readonly string[] OrdenAtributos = { "Power", "Precision", "Toughness", "Vitality", "Ferocity", "ConditionDamage", "Expertise", "Concentration", "HealingPower" };
 
     private UIElement PanelBuild(Ficha f)
     {
@@ -284,7 +303,8 @@ public partial class VentanaAlfa
             resultado.Children.Clear();
             if (combo.SelectedItem is not string otro || _fichas.FirstOrDefault(x => x.Nombre == otro) is not { } o) return;
             _compararCon = otro;
-            var b = Fichas.AtributosEquipo(o, _objPj);
+            var b = Fichas.AtributosTotales(o, _objPj); b["AgonyResistance"] = Fichas.AtributosEquipo(o, _objPj).GetValueOrDefault("AgonyResistance");
+            atrib = Fichas.AtributosTotales(f, _objPj); atrib["AgonyResistance"] = Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance");
             foreach (var a in atrib.Keys.Union(b.Keys).OrderBy(x => x == "AgonyResistance" ? 0 : 1).ThenByDescending(x => atrib.GetValueOrDefault(x)))
             {
                 int x1 = atrib.GetValueOrDefault(a), x2 = b.GetValueOrDefault(a), d = x1 - x2;

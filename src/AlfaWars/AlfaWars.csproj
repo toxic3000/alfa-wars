@@ -8,7 +8,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>AlfaWars</AssemblyName>
     <RootNamespace>AlfaWars</RootNamespace>
-    <Version>0.4.1</Version>
+    <Version>0.4.2</Version>
     <ApplicationIcon>..\..\marca\alfawars.ico</ApplicationIcon>
     <Product>Alfa Wars</Product>
     <Company>toxic3000</Company>

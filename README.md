@@ -18,7 +18,7 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
   - el Bazar, con precio actual y lista de compras.
 - **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
 - **Hoy**: Bóveda del Brujo diaria y semanal, cuenta atrás de los reinicios, y lo hecho y lo que te falta: los 15 jefes del mundo, los 19 cofres de metaevento, las 33 rutas de mazmorra, los 30 encuentros de incursión de la semana y la artesanía diaria; además, tu lista de pendientes.
-- **Personajes**: equipo puesto con prefijos, runas, sellos e infusiones, estadísticas, resistencia a la agonía, build activa con rasgos y habilidades, plantillas, qué falta para ascendido y comparar personajes.
+- **Personajes**: equipo puesto con prefijos, runas, sellos e infusiones, atributos como en el panel de héroe (base de nivel 80, equipo y runas) con crítico, daño crítico, salud, armadura y duraciones, resistencia a la agonía, build activa con rasgos y habilidades, plantillas, qué falta para ascendido y comparar personajes.
 - **Logros**: tus puntos de logro como los cuenta el juego (con repetibles y los antiguos diarios y mensuales), los que tienes casi (sin los retirados que ya no se pueden hacer), colecciones en curso, las 360 categorías del juego y la ficha de cada logro; cualquier logro se puede seguir como objetivo.
 - **Oro**: valor de tu cuenta, qué vender (sin tocar lo de tus objetivos), recetas que dejan beneficio, tus órdenes e historial del Bazar, precios que vigilas con aviso en el juego, y gemas y monedas.
 - **Cuenta**: cartera completa, personajes con profesión y disciplinas, maestrías, armería legendaria, bazar y «¿dónde lo tengo?».

@@ -210,6 +210,104 @@ public static class Fichas
         return r;
     }
 
+    // ---------------- totales como en el panel de héroe ----------------
+
+    /// <summary>A nivel 80, cada personaje tiene 1000 de potencia, precisión, dureza y vitalidad de base.</summary>
+    public const int Base80 = 1000;
+
+    private static readonly (string texto, string atributo)[] TextosAtributo =
+    {
+        ("poder de curación", "HealingPower"), ("daño de condición", "ConditionDamage"), ("potencia", "Power"), ("precisión", "Precision"),
+        ("dureza", "Toughness"), ("vitalidad", "Vitality"), ("ferocidad", "Ferocity"), ("pericia", "Expertise"), ("concentración", "Concentration"),
+        ("curación", "HealingPower"),
+    };
+
+    /// <summary>Lo que da «+N a todas las estadísticas»: los nueve atributos (según la wiki oficial).</summary>
+    private static readonly string[] TodosLosAtributos = { "Power", "Precision", "Toughness", "Vitality", "Ferocity", "HealingPower", "ConditionDamage", "Expertise", "Concentration" };
+
+    /// <summary>Claves de los porcentajes de duración que dan algunas runas (no son atributos: van a los derivados).</summary>
+    public const string PorcentajeCondiciones = "%Condiciones", PorcentajeVentajas = "%Ventajas";
+
+    /// <summary>
+    /// Una bonificación de runa como la da la API en español («+25 de potencia», «+125 de curación», «+8 a todas las estadísticas»,
+    /// «+5 % de duración de bendición»). Las que no cambian un atributo ni la duración de condiciones o ventajas
+    /// («+10 % de duración de furia», «+25 % de velocidad de movimiento») dan null.
+    /// </summary>
+    internal static List<(string atributo, int n)>? LeerBonificacion(string texto)
+    {
+        var t = texto.Trim().ToLowerInvariant();
+        var p = System.Text.RegularExpressions.Regex.Match(t, @"^\+(\d+)\s*%\s+de\s+duración\s+de\s+(condición|condiciones|bendición|bendiciones|ventajas?)\.?$");
+        if (p.Success) return new() { (p.Groups[2].Value.StartsWith("condici") ? PorcentajeCondiciones : PorcentajeVentajas, int.Parse(p.Groups[1].Value)) };
+        var m = System.Text.RegularExpressions.Regex.Match(t, @"^\+(\d+)\s+(?:de|a)\s+(.+?)\.?$");
+        if (!m.Success) return null;
+        int n = int.Parse(m.Groups[1].Value);
+        var resto = m.Groups[2].Value;
+        if (resto.StartsWith("todas las estadísticas") || resto.StartsWith("todos los atributos")) return TodosLosAtributos.Select(a => (a, n)).ToList();
+        foreach (var (nombre, a) in TextosAtributo)
+            if (resto == nombre) return new() { (a, n) };
+        return null;
+    }
+
+    /// <summary>Atributos que dan las runas de la armadura puesta: cada runa da sus bonificaciones según cuántas iguales lleves (hasta 6).</summary>
+    public static Dictionary<string, int> Runas(Ficha f, Dictionary<int, JsonElement> objetos)
+    {
+        var r = new Dictionary<string, int>();
+        var runas = f.Puesto.Where(p => Armadura.Contains(p.Ranura)).SelectMany(p => p.Mejoras)
+            .Where(id => objetos.TryGetValue(id, out var o) && o.TryGetProperty("details", out var d) && d.TryGetProperty("bonuses", out _));
+        foreach (var g in runas.GroupBy(id => id))
+        {
+            var bon = objetos[g.Key].GetProperty("details").GetProperty("bonuses").EnumerateArray().Select(b => b.GetString() ?? "").ToList();
+            foreach (var texto in bon.Take(Math.Min(6, g.Count())))
+                foreach (var (a, n) in LeerBonificacion(texto) ?? new())
+                    r[a] = r.GetValueOrDefault(a) + n;
+        }
+        return r;
+    }
+
+    /// <summary>
+    /// Atributos totales como en el panel de héroe: base de nivel 80 + equipo (prefijos e infusiones) + runas.
+    /// Sin rasgos, ventajas ni comida. Por debajo de nivel 80 no se suma la base (cambia con cada nivel).
+    /// </summary>
+    public static Dictionary<string, int> AtributosTotales(Ficha f, Dictionary<int, JsonElement> objetos)
+    {
+        var r = AtributosEquipo(f, objetos);
+        r.Remove("AgonyResistance");
+        foreach (var (a, n) in Runas(f, objetos)) if (!a.StartsWith('%')) r[a] = r.GetValueOrDefault(a) + n;
+        if (f.Nivel >= 80)
+            foreach (var a in new[] { "Power", "Precision", "Toughness", "Vitality" }) r[a] = r.GetValueOrDefault(a) + Base80;
+        return r;
+    }
+
+    /// <summary>Salud de base a nivel 80 según la profesión (alta, media o baja).</summary>
+    public static int SaludBase(string profesion) => profesion switch
+    {
+        "Warrior" or "Necromancer" => 9212,
+        "Engineer" or "Ranger" or "Mesmer" or "Revenant" => 5922,
+        _ => 1645,
+    };
+
+    public sealed record Derivados(double Critico, double DanoCritico, int Salud, int Armadura, double DuracionCondiciones, double DuracionVentajas);
+
+    /// <summary>
+    /// Lo que el panel de héroe calcula a partir de los atributos (fórmulas del juego a nivel 80):
+    /// crítico 5 % + (precisión − 1000) / 21; daño crítico 150 % + ferocidad / 15; salud base + vitalidad × 10;
+    /// armadura = defensa de las piezas + dureza; duración de condiciones = pericia / 15 (+ el % de las runas); de ventajas = concentración / 15 (+ runas).
+    /// </summary>
+    public static Derivados Calcular(Ficha f, Dictionary<string, int> totales, Dictionary<int, JsonElement> objetos)
+    {
+        int defensa = f.Puesto.Where(p => Armadura.Contains(p.Ranura))
+            .Sum(p => objetos.TryGetValue(p.Id, out var o) && o.TryGetProperty("details", out var d) && d.TryGetProperty("defense", out var df) && df.ValueKind == JsonValueKind.Number ? df.GetInt32() : 0);
+        int T(string a) => totales.GetValueOrDefault(a);
+        var runas = Runas(f, objetos);
+        return new Derivados(
+            Math.Clamp(5 + (T("Precision") - Base80) / 21.0, 0, 100),
+            150 + T("Ferocity") / 15.0,
+            SaludBase(f.Profesion) + T("Vitality") * 10,
+            defensa + T("Toughness"),
+            Math.Min(100, T("Expertise") / 15.0 + runas.GetValueOrDefault(PorcentajeCondiciones)),
+            Math.Min(100, T("Concentration") / 15.0 + runas.GetValueOrDefault(PorcentajeVentajas)));
+    }
+
     /// <summary>Rareza de cada pieza que lleva puesta (para saber cuánto le falta para ascendido o legendario).</summary>
     public static Dictionary<string, string> Rarezas(Ficha f, Dictionary<int, JsonElement> objetos) =>
         f.Puesto.Where(p => objetos.ContainsKey(p.Id)).GroupBy(p => p.Ranura)
