@@ -49,6 +49,14 @@ public static class Bazar
     /// <summary>¿La última consulta falló? (se están usando los precios guardados)</summary>
     public static bool SinConexion { get; private set; }
 
+    /// <summary>
+    /// Cortocircuito: si el Bazar falla (sin red, caído, 5xx), no se vuelve a intentar hasta pasado 1 minuto.
+    /// Sin esto, leer el Bazar entero sin conexión eran 145 consultas fallando una tras otra (y, si la API se cuelga, 30 s cada una).
+    /// </summary>
+    private static DateTime _caidoHasta = DateTime.MinValue;
+    public static bool EnPausa => DateTime.Now < _caidoHasta;
+    private static void Fallo() { SinConexion = true; _caidoHasta = DateTime.Now.AddMinutes(1); }
+
     private static string RutaGuardados => Path.Combine(Rutas.Datos, "precios-bazar.json");
 
     /// <summary>
@@ -156,12 +164,13 @@ public static class Bazar
             await Turno.WaitAsync();
             try
             {
+                if (EnPausa) { SinConexion = true; return; }   // ya falló hace poco: se usan los guardados
                 using var res = await Http.GetAsync("commerce/prices?ids=" + string.Join(',', lote));
                 var ahora = DateTime.Now;
                 // 200/206: lo que no viene no se vende; 404: ninguno se vende. Cualquier otro error (la API caída, 500, 503…):
                 // NO se toca nada y se siguen usando los precios que ya había (antes se ponían todos a 0, como si no se vendieran)
                 bool respuesta = res.IsSuccessStatusCode || (int)res.StatusCode is 206 or 404;
-                SinConexion = !respuesta;
+                if (respuesta) SinConexion = false; else Fallo();
                 if (respuesta) lock (_precios) foreach (var i in lote) _precios[i] = new PrecioBazar(i, 0, 0, 0, 0, ahora); // no se vende
                 if (res.IsSuccessStatusCode || (int)res.StatusCode == 206)
                 {
@@ -176,7 +185,7 @@ public static class Bazar
                         }
                 }
             }
-            catch (Exception ex) { SinConexion = true; Registro.Escribir("Bazar (precios): " + ex.Message); }
+            catch (Exception ex) { bool ya = EnPausa; Fallo(); if (!ya) Registro.Escribir("Bazar (precios): " + ex.Message); }
             finally { Turno.Release(); avance?.Report(Interlocked.Increment(ref hechos) / (double)Math.Max(1, lotes.Count)); }
         }));
         if (pedir.Count > 0) Guardar();
@@ -247,6 +256,8 @@ public static class Bazar
     public static async Task<List<Orden>> Ordenes()
     {
         if (_ordenes is { } ya && DateTime.Now - ya.fecha < TimeSpan.FromMinutes(1)) return ya.lista;
+        // Sin conexión: la última lista buena (si la hay), con su hora en OrdenesDe
+        if (EnPausa && _ordenes is { } viejas) return viejas.lista;
         // Compras y ventas a la vez
         var partes = await Task.WhenAll(new[] { ("commerce/transactions/current/buys", true), ("commerce/transactions/current/sells", false) }
             .Select(x => Paginas(x.Item1, o => new Orden(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
@@ -256,10 +267,14 @@ public static class Bazar
         return r;
     }
 
+    /// <summary>Hora de las órdenes e historial que se están enseñando (para avisar si son de antes de quedarse sin conexión).</summary>
+    public static DateTime? OrdenesDe => _ordenes?.fecha;
+
     /// <summary>Lo que compraste y vendiste en los últimos 90 días.</summary>
     public static async Task<List<Transaccion>> Historial()
     {
         if (_historial is { } ya && DateTime.Now - ya.fecha < TimeSpan.FromMinutes(5)) return ya.lista;
+        if (EnPausa && _historial is { } viejo) return viejo.lista;
         var partes = await Task.WhenAll(new[] { ("commerce/transactions/history/buys", true), ("commerce/transactions/history/sells", false) }
             .Select(x => Paginas(x.Item1, o => new Transaccion(o.GetProperty("item_id").GetInt32(), o.GetProperty("price").GetInt32(),
                 o.GetProperty("quantity").GetInt32(), o.GetProperty("purchased").GetDateTime(), x.Item2))));

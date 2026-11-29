@@ -102,6 +102,7 @@ public static class Reventas
     public static async Task<List<int>> Todos()
     {
         if (_todos is not null && DateTime.Now - _todosFecha < TimeSpan.FromHours(6)) return _todos;
+        if (Bazar.EnPausa) return _todos ?? Bazar.Guardados();   // el Bazar acaba de fallar: los que hay guardados
         try
         {
             var l = JsonSerializer.Deserialize<List<int>>(await Http.GetStringAsync("commerce/prices"));
@@ -121,19 +122,30 @@ public static class Reventas
         var precios = await Bazar.Precios(ids, avance);
         var foto = Foto.Leer();
         var ahora = DateTime.Now;
-        // Se compara con la foto anterior si tiene entre 10 minutos y 1 día
-        bool comparar = foto is not null && ahora - foto.Fecha >= TimeSpan.FromMinutes(10) && ahora - foto.Fecha <= TimeSpan.FromDays(1);
-        MovimientoDesde = comparar ? foto!.Fecha : null;
-        var lista = new List<Reventa>();
-        foreach (var p in precios.Values)
-        {
-            if (Evaluar(p) is not { } r) continue;
-            if (comparar && foto!.Oferta.TryGetValue(p.Id, out int antes)) r = r with { Vendidos = Math.Max(0, antes - p.Oferta) };
-            lista.Add(r);
-        }
+        var lista = ConMovimiento(precios.Values, foto, ahora, Bazar.SinConexion, out var desde);
+        MovimientoDesde = desde;
         // Nueva foto si no la había o si la que hay tiene más de 3 horas (así siempre hay una base de comparación de cierto tiempo)
         if (!Bazar.SinConexion && (foto is null || ahora - foto.Fecha > TimeSpan.FromHours(3)))
             Foto.Guardar(new Foto(ahora, precios.Values.Where(p => p.Oferta > 0).ToDictionary(p => p.Id, p => p.Oferta)));
+        return lista;
+    }
+
+    /// <summary>
+    /// Evalúa cada precio y, si se puede, le pone lo vendido desde la foto anterior. Se compara solo si la foto tiene entre 10 minutos
+    /// y 1 día, hay conexión, y con precios leídos después de la foto: sin conexión los precios son los guardados (no cambian)
+    /// y todo parecería «no se vendió ninguno».
+    /// </summary>
+    public static List<Reventa> ConMovimiento(IEnumerable<PrecioBazar> precios, Foto? foto, DateTime ahora, bool sinConexion, out DateTime? desde)
+    {
+        bool comparar = !sinConexion && foto is not null && ahora - foto.Fecha >= TimeSpan.FromMinutes(10) && ahora - foto.Fecha <= TimeSpan.FromDays(1);
+        desde = comparar ? foto!.Fecha : null;
+        var lista = new List<Reventa>();
+        foreach (var p in precios)
+        {
+            if (Evaluar(p) is not { } r) continue;
+            if (comparar && p.Fecha > foto!.Fecha.AddMinutes(1) && foto.Oferta.TryGetValue(p.Id, out int antes)) r = r with { Vendidos = Math.Max(0, antes - p.Oferta) };
+            lista.Add(r);
+        }
         return lista;
     }
 

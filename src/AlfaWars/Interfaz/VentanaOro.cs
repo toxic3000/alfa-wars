@@ -71,6 +71,12 @@ public partial class VentanaAlfa
                 ? (Bazar.SinConexion ? $"⚠ El Bazar no responde: precios guardados del {f:dd/MM HH:mm}" : $"Precios del Bazar de las {f:HH:mm} (se renuevan cada 5 minutos)") + " · comisión del Bazar: 15 %"
                 : "";
         }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or IOException)
+        {
+            // Sin conexión: un aviso claro en vez del mensaje técnico de Windows (que va al registro)
+            OroEstado.Text = "⚠ Sin conexión con la API de GW2: se enseña lo que hay guardado en tu PC. Vuelve a intentarlo en un rato.";
+            Api.Registro.Escribir("Oro (sin conexión): " + ex.Message);
+        }
         catch (Exception ex) { OroEstado.Text = "No se pudo consultar: " + ex.Message; Api.Registro.Escribir("Oro: " + ex); }
     }
 
@@ -384,7 +390,9 @@ public partial class VentanaAlfa
         p.Children.Add(opciones);
 
         var desde = Reventas.MovimientoDesde;
-        p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8), Text = desde is DateTime d
+        p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8), Text = Bazar.SinConexion
+            ? "⚠ El Bazar no responde: son los precios guardados en tu PC y no se puede medir lo que se vende ahora. Vuelve a mirar cuando haya conexión."
+            : desde is DateTime d
             ? $"📦 Vendidos: lo que bajó la oferta desde la lectura de las {d:HH:mm} del {d:dd/MM} (como mínimo; la API no da las ventas). Los que no vendieron ninguno no entran en el plan."
             : "📦 La API oficial no dice cuánto se vende. Alfa Wars lo mide comparando dos lecturas: vuelve en 10 minutos o más y verás cuántos se vendieron de cada uno." });
 
@@ -448,6 +456,11 @@ public partial class VentanaAlfa
                 p.Children.Add(Tarjeta("TUS REVENTAS (90 DÍAS)", t));
             }
             catch (InvalidOperationException) { /* sin permiso tradingpost: lo dice Cuenta */ }
+            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
+            {
+                // Sin conexión: el resto de la sección sigue valiendo (con los precios guardados)
+                p.Children.Add(Tarjeta("TUS REVENTAS (90 DÍAS)", new TextBlock { Text = "⚠ Sin conexión: tu historial del Bazar no se puede leer ahora.", Style = (Style)FindResource("TextoTenue") }));
+            }
         }
     }
 
@@ -458,6 +471,13 @@ public partial class VentanaAlfa
         List<Orden> ordenes; List<Transaccion> historial;
         try { ordenes = await Bazar.Ordenes(); historial = await Bazar.Historial(); }
         catch (InvalidOperationException ex) { p.Children.Add(Aviso(ex.Message)); return; }
+        catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
+        {
+            p.Children.Add(Aviso("⚠ Sin conexión con la API de GW2: tus órdenes e historial no se pueden leer ahora. Vuelve a intentarlo en un rato."));
+            Api.Registro.Escribir("Tus órdenes (sin conexión): " + ex.Message);
+            return;
+        }
+        if (Bazar.EnPausa && Bazar.OrdenesDe is DateTime de) p.Children.Add(Aviso($"⚠ Sin conexión: son tus órdenes de las {de:HH:mm}."));
         await Bazar.Precios(ordenes.Select(o => o.Id).Concat(historial.Select(h => h.Id)));
         var cat = Estado.Catalogo!;
 

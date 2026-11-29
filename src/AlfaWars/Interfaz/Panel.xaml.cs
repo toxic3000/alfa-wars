@@ -218,7 +218,7 @@ public partial class Panel : Window
         {
             EstadoApi.Text = AlfaWars.Estado.Cuenta is { } ultima
                 ? $"API sin respuesta · {ultima.Cuenta} · {(ultima.Guardada ? ultima.Cuando(DateTime.Now) : $"datos de las {ultima.Fecha:HH:mm}")}"
-                : "API: " + ex.Message;
+                : ex is System.Net.Http.HttpRequestException or TaskCanceledException ? "API sin respuesta: revisa tu conexión (se reintenta cada minuto)" : "API: " + ex.Message;
             AlfaWars.Estado.ErrorApi = ex is System.Net.Http.HttpRequestException or TaskCanceledException ? "sin conexión con la API (se reintenta cada minuto)" : ex.Message;
             Registro.Escribir("API: " + ex.Message);
             AlfaWars.Estado.Avisar();
