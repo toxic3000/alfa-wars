@@ -234,6 +234,34 @@ public static class Analisis
     }
 
     /// <summary>Lo que conviene vender: comerciable, que no piden tus objetivos y que no marcaste como «no vender».</summary>
+    /// <summary>
+    /// A cuánto ponerlo a la venta para que se venda: 1 c por debajo de la venta más barata, pero nunca más de un 25 % sobre la mejor
+    /// oferta de compra (lo que de verdad se paga) ni por debajo de ella.
+    /// </summary>
+    public static int PrecioPoner(PrecioBazar p)
+    {
+        if (p.Venta <= 0) return (int)Math.Floor(p.Compra * PrecioBazar.HorquillaNormal);
+        if (p.Compra <= 0) return Math.Max(1, p.Venta - 1);
+        return Math.Max(p.Compra + 1, (int)Math.Min(p.Venta - 1L, (long)Math.Floor(p.Compra * PrecioBazar.HorquillaNormal)));
+    }
+
+    /// <summary>
+    /// Qué hacer con lo que te sobra, con precios: «véndelo ya: te pagan X c/u» o «ponlo a la venta a X c/u» (y cuánto más te da).
+    /// Antes solo decía «ponerlo a la venta te da bastante más», sin decir a cuánto.
+    /// </summary>
+    public static string MotivoVenta(PrecioBazar p, int guardar, int n)
+    {
+        string M(long c) => Objetivos.GeneradorRuta.Moneda(c);
+        int poner = PrecioPoner(p);
+        long ya = p.NetoRapido(n), aLaVenta = (long)Math.Floor(poner * 0.85) * n;
+        var guarda = guardar > 0 ? $"guardas {guardar} para tus objetivos · " : "";
+        if (p.Compra <= 0) return guarda + $"nadie pide ahora: ponlo a la venta a {M(poner)} c/u";
+        if (p.PocaDemanda) return guarda + $"poca demanda: ponlo a la venta a {M(poner)} c/u";
+        if (p.HorquillaAncha) return guarda + $"ponlo a la venta a {M(poner)} c/u (piden {M(p.Venta)}, pero casi nadie lo paga)";
+        if (aLaVenta - ya > p.Compra * 0.1 * n) return guarda + $"ponlo a la venta a {M(poner)} c/u: ~{M(aLaVenta - ya)} más que venderlo ya";
+        return guarda + $"véndelo ya: te pagan {M(p.Compra)} c/u";
+    }
+
     public static List<VentaSugerida> QueVender(Valoracion v, long minimo = 1000)
     {
         var reservado = Reservado();
@@ -247,11 +275,7 @@ public static class Analisis
             if (sobran <= 0) continue;
             long valor = x.Precio.NetoRapido(sobran);
             if (valor < minimo) continue;
-            string motivo = guardar > 0 ? $"guardas {guardar} para tus objetivos" :
-                x.Precio.PocaDemanda ? "poca demanda: mejor ponerlo a la venta" :
-                x.Precio.HorquillaAncha ? "ponlo a la venta, pero sin pasarte: casi nadie paga lo que piden los demás" :
-                x.Precio.NetoRealista(1) - x.Precio.NetoRapido(1) > x.Precio.Compra * 0.1 ? "ponerlo a la venta te da bastante más" : "véndelo ya a la mejor oferta";
-            r.Add(new VentaSugerida(x with { Cantidad = sobran }, sobran, motivo));
+            r.Add(new VentaSugerida(x with { Cantidad = sobran }, sobran, MotivoVenta(x.Precio, guardar, sobran)));
         }
         return r.OrderByDescending(x => x.Valor.Rapido).ToList();
     }

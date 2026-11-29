@@ -260,13 +260,15 @@ public partial class VentanaAlfa
 
     // ---------------- qué vender ----------------
 
+    private bool _venderPorValor;
+
     private async Task OroVender(StackPanel p)
     {
         _valoracion ??= await Analisis.Valorar();
         if (_valoracion is not { } v) return;
         var lista = Analisis.QueVender(v);
         long total = lista.Sum(x => x.Valor.Rapido);
-        p.Children.Add(Aviso($"Si vendes lo de esta lista ganas ~{M(total)} ya mismo (o ~{M(lista.Sum(x => x.Valor.Venta))} poniéndolo a la venta). " +
+        p.Children.Add(Aviso($"Si vendes lo de esta lista ganas ~{M(total)} ya mismo (o ~{M(lista.Sum(x => (long)Math.Floor(Analisis.PrecioPoner(x.Valor.Precio) * 0.85) * x.Sobran))} poniéndolo a la venta a los precios de abajo). " +
                              "No incluye lo que piden tus objetivos ni lo que marques como «No vender»."));
         var filas = new StackPanel();
         // Huecos: cada montón (hasta 250) fuera del almacén de materiales ocupa uno
@@ -274,11 +276,22 @@ public partial class VentanaAlfa
             .Where(l => l.lugar != "Almacén de materiales" && l.lugar != Api.DatosCuenta.Entrega && !Api.DatosCuenta.NoSeVende(l.lugar)).Sum(l => (int)Math.Ceiling(l.n / 250.0)));
         filas.Children.Add(new TextBlock { Text = huecos > 0 ? $"Venderlo todo libera ~{huecos} huecos en bolsas y banco (el almacén de materiales no ocupa sitio)." : "Casi todo está en el almacén de materiales: venderlo no libera bolsa.",
             Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8) });
+        // Por lugar (para ir sacándolo de cada sitio) o por valor (lo que más oro da, primero)
+        var orden = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
+        orden.Children.Add(new TextBlock { Text = "Ordenar:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0), Style = (Style)FindResource("TextoTenue") });
+        foreach (var (texto, porValor) in new[] { ("por lugar", false), ("por valor", true) })
+        {
+            var b = new RadioButton { Content = texto, GroupName = "OrdenVender", IsChecked = _venderPorValor == porValor, Margin = new Thickness(0, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("Texto") };
+            b.Checked += (_, _) => { if (_venderPorValor == porValor) return; _venderPorValor = porValor; _ = PintarOro(); };
+            orden.Children.Add(b);
+        }
+        filas.Children.Add(orden);
         string? lugarAnterior = null;
-        foreach (var x in lista.Take(150).OrderBy(x => x.Valor.Lugares.Split(" ×")[0]).ThenByDescending(x => x.Valor.Rapido))
+        var ordenados = _venderPorValor ? lista.Take(150) : lista.Take(150).OrderBy(x => x.Valor.Lugares.Split(" ×")[0]).ThenByDescending(x => x.Valor.Rapido);
+        foreach (var x in ordenados)
         {
             var lugar = x.Valor.Lugares.Split(" ×")[0];
-            if (lugar != lugarAnterior)
+            if (!_venderPorValor && lugar != lugarAnterior)
             {
                 filas.Children.Add(new TextBlock { Text = lugar.ToUpperInvariant(), Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 10, 0, 6) });
                 lugarAnterior = lugar;

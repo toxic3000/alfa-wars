@@ -66,14 +66,14 @@ public static class Diarios
     /// <summary>Incursiones y sus encuentros (se reinician cada semana). Nombres como en el juego.</summary>
     public static readonly (string nombre, (string id, string nombre)[] encuentros)[] Incursiones =
     {
-        ("Forsaken Thicket", new[] { ("vale_guardian", "Guardián del Valle"), ("spirit_woods", "Bosque de los espíritus"), ("gorseval", "Gorseval"), ("sabetha", "Sabetha"),
+        ("Espesura Abandonada", new[] { ("vale_guardian", "Guardián del Valle"), ("spirit_woods", "Bosque de los espíritus"), ("gorseval", "Gorseval"), ("sabetha", "Sabetha"),
             ("slothasor", "Slothasor"), ("bandit_trio", "Trío de bandidos"), ("matthias", "Matthias"),
             ("escort", "Escolta"), ("keep_construct", "Constructo de la fortaleza"), ("twisted_castle", "Castillo retorcido"), ("xera", "Xera") }),
-        ("Bastion of the Penitent", new[] { ("cairn", "Cairn"), ("mursaat_overseer", "Supervisor mursaat"), ("samarog", "Samarog"), ("deimos", "Deimos") }),
-        ("Hall of Chains", new[] { ("soulless_horror", "Horror desalmado"), ("river_of_souls", "Río de almas"), ("statues_of_grenth", "Estatuas de Grenth"), ("voice_in_the_void", "Voz en el vacío") }),
-        ("Mythwright Gambit", new[] { ("conjured_amalgamate", "Amalgama conjurada"), ("twin_largos", "Largos gemelos"), ("qadim", "Qadim") }),
-        ("The Key of Ahdashim", new[] { ("gate", "Puerta"), ("adina", "Adina"), ("sabir", "Sabir"), ("qadim_the_peerless", "Qadim el Inigualable") }),
-        ("Mount Balrior", new[] { ("camp", "Campamento"), ("greer", "Greer"), ("decima", "Decima"), ("ura", "Ura") }),
+        ("Bastión del Penitente", new[] { ("cairn", "Cairn"), ("mursaat_overseer", "Supervisor mursaat"), ("samarog", "Samarog"), ("deimos", "Deimos") }),
+        ("Sala de las Cadenas", new[] { ("soulless_horror", "Horror desalmado"), ("river_of_souls", "Río de almas"), ("statues_of_grenth", "Estatuas de Grenth"), ("voice_in_the_void", "Voz en el vacío") }),
+        ("Táctica del Forjador de Mitos", new[] { ("conjured_amalgamate", "Amalgama conjurada"), ("twin_largos", "Largos gemelos"), ("qadim", "Qadim") }),
+        ("La Llave de Ahdashim", new[] { ("gate", "Puerta"), ("adina", "Adina"), ("sabir", "Sabir"), ("qadim_the_peerless", "Qadim el Inigualable") }),
+        ("Monte Balrior", new[] { ("camp", "Campamento"), ("greer", "Greer"), ("decima", "Decima"), ("ura", "Ura") }),
     };
 
     /// <summary>

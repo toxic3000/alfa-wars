@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.1",
+    "titulo": "Qué vender, con precios",
+    "puntos": [
+      "Oro → Qué vender dice a cuánto ponerlo a la venta («ponlo a la venta a 57 p 99 c c/u: ~63 p 50 c más que venderlo ya») o cuánto te pagan ahora por unidad.",
+      "Se puede ordenar por valor, para ver primero lo que más oro da.",
+      "Hoy → Incursiones con sus nombres oficiales en español (Espesura Abandonada, Sala de las Cadenas…)."
+    ]
+  },
+  {
     "version": "0.7.0",
     "titulo": "Más ligera cuando no juegas",
     "puntos": [

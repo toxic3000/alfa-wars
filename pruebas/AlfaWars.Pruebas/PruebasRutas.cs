@@ -170,6 +170,9 @@ public class PruebasRutas
     [InlineData(57, "57 c")]
     [InlineData(4_631, "46 p 31 c")]
     [InlineData(83_175_000, "8,317 o 50 p")]
+    [InlineData(1_000, "10 p")]
+    [InlineData(50_000, "5 o")]
+    [InlineData(50_012, "5 o")]
     public void El_oro_se_escribe_como_en_el_juego(long cobre, string esperado) =>
         Assert.Equal(esperado, GeneradorRuta.Moneda(cobre).Replace('.', ','));
 }

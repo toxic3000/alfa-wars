@@ -755,7 +755,8 @@ public sealed class GeneradorRuta
     public static string Moneda(long cobre)
     {
         long o = cobre / 10000, p = cobre / 100 % 100, c = cobre % 100;
-        return o > 0 ? $"{o:N0} o {p} p" : p > 0 ? $"{p} p {c} c" : $"{c} c";
+        // Sin la unidad de abajo cuando es 0 («10 p», «5 o»), como en el juego; antes salía «10 p 0 c»
+        return o > 0 ? (p > 0 ? $"{o:N0} o {p} p" : $"{o:N0} o") : p > 0 ? (c > 0 ? $"{p} p {c} c" : $"{p} p") : $"{c} c";
     }
 
     private static string Traducir(string d) => d switch
