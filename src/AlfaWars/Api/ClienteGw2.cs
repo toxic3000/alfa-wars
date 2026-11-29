@@ -123,8 +123,7 @@ public sealed record DatosCuenta
 public sealed class ClienteGw2
 {
     // Respuestas comprimidas (gzip/brotli): los personajes con todo su equipo pesan varias veces menos
-    private static readonly HttpClient Http = new(new HttpClientHandler { AutomaticDecompression = System.Net.DecompressionMethods.All })
-        { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
+    private static readonly HttpClient Http = HttpApi.Crear(30);
 
     // Permisos de la clave: se comprueban al empezar y luego cada 30 min (no en cada lectura de cada minuto)
     private static (int clave, string[] permisos, DateTime cuando)? _permisos;

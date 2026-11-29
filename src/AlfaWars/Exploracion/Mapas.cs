@@ -48,7 +48,7 @@ public sealed record Punto(TipoPunto Tipo, int Id, string Nombre, float X, float
 /// <summary>Mapas y sus puntos, de la API oficial. La lista se guarda 7 días; cada mapa, 30 días (se pide al usarlo).</summary>
 public static class Mapas
 {
-    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(60) };
+    private static readonly HttpClient Http = Api.HttpApi.Crear(60);
     private static string Carpeta => Directory.CreateDirectory(Path.Combine(Rutas.Datos, "mapas")).FullName;
     private static List<MapaInfo>? _lista;
     private static readonly Dictionary<int, List<Punto>> _puntos = new();

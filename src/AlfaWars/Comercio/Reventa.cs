@@ -40,7 +40,7 @@ public static class Reventas
     /// <summary>En el plan, como mucho esta parte del presupuesto en un mismo objeto (para no jugártelo todo a uno).</summary>
     public const double TopePorObjeto = 0.2;
 
-    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
+    private static readonly HttpClient Http = Api.HttpApi.Crear(30);
     private static List<int>? _todos;
     private static DateTime _todosFecha;
 

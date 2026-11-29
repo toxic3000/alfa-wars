@@ -227,9 +227,13 @@ public sealed class Catalogo
 
     // ---------- descarga ----------
 
-    private static readonly HttpClient Http = new(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All })
-        { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(60),
-          DefaultRequestHeaders = { { "X-Schema-Version", "2022-03-23T19:00:00.000Z" } } };
+    private static readonly HttpClient Http = CrearHttp();
+    private static HttpClient CrearHttp()
+    {
+        var h = Api.HttpApi.Crear(60);
+        h.DefaultRequestHeaders.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
+        return h;
+    }
 
     /// <summary>Descarga toda la enciclopedia (unas 500 peticiones; un par de minutos la primera vez).</summary>
     public static async Task<Catalogo> Descargar(IProgress<(string fase, double avance)> progreso, CancellationToken ct = default)

@@ -19,7 +19,7 @@ public sealed record PorDesbloquear(int Objeto, string Nombre, string Que, strin
 /// </summary>
 public static class Desbloqueos
 {
-    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(40) };
+    private static readonly HttpClient Http = HttpApi.Crear(40);
 
     /// <summary>(nombre, lo tuyo, todos los del juego).</summary>
     internal static readonly (string nombre, string tuyo, string todos)[] Categorias =

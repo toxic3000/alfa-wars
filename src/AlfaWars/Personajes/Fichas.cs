@@ -32,7 +32,7 @@ public sealed record Referencia(int Id, string Nombre, string Icono, string Extr
 /// <summary>Lee las fichas de los personajes y resuelve nombres de objetos, prefijos, rasgos, habilidades, gremios y títulos.</summary>
 public static class Fichas
 {
-    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(40) };
+    private static readonly HttpClient Http = Api.HttpApi.Crear(40);
     private static List<Ficha>? _fichas;
     private static DateTime _fecha;
 

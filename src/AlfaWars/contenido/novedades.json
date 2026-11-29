@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.7.7",
+    "titulo": "Menos datos, mismas cosas",
+    "puntos": [
+      "Toda la app habla con la API de GW2 por una sola conexión compartida y con respuestas comprimidas.",
+      "Revender (leer el Bazar entero) gasta unos 460 KB de datos en vez de unos 5 MB.",
+      "Al abrir Alfa Wars, tus datos al día llegan unos 2 s antes (la medición varía bastante de una vez a otra)."
+    ]
+  },
+  {
     "version": "0.7.6",
     "titulo": "Tus datos, antes",
     "puntos": [

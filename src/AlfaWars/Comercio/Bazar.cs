@@ -43,7 +43,7 @@ public sealed record Transaccion(int Id, int Precio, int Cantidad, DateTime Fech
 /// <summary>Cliente del Bazar: precios en lotes de 200 con caché de 5 minutos, órdenes, historial y cambio de gemas.</summary>
 public static class Bazar
 {
-    private static readonly HttpClient Http = new() { BaseAddress = new Uri("https://api.guildwars2.com/v2/"), Timeout = TimeSpan.FromSeconds(30) };
+    private static readonly HttpClient Http = Api.HttpApi.Crear(30);
     private static readonly Dictionary<int, PrecioBazar> _precios = CargarGuardados();
     private static DateTime _guardado = DateTime.MinValue;
     /// <summary>¿La última consulta falló? (se están usando los precios guardados)</summary>
