@@ -35,6 +35,13 @@ public sealed record DatosCuenta
     public Dictionary<int, (int hechos, int total)> AvanceLogros { get; init; } = new();
     /// <summary>Id de logro → índices de sus pasos (bits) ya hechos.</summary>
     public Dictionary<int, HashSet<int>> PasosHechos { get; init; } = new();
+    /// <summary>Id de logro repetible → veces que se completó entero.</summary>
+    public Dictionary<int, int> Repeticiones { get; init; } = new();
+    /// <summary>Id de logro repetible → tope de puntos (int.MaxValue si no tiene).</summary>
+    public Dictionary<int, int> TopesRepetibles { get; init; } = new();
+    /// <summary>Puntos de los antiguos logros diarios y mensuales (la API los da aparte).</summary>
+    public int PuntosDiarios { get; init; }
+    public int PuntosMensuales { get; init; }
 
     /// <summary>Id de objeto → cantidad total (personajes, banco, materiales e inventario compartido).</summary>
     public Dictionary<int, int> Objetos { get; init; } = new();
@@ -130,6 +137,27 @@ public sealed class ClienteGw2
         return _monedas;
     }
 
+    /// <summary>Tope de puntos de cada logro repetible (no cambia: se pide una vez y se recuerda).</summary>
+    private static readonly Dictionary<int, int> _topes = new();
+
+    /// <summary>Topes de los repetibles indicados (int.MaxValue si no tienen). Si la API falla, faltan y esos puntos no se suman.</summary>
+    private static async Task<Dictionary<int, int>> TopesDe(IEnumerable<int> ids, List<string> errores)
+    {
+        var faltan = ids.Where(i => { lock (_topes) return !_topes.ContainsKey(i); }).ToList();
+        foreach (var lote in faltan.Chunk(200))
+        {
+            try
+            {
+                using var doc = await Pedir("achievements?ids=" + string.Join(",", lote), null);
+                lock (_topes)
+                    foreach (var a in doc.RootElement.EnumerateArray())
+                        _topes[a.GetProperty("id").GetInt32()] = a.TryGetProperty("point_cap", out var pc) && pc.ValueKind == JsonValueKind.Number ? pc.GetInt32() : int.MaxValue;
+            }
+            catch (Exception ex) { lock (errores) errores.Add("achievements (topes): " + ex.Message); }
+        }
+        lock (_topes) return ids.Where(_topes.ContainsKey).ToDictionary(i => i, i => _topes[i]);
+    }
+
     public static async Task<DatosCuenta> Leer(string clave)
     {
         string[] permisos;
@@ -178,6 +206,7 @@ public sealed class ClienteGw2
         var logros = new HashSet<int>();
         var avance = new Dictionary<int, (int, int)>();
         var pasosHechos = new Dictionary<int, HashSet<int>>();
+        var repeticiones = new Dictionary<int, int>();
         using (var doc = tLogros.Result)
             if (doc is not null)
                 foreach (var a in doc.RootElement.EnumerateArray())
@@ -188,7 +217,9 @@ public sealed class ClienteGw2
                     int max = a.TryGetProperty("max", out var m) ? m.GetInt32() : 0;
                     if (max > 0) avance[id] = (cur, max);
                     if (a.TryGetProperty("bits", out var bs)) pasosHechos[id] = bs.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+                    if (a.TryGetProperty("repeated", out var rp) && rp.GetInt32() > 0) repeticiones[id] = rp.GetInt32();
                 }
+        var topes = await TopesDe(repeticiones.Keys, errores);
 
         // Objetos y dónde están
         var objetos = new Dictionary<int, int>();
@@ -289,6 +320,10 @@ public sealed class ClienteGw2
             LogrosHechos = logros,
             AvanceLogros = avance,
             PasosHechos = pasosHechos,
+            Repeticiones = repeticiones,
+            TopesRepetibles = topes,
+            PuntosDiarios = rc is { } a6 && a6.TryGetProperty("daily_ap", out var dap) ? dap.GetInt32() : 0,
+            PuntosMensuales = rc is { } a7 && a7.TryGetProperty("monthly_ap", out var map) ? map.GetInt32() : 0,
             Objetos = objetos,
             Ubicaciones = lugares,
             Cartera = cartera,

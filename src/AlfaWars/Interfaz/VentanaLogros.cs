@@ -34,14 +34,8 @@ public partial class VentanaAlfa
         return av is { total: > 0 } a ? Math.Clamp(a.hechos / (double)a.total, 0, 1) : 0;
     }
 
-    /// <summary>Puntos de logro ganados (completados enteros + niveles alcanzados de los empezados).</summary>
-    private static int PuntosGanados(Logro l)
-    {
-        if (l.Niveles is null || l.PuntosNivel is null) return 0;
-        if (Hecho(l)) return l.Puntos;
-        int actual = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id).hechos ?? 0;
-        return l.Niveles.Zip(l.PuntosNivel).Where(t => actual >= t.First).Sum(t => t.Second);
-    }
+    /// <summary>Se puede intentar: no es histórico (o ya está hecho) y el juego no lo deja fuera de «casi completados».</summary>
+    private static bool ParaCasi(Logro l) => Estado.Catalogo is { } cat && PuntosLogro.ParaCasi(cat, l);
 
     /// <summary>Lo que se cuenta como «logro» para el progreso (sin diarios ni repetibles).</summary>
     private static bool Cuenta(Logro l) => !l.Diario && !l.Repetible && l.Nombre.Length > 0;
@@ -61,13 +55,19 @@ public partial class VentanaAlfa
             LogrosCifras.Children.Add(Cifra("TU PROGRESO", "—", "Conecta la API key para ver tus logros", "#E0B04B"));
         else
         {
-            int hechos = validos.Count(Hecho);
-            int puntos = cat.Logros.Sum(PuntosGanados);
-            int colecciones = validos.Count(l => l.Coleccion && Hecho(l));
-            int casi = validos.Count(l => !Hecho(l) && AvanceDe(l) >= 0.75);
-            LogrosCifras.Children.Add(Cifra("PUNTOS DE LOGRO", $"≈ {puntos:N0}", "según la API", "#E0B04B"));
-            LogrosCifras.Children.Add(Cifra("LOGROS", $"{hechos:N0} / {validos.Count:N0}", "completados", "#8BE04E"));
-            LogrosCifras.Children.Add(Cifra("COLECCIONES", $"{colecciones:N0} / {validos.Count(l => l.Coleccion):N0}", "completadas", "#B57BFF"));
+            // Los históricos que no hiciste ya no se pueden hacer: no cuentan en el total
+            var posibles = validos.Where(l => Hecho(l) || !PuntosLogro.Historico(cat, l)).ToList();
+            int hechos = posibles.Count(Hecho);
+            int puntos = PuntosLogro.Total(cat, cuenta);
+            int deRepetir = puntos - cuenta.PuntosDiarios - cuenta.PuntosMensuales - cat.Logros.Sum(l => PuntosLogro.DeLogro(l, Hecho(l), cuenta.AvanceLogros.GetValueOrDefault(l.Id).hechos));
+            int colecciones = posibles.Count(l => l.Coleccion && Hecho(l));
+            int casi = validos.Count(l => !Hecho(l) && ParaCasi(l) && AvanceDe(l) >= 0.75);
+            var extra = new List<string>();
+            if (cuenta.PuntosDiarios + cuenta.PuntosMensuales > 0) extra.Add($"{cuenta.PuntosDiarios + cuenta.PuntosMensuales:N0} de diarios y mensuales");
+            if (deRepetir > 0) extra.Add($"{deRepetir:N0} de repetibles");
+            LogrosCifras.Children.Add(Cifra("PUNTOS DE LOGRO", $"{puntos:N0}", extra.Count > 0 ? "incluye " + string.Join(" y ", extra) : "según la API", "#E0B04B"));
+            LogrosCifras.Children.Add(Cifra("LOGROS", $"{hechos:N0} / {posibles.Count:N0}", "completados (sin los históricos que ya no se pueden hacer)", "#8BE04E"));
+            LogrosCifras.Children.Add(Cifra("COLECCIONES", $"{colecciones:N0} / {posibles.Count(l => l.Coleccion):N0}", "completadas", "#B57BFF"));
             LogrosCifras.Children.Add(Cifra("CASI LOS TIENES", casi.ToString("N0"), "al 75 % o más", "#62A4DA"));
         }
 
@@ -133,8 +133,8 @@ public partial class VentanaAlfa
             titulo = c.Nombre;
             q = c.Id switch
             {
-                CasiCompletados => cat.Logros.Where(l => Cuenta(l) && !Hecho(l) && AvanceDe(l) is > 0 and < 1).OrderByDescending(AvanceDe).Take(80),
-                ColeccionesEnCurso => cat.Logros.Where(l => Cuenta(l) && l.Coleccion && !Hecho(l) && AvanceDe(l) > 0).OrderByDescending(AvanceDe),
+                CasiCompletados => cat.Logros.Where(l => Cuenta(l) && !Hecho(l) && ParaCasi(l) && AvanceDe(l) is > 0 and < 1).OrderByDescending(AvanceDe).Take(80),
+                ColeccionesEnCurso => cat.Logros.Where(l => Cuenta(l) && l.Coleccion && !Hecho(l) && !PuntosLogro.Historico(cat, l) && AvanceDe(l) > 0).OrderByDescending(AvanceDe),
                 LogrosQueSigues => A.Objetivos.Where(o => o < 0).Select(o => cat.LogroPorId.GetValueOrDefault(-o)).OfType<Logro>(),
                 _ => (cat.Categorias.FirstOrDefault(x => x.Id == c.Id)?.Logros ?? Array.Empty<int>()).Select(cat.LogroPorId.GetValueOrDefault).OfType<Logro>().Where(Cuenta),
             };
