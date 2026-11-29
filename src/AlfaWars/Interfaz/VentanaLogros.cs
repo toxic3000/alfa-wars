@@ -256,7 +256,7 @@ public partial class VentanaAlfa
             var partes = p.Split(':', 2);
             string texto = partes[0] switch
             {
-                "Monedas" => "🪙 " + GeneradorRuta.Moneda(int.TryParse(partes[1], out var c) ? c : 0),
+                "Monedas" => "💰 " + GeneradorRuta.Moneda(int.TryParse(partes[1], out var c) ? c : 0),
                 "Maestría" => "Punto de maestría" + (partes[1].Length > 0 ? $" ({Textos.Regiones.GetValueOrDefault(partes[1], partes[1])})" : ""),
                 "Title" or "Título" => "Un título",
                 _ => p,

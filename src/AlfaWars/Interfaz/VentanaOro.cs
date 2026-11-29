@@ -76,8 +76,7 @@ public partial class VentanaAlfa
         cifras.Children.Add(Cifra("ESTA SEMANA", semana is long d ? (d >= 0 ? "+" : "−") + M(Math.Abs(d)) : "—", semana is null ? "se calcula a partir de mañana" : "cambio del valor total", "#62A4DA"));
         p.Children.Add(cifras);
 
-        if (c.BazarOroPorRecoger > 0 || c.BazarObjetosPorRecoger > 0)
-            p.Children.Add(Aviso($"Tienes por recoger en el Bazar: {M(c.BazarOroPorRecoger)} y {c.BazarObjetosPorRecoger} objetos."));
+        await OroHoy(p, v);
 
         var dos = new UniformGrid { Columns = 2 };
         var lugares = new StackPanel();
@@ -113,6 +112,81 @@ public partial class VentanaAlfa
         exportar.Click += (_, _) => ExportarCsv(v);
         top.Children.Add(exportar);
         p.Children.Add(Tarjeta("LO MÁS VALIOSO QUE TIENES", top));
+    }
+
+    /// <summary>
+    /// «Cómo ganar oro hoy»: lo que dan las demás secciones, en una sola lista ordenada por oro y sin contar dos veces lo mismo
+    /// (fabricar cuenta solo lo que ganas de más frente a vender los materiales; las monedas, solo las que no pide un objetivo).
+    /// </summary>
+    private async Task OroHoy(StackPanel p, Valoracion v)
+    {
+        var c = Estado.Cuenta!;
+        var ideas = new List<Analisis.Idea>();
+        if (c.BazarOroPorRecoger > 0 || c.BazarObjetosPorRecoger > 0)
+            ideas.Add(new("📥", "Recoge lo del Bazar", $"te esperan {M(c.BazarOroPorRecoger)}" + (c.BazarObjetosPorRecoger > 0 ? $" y {c.BazarObjetosPorRecoger} objetos" : "") + " en la entrega del Bazar",
+                c.BazarOroPorRecoger, "ya", null));
+        var vender = Analisis.QueVender(v);
+        if (vender.Count > 0)
+            ideas.Add(new("💰", "Vende lo que te sobra", $"{vender.Count} objetos que no piden tus objetivos, a la mejor oferta de compra (ya sin el 15 %)",
+                vender.Sum(x => x.Valor.Rapido), "ya", "Vender"));
+        try
+        {
+            var fab = (await Analisis.Rentables(false)).Where(r => r.Puedes > 0 && !r.MercadoFlojo && r.FrenteAVender > 0)
+                .OrderByDescending(r => r.FrenteAVender * Math.Min(r.Puedes, r.Tanda)).ToList();
+            if (fab.FirstOrDefault() is { } f)
+                ideas.Add(new("🔨", $"Fabrica {f.Salida.Nombre}", $"con lo que ya tienes, {Math.Min(f.Puedes, f.Tanda)} veces: ganas eso de más que vendiendo los materiales"
+                    + (fab.Count > 1 ? $" (y {fab.Count - 1} recetas más; comparten materiales, así que solo cuenta la mejor)" : ""),
+                    f.FrenteAVender * Math.Min(f.Puedes, f.Tanda), "unos minutos", "Fabricar"));
+        }
+        catch (Exception ex) { Api.Registro.Escribir("Oro hoy (fabricar): " + ex.Message); }
+        try
+        {
+            var pedidas = A.Objetivos.Select(Estado.Ruta).OfType<NodoRuta>().SelectMany(r => GeneradorRuta.CosteVendedores(r).Keys).ToHashSet();
+            var monedas = (await Analisis.ValorMonedas()).Where(m => m.Mejor is not null && !pedidas.Contains(m.Moneda) && Analisis.Convertible(m) > 0).ToList();
+            if (monedas.Count > 0)
+                ideas.Add(new("💱", "Convierte monedas que no usas", string.Join(", ", monedas.OrderByDescending(Analisis.Convertible).Take(3).Select(m => m.Nombre))
+                    + (monedas.Count > 3 ? $" y {monedas.Count - 3} más" : "") + ": cómpralo al vendedor y véndelo en el Bazar",
+                    monedas.Sum(Analisis.Convertible), "unos minutos", "Gemas"));
+        }
+        catch (Exception ex) { Api.Registro.Escribir("Oro hoy (monedas): " + ex.Message); }
+        long presupuesto = c.Oro * A.ReventaPorcentaje / 100;
+        if (_reventas is not null && DateTime.Now - _reventasFecha < TimeSpan.FromHours(1))
+        {
+            var plan = Reventas.Plan(_reventas.Where(r => r.Precio.Compra >= 100 && r.Roi >= 0.03), presupuesto);
+            if (plan.Count > 0) ideas.Add(new("🔁", "Revende en el Bazar", $"{plan.Count} órdenes de compra con el {A.ReventaPorcentaje} % de tu oro ({M(plan.Sum(r => r.Inversion))})",
+                plan.Sum(r => r.Ganancia), "horas o días", "Reventa"));
+        }
+        else if (presupuesto >= 10_000)
+            ideas.Add(new("🔁", "Revende en el Bazar", $"con el {A.ReventaPorcentaje} % de tu oro ({M(presupuesto)}): ábrelo para leer el Bazar entero y ver el plan (unos 15 s)", 0, "horas o días", "Reventa"));
+
+        var filas = new StackPanel();
+        foreach (var i in ideas.OrderByDescending(i => i.Oro))
+        {
+            var f = new DockPanel { Margin = new Thickness(0, 0, 0, 8), Background = Brushes.Transparent };
+            if (i.Seccion is string sec)
+            {
+                var ir = new Button { Content = "Ir →", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Abrir esa sección" };
+                ir.Click += (_, _) => { if (FindName("SecOro" + sec) is RadioButton rb) rb.IsChecked = true; };
+                DockPanel.SetDock(ir, Dock.Right);
+                f.Children.Add(ir);
+            }
+            var oro = new TextBlock { Text = i.Oro > 0 ? "+" + M(i.Oro) : "", Foreground = (Brush)FindResource("Oro"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
+            DockPanel.SetDock(oro, Dock.Right);
+            f.Children.Add(oro);
+            var icono = new TextBlock { Text = i.Icono, FontSize = 18, Width = 32, VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(icono, Dock.Left);
+            f.Children.Add(icono);
+            var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            t.Children.Add(new TextBlock { Text = $"{i.Titulo} · {i.Cuando}", TextWrapping = TextWrapping.Wrap });
+            t.Children.Add(new TextBlock { Text = i.Detalle, FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
+            f.Children.Add(t);
+            filas.Children.Add(f);
+        }
+        long total = ideas.Sum(i => i.Oro);
+        if (ideas.Count == 0) filas.Children.Add(new TextBlock { Text = "Hoy no hay nada claro que convertir en oro: todo lo que tienes lo piden tus objetivos o no tiene mercado.", Style = (Style)FindResource("TextoTenue") });
+        else filas.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 2, 0, 0),
+            Text = $"En total, ≈ {M(total)}. Calculado con los precios del Bazar de ahora y lo que de verdad se paga; no cuenta lo que piden tus objetivos." });
+        p.Children.Add(Tarjeta("CÓMO GANAR ORO HOY", filas));
     }
 
     private void ExportarCsv(Valoracion v)
@@ -488,7 +562,7 @@ public partial class VentanaAlfa
         var pedidas = A.Objetivos.Select(Estado.Ruta).OfType<NodoRuta>().SelectMany(r => GeneradorRuta.CosteVendedores(r).Keys).ToHashSet();
         var con = valores.Where(m => m.Mejor is not null).ToList();
         // Lo que de verdad puedes convertir: con lo que tienes y sin vender más de 1 de cada 10 que se piden
-        long Convertible(ValorMoneda m) => m.Mejor is { } b ? (long)(Math.Min(m.Tienes, b.Compras(m.Tienes) * (long)b.Moneda) * b.CobrePorUnidad) : 0;
+        long Convertible(ValorMoneda m) => Analisis.Convertible(m);
         var libres = con.Where(m => !pedidas.Contains(m.Moneda)).ToList();
         var cifras = new UniformGrid { Columns = 3 };
         cifras.Children.Add(Cifra("TU CARTERA EN ORO", "≈ " + M(con.Sum(Convertible)), $"{con.Count} de {valores.Count} monedas se pueden convertir", "#E0B04B"));

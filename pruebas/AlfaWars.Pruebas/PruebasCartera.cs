@@ -74,4 +74,13 @@ public class PruebasCartera
         Assert.Equal(2, m.Mejor!.Id);
         Assert.Equal(1, (m with { Tienes = 600 }).Mejor!.Id);
     }
+
+    [Fact]
+    public void El_oro_convertible_respeta_lo_que_tienes_y_lo_que_se_pide()
+    {
+        // 1.000 monedas, 10 por compra a 50 c por moneda; se piden 300 → como mucho 30 compras = 300 monedas = 150 p
+        var m = new ValorMoneda(2, "Karma", "", 1000, 50, "X") { Opciones = new[] { new Conversion(1, "X", 10, 0, 1, 50, 300) } };
+        Assert.Equal(15_000, Analisis.Convertible(m));
+        Assert.Equal(0, Analisis.Convertible(m with { Tienes = 5 }));   // no llega para una compra
+    }
 }

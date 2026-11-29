@@ -351,6 +351,12 @@ public static class Analisis
         return r.OrderByDescending(x => x.CobrePorUnidad * x.Tienes).ToList();
     }
 
+    /// <summary>Una forma de ganar oro hoy (Oro → Resumen): cuánto da, cuándo lo cobras y en qué sección se hace.</summary>
+    public sealed record Idea(string Icono, string Titulo, string Detalle, long Oro, string Cuando, string? Seccion);
+
+    /// <summary>Oro que puedes sacar de verdad de una moneda: con lo que tienes y sin vender más de 1 de cada 10 que se piden.</summary>
+    public static long Convertible(ValorMoneda m) => m.Mejor is { } b ? (long)(Math.Min(m.Tienes, b.Compras(m.Tienes) * (long)b.Moneda) * b.CobrePorUnidad) : 0;
+
     /// <summary>
     /// Las conversiones de una moneda que dejan oro, de mejor a peor. Solo mercados de verdad: al menos 100 pedidos y una venta que no
     /// dobla la compra. El oro que cobra el vendedor se descuenta; lo que se vende, a la mejor oferta de compra y sin el 15 %.

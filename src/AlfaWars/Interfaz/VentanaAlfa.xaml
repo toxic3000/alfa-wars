@@ -312,13 +312,13 @@
             <!-- ============ ORO ============ -->
             <DockPanel x:Name="PagOro" Visibility="Collapsed">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" x:Name="OroSecciones" Margin="0,0,0,10">
-                    <RadioButton Tag="Resumen" GroupName="Oro" Style="{StaticResource Pestana}" Content="Resumen" IsChecked="True" Checked="OroSeccion_Cambio"/>
-                    <RadioButton Tag="Vender" GroupName="Oro" Style="{StaticResource Pestana}" Content="Qué vender" Checked="OroSeccion_Cambio"/>
-                    <RadioButton Tag="Fabricar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Fabricar para ganar" Checked="OroSeccion_Cambio"/>
-                    <RadioButton Tag="Reventa" GroupName="Oro" Style="{StaticResource Pestana}" Content="Revender" Checked="OroSeccion_Cambio"/>
-                    <RadioButton Tag="Bazar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Tus órdenes e historial" Checked="OroSeccion_Cambio"/>
-                    <RadioButton Tag="Seguimiento" GroupName="Oro" Style="{StaticResource Pestana}" Content="Precios que vigilas" Checked="OroSeccion_Cambio"/>
-                    <RadioButton Tag="Gemas" GroupName="Oro" Style="{StaticResource Pestana}" Content="Gemas y monedas" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroResumen" Tag="Resumen" GroupName="Oro" Style="{StaticResource Pestana}" Content="Resumen" IsChecked="True" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroVender" Tag="Vender" GroupName="Oro" Style="{StaticResource Pestana}" Content="Qué vender" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroFabricar" Tag="Fabricar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Fabricar para ganar" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroReventa" Tag="Reventa" GroupName="Oro" Style="{StaticResource Pestana}" Content="Revender" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroBazar" Tag="Bazar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Tus órdenes e historial" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroSeguimiento" Tag="Seguimiento" GroupName="Oro" Style="{StaticResource Pestana}" Content="Precios que vigilas" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroGemas" Tag="Gemas" GroupName="Oro" Style="{StaticResource Pestana}" Content="Gemas y monedas" Checked="OroSeccion_Cambio"/>
                 </StackPanel>
                 <TextBlock DockPanel.Dock="Top" x:Name="OroEstado" Style="{StaticResource TextoTenue}" Margin="2,0,0,8"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
