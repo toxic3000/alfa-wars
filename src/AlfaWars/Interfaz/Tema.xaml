@@ -153,6 +153,7 @@
         </Setter>
     </Style>
     <Style TargetType="ComboBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
         <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -332,6 +333,7 @@
     </Style>
     <Style TargetType="ListBoxItem">
         <Setter Property="Padding" Value="0"/>
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
@@ -357,4 +359,9 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Margin" Value="10,16,0,8"/>
     </Style>
+    <!-- 0.9.7: el foco del teclado se ve también en estos (antes, el rectángulo negro de Windows: invisible sobre fondo oscuro) -->
+    <Style TargetType="RadioButton"><Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/></Style>
+    <Style TargetType="Slider"><Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/></Style>
+    <Style TargetType="Expander"><Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/></Style>
+    <Style TargetType="TreeViewItem"><Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/></Style>
 </ResourceDictionary>

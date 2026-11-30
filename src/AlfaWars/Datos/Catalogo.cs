@@ -374,6 +374,8 @@ public sealed class Catalogo
         progreso.Report(("Guardando", 1));
         c.Guardar();
         c.Indexar();
+        // Terminada y guardada: las páginas guardadas por si se cortaba ya no hacen falta
+        foreach (var r in new[] { "items?lang=es", "recipes", "achievements?lang=es" }) DescargaParcial.Borrar(r);
         return c;
     }
 
@@ -385,13 +387,24 @@ public sealed class Catalogo
         {
             if (e.TryGetProperty("name", out var n) && n.GetString() is { Length: > 0 } nombre) r[e.GetProperty("id").GetInt32()] = nombre;
         }, paralelo: 2);
+        DescargaParcial.Borrar("items?lang=en");
         return r;
     }
 
     private static async Task Paginar(string ruta, string fase, IProgress<(string, double)> progreso, CancellationToken ct, Action<JsonElement> leer, int paralelo = 4)
     {
         var sep = ruta.Contains('?') ? '&' : '?';
-        var (doc0, paginas) = await Pedir($"{ruta}{sep}page_size=200&page=0", ct);
+        // 0.9.7: cada página se guarda al llegar; si la descarga se corta, el siguiente intento empieza donde se quedó
+        int yaEstaban = DescargaParcial.Guardadas(ruta);
+        async Task<(JsonDocument doc, string paginas)> Pagina(int p, CancellationToken t)
+        {
+            if (DescargaParcial.Leer(ruta, p) is { } g) return (JsonDocument.Parse(g.texto), g.paginas);
+            var (texto, pags) = await PedirTexto($"{ruta}{sep}page_size=200&page={p}", t);
+            DescargaParcial.Guardar(ruta, p, pags, texto);
+            return (JsonDocument.Parse(texto), pags);
+        }
+        if (yaEstaban > 0) fase += $" (retomando: {yaEstaban} ya estaban)";
+        var (doc0, paginas) = await Pagina(0, ct);
         int total = int.Parse(paginas);
         using (doc0) foreach (var e in doc0.RootElement.EnumerateArray()) leer(e);
         progreso.Report((fase, 1.0 / total));
@@ -400,7 +413,7 @@ public sealed class Catalogo
         await Parallel.ForEachAsync(Enumerable.Range(1, total - 1), new ParallelOptions { MaxDegreeOfParallelism = paralelo, CancellationToken = ct },
             async (p, t) =>
             {
-                var (doc, _) = await Pedir($"{ruta}{sep}page_size=200&page={p}", t);
+                var (doc, _) = await Pagina(p, t);
                 using (doc)
                     lock (bloqueo)
                     {
@@ -414,6 +427,12 @@ public sealed class Catalogo
     public static event Action<int>? Reintento;
 
     private static async Task<(JsonDocument doc, string paginas)> Pedir(string ruta, CancellationToken ct)
+    {
+        var (texto, paginas) = await PedirTexto(ruta, ct);
+        return (JsonDocument.Parse(texto), paginas);
+    }
+
+    private static async Task<(string texto, string paginas)> PedirTexto(string ruta, CancellationToken ct)
     {
         for (int intento = 0; ; intento++)
         {
@@ -435,7 +454,7 @@ public sealed class Catalogo
             }
             res.EnsureSuccessStatusCode();
             var paginas = res.Headers.TryGetValues("X-Page-Total", out var v) ? v.First() : "1";
-            return (JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct)), paginas);
+            return (await res.Content.ReadAsStringAsync(ct), paginas);
         }
     }
 

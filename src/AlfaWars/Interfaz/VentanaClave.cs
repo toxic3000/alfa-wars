@@ -30,6 +30,11 @@ public sealed class VentanaClave : Window
         SetResourceReference(ForegroundProperty, "Texto");
         _probar.SetResourceReference(StyleProperty, "BotonPrincipal");
         Loaded += (_, _) => { if (Owner is not null) { WindowStartupLocation = WindowStartupLocation.CenterOwner; } Caja.Focus(); };
+        // 0.9.7 · lector de pantalla: la caja dice qué es y el resultado se anuncia; Esc cierra
+        System.Windows.Automation.AutomationProperties.SetName(_caja, "Clave de API");
+        System.Windows.Automation.AutomationProperties.SetName(_oculta, "Clave de API (oculta)");
+        Anunciar.AlCambiar(_resultado);
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); } };
 
         // La clave guardada no se enseña (por si compartes pantalla o haces stream): solo sus últimos 4 caracteres
         var guardada = AlmacenClave.Cargar();

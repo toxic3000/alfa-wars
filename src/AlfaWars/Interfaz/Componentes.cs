@@ -12,6 +12,22 @@ namespace AlfaWars.Interfaz;
 /// Filas, tarjetas y etiquetas que se pulsan: con el ratón y también con el teclado (Tab y luego Intro o Espacio), con el foco
 /// visible. Antes muchas solo respondían al ratón (sugerencias, «¿dónde lo tengo?», personajes, equipo, pasos de logros…).
 /// </summary>
+/// <summary>0.9.7: que el lector de pantalla diga un texto cuando cambia (barra de abajo, resultado de probar la clave…).</summary>
+public static class Anunciar
+{
+    public static void AlCambiar(TextBlock t)
+    {
+        System.Windows.Automation.AutomationProperties.SetLiveSetting(t, System.Windows.Automation.AutomationLiveSetting.Polite);
+        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock))
+            .AddValueChanged(t, (_, _) =>
+            {
+                if (t.Text.Length == 0) return;
+                (System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(t) ?? System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(t))
+                    ?.RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
+            });
+    }
+}
+
 public static class Clic
 {
     public static T Hacer<T>(T el, Action accion) where T : FrameworkElement
@@ -248,6 +264,19 @@ public sealed class ColorFuente : IValueConverter
 public sealed class Tesela : Border
 {
     public event RoutedEventHandler? Click;
+
+    // 0.9.7: un Border no se ve para el lector de pantalla; la tesela se presenta como un botón que se puede pulsar
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new PeerTesela(this);
+    internal void Pulsar() => Click?.Invoke(this, new RoutedEventArgs());
+
+    private sealed class PeerTesela(Tesela t) : System.Windows.Automation.Peers.FrameworkElementAutomationPeer(t), System.Windows.Automation.Provider.IInvokeProvider
+    {
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() => System.Windows.Automation.Peers.AutomationControlType.Button;
+        protected override string GetClassNameCore() => "Tesela";
+        protected override bool IsControlElementCore() => true;
+        public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface p) => p == System.Windows.Automation.Peers.PatternInterface.Invoke ? this : base.GetPattern(p);
+        public void Invoke() => t.Pulsar();
+    }
     public string Icono { set => _icono.Text = value; }
     public string Titulo { set { _titulo.Text = value; System.Windows.Automation.AutomationProperties.SetName(this, value); } }
     public string Texto { set => _texto.Text = value; }

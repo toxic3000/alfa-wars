@@ -9,7 +9,10 @@ using AlfaWars.Personajes;
 
 namespace AlfaWars.Interfaz;
 
-public sealed record PersonajeVM(Ficha Ficha, string Titulo, string Detalle, string Extra, Brush Color);
+public sealed record PersonajeVM(Ficha Ficha, string Titulo, string Detalle, string Extra, Brush Color)
+{
+    public override string ToString() => $"{Titulo}, {Detalle}";
+}
 
 /// <summary>Pestaña Personajes: equipo, estadísticas, build, plantillas, oficios y comparar.</summary>
 public partial class VentanaAlfa

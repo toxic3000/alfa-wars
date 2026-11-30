@@ -3,7 +3,10 @@ namespace AlfaWars.Datos;
 /// <summary>Una cosa que se puede hacer desde la paleta Ctrl+K: ir a una pestaña, una acción, un objetivo tuyo o una palabra del glosario.</summary>
 /// <param name="Id">Lo que entiende la ventana para hacerlo («tab:Oro», «accion:copia», «objetivo:123», «glosario:karma», «buscar:texto»).</param>
 /// <param name="Otras">Otras palabras con las que la gente lo busca (en inglés, sinónimos).</param>
-public sealed record Comando(string Icono, string Texto, string Grupo, string Id, string Otras = "", string? Explicacion = null);
+public sealed record Comando(string Icono, string Texto, string Grupo, string Id, string Otras = "", string? Explicacion = null)
+{
+    public override string ToString() => $"{Texto}, {Grupo}";   // lo que lee el lector de pantalla
+}
 
 /// <summary>La paleta «¿Qué quieres hacer?» (Ctrl+K): para quien no sabe dónde está algo y para quien quiere llegar sin ratón.</summary>
 public static class Paleta

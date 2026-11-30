@@ -7,8 +7,14 @@ using AlfaWars.Exploracion;
 
 namespace AlfaWars.Interfaz;
 
-public sealed record MapaVM(MapaInfo Mapa, string Nombre, string Detalle, double Avance, string Porcentaje);
-public sealed record PuntoVM(Punto Punto, bool Hecho, string Icono, Brush Color, string Nombre, string Tipo, string Chat);
+public sealed record MapaVM(MapaInfo Mapa, string Nombre, string Detalle, double Avance, string Porcentaje)
+{
+    public override string ToString() => $"{Nombre}, {Detalle}" + (Porcentaje.Length > 0 ? $", {Porcentaje}" : "");
+}
+public sealed record PuntoVM(Punto Punto, bool Hecho, string Icono, Brush Color, string Nombre, string Tipo, string Chat)
+{
+    public override string ToString() => $"{Nombre}, {Tipo}" + (Hecho ? ", hecho" : "");
+}
 
 /// <summary>Pestaña Guías: el explorador de mapas.</summary>
 public partial class VentanaAlfa

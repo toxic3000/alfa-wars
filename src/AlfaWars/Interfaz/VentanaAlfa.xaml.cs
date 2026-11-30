@@ -16,13 +16,24 @@ using Microsoft.Win32;
 
 namespace AlfaWars.Interfaz;
 
-public sealed record FilaVM(int Id, string Nombre, string Rareza, string Tipo, int Nivel, string Icono, string Marca);
-public sealed record ObjetivoVM(int Id, string Nombre, string Icono, double Avance, string Resumen, string Activo, string Oro = "");
+// ToString: es lo que lee el lector de pantalla en las listas (0.9.7; antes leía «FilaVM { Id = 19721, Nombre = … }»)
+public sealed record FilaVM(int Id, string Nombre, string Rareza, string Tipo, int Nivel, string Icono, string Marca)
+{
+    public override string ToString() => $"{Nombre}, {Tipo}" + (Marca.Length > 0 ? $", {Marca}" : "");
+}
+public sealed record ObjetivoVM(int Id, string Nombre, string Icono, double Avance, string Resumen, string Activo, string Oro = "")
+{
+    public override string ToString() => $"{Nombre}, {Resumen}" + (Oro.Length > 0 ? $", {Oro}" : "");
+}
 public sealed record PasoVM(string Numero, string Icono, string Texto, string Nota, bool Hecho, Brush ColorNota, NodoRuta Nodo, string Cabecera = "")
 {
     public Visibility VisCabecera => Cabecera.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public override string ToString() => $"Paso {Numero}: {Texto}" + (Nota.Length > 0 ? $", {Nota}" : "") + (Hecho ? ", hecho" : "");
 }
-public sealed record CompraVM(string Icono, string Texto, string Precio, string Unidad = "", NodoRuta? Nodo = null);
+public sealed record CompraVM(string Icono, string Texto, string Precio, string Unidad = "", NodoRuta? Nodo = null)
+{
+    public override string ToString() => $"{Texto}, {Precio}";
+}
 
 public partial class VentanaAlfa : Window
 {
@@ -103,7 +114,15 @@ public partial class VentanaAlfa : Window
         (A.Experiencia == Ayuda.Veterano ? AsisVeterano : AsisNovato).IsChecked = true;
         PintarAyuda();
         Asistente.Visibility = !A.AsistenteVisto && (Estado.Catalogo is null || Estado.Cuenta is null) ? Visibility.Visible : Visibility.Collapsed;
+        if (Asistente.Visibility == Visibility.Visible) MostrarAsistente();
         Refrescar();
+        // 0.9.7 · teclado: lo que antes solo se hacía con doble clic, también con Intro
+        ListaGuias.KeyDown += (o, k) => { if (k.Key == Key.Enter) { UsarGuia_Click(o, k); k.Handled = true; } };
+        Arbol.KeyDown += (o, k) => { if (k.Key == Key.Enter) { Arbol_DobleClic(o, null!); k.Handled = true; } };
+        ListaPasos.KeyDown += (o, k) => { if (k.Key == Key.Enter) { Paso_DobleClic(o, null!); k.Handled = true; } };
+        ListaPuntos.KeyDown += (o, k) => { if (k.Key == Key.Enter) { Punto_DobleClic(o, null!); k.Handled = true; } };
+        PaletaLista.KeyDown += (o, k) => { if (k.Key == Key.Enter && PaletaLista.SelectedItem is Comando c) { Ejecutar(c); k.Handled = true; } };
+        Anunciar.AlCambiar(PieEstado);
     }
 
     /// <summary>Ajustes del panel 2.0 (los mismos que su menú de clic derecho).</summary>
@@ -278,6 +297,13 @@ public partial class VentanaAlfa : Window
         PieEstado.Text = Estado.ErrorApi is { } err ? "⚠ No se pudo actualizar: " + err : $"✔ Cuenta actualizada a las {DateTime.Now:HH:mm}";
     }
 
+    /// <summary>El foco entra en el asistente y lo de detrás no se puede alcanzar con Tab (0.9.7).</summary>
+    private void MostrarAsistente()
+    {
+        Contenido.IsEnabled = Pestanas.IsEnabled = false;
+        Dispatcher.BeginInvoke(() => (Estado.Cuenta is null ? AsisClave : AsisEmpezar).Focus(), System.Windows.Threading.DispatcherPriority.Input);
+    }
+
     private void CerrarAsistente_Click(object s, RoutedEventArgs e)
     {
         A.AsistenteVisto = true;
@@ -293,6 +319,7 @@ public partial class VentanaAlfa : Window
         }
         A.Guardar();
         Asistente.Visibility = Visibility.Collapsed;
+        Contenido.IsEnabled = Pestanas.IsEnabled = true;
         PintarAyuda();
         ChkExplicaciones.IsChecked = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
     }
@@ -2038,6 +2065,7 @@ public partial class VentanaAlfa : Window
     private void Atajos(object s, KeyEventArgs e)
     {
         var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (Paleta.Visibility == Visibility.Visible || Asistente.Visibility == Visibility.Visible) return;   // nada detrás de lo que está abierto
         // F5 o Ctrl + R: volver a leer tu cuenta
         if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { e.Handled = true; _ = ActualizarConAviso(); return; }
         // Esc en el buscador: lo vacía y devuelve el foco a la ventana
@@ -2080,6 +2108,7 @@ public partial class VentanaAlfa : Window
 
     internal void AbrirPaleta(string texto = "")
     {
+        Contenido.IsEnabled = Pestanas.IsEnabled = false;   // el Tab no se va a lo que hay detrás
         Paleta.Visibility = Visibility.Visible;
         PaletaTexto.Text = texto;
         PintarPaleta();
@@ -2087,7 +2116,7 @@ public partial class VentanaAlfa : Window
         PaletaTexto.CaretIndex = texto.Length;
     }
 
-    private void CerrarPaleta() { Paleta.Visibility = Visibility.Collapsed; BuscarArriba.Focus(); }
+    private void CerrarPaleta() { Paleta.Visibility = Visibility.Collapsed; Contenido.IsEnabled = Pestanas.IsEnabled = Asistente.Visibility != Visibility.Visible; BuscarArriba.Focus(); }
 
     /// <summary>Lo de siempre más tus objetivos y el glosario.</summary>
     private List<Comando> TodosLosComandos()
@@ -2178,6 +2207,18 @@ public partial class VentanaAlfa : Window
 
     private void PaletaTexto_Cambio(object s, TextChangedEventArgs e) { if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
 
+    /// <summary>Esc cierra y Intro hace lo elegido también con el foco en la lista (antes solo mientras escribías).</summary>
+    private void PaletaCaja_Tecla(object s, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape) { CerrarPaleta(); e.Handled = true; }
+        else if (e.Key == Key.Enter && Keyboard.FocusedElement is not TextBox && PaletaLista.SelectedItem is Comando c) { Ejecutar(c); e.Handled = true; }
+    }
+
+    private void Asistente_Tecla(object s, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape) { CerrarAsistente_Click(this, new RoutedEventArgs()); e.Handled = true; }
+    }
+
     private void PaletaTexto_Tecla(object s, KeyEventArgs e)
     {
         int n = PaletaLista.Items.Count;
@@ -2267,6 +2308,7 @@ public partial class VentanaAlfa : Window
                         PintarCatalogo();
                         (A.Experiencia == Ayuda.Veterano ? AsisVeterano : AsisNovato).IsChecked = true;   // lo que elegiste la otra vez
                         Asistente.Visibility = Visibility.Visible;
+                        MostrarAsistente();
                         break;
                 }
                 break;

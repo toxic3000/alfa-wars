@@ -18,6 +18,7 @@ public sealed class NodoRuta
     public Objeto? Objeto { get; init; }
     public string? NombreAlt { get; init; }
     public string Nombre => Objeto?.Nombre ?? NombreAlt ?? $"Objeto {Id}";
+    public override string ToString() => Nombre;   // lo que lee el lector de pantalla en el árbol
     public string? IconoAlt { get; init; }
     public string Icono => Objeto?.Icono ?? IconoAlt ?? "";
     public int Necesitas { get; init; }

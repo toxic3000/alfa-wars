@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.7",
+    "titulo": "Para todos: teclado, lector de pantalla y descargas que no se pierden",
+    "puntos": [
+      "Si la descarga de la enciclopedia se corta (conexión, cerrar Alfa Wars), el siguiente intento sigue donde se quedó en vez de empezar de cero.",
+      "Con teclado: Esc cierra Ctrl+K y el asistente, Intro sirve donde antes hacía falta doble clic (guías, pasos, puntos de ruta) y el foco se ve también en desplegables, listas y opciones.",
+      "Con lector de pantalla (Narrador, NVDA): las listas dicen el nombre de cada cosa, las tarjetas de Inicio se leen como botones y la barra de abajo anuncia lo que pasa."
+    ]
+  },
+  {
     "version": "0.9.6",
     "titulo": "La primera vez, sin callejones",
     "puntos": [

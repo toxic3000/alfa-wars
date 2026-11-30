@@ -13,8 +13,12 @@ namespace AlfaWars.Interfaz;
 public sealed record CategoriaVM(int Id, string Nombre, string Icono, string Cuenta, Brush ColorCuenta, string Grupo)
 {
     public Visibility VisGrupo => Grupo.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public override string ToString() => Nombre + (Cuenta.Length > 0 ? $", {Cuenta}" : "");
 }
-public sealed record LogroVM(Logro Logro, string Nombre, string Detalle, string Icono, double Avance, string Marca, Brush ColorMarca);
+public sealed record LogroVM(Logro Logro, string Nombre, string Detalle, string Icono, double Avance, string Marca, Brush ColorMarca)
+{
+    public override string ToString() => $"{Nombre}, {Detalle}" + (Marca.Length > 0 ? $", {Marca}" : "");
+}
 
 /// <summary>Pestaña Logros: categorías, progreso de la cuenta, ficha y seguir como objetivo.</summary>
 public partial class VentanaAlfa
