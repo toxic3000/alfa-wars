@@ -24,9 +24,13 @@ public class PruebasTemas083
     [Fact]
     public void Los_acentos_para_elegir_se_ven_en_todos_los_temas()
     {
+        // En el tema claro, los acentos claros (amarillo, turquesa…) se oscurecen solos lo justo (0.8.6)
         foreach (var t in Temas.Todos)
             foreach (var a in Temas.Acentos)
-                Assert.True(Temas.Contraste(Temas.ColorDe(a), Temas.ColorDe(t.Fondo)) >= 3, $"{a} en {t.Nombre}");
+            {
+                var acento = ((SolidColorBrush)Temas.Valores(t, a)["Acento"]).Color;
+                Assert.True(Temas.Contraste(acento, Temas.ColorDe(t.Fondo)) >= 3, $"{a} en {t.Nombre}");
+            }
     }
 
     [Fact]

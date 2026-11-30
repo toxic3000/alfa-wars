@@ -14,6 +14,8 @@ public partial class App : Application
     private static extern bool PermitirDelante(int proceso);
     public App()
     {
+        Exit += (_, _) => Guias.Progreso.GuardarPendiente();
+        SessionEnding += (_, _) => Guias.Progreso.GuardarPendiente();   // apagar Windows con Alfa Wars abierto
         // Cualquier error inesperado queda en %APPDATA%\AlfaWars\registro.txt en vez de cerrar la app.
         DispatcherUnhandledException += (_, e) =>
         {

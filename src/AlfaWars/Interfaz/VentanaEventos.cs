@@ -39,7 +39,7 @@ public partial class VentanaAlfa
         foreach (var (id, nombre) in new[] { ("core-dn", "TYRIA"), ("eod-dn", "CANTHA") })
             if (grupos.FirstOrDefault(g => g.Id == id) is { } dn && Calendario.Proximos(ahora, 0.01, new[] { dn }).FirstOrDefault(o => o.EnCurso(ahora)) is { } o)
                 cifras.Children.Add(Cifra(nombre, Traducir(o.Fase.Nombre), $"cambia en {Restante(o.FinUtc - ahora)}", "#62A4DA"));
-        cifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(Estado.Reinicios().diario), $"a las {DateTime.Now + Estado.Reinicios().diario:HH:mm} (tu hora)", "#E0B04B"));
+        cifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(Estado.Reinicios().diario), $"a las {Estado.ProximosReinicios().diario:HH:mm} (tu hora)", "#E0B04B"));
         p.Children.Add(cifras);
 
         // Filtros

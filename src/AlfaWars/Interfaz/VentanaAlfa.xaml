@@ -18,7 +18,7 @@
 
         <DataTemplate x:Key="FilaObjeto">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="{Binding Marca}" Foreground="{StaticResource Oro}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Marca}" Foreground="{DynamicResource Oro}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                 <Border DockPanel.Dock="Left" Width="34" Height="34" BorderThickness="1" Margin="0,0,10,0"
                         BorderBrush="{Binding Rareza, Converter={StaticResource ColorRareza}}">
                     <Image Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}"/>
@@ -74,14 +74,14 @@
                             <TextBox x:Name="BuscarArriba" AutomationProperties.Name="Buscar cualquier objeto" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" TextChanged="BuscarArriba_Cambio"/>
                         </Grid>
                     </Border>
-                    <Border BorderBrush="{StaticResource Oro}" BorderThickness="2,0,0,0" Padding="12,4" Background="{DynamicResource Fondo}" VerticalAlignment="Center" HorizontalAlignment="Left" x:Name="CabCaja">
+                    <Border BorderBrush="{DynamicResource Oro}" BorderThickness="2,0,0,0" Padding="12,4" Background="{DynamicResource Fondo}" VerticalAlignment="Center" HorizontalAlignment="Left" x:Name="CabCaja">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
-                                <TextBlock x:Name="CabOro" Foreground="{StaticResource Oro}" FontSize="13" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="CabOro" Foreground="{DynamicResource Oro}" FontSize="13" HorizontalAlignment="Right"/>
                                 <TextBlock x:Name="CabReinicio" Foreground="{DynamicResource Tenue}" FontSize="10" HorizontalAlignment="Right"/>
                             </StackPanel>
                             <StackPanel>
-                                <TextBlock x:Name="CabCuenta" Text="Sin clave de API" Foreground="{StaticResource Oro}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="CabCuenta" Text="Sin clave de API" Foreground="{DynamicResource Oro}" FontSize="13" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock x:Name="CabDetalle" Text="Ajustes → 🔑 Clave de API para ver tu progreso" Foreground="{DynamicResource Tenue}" FontSize="10" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                         </DockPanel>
@@ -390,9 +390,9 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="BAZAR" Style="{StaticResource Etiqueta}" Foreground="{StaticResource Oro}"/>
+                                    <TextBlock Text="BAZAR" Style="{StaticResource Etiqueta}" Foreground="{DynamicResource Oro}"/>
                                     <TextBlock x:Name="FichaPrecio" FontSize="12" TextWrapping="Wrap"/>
-                                    <TextBlock x:Name="FichaCoste" FontSize="12" Foreground="{StaticResource Oro}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="FichaCoste" FontSize="12" Foreground="{DynamicResource Oro}" TextWrapping="Wrap"/>
                                     <TextBlock x:Name="FichaMercado" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Tenue}" Margin="0,4,0,0"/>
                                     <TextBlock x:Name="FichaVendedores" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                 </StackPanel>
@@ -443,7 +443,7 @@
                         </StackPanel>
                     </Border>
                     <TextBlock DockPanel.Dock="Top" x:Name="ObjVacio" Style="{StaticResource TextoTenue}" Text="Todavía no sigues nada. Ve a la Enciclopedia y pulsa «Seguir como objetivo»."/>
-                    <TextBlock DockPanel.Dock="Bottom" x:Name="ObjTotal" Foreground="{StaticResource Oro}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"/>
+                    <TextBlock DockPanel.Dock="Bottom" x:Name="ObjTotal" Foreground="{DynamicResource Oro}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"/>
                     <ListBox x:Name="ListaObjetivos" SelectionChanged="ListaObjetivos_Cambio">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
@@ -455,7 +455,7 @@
                                         </TextBlock>
                                         <ProgressBar Value="{Binding Avance, Mode=OneWay}" Maximum="1" Margin="0,5,0,3"/>
                                         <TextBlock Text="{Binding Resumen}" FontSize="11" Foreground="{DynamicResource Tenue}"/>
-                                        <TextBlock Text="{Binding Oro}" FontSize="11" Foreground="{StaticResource Oro}"/>
+                                        <TextBlock Text="{Binding Oro}" FontSize="11" Foreground="{DynamicResource Oro}"/>
                                     </StackPanel>
                                 </DockPanel>
                             </DataTemplate>
@@ -570,7 +570,7 @@
                                     <TextBlock Style="{StaticResource Seccion}" Margin="0" VerticalAlignment="Center" Text="▍ Lista de compras"/>
                                 </DockPanel>
                                 <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                                    <TextBlock x:Name="ObjCoste" Foreground="{StaticResource Oro}" TextWrapping="Wrap"/>
+                                    <TextBlock x:Name="ObjCoste" Foreground="{DynamicResource Oro}" TextWrapping="Wrap"/>
                                     <StackPanel x:Name="ObjMonedas" Margin="0,6,0,0"/>
                                 </StackPanel>
                                 <ListBox x:Name="ListaCompra">
@@ -578,7 +578,7 @@
                                         <DataTemplate>
                                             <DockPanel ToolTip="{Binding Unidad}">
                                                 <CheckBox DockPanel.Dock="Left" Margin="0,0,6,0" Click="Comprado_Click" Tag="{Binding}" ToolTip="Ya lo compré (darlo por hecho)" AutomationProperties.Name="Ya lo compré"/>
-                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Precio}" Foreground="{StaticResource Oro}" FontSize="12"/>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Precio}" Foreground="{DynamicResource Oro}" FontSize="12"/>
                                                 <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}"/>
                                                 <TextBlock Text="{Binding Texto}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Texto}"/>
                                             </DockPanel>

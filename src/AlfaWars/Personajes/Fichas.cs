@@ -137,6 +137,7 @@ public static class Fichas
 
     private static readonly Dictionary<string, Dictionary<int, JsonElement>> _ref = new();
     private static readonly HashSet<(string, int)> _noExisten = new();
+    private static readonly Dictionary<string, Dictionary<int, JsonElement>> _respaldo = new();
 
     /// <summary>Detalles de la API para ids de un tipo (items, itemstats, specializations, traits, skills, titles), en español.</summary>
     public static async Task<Dictionary<int, JsonElement>> Detalles(string tipo, IEnumerable<int> ids)
@@ -159,7 +160,12 @@ public static class Fichas
             {
                 foreach (var i in lote) _noExisten.Add((tipo, i));   // «ninguno existe»
             }
-            catch (Exception ex) { Registro.Escribir($"Detalles de {tipo}: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                Registro.Escribir($"Detalles de {tipo}: {ex.Message}");
+                // Sin conexión: lo de la tabla vieja (de más de 14 días), mejor que nada (antes salían sin nombre ni icono)
+                if (_respaldo.TryGetValue(tipo, out var r)) foreach (var i in lote) if (r.TryGetValue(i, out var e)) tabla.TryAdd(i, e);
+            }
         }
         if (tabla.Count > antes) GuardarDisco(tipo, tabla);
         return tabla;
@@ -172,8 +178,12 @@ public static class Fichas
         try
         {
             var f = RutaDisco(tipo);
-            if (File.Exists(f) && DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromDays(14))
-                return JsonSerializer.Deserialize<Dictionary<int, JsonElement>>(File.ReadAllText(f)) ?? new();
+            if (File.Exists(f))
+            {
+                var t = JsonSerializer.Deserialize<Dictionary<int, JsonElement>>(File.ReadAllText(f)) ?? new();
+                if (DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromDays(14)) return t;
+                _respaldo[tipo] = t;   // vieja: se vuelve a pedir, y se usa solo si la API no responde
+            }
         }
         catch { }
         return new();

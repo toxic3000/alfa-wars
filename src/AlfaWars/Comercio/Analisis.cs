@@ -310,6 +310,13 @@ public static class Analisis
             nivel = sig;
         }
         var precios = await Bazar.Precios(ids, avance);
+        // El cálculo (miles de recetas con sus intermedios) va fuera del hilo de la ventana: antes la congelaba al abrir
+        // «Fabricar para ganar» o el resumen de Oro
+        return await Task.Run(() => CalcularRentables(cat, c, recetas, precios, PuedeHacer));
+    }
+
+    private static List<Rentable> CalcularRentables(Catalogo cat, DatosCuenta? c, List<Receta> recetas, Dictionary<int, PrecioBazar> precios, Func<Receta, bool> PuedeHacer)
+    {
         // Un intermedio solo cuenta como fabricable si tu cuenta ya conoce la receta o no hace falta hoja (se descubre o es automática)
         var conocidas = c?.RecetasConocidas;
         var calc = new CosteFabricar(cat, precios, x => PuedeHacer(x) && (conocidas is null || conocidas.Contains(x.Id) || !cat.HojaDeReceta.ContainsKey(x.Id)));

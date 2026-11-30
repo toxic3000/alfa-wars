@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.6",
+    "titulo": "Tema claro",
+    "puntos": [
+      "Nuevo tema «Claro» en Ajustes → Colores, para cuando hay mucha luz. Los colores que indican algo (oro, hecho, rarezas) se oscurecen solos lo justo para leerse.",
+      "Se cambia al momento entre claro y oscuro, también en las listas y en el panel del juego.",
+      "Tus ajustes se guardan juntos y un momento después, en vez de en cada clic. Revender, Fabricar y el buscador ya no congelan la ventana."
+    ]
+  },
+  {
     "version": "0.8.5",
     "titulo": "Más ligera y más fiable",
     "puntos": [

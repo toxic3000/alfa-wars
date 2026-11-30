@@ -25,6 +25,8 @@ public sealed class Buscador
     private readonly string?[] _en;
     private readonly IReadOnlyDictionary<int, string>? _ingles;
     private HashSet<string>? _vocabulario;
+    private string[] _vocabularioOrdenado = Array.Empty<string>();
+    private Dictionary<int, string[]> _porLargo = new();
 
     public Buscador(Catalogo cat, IReadOnlyDictionary<int, string>? ingles = null)
     {
@@ -42,6 +44,20 @@ public sealed class Buscador
                 _en[i] = n == _es[i] ? null : n;    // si es igual que en español no hace falta guardarlo dos veces
             }
         }
+        // El vocabulario para corregir erratas se prepara aquí (el buscador se crea en segundo plano). Antes se montaba con la
+        // primera errata, en el hilo de la ventana, y cada palabra desconocida recorría todo el vocabulario (~50.000 palabras)
+        _vocabulario = _es.Concat(_en.Where(e => e is not null)!).SelectMany(s => s!.Split(' ')).Where(w => w.Length >= 3).ToHashSet();
+        _vocabularioOrdenado = _vocabulario.Order(StringComparer.Ordinal).ToArray();
+        _porLargo = _vocabulario.GroupBy(w => w.Length).ToDictionary(g => g.Key, g => g.ToArray());
+    }
+
+    /// <summary>¿Alguna palabra del vocabulario empieza así? (búsqueda binaria en la lista ordenada)</summary>
+    private bool HayPrefijo(string w)
+    {
+        int i = Array.BinarySearch(_vocabularioOrdenado, w, StringComparer.Ordinal);
+        if (i >= 0) return true;
+        i = ~i;
+        return i < _vocabularioOrdenado.Length && _vocabularioOrdenado[i].StartsWith(w, StringComparison.Ordinal);
     }
 
     public bool ConIngles => _ingles is { Count: > 0 };
@@ -164,13 +180,13 @@ public sealed class Buscador
     /// <summary>Corrige cada palabra de 4+ letras que no exista por la más parecida (1 cambio; 2 si es larga).</summary>
     internal string? Corregir(string q)
     {
-        _vocabulario ??= _es.Concat(_en.Where(e => e is not null)!).SelectMany(s => s!.Split(' ')).Where(w => w.Length >= 3).ToHashSet();
+        var vocabulario = _vocabulario!;
         bool cambio = false;
         var r = q.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w =>
         {
-            if (w.Length < 4 || _vocabulario.Contains(w) || _vocabulario.Any(v => v.StartsWith(w, StringComparison.Ordinal))) return w;
+            if (w.Length < 4 || vocabulario.Contains(w) || HayPrefijo(w)) return w;
             int max = w.Length >= 8 ? 2 : 1;
-            var mejor = _vocabulario.Where(v => Math.Abs(v.Length - w.Length) <= max)
+            var mejor = Enumerable.Range(w.Length - max, 2 * max + 1).SelectMany(n => _porLargo.GetValueOrDefault(n) ?? Array.Empty<string>())
                 .Select(v => (v, d: Distancia(w, v, max))).Where(x => x.d <= max)
                 .OrderBy(x => x.d).ThenBy(x => x.v.Length == w.Length ? 0 : 1).ThenBy(x => x.v, StringComparer.Ordinal).FirstOrDefault();
             if (mejor.v is null) return w;

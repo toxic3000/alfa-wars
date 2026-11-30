@@ -1171,8 +1171,8 @@ public partial class VentanaAlfa : Window
         var (diario, semanal) = Estado.Reinicios();
 
         var reinicios = new RejillaAdaptable { Columnas = 4 };
-        reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"a las {DateTime.Now + diario:HH:mm} (tu hora)", "#8BE04E"));
-        reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), $"el {(DateTime.Now + semanal).ToString("dddd 'a las' HH:mm", Textos.Es)} (tu hora)", "#62A4DA"));
+        reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"a las {Estado.ProximosReinicios().diario:HH:mm} (tu hora)", "#8BE04E"));
+        reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), $"el {Estado.ProximosReinicios().semanal.ToString("dddd 'a las' HH:mm", Textos.Es)} (tu hora)", "#62A4DA"));
         reinicios.Children.Add(Cifra("JEFES DEL MUNDO", c is null ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} / {Diarios.Jefes.Length}", "hechos hoy", "#E0B04B"));
         reinicios.Children.Add(Cifra("COFRES DE MAPA", c is null ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", "hechos hoy", "#B57BFF"));
         reinicios.Columnas = 5;
@@ -1501,6 +1501,9 @@ public partial class VentanaAlfa : Window
             catch (Exception ex) { Registro.Escribir("Novedades y carteros: " + ex.Message); }
             var grupos = new[] { ("aspectos", "ASPECTOS", "account/skins"), ("minis", "MINIS", "account/minis"), ("tintes", "TINTES", "account/dyes"),
                                  ("novedades", "NOVEDADES", "account/novelties"), ("carteros", "CARTEROS", "account/mailcarriers") };
+            // Solo las categorías que se pudieron leer: sin saber qué tienes, «te falta» sería falso
+            var sinLeer = grupos.Where(g => !Desbloqueos.SeSabe(g.Item3)).Select(g => g.Item2.ToLowerInvariant()).ToList();
+            grupos = grupos.Where(g => Desbloqueos.SeSabe(g.Item3)).ToArray();
             var ids = grupos.SelectMany(g => tablas.GetValueOrDefault(g.Item1)?.Where(kv => !Desbloqueos.Tuyos(g.Item3).Contains(kv.Key)).SelectMany(kv => kv.Value) ?? Enumerable.Empty<int>()).Distinct().ToList();
             var precios = (await Comercio.Bazar.Precios(ids, new Progress<double>(x => estado.Text = $"Consultando precios del Bazar… {x:P0}")))
                 .Where(kv => kv.Value.Venta > 0).ToDictionary(kv => kv.Key, kv => kv.Value.Venta);
@@ -1520,6 +1523,7 @@ public partial class VentanaAlfa : Window
                 dos.Children.Add(col);
             }
             baratos.Children.Add(dos);
+            if (sinLeer.Count > 0) baratos.Children.Add(Linea($"⚠ No se pudo leer lo que tienes de: {string.Join(", ", sinLeer)}. Vuelve a probar en un rato."));
             boton.IsEnabled = true;
         };
         s.Children.Add(boton);
@@ -1677,22 +1681,22 @@ public partial class VentanaAlfa : Window
         AjColores.Children.Clear();
         var actual = Temas.Elegido(A.Tema);
         AjColores.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
-            Text = "Elige un tema para la ventana y el panel del juego: se aplica al momento. Los colores que indican algo (verde = hecho, dorado = oro, rojo = aviso) se mantienen en todos." });
+            Text = "Elige un tema para la ventana y el panel del juego: se aplica al momento. Los colores que indican algo (verde = hecho, dorado = oro, rojo = aviso) se mantienen en todos; en el claro, algo más oscuros para que se lean." });
         var temas = new WrapPanel();
         foreach (var t in Temas.Todos)
         {
             bool elegido = t.Nombre == actual.Nombre;
-            var acento = Textos.Pincel(t.Nombre == actual.Nombre && Temas.HexValido(A.AcentoPersonal) ? A.AcentoPersonal! : t.Acento);
+            var acento = Textos.PincelFijo(t.Nombre == actual.Nombre && Temas.HexValido(A.AcentoPersonal) ? A.AcentoPersonal! : t.Acento);
             var muestra = new Border { Width = 150, Height = 74, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(4), Cursor = Cursors.Hand,
-                Background = Textos.Pincel(t.Fondo), BorderBrush = elegido ? acento : Textos.Pincel(t.Borde), BorderThickness = new Thickness(elegido ? 2 : 1),
+                Background = Textos.PincelFijo(t.Fondo), BorderBrush = elegido ? acento : Textos.PincelFijo(t.Borde), BorderThickness = new Thickness(elegido ? 2 : 1),
                 ToolTip = t.Descripcion, Focusable = true };
             System.Windows.Automation.AutomationProperties.SetName(muestra, $"Tema {t.Nombre}: {t.Descripcion}");
             var dentro = new StackPanel { Margin = new Thickness(10, 8, 10, 8) };
-            dentro.Children.Add(new TextBlock { Text = (elegido ? "✔ " : "") + t.Nombre, Foreground = Textos.Pincel(t.Texto), FontWeight = FontWeights.SemiBold });
-            dentro.Children.Add(new TextBlock { Text = "Texto secundario", Foreground = Textos.Pincel(t.Tenue), FontSize = 11 });
+            dentro.Children.Add(new TextBlock { Text = (elegido ? "✔ " : "") + t.Nombre, Foreground = Textos.PincelFijo(t.Texto), FontWeight = FontWeights.SemiBold });
+            dentro.Children.Add(new TextBlock { Text = "Texto secundario", Foreground = Textos.PincelFijo(t.Tenue), FontSize = 11 });
             var barra = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
             barra.Children.Add(new Border { Width = 46, Height = 14, CornerRadius = new CornerRadius(2), Background = acento });
-            barra.Children.Add(new Border { Width = 46, Height = 14, CornerRadius = new CornerRadius(2), Margin = new Thickness(6, 0, 0, 0), Background = Textos.Pincel(t.Tarjeta), BorderBrush = Textos.Pincel(t.Borde), BorderThickness = new Thickness(1) });
+            barra.Children.Add(new Border { Width = 46, Height = 14, CornerRadius = new CornerRadius(2), Margin = new Thickness(6, 0, 0, 0), Background = Textos.PincelFijo(t.Tarjeta), BorderBrush = Textos.PincelFijo(t.Borde), BorderThickness = new Thickness(1) });
             dentro.Children.Add(barra);
             muestra.Child = dentro;
             var nombre = t.Nombre;
@@ -1712,7 +1716,7 @@ public partial class VentanaAlfa : Window
         foreach (var hex in Temas.Acentos)
         {
             bool este = string.Equals(A.AcentoPersonal, hex, StringComparison.OrdinalIgnoreCase);
-            var cuadro = new Border { Width = 24, Height = 24, Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(3), Background = Textos.Pincel(hex), Cursor = Cursors.Hand,
+            var cuadro = new Border { Width = 24, Height = 24, Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(3), Background = Textos.PincelFijo(hex), Cursor = Cursors.Hand,
                 BorderBrush = (Brush)FindResource("Texto"), BorderThickness = new Thickness(este ? 2 : 0), ToolTip = $"Acento {hex}", Focusable = true };
             System.Windows.Automation.AutomationProperties.SetName(cuadro, "Acento " + hex);
             var h = hex;

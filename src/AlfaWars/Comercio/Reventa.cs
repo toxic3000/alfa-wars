@@ -120,13 +120,19 @@ public static class Reventas
     {
         var ids = await Todos();
         var precios = await Bazar.Precios(ids, avance);
-        var foto = Foto.Leer();
-        var ahora = DateTime.Now;
-        var lista = ConMovimiento(precios.Values, foto, ahora, Bazar.SinConexion, out var desde);
+        bool sinConexion = Bazar.SinConexion;
+        // Leer y guardar la foto (~1 MB) y evaluar ~29.000 precios, fuera del hilo de la ventana: antes la congelaba un momento
+        var (lista, desde) = await Task.Run(() =>
+        {
+            var foto = Foto.Leer();
+            var ahora = DateTime.Now;
+            var l = ConMovimiento(precios.Values, foto, ahora, sinConexion, out var d);
+            // Nueva foto si no la había o si la que hay tiene más de 3 horas (así siempre hay una base de comparación de cierto tiempo)
+            if (!sinConexion && (foto is null || ahora - foto.Fecha > TimeSpan.FromHours(3)))
+                Foto.Guardar(new Foto(ahora, precios.Values.Where(p => p.Oferta > 0).ToDictionary(p => p.Id, p => p.Oferta)));
+            return (l, d);
+        });
         MovimientoDesde = desde;
-        // Nueva foto si no la había o si la que hay tiene más de 3 horas (así siempre hay una base de comparación de cierto tiempo)
-        if (!Bazar.SinConexion && (foto is null || ahora - foto.Fecha > TimeSpan.FromHours(3)))
-            Foto.Guardar(new Foto(ahora, precios.Values.Where(p => p.Oferta > 0).ToDictionary(p => p.Id, p => p.Oferta)));
         return lista;
     }
 

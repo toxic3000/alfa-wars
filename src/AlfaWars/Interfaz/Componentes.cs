@@ -115,16 +115,30 @@ public static class Textos
     public static string Tipo(string t) => Tipos.GetValueOrDefault(t, t);
     public static string Profesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.nombre : p;
     public static string ColorProfesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.color : "#8F998F";
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Brush> _pinceles = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, bool), Brush> _pinceles = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Brush, string> _hexDe = new();
+
+    /// <summary>De qué color escrito en el código salió un pincel (para rehacerlo al cambiar a un tema claro u oscuro).</summary>
+    public static string? HexDe(Brush b) => _hexDe.TryGetValue(b, out var h) ? h : null;
+
+    /// <summary>Un pincel de un color exacto, sin adaptar al tema (las muestras de Ajustes → Colores).</summary>
+    public static Brush PincelFijo(string hex)
+    {
+        var b = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+        b.Freeze();
+        return b;
+    }
 
     /// <summary>
     /// Un pincel de un color, hecho una vez y congelado. Antes se creaba uno nuevo en cada llamada: miles al pintar Eventos u Oro,
     /// y en el panel del juego, 10 veces por segundo (el texto de tu personaje se volvía a dibujar sin cambiar nada).
     /// </summary>
-    public static Brush Pincel(string hex) => _pinceles.GetOrAdd(hex, h =>
+    /// En un tema claro, el color se oscurece lo justo para leerse sobre fondo claro (ver <see cref="Temas.ParaTema"/>).
+    public static Brush Pincel(string hex) => _pinceles.GetOrAdd((hex.ToUpperInvariant(), Temas.EsClaro), k =>
     {
-        var b = (SolidColorBrush)new BrushConverter().ConvertFromString(h)!;
+        var b = new SolidColorBrush(Temas.ParaTema(Temas.ColorDe(k.Item1)));
         b.Freeze();
+        _hexDe.AddOrUpdate(b, k.Item1);
         return b;
     });
 

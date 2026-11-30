@@ -26,7 +26,7 @@
                 <TextBlock x:Name="EstadoApi" Text="API: leyendo…" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource Tenue}" MouseLeftButtonUp="EstadoApi_Click"/>
                 <DockPanel x:Name="FilaOro" Margin="0,2,0,2">
                     <TextBlock DockPanel.Dock="Right" x:Name="Reinicio" FontSize="11" Foreground="{DynamicResource Tenue}" ToolTip="Tiempo hasta el reinicio diario"/>
-                    <TextBlock x:Name="Oro" FontSize="12" Foreground="{StaticResource Oro}"/>
+                    <TextBlock x:Name="Oro" FontSize="12" Foreground="{DynamicResource Oro}"/>
                 </DockPanel>
 
                 <TextBlock x:Name="LineaSesion" FontSize="11" Foreground="{DynamicResource Tenue}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis"/>
@@ -36,13 +36,13 @@
                 <Border Height="6"/>
 
                 <!-- Objetivo activo -->
-                <Border x:Name="CajaObjetivo" Background="{DynamicResource Tarjeta}" BorderBrush="{StaticResource Oro}" BorderThickness="3,0,0,0" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
+                <Border x:Name="CajaObjetivo" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Oro}" BorderThickness="3,0,0,0" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
                     <DockPanel>
                         <Image DockPanel.Dock="Left" x:Name="ObjIcono" Width="40" Height="40" Margin="0,0,10,0" VerticalAlignment="Top"/>
                         <StackPanel>
-                            <TextBlock Text="OBJETIVO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Oro}"/>
+                            <TextBlock Text="OBJETIVO" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Oro}"/>
                             <TextBlock x:Name="ObjNombre" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <ProgressBar x:Name="ObjBarra" Maximum="1" Margin="0,5,0,5" Foreground="{StaticResource Oro}"/>
+                            <ProgressBar x:Name="ObjBarra" Maximum="1" Margin="0,5,0,5" Foreground="{DynamicResource Oro}"/>
                             <TextBlock x:Name="ObjPaso" TextWrapping="Wrap" FontSize="12"/>
                             <TextBlock x:Name="ObjNota" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Tenue}"/>
                             <Button x:Name="BotonHecho" Content="✔ Hecho" HorizontalAlignment="Left" Padding="8,2" Margin="0,6,0,0" FontSize="11"
@@ -102,10 +102,10 @@
                     <Button Content="⧉ Chat" Click="ExpChat_Click" Margin="3,0,0,0" Padding="2,5" ToolTip="Copiar el código del punto de ruta más cercano"/>
                 </UniformGrid>
                 <!-- Próximos eventos -->
-                <Border x:Name="CajaEventos" Background="{DynamicResource Tarjeta}" BorderBrush="#E0B04B" BorderThickness="3,0,0,0" Padding="10,8" Margin="0,8,0,0" Cursor="Hand"
+                <Border x:Name="CajaEventos" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Oro}" BorderThickness="3,0,0,0" Padding="10,8" Margin="0,8,0,0" Cursor="Hand"
                         MouseLeftButtonUp="Eventos_Click" ToolTip="Abrir la pestaña Eventos">
                     <StackPanel>
-                        <TextBlock x:Name="TituloEventos" Text="PRÓXIMOS EVENTOS" FontSize="10" FontWeight="Bold" Foreground="#E0B04B"/>
+                        <TextBlock x:Name="TituloEventos" Text="PRÓXIMOS EVENTOS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Oro}"/>
                         <StackPanel x:Name="ListaEventos" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>

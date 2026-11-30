@@ -168,8 +168,38 @@ public sealed class Progreso
     /// <summary>Carga tus ajustes; si el archivo está dañado, recupera la copia .bak (nunca empieza de cero sin avisar).</summary>
     public static Progreso Cargar() => Datos.ArchivoSeguro.Leer(Ruta, Deserializar) ?? new();
 
-    /// <summary>Guarda de forma segura (archivo temporal + copia .bak).</summary>
+    private static System.Windows.Threading.DispatcherTimer? _pendiente;
+    private static Progreso? _aGuardar;
+
+    /// <summary>
+    /// Guarda tus ajustes. Con la ventana abierta, los cambios seguidos se juntan y se escriben una vez, 0,6 s después del último:
+    /// antes se reescribía progreso.json entero (con tu exploración y tu historial) en cada cambio de pestaña, cada objeto elegido
+    /// y cada casilla. Al cerrar Alfa Wars y antes de cada copia de seguridad se escribe lo pendiente.
+    /// </summary>
     public void Guardar()
+    {
+        var d = System.Windows.Application.Current?.Dispatcher;
+        if (d is null || !d.CheckAccess()) { GuardarYa(); return; }
+        _aGuardar = this;
+        if (_pendiente is null)
+        {
+            _pendiente = new System.Windows.Threading.DispatcherTimer(TimeSpan.FromMilliseconds(600), System.Windows.Threading.DispatcherPriority.Background,
+                (_, _) => GuardarPendiente(), d);
+            d.ShutdownStarted += (_, _) => GuardarPendiente();
+        }
+        _pendiente.Stop(); _pendiente.Start();
+    }
+
+    /// <summary>Escribe ya lo que estuviera esperando (al cerrar, antes de una copia).</summary>
+    public static void GuardarPendiente()
+    {
+        _pendiente?.Stop();
+        var p = _aGuardar; _aGuardar = null;
+        p?.GuardarYa();
+    }
+
+    /// <summary>Guarda de forma segura (archivo temporal + copia .bak), ahora mismo.</summary>
+    public void GuardarYa()
     {
         try { Datos.ArchivoSeguro.Escribir(Ruta, Serializar(this)); }
         catch (Exception ex) { Api.Registro.Escribir("No se pudo guardar progreso.json: " + ex.Message); }

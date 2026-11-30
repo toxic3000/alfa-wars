@@ -206,6 +206,16 @@ public static class Estado
     }
 
     /// <summary>Tiempo hasta el reinicio diario (00:00 UTC) y semanal (lunes 07:30 UTC).</summary>
+    /// <summary>
+    /// La hora exacta (en tu hora) del próximo reinicio diario y semanal. Antes se sumaba lo que faltaba a la hora actual y, por
+    /// los segundos, salía «a las 17:59» en vez de «a las 18:00».
+    /// </summary>
+    public static (DateTime diario, DateTime semanal) ProximosReinicios()
+    {
+        var (d, s) = Api.CuentaGuardada.UltimosReinicios(DateTime.UtcNow);
+        return (DateTime.SpecifyKind(d.AddDays(1), DateTimeKind.Utc).ToLocalTime(), DateTime.SpecifyKind(s.AddDays(7), DateTimeKind.Utc).ToLocalTime());
+    }
+
     public static (TimeSpan diario, TimeSpan semanal) Reinicios()
     {
         var ahora = DateTime.UtcNow;

@@ -122,6 +122,8 @@ public static class Copias
     /// <summary>Crea un .zip con tus datos.</summary>
     public static void Crear(string destino)
     {
+        // Lo que estuviera esperando para guardarse entra en la copia
+        if (System.Windows.Application.Current?.Dispatcher.CheckAccess() == true) Progreso.GuardarPendiente();
         // Se arma en un .tmp y se mueve al final: una copia a medias (archivo en uso, disco lleno) no queda con el nombre bueno
         // (antes, la copia diaria rota impedía hacer otra ese día)
         var tmp = destino + ".tmp";

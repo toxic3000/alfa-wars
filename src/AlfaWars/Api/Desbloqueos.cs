@@ -70,6 +70,14 @@ public static class Desbloqueos
             return g.Categorias;
         }
         DeLaCopia = null;
+        // Una categoría que falló esta vez se toma de la copia guardada, si la hay: antes quedaba vacía y «Qué te falta» te
+        // proponía comprar aspectos o minis que ya tienes (y la copia guardada se pisaba con menos categorías)
+        if (r.Count < Categorias.Length && Guardada() is { } vieja)
+            foreach (var c in Categorias.Where(c => !tuyos.ContainsKey(c.tuyo)))
+            {
+                if (vieja.Tuyos.TryGetValue(c.tuyo, out var ids)) tuyos[c.tuyo] = ids.ToHashSet();
+                if (vieja.Categorias.FirstOrDefault(x => x.Nombre == c.nombre) is { } cat) r.Add(cat);
+            }
         _tuyos = tuyos; _ultimas = r; _fecha = DateTime.Now;
         if (r.Count > 0)
         {
@@ -91,6 +99,9 @@ public static class Desbloqueos
 
     /// <summary>Lo tuyo de una categoría (de la última lectura), p. ej. «account/skins».</summary>
     public static HashSet<int> Tuyos(string ruta) => _tuyos?.GetValueOrDefault(ruta) ?? new();
+
+    /// <summary>¿Se sabe qué tienes de esta categoría? (si no se pudo leer, no se puede decir qué te falta)</summary>
+    public static bool SeSabe(string ruta) => _tuyos?.ContainsKey(ruta) == true;
 
     private static async Task<(int total, HashSet<int> numeros)> Ids(string ruta, string? clave)
     {
