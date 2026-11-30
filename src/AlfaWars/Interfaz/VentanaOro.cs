@@ -118,7 +118,7 @@ public partial class VentanaAlfa
         _valoracion = await Analisis.Valorar();
         if (_valoracion is not { } v) return;
         var c = Estado.Cuenta!;
-        var semana = Historial.Diferencia(Historial.D.ValorCuenta, 7);
+        var semana = Historial.Diferencia(Historial.D.ValorCuenta, 7, Historial.D.MetodoValor);
         var cifras = new RejillaAdaptable { Columnas = 4 };
         cifras.Children.Add(Cifra("VALOR DE TU CUENTA", M(v.Total), "oro + objetos si vendes ya", "#E0B04B"));
         cifras.Children.Add(Cifra("ORO", M(v.Oro), Avisos.OroSesion is long s && s != 0 ? $"{(s > 0 ? "+" : "")}{M(Math.Abs(s))} en esta sesión" : "en la cartera", "#E0B04B"));
@@ -140,8 +140,21 @@ public partial class VentanaAlfa
         dos.Children.Add(Tarjeta("VALOR POR LUGAR (SI VENDES YA)", lugares));
 
         var serie = new StackPanel();
-        foreach (var (fecha, valor) in Historial.D.ValorCuenta.Reverse().Take(10))
-            serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(valor)));
+        // 0.9.5: el cambio de cada día y una raya donde cambió la forma de contar (la bajada de ese día no fue oro perdido)
+        var dias = Historial.D.ValorCuenta.Reverse().Take(11).ToList();
+        for (int i = 0; i < Math.Min(10, dias.Count); i++)
+        {
+            var (fecha, valor) = dias[i];
+            int metodo = Historial.D.MetodoValor.GetValueOrDefault(fecha);
+            var antes = i + 1 < dias.Count ? dias[i + 1] : (KeyValuePair<string, long>?)null;
+            int metodoAntes = antes is { } a0 ? Historial.D.MetodoValor.GetValueOrDefault(a0.Key) : metodo;
+            string cambio = antes is { } a1 && metodo == metodoAntes && metodo == Historial.MetodoActual && valor != a1.Value
+                ? $"  ({(valor > a1.Value ? "+" : "−")}{M(Math.Abs(valor - a1.Value))})" : "";
+            serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(valor) + cambio));
+            if (antes is not null && metodo != metodoAntes)
+                serie.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6),
+                    Text = "─── Desde aquí, lo ligado ya no cuenta como vendible: la diferencia con los días de abajo no es oro perdido." });
+        }
         if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras Alfa Wars se guarda el valor de tu cuenta aquí.", Style = (Style)FindResource("TextoTenue") });
         dos.Children.Add(Tarjeta("TU VALOR DÍA A DÍA", serie));
         p.Children.Add(dos);
@@ -311,7 +324,7 @@ public partial class VentanaAlfa
             var lugar = x.Valor.Lugares.Split(" ×")[0];
             if (!_venderPorValor && lugar != lugarAnterior)
             {
-                filas.Children.Add(new TextBlock { Text = lugar.ToUpperInvariant(), Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 10, 0, 6) });
+                filas.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(lugar).ToUpperInvariant(), Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 10, 0, 6) });
                 lugarAnterior = lugar;
             }
             var f = FilaObjeto(x.Valor.Objeto.Id, $"{x.Valor.Objeto.Nombre} ×{x.Sobran:N0}", $"{x.Motivo}\n📍 {x.Valor.Lugares}", M(x.Valor.Rapido));
@@ -772,6 +785,7 @@ public partial class VentanaAlfa
         DockPanel.SetDock(img, Dock.Left);
         f.Children.Add(img);
         var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        titulo = Datos.Privacidad.Texto(titulo); detalle = Datos.Privacidad.Texto(detalle);   // modo para retransmitir
         textos.Children.Add(new TextBlock { Text = titulo, Foreground = o is null ? (Brush)FindResource("Texto") : (Brush)new ColorRareza().Convert(o.Rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
         // El detalle salta de línea: antes se cortaba con «…» y se perdían avisos (hoja de receta, mercado, horquilla)
         foreach (var linea in detalle.Split('\n', StringSplitOptions.RemoveEmptyEntries))
@@ -784,6 +798,7 @@ public partial class VentanaAlfa
 
     private DockPanel FilaDoble(string izquierda, string derecha, string? ayuda = null)
     {
+        izquierda = Datos.Privacidad.Texto(izquierda);
         var f = new DockPanel { Margin = new Thickness(0, 0, 0, 5), ToolTip = ayuda };
         var d = new TextBlock { Text = derecha, Foreground = (Brush)FindResource("Oro"), VerticalAlignment = VerticalAlignment.Top };
         DockPanel.SetDock(d, Dock.Right);

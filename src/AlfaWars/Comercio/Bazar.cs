@@ -400,8 +400,11 @@ public static class Historial
     }
 
     /// <summary>Cuánto cambió un valor respecto a hace unos días (null si no hay datos de entonces).</summary>
-    public static long? Diferencia(SortedDictionary<string, long> serie, int dias)
+    public static long? Diferencia(SortedDictionary<string, long> serie, int dias, IReadOnlyDictionary<string, int>? metodos = null)
     {
+        // 0.9.5: solo días contados igual que hoy (como «desde ayer» en Inicio); si no, la semana salía con una bajada que no era real
+        if (metodos is not null)
+            serie = new SortedDictionary<string, long>(serie.Where(x => metodos.GetValueOrDefault(x.Key) == MetodoActual).ToDictionary(x => x.Key, x => x.Value));
         if (serie.Count < 2) return null;
         var limite = DateTime.Now.AddDays(-dias).ToString("yyyy-MM-dd");
         var antes = serie.Where(x => string.CompareOrdinal(x.Key, limite) <= 0).Select(x => (long?)x.Value).LastOrDefault() ?? serie.First().Value;

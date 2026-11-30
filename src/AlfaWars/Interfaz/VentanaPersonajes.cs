@@ -59,7 +59,7 @@ public partial class VentanaAlfa
         var lista = _fichas.OrderByDescending(f => f.Nombre == enJuego).ThenByDescending(f => f.Horas).Select(f =>
         {
             string elite = Elite(f) is string el ? $" · {el}" : "";
-            return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + f.Nombre, $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
+            return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + Datos.Privacidad.Texto(f.Nombre), $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
                 $"{f.Horas:N0} h · agonía {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres",
                 Textos.Pincel(Textos.ColorProfesion(f.Profesion)));
         }).ToList();
@@ -95,7 +95,7 @@ public partial class VentanaAlfa
 
         // Cabecera
         var cab = new StackPanel();
-        cab.Children.Add(new TextBlock { Text = f.Nombre + (f.Nombre == Estado.Jugador?.Personaje ? "  📍 jugando ahora" : ""), FontSize = 22, FontWeight = FontWeights.SemiBold });
+        cab.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(f.Nombre) + (f.Nombre == Estado.Jugador?.Personaje ? "  📍 jugando ahora" : ""), FontSize = 22, FontWeight = FontWeights.SemiBold });
         cab.Children.Add(new TextBlock { Text = $"{Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " · " + el : "")} · {Textos.Razas.GetValueOrDefault(f.Raza, f.Raza)} · nivel {f.Nivel}", Foreground = Textos.Pincel(color), FontSize = 14 });
         var linea = new List<string>();
         if (f.Titulo is int t && Fichas.Nombre(_titulosPj, t) is { Length: > 0 } tn) linea.Add($"«{tn}»");
@@ -259,7 +259,7 @@ public partial class VentanaAlfa
 
     private string TextoBuild(Ficha f, Build b)
     {
-        var sb = new StringBuilder($"{f.Nombre} · {Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " (" + el + ")" : "")}\n");
+        var sb = new StringBuilder($"{Datos.Privacidad.Texto(f.Nombre)} · {Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " (" + el + ")" : "")}\n");
         foreach (var e in b.Especializaciones)
             sb.Append($"{Fichas.Nombre(_specsPj, e.Id)}: {string.Join(", ", e.Rasgos.Where(r => r > 0).Select(r => Fichas.Nombre(_rasgosPj, r)))}\n");
         sb.Append("Habilidades: " + string.Join(", ", b.Habilidades.OfType<int>().Select(h => Fichas.Nombre(_habsPj, h))) + "\n");
@@ -300,7 +300,7 @@ public partial class VentanaAlfa
         var otros = _fichas.Where(x => x.Nombre != f.Nombre).Select(x => x.Nombre).ToList();
         // Antes era un desplegable vacío y sin título (y con un solo personaje no decía nada)
         if (otros.Count == 0) { s.Children.Add(new TextBlock { Text = "Solo tienes un personaje: no hay con quién comparar.", Style = (Style)FindResource("TextoTenue") }); return s; }
-        s.Children.Add(new TextBlock { Text = "Elige otro personaje para comparar sus atributos con los de " + f.Nombre + ":", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
+        s.Children.Add(new TextBlock { Text = "Elige otro personaje para comparar sus atributos con los de " + Datos.Privacidad.Texto(f.Nombre) + ":", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
         var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = otros };
         System.Windows.Automation.AutomationProperties.SetName(combo, "Personaje con el que comparar");
         combo.SelectedItem = _compararCon;

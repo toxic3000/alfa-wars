@@ -196,7 +196,7 @@ public partial class Panel : Window
         if (_jugador is null) { Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
         var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
         // Con el modo para retransmitir, sin el nombre del personaje (el panel es lo que sale en directo)
-        Estado.Text = (_ajustes.OcultarCuenta ? "" : $"{_jugador.Personaje} · ") + $"{Textos.ProfesionYElite(_jugador.Profesion, _jugador.Especializacion)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
+        Estado.Text = (_ajustes.OcultarCuenta ? Datos.Privacidad.Texto(_jugador.Personaje) + " · " : $"{_jugador.Personaje} · ") + $"{Textos.ProfesionYElite(_jugador.Profesion, _jugador.Especializacion)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
         Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
 
         // Solo al cambiar de personaje de verdad (antes también tras cada pantalla de carga, y pisaba la guía que acababas de elegir

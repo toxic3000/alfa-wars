@@ -727,7 +727,7 @@
                         <Button Content="⟳  Actualizar ahora" Click="Actualizar_Click"/>
                     </WrapPanel>
                     <CheckBox x:Name="ChkOcultarCuenta" Margin="0,10,0,0" Click="OcultarCuenta_Click"
-                              Content="Modo para retransmitir: no enseñar el nombre de mi cuenta ni el del personaje en el panel, y ocultar la clave al pegarla"/>
+                              Content="Modo para retransmitir: cambiar los nombres de mi cuenta y de mis personajes («Personaje 1»…) y ocultar la clave al pegarla"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Rutas y objetivos"/>
                     <CheckBox x:Name="ChkCompartir" Content="Repartir mi inventario entre objetivos por prioridad (no contar dos veces el mismo material)" Click="AjRutas_Click" Margin="0,0,0,8"/>

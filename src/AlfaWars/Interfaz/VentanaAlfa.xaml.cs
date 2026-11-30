@@ -212,7 +212,7 @@ public partial class VentanaAlfa : Window
         PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Textos.N(Estado.Catalogo.Objetos.Count, "objeto", "objetos")}";
         PieCatalogo.Foreground = Estado.Catalogo is null ? gris : verde;
         var j = Estado.Jugador;
-        PieJuego.Text = j is null ? "● Juego cerrado" : (A.OcultarCuenta ? "● En el juego" : $"● En el juego: {j.Personaje}");
+        PieJuego.Text = j is null ? "● Juego cerrado" : (A.OcultarCuenta ? $"● En el juego: {Datos.Privacidad.Texto(j.Personaje)}" : $"● En el juego: {j.Personaje}");
         PieJuego.Foreground = j is null ? gris : verde;
     }
 
@@ -282,9 +282,14 @@ public partial class VentanaAlfa : Window
         A.AsistenteVisto = true;
         // Lo que elegiste en el paso 3 (al volver a abrir el asistente desde Ctrl+K también se puede cambiar)
         var antes = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
-        A.Experiencia = AsisVeterano.IsChecked == true ? Ayuda.Veterano : Ayuda.Novato;
-        A.Explicaciones = null;
-        if (!antes && Ayuda.Mostrar(A.Experiencia, null)) A.AyudaVista.Clear();
+        var elegida = AsisVeterano.IsChecked == true ? Ayuda.Veterano : Ayuda.Novato;
+        // Solo si cambias de experiencia: si no, lo que elegiste en Ajustes (explicaciones sí o no) se respeta
+        if (elegida != A.Experiencia)
+        {
+            A.Experiencia = elegida;
+            A.Explicaciones = null;
+            if (!antes && Ayuda.Mostrar(A.Experiencia, null)) A.AyudaVista.Clear();
+        }
         A.Guardar();
         Asistente.Visibility = Visibility.Collapsed;
         PintarAyuda();
@@ -325,6 +330,7 @@ public partial class VentanaAlfa : Window
     {
         A.OcultarCuenta = ChkOcultarCuenta.IsChecked == true; A.Guardar();
         PintarCabecera(); PintarPie(); PintarCatalogo();
+        Estado.Avisar();   // y el resto (Cuenta, Personajes, el panel del juego) se vuelve a pintar ya, no en la próxima lectura
         PieEstado.Text = A.OcultarCuenta ? "✔ El nombre de tu cuenta ya no se enseña (tampoco en el panel del juego)." : "El nombre de tu cuenta vuelve a verse.";
     }
 
@@ -508,8 +514,13 @@ public partial class VentanaAlfa : Window
         var tareas = PlanDeHoy.Calcular(new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi, vender,
             c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial));
 
-        InicioPlanLista.Children.Clear();
         InicioPlanHora.Text = $"actualizado a las {DateTime.Now:HH:mm}";
+        // Cada 20 s: solo si algo cambió, y nunca con el teclado en uno de sus botones si siguen siendo las mismas cosas
+        var firma = string.Join("\n", tareas.Select(t => t.Titulo + "|" + t.Detalle));
+        var destinos = string.Join(",", tareas.Select(t => t.Ir));
+        if (firma == _firmaPlan || (InicioPlanLista.IsKeyboardFocusWithin && destinos == _destinosPlan)) return;
+        _firmaPlan = firma; _destinosPlan = destinos;
+        InicioPlanLista.Children.Clear();
         if (tareas.Count == 0)
         {
             InicioPlanLista.Children.Add(new TextBlock { Text = "✔ Todo al día: no hay nada urgente. Busca algo nuevo que conseguir en la Enciclopedia.", Foreground = (Brush)FindResource("Acento") });
@@ -535,12 +546,16 @@ public partial class VentanaAlfa : Window
         }
     }
 
-    private bool _nombresPedidos;
+    // Se vuelven a pedir pasados 5 minutos si no llegaron (antes, una vez sin conexión y ya no se pedían hasta reiniciar)
+    private DateTime _nombresPedidosEn = DateTime.MinValue;
+    private bool _nombresPedidos { get => DateTime.Now - _nombresPedidosEn < TimeSpan.FromMinutes(5); set => _nombresPedidosEn = value ? DateTime.Now : DateTime.MinValue; }
     private async Task PedirNombresParaPlan()
     {
         try { await Calendario.CargarNombres(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); }
         catch (Exception ex) { Registro.Escribir("Plan, nombres: " + ex.Message); }
     }
+
+    private string? _firmaPlan, _destinosPlan;
 
     /// <summary>Lleva a la parte de Alfa Wars donde se hace una cosa del plan (o de la paleta Ctrl+K).</summary>
     internal void IrA(Destino d)
@@ -609,7 +624,7 @@ public partial class VentanaAlfa : Window
             _preparando = Task.Run(() => new Buscador(cat, NombresIngles.Cargar())).ContinueWith(t => Dispatcher.Invoke(() =>
             {
                 _preparando = null;
-                if (t.IsCompletedSuccessfully) { _buscador = t.Result; _buscadorDe = cat; _buscadorIngles = fecha; Filtrar(); BuscarDonde(); }
+                if (t.IsCompletedSuccessfully) { _buscador = t.Result; _buscadorDe = cat; _buscadorIngles = fecha; Filtrar(); BuscarDonde(); if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
             }));
         }
         return _buscador is not null && _buscadorDe == cat ? _buscador : null;   // mientras se rehace con los nombres nuevos, se usa el anterior
@@ -725,7 +740,7 @@ public partial class VentanaAlfa : Window
         else if (_rutaFicha is not null) FichaChips.Children.Add(Chip.Crear(_rutaFicha.Hecho ? "Ya lo tienes" : $"Llevas {Estado.Avance(_rutaFicha):P0}", "#8BE04E"));
 
         FichaDonde.Text = cuenta is null ? "Conecta la clave de API para verlo."
-            : cuenta.Ubicaciones.TryGetValue(f.Id, out var donde) ? string.Join("\n", donde.Select(d => $"{d.lugar}: {d.n:N0}")) : "No lo tienes.";
+            : cuenta.Ubicaciones.TryGetValue(f.Id, out var donde) ? Datos.Privacidad.Texto(string.Join("\n", donde.Select(d => $"{d.lugar}: {d.n:N0}"))) : "No lo tienes.";
         PintarBotonesFicha(f.Id);
         _firmaFicha = FirmaFicha();
         if (!nueva) return;
@@ -1562,7 +1577,7 @@ public partial class VentanaAlfa : Window
             p.Children.Add(Aviso("A tu clave de API le faltan permisos, y sin ellos no verás: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) +
                 ". Crea otra clave con todos en account.arena.net/applications y pégala con 🔑."));
         var cifras = new RejillaAdaptable { Columnas = 5 };
-        cifras.Children.Add(Cifra("CUENTA", c.Cuenta, c.Creada == default ? "" : $"desde {c.Creada:dd/MM/yyyy}", "#8BE04E"));
+        cifras.Children.Add(Cifra("CUENTA", Textos.Cuenta(c.Cuenta), c.Creada == default ? "" : $"desde {c.Creada:dd/MM/yyyy}", "#8BE04E"));
         cifras.Children.Add(Cifra("HORAS DE JUEGO", c.HorasJugadas.ToString("N0"), $"{Textos.N(c.Personajes.Count, "personaje", "personajes")}", "#62A4DA"));
         cifras.Children.Add(Cifra("FRACTALES", c.NivelFractales.ToString(), "nivel de dominio", "#B57BFF"));
         cifras.Children.Add(Cifra("MUNDO CONTRA MUNDO", c.RangoWvw.ToString("N0"), "rango", "#E0674B"));
@@ -1588,7 +1603,7 @@ public partial class VentanaAlfa : Window
         {
             var col = Textos.ColorProfesion(pj.Profesion);
             var s = new StackPanel();
-            s.Children.Add(new TextBlock { Text = pj.Nombre, FontSize = 15, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            s.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(pj.Nombre), FontSize = 15, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             s.Children.Add(new TextBlock { Text = $"{Textos.Profesion(pj.Profesion)} · {Textos.Razas.GetValueOrDefault(pj.Raza, pj.Raza)} · nivel {pj.Nivel}", Foreground = Textos.Pincel(col), FontSize = 12, TextWrapping = TextWrapping.Wrap });
             s.Children.Add(new TextBlock { Text = $"{pj.Horas:N0} h jugadas" + (_valoracion?.PorLugar.TryGetValue(pj.Nombre, out var vp) == true ? $" · lleva ≈ {GeneradorRuta.Moneda(vp)}" : ""),
                 Foreground = (Brush)FindResource("Tenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6) });
@@ -1798,7 +1813,7 @@ public partial class VentanaAlfa : Window
             var img = new Image { Source = Imagen(o!.Icono), Width = 24, Height = 24, Margin = new Thickness(0, 0, 8, 0) };
             DockPanel.SetDock(img, Dock.Left);
             f.Children.Add(img);
-            f.Children.Add(new TextBlock { Text = $"{o.Nombre}  —  " + string.Join(" · ", lugares.Select(l => $"{l.lugar} ×{l.n:N0}")), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+            f.Children.Add(new TextBlock { Text = $"{o.Nombre}  —  " + Datos.Privacidad.Texto(string.Join(" · ", lugares.Select(l => $"{l.lugar} ×{l.n:N0}"))), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
             _resultadosDonde.Children.Add(f);
         }
         if (_resultadosDonde.Children.Count == 0) _resultadosDonde.Children.Add(Linea("No tienes nada con ese nombre."));
@@ -2070,8 +2085,9 @@ public partial class VentanaAlfa : Window
         PaletaPista.Visibility = texto.Length == 0 ? Visibility.Visible : Visibility.Hidden;
         var lista = Datos.Paleta.Filtrar(TodosLosComandos(), texto, 6);
         // Sin escribir nada: lo último que usaste, primero
-        if (texto.Length == 0 && A.PaletaRecientes.Count > 0)
-            lista = A.PaletaRecientes.Concat(lista.Where(c => A.PaletaRecientes.All(r => r.Id != c.Id))).Take(12).ToList();
+        var recientes = A.PaletaRecientes.Where(SigueValiendo).ToList();
+        if (texto.Length == 0 && recientes.Count > 0)
+            lista = recientes.Concat(lista.Where(c => recientes.All(r => r.Id != c.Id))).Take(12).ToList();
         lista.AddRange(EnTusDatos(texto));
         // Y siempre, al final: buscar lo escrito como objeto
         if (texto.Length >= 2 && !Buscador.Normalizar(texto).StartsWith("que es", StringComparison.Ordinal)) lista.Add(new("🔍", $"Buscar «{texto}» en la Enciclopedia", "Buscar", "buscar:" + texto));
@@ -2093,7 +2109,7 @@ public partial class VentanaAlfa : Window
         if (Estado.Cuenta is { } cuenta)
         {
             foreach (var pj in Datos.Paleta.Mejores(cuenta.Personajes, p => p.Nombre, palabras, 2, p => p.Profesion))
-                r.Add(new("⚔", $"{pj.Nombre} · nivel {pj.Nivel}", "Personaje", "personaje:" + pj.Nombre));
+                r.Add(new("⚔", Datos.Privacidad.Texto(pj.Nombre) + $" · nivel {pj.Nivel}", "Personaje", "personaje:" + pj.Nombre));
             // Las monedas con lo que tienes: «karma» te dice cuánto karma tienes sin cambiar de pestaña
             if (Api.ClienteGw2.MonedasCache is { } nombres)
                 foreach (var (id, cant) in Datos.Paleta.Mejores(cuenta.Cartera.Where(x => nombres.ContainsKey(x.Item1)), x => nombres[x.Item1].Nombre, palabras, 2))
@@ -2119,11 +2135,24 @@ public partial class VentanaAlfa : Window
         return r;
     }
 
-    private bool _mapasPedidos;
+    /// <summary>Si un reciente se puede enseñar: su personaje u objetivo sigue en tu cuenta, y los personajes no salen al retransmitir.</summary>
+    private bool SigueValiendo(Comando c)
+    {
+        var (tipo, valor) = c.Id.IndexOf(':') is int i and > 0 ? (c.Id[..i], c.Id[(i + 1)..]) : (c.Id, "");
+        return tipo switch
+        {
+            "personaje" => !A.OcultarCuenta && Estado.Cuenta?.Personajes.Any(p => p.Nombre == valor) == true,
+            "objetivo" => int.TryParse(valor, out var id) && A.Objetivos.Contains(id),
+            _ => true,
+        };
+    }
+
+    private DateTime _mapasPedidosEn = DateTime.MinValue;
+    private bool _mapasPedidos { get => DateTime.Now - _mapasPedidosEn < TimeSpan.FromMinutes(5); set => _mapasPedidosEn = value ? DateTime.Now : DateTime.MinValue; }
     private async Task PedirMapasParaPaleta()
     {
         try { await AlfaWars.Exploracion.Mapas.Lista(); if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
-        catch (Exception ex) { Registro.Escribir("Paleta, mapas: " + ex.Message); }
+        catch (Exception ex) { Registro.Escribir("Paleta, mapas: " + ex.Message); _mapasPedidos = false; }
     }
 
     private void PaletaTexto_Cambio(object s, TextChangedEventArgs e) { if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
@@ -2200,6 +2229,7 @@ public partial class VentanaAlfa : Window
                 break;
             case "buscar":
                 if (Estado.Catalogo is null) { TabInicio.IsChecked = true; PieEstado.Text = "Para buscar objetos, primero descarga la enciclopedia (en Inicio)."; break; }
+                BuscarArriba.Text = "";      // si ya estaba escrito, cambiarlo por lo mismo no hacía nada
                 BuscarArriba.Text = valor;
                 break;
             case "accion":
@@ -2212,7 +2242,11 @@ public partial class VentanaAlfa : Window
                     case "restaurar": TabAjustes.IsChecked = true; CopiaRestaurar_Click(this, new RoutedEventArgs()); break;
                     case "novedades": VerNovedades_Click(this, new RoutedEventArgs()); break;
                     case "registro": Registro_Click(this, new RoutedEventArgs()); break;
-                    case "asistente": PintarCatalogo(); Asistente.Visibility = Visibility.Visible; break;
+                    case "asistente":
+                        PintarCatalogo();
+                        (A.Experiencia == Ayuda.Veterano ? AsisVeterano : AsisNovato).IsChecked = true;   // lo que elegiste la otra vez
+                        Asistente.Visibility = Visibility.Visible;
+                        break;
                 }
                 break;
         }

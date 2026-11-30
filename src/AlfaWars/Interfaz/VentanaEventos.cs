@@ -23,7 +23,7 @@ public partial class VentanaAlfa
 
     private static string ColorDe(Grupo g) => ColorCategoria.GetValueOrDefault(g.Categoria, "#8F998F");
 
-    private string? _eventoPedido;
+    private string? _eventoPedido, _eventoSinFiltros;
 
     private async Task PintarEventos()
     {
@@ -77,7 +77,10 @@ public partial class VentanaAlfa
         }
         (_buscarEventos.Parent as System.Windows.Controls.Panel)?.Children.Remove(_buscarEventos);
         // Desde la paleta Ctrl+K: el evento elegido (al cambiar el texto se vuelve a pintar, ya filtrado)
-        if (_eventoPedido is { } pedido) { _eventoPedido = null; _buscarEventos.Text = pedido; }
+        if (_eventoPedido is { } pedido) { _eventoPedido = null; _eventoSinFiltros = pedido; _buscarEventos.Text = pedido; }
+        // Mientras siga buscado lo que elegiste en la paleta: sin tus filtros (favoritos, hechos, categorías) y hasta 24 h
+        bool sinFiltros = _eventoSinFiltros is { } sf && _buscarEventos.Text == sf;
+        if (!sinFiltros) _eventoSinFiltros = null;
         var lblBuscar = new TextBlock { Text = "🔍 Buscar:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         DockPanel.SetDock(lblBuscar, Dock.Left); buscar.Children.Add(lblBuscar);
         var ics = new Button { Content = "📅 Exportar favoritos (.ics)", Padding = new Thickness(8, 2, 8, 2), ToolTip = "Guarda tus favoritos de los próximos 7 días para Google Calendar u Outlook" };
@@ -89,9 +92,10 @@ public partial class VentanaAlfa
         p.Children.Add(Tarjeta("FILTROS", cajaFiltros));
 
         var visibles = grupos.Where(g => !A.CategoriasOcultas.Contains(g.Categoria) && !g.Id.EndsWith("-dn")).ToList();
-        var lista = Calendario.Proximos(ahora, A.VentanaEventosHoras, visibles)
-            .Where(o => !A.SoloFavoritos || A.EventosFavoritos.Contains(o.Clave))
-            .Where(o => !A.OcultarEventosHechos || !Calendario.Hecho(o))
+        if (sinFiltros) visibles = grupos.Where(g => !g.Id.EndsWith("-dn")).ToList();
+        var lista = Calendario.Proximos(ahora, sinFiltros ? 24 : A.VentanaEventosHoras, visibles)
+            .Where(o => sinFiltros || !A.SoloFavoritos || A.EventosFavoritos.Contains(o.Clave))
+            .Where(o => sinFiltros || !A.OcultarEventosHechos || !Calendario.Hecho(o))
             .Where(o => Calendario.Coincide(o, _buscarEventos?.Text ?? ""))
             .Where(o => !EsRelleno(o.Fase)).ToList();
 

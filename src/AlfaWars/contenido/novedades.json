@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.5",
+    "titulo": "Retransmitir tranquilo, y todo revisado",
+    "puntos": [
+      "Modo para retransmitir: tus personajes salen como «Personaje 1», «Personaje 2»… en toda la ventana y en el panel, y tu cuenta también en la pestaña Cuenta.",
+      "Oro → Resumen: el valor de cada día dice cuánto cambió, y una raya marca dónde cambió la forma de contar (esa bajada no fue oro perdido).",
+      "Se revisó todo lo nuevo de la 0.9.1 a la 0.9.4 y se arreglaron 8 cosas; por ejemplo, un evento elegido con Ctrl+K ya se ve aunque tus filtros de Eventos lo escondieran."
+    ]
+  },
+  {
     "version": "0.9.4",
     "titulo": "La Bóveda entera, y tu oro día a día",
     "puntos": [
