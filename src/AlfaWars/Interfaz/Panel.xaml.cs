@@ -31,6 +31,9 @@ public partial class Panel : Window
     public Panel()
     {
         InitializeComponent();
+        // Un poco transparentes, como antes, pero con los colores del tema
+        Marco.Background = Temas.ConAlfa(Marco.Background, 0xEE);
+        Cabecera.Background = Temas.ConAlfa(Cabecera.Background, 0xF0);
         Left = _ajustes.PanelX;
         Top = _ajustes.PanelY;
         Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
@@ -457,9 +460,10 @@ public partial class Panel : Window
         GuardarProgreso();
         Sonar();
         Avisar("✔ Paso completado");
-        // Destello verde en el borde
-        var anim = new ColorAnimation((Color)FindResource("CFondo"), Color.FromRgb(0x8B, 0xE0, 0x4E), TimeSpan.FromMilliseconds(250)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) };
-        var pincel = new SolidColorBrush(Color.FromRgb(0x32, 0x3B, 0x33));
+        // Destello del color de acento en el borde (sigue el tema)
+        static Color De(object r, Color otro) => r is SolidColorBrush b ? b.Color : otro;
+        var anim = new ColorAnimation((Color)FindResource("CFondo"), De(FindResource("Acento"), Color.FromRgb(0x8B, 0xE0, 0x4E)), TimeSpan.FromMilliseconds(250)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) };
+        var pincel = new SolidColorBrush(De(FindResource("Borde"), Color.FromRgb(0x32, 0x3B, 0x33)));
         Marco.BorderBrush = pincel;
         pincel.BeginAnimation(SolidColorBrush.ColorProperty, anim);
     }

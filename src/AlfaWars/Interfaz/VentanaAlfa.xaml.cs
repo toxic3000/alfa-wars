@@ -70,6 +70,7 @@ public partial class VentanaAlfa : Window
         // El índice del buscador (~20 MB) solo vive con la ventana a la vista: al ocultarla se suelta y el panel sigue ligero
         IsVisibleChanged += (_, e) => { if (e.NewValue is false) { _buscador = null; _buscadorDe = null; } };
         Escala.Value = A.EscalaTexto;
+        PintarColores();
         AplicarEscala();
         PreviewKeyDown += Atajos;
         _iniciando = false;
@@ -1552,6 +1553,93 @@ public partial class VentanaAlfa : Window
         double hace = oro.DesiredSize.Width + 16 + 26 + 110;   // margen, bordes y un mínimo para el nombre de la cuenta
         CabCaja.Visibility = CabFila.ActualWidth - otros >= hace ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    // ---------------- colores ----------------
+
+    /// <summary>
+    /// Ajustes → Colores: temas con su muestra, acento a mano (muestras o #RRGGBB) y el botón para reiniciar y aplicarlo.
+    /// Lo que eliges se ve al momento en las muestras; en toda la app, al reiniciar (WPF fija los colores al arrancar).
+    /// </summary>
+    private void PintarColores()
+    {
+        AjColores.Children.Clear();
+        var actual = Temas.Elegido(A.Tema);
+        AjColores.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
+            Text = "Elige un tema para la ventana y el panel del juego. Los colores que indican algo (verde = hecho, dorado = oro, rojo = aviso) se mantienen en todos." });
+        var temas = new WrapPanel();
+        foreach (var t in Temas.Todos)
+        {
+            bool elegido = t.Nombre == actual.Nombre;
+            var acento = Textos.Pincel(t.Nombre == actual.Nombre && Temas.HexValido(A.AcentoPersonal) ? A.AcentoPersonal! : t.Acento);
+            var muestra = new Border { Width = 150, Height = 74, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(4), Cursor = Cursors.Hand,
+                Background = Textos.Pincel(t.Fondo), BorderBrush = elegido ? acento : Textos.Pincel(t.Borde), BorderThickness = new Thickness(elegido ? 2 : 1),
+                ToolTip = t.Descripcion, Focusable = true };
+            System.Windows.Automation.AutomationProperties.SetName(muestra, $"Tema {t.Nombre}: {t.Descripcion}");
+            var dentro = new StackPanel { Margin = new Thickness(10, 8, 10, 8) };
+            dentro.Children.Add(new TextBlock { Text = (elegido ? "✔ " : "") + t.Nombre, Foreground = Textos.Pincel(t.Texto), FontWeight = FontWeights.SemiBold });
+            dentro.Children.Add(new TextBlock { Text = "Texto secundario", Foreground = Textos.Pincel(t.Tenue), FontSize = 11 });
+            var barra = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+            barra.Children.Add(new Border { Width = 46, Height = 14, CornerRadius = new CornerRadius(2), Background = acento });
+            barra.Children.Add(new Border { Width = 46, Height = 14, CornerRadius = new CornerRadius(2), Margin = new Thickness(6, 0, 0, 0), Background = Textos.Pincel(t.Tarjeta), BorderBrush = Textos.Pincel(t.Borde), BorderThickness = new Thickness(1) });
+            dentro.Children.Add(barra);
+            muestra.Child = dentro;
+            var nombre = t.Nombre;
+            void Elegir() { if (A.Tema == nombre) return; A.Tema = nombre; A.AcentoPersonal = null; A.Guardar(); _temaCambiado = true; PintarColores(); }
+            muestra.MouseLeftButtonUp += (_, _) => Elegir();
+            muestra.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Elegir(); e.Handled = true; } };
+            temas.Children.Add(muestra);
+        }
+        AjColores.Children.Add(temas);
+
+        // Acento a mano
+        var fila = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        fila.Children.Add(new TextBlock { Text = "Color de acento:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+        var delTema = new Button { Content = "El del tema", Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 2, 8, 2) };
+        delTema.Click += (_, _) => { if (A.AcentoPersonal is null) return; A.AcentoPersonal = null; A.Guardar(); _temaCambiado = true; PintarColores(); };
+        fila.Children.Add(delTema);
+        foreach (var hex in Temas.Acentos)
+        {
+            bool este = string.Equals(A.AcentoPersonal, hex, StringComparison.OrdinalIgnoreCase);
+            var cuadro = new Border { Width = 24, Height = 24, Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(3), Background = Textos.Pincel(hex), Cursor = Cursors.Hand,
+                BorderBrush = (Brush)FindResource("Texto"), BorderThickness = new Thickness(este ? 2 : 0), ToolTip = $"Acento {hex}", Focusable = true };
+            System.Windows.Automation.AutomationProperties.SetName(cuadro, "Acento " + hex);
+            var h = hex;
+            void Poner() { A.AcentoPersonal = h; A.Guardar(); _temaCambiado = true; PintarColores(); }
+            cuadro.MouseLeftButtonUp += (_, _) => Poner();
+            cuadro.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Poner(); e.Handled = true; } };
+            fila.Children.Add(cuadro);
+        }
+        var caja = new TextBox { Width = 90, Margin = new Thickness(8, 0, 0, 0), Text = A.AcentoPersonal ?? "", ToolTip = "O escribe un color: #RRGGBB (por ejemplo #FF8800)", VerticalContentAlignment = VerticalAlignment.Center };
+        System.Windows.Automation.AutomationProperties.SetName(caja, "Acento en hexadecimal");
+        caja.LostFocus += (_, _) =>
+        {
+            var t = caja.Text.Trim(); if (t.Length > 0 && t[0] != '#') t = "#" + t;
+            if (t.Length == 0 || !Temas.HexValido(t) || string.Equals(t, A.AcentoPersonal, StringComparison.OrdinalIgnoreCase)) return;
+            A.AcentoPersonal = t.ToUpperInvariant(); A.Guardar(); _temaCambiado = true; PintarColores();
+        };
+        fila.Children.Add(caja);
+        AjColores.Children.Add(fila);
+
+        // Si el acento elegido se lee mal sobre el fondo del tema, se avisa (con la medida de contraste de las pautas web)
+        var acentoActual = Temas.ColorDe(Temas.HexValido(A.AcentoPersonal) ? A.AcentoPersonal! : actual.Acento);
+        double contraste = Temas.Contraste(acentoActual, Temas.ColorDe(actual.Fondo));
+        if (contraste < 3)
+            AjColores.Children.Add(new TextBlock { Text = $"⚠ Ese acento se distingue poco del fondo (contraste {contraste:0.0}:1). Prueba otro más claro.", Foreground = (Brush)FindResource("Oro"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap });
+
+        if (_temaCambiado)
+        {
+            var aviso = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
+            var reiniciar = new Button { Content = "⟳  Reiniciar Alfa Wars para aplicarlo", Style = (Style)FindResource("BotonPrincipal") };
+            reiniciar.Click += (_, _) => App.Reiniciar();
+            DockPanel.SetDock(reiniciar, Dock.Right);
+            aviso.Children.Add(reiniciar);
+            aviso.Children.Add(new TextBlock { Text = $"Elegido: {Temas.Elegido(A.Tema).Nombre}" + (A.AcentoPersonal is { } ac ? $" con acento {ac}" : "") + ". Se aplica en toda la app al reiniciar (tarda unos segundos; tu progreso no se pierde).",
+                TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
+            AjColores.Children.Add(aviso);
+        }
+    }
+
+    private bool _temaCambiado;
 
     private void AplicarEscala()
     {

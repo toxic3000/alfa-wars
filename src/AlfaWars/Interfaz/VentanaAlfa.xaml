@@ -707,6 +707,9 @@
                     <CheckBox x:Name="ChkOfrecer" Content="Al entrar en un mapa, ofrecer guiarme para explorarlo" Click="AjExplorar_Click" Margin="0,0,0,8"/>
                     <CheckBox x:Name="ChkExplorarSolo" Content="… o empezar la guía del mapa sin preguntar" Click="AjExplorar_Click" Margin="0,0,0,8"/>
 
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Colores"/>
+                    <StackPanel x:Name="AjColores"/>
+
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Panel del juego"/>
                     <TextBlock Text="Opacidad" Foreground="{StaticResource Tenue}"/>
                     <DockPanel Margin="0,4,0,10">

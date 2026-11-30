@@ -5,10 +5,10 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
         FontFamily="Segoe UI" Foreground="{StaticResource Texto}">
-    <Border x:Name="Marco" Background="#EE151A16" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="6">
+    <Border x:Name="Marco" Background="{StaticResource Fondo}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="6">
         <StackPanel>
             <!-- Cabecera: se arrastra desde aquí -->
-            <DockPanel x:Name="Cabecera" Background="#F01C221D" MouseLeftButtonDown="Cabecera_Arrastrar" ToolTip="Arrastra para mover · clic derecho: opciones del panel">
+            <DockPanel x:Name="Cabecera" Background="{StaticResource Fondo2}" MouseLeftButtonDown="Cabecera_Arrastrar" ToolTip="Arrastra para mover · clic derecho: opciones del panel">
                 <Button DockPanel.Dock="Right" Content="✕" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Cerrar_Click" ToolTip="Ocultar el panel (Alfa Wars sigue en la bandeja; Ctrl+Alt+O lo vuelve a mostrar). Mayús + clic: cerrar Alfa Wars"/>
                 <Button DockPanel.Dock="Right" x:Name="BotonPlegar" Content="▾" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Plegar_Click" ToolTip="Plegar o desplegar"/>
                 <TextBlock DockPanel.Dock="Right" x:Name="Candado" Text="🔒" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed" ToolTip="Posición bloqueada (clic derecho para desbloquear)"/>
@@ -30,7 +30,7 @@
                 </DockPanel>
 
                 <TextBlock x:Name="LineaSesion" FontSize="11" Foreground="{StaticResource Tenue}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="LineaBoveda" FontSize="11" Foreground="#8BE04E" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" Cursor="Hand"
+                <TextBlock x:Name="LineaBoveda" FontSize="11" Foreground="{StaticResource Acento}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" Cursor="Hand"
                            ToolTip="Bóveda del Brujo (clic: pestaña Hoy)" MouseLeftButtonUp="Hoy_Click"/>
                 <StackPanel x:Name="CajaPendientes" Margin="0,0,0,2"/>
                 <Border Height="6"/>

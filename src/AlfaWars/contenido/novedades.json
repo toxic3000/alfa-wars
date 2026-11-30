@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.3",
+    "titulo": "Elige tus colores",
+    "puntos": [
+      "Nuevo en Ajustes → Colores: 7 temas (Jauría, Océano, Amatista, Brasa, Carmesí, Grafito y Alto contraste) para la ventana y el panel del juego.",
+      "Elige el color de acento a tu gusto: 10 colores listos o cualquiera escribiendo su código (#RRGGBB). Si cuesta verlo, te avisa.",
+      "Los colores que significan algo no cambian: verde es hecho, dorado es oro y rojo es aviso, en todos los temas."
+    ]
+  },
+  {
     "version": "0.8.2",
     "titulo": "Enciclopedia, Logros y Guías en pantalla pequeña",
     "puntos": [

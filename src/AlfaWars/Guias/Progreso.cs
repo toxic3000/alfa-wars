@@ -66,6 +66,9 @@ public sealed class Progreso
 
     // 0.2.9 · calidad
     public double EscalaTexto { get; set; } = 1.0;
+    /// <summary>Tema de color (Ajustes → Colores) y acento elegido a mano (#RRGGBB, o null para el del tema).</summary>
+    public string Tema { get; set; } = "Jauría";
+    public string? AcentoPersonal { get; set; }
 
     // 0.3.0 · eventos
     public HashSet<string> EventosFavoritos { get; set; } = new();                    // "grupo:fase"

@@ -10,6 +10,14 @@ public partial class App : Application
 
     private System.Threading.Mutex? _unica;
 
+    /// <summary>Cierra y vuelve a abrir Alfa Wars (para aplicar un tema de color). Suelta antes la «copia única» para que la nueva arranque.</summary>
+    public static void Reiniciar()
+    {
+        if (Current is App a && a._unica is { } m) { try { m.ReleaseMutex(); } catch { } m.Dispose(); a._unica = null; }
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "/reiniciado") { UseShellExecute = false });
+        Current.Shutdown();
+    }
+
     [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "AllowSetForegroundWindow")]
     private static extern bool PermitirDelante(int proceso);
     public App()
@@ -28,6 +36,8 @@ public partial class App : Application
     private void Arrancar(object sender, StartupEventArgs e)
     {
         if (Instalacion.ModoInstalador.Arrancar(e.Args)) return;
+        // Tras «Reiniciar para aplicar el tema»: se espera a que la copia anterior suelte los atajos de teclado
+        if (e.Args.Contains("/reiniciado")) System.Threading.Thread.Sleep(1500);
         // Una sola copia: dos a la vez se pisarían los atajos de teclado y los ajustes
         _unica = new System.Threading.Mutex(true, "AlfaWars-LaJauria-unica", out bool primera);
         // Abrir Alfa Wars cuando ya está abierto trae su ventana delante (antes: un mensaje «ya está abierto»)
@@ -49,6 +59,9 @@ public partial class App : Application
             }
         }) { IsBackground = true, Name = "Traer ventana" }.Start();
         Datos.Diagnostico.Marca("inicio");
+        // Colores: antes de crear ninguna ventana (los estilos cogen sus colores la primera vez que se usan)
+        if (Interfaz.Temas.Diccionario(this) is { } tema)
+            Interfaz.Temas.Aplicar(tema, Interfaz.Temas.Elegido(Estado.Ajustes.Tema), Estado.Ajustes.AcentoPersonal);
         // Plan B: precios guardados del Bazar para las rutas, y la carpeta de iconos a raya
         _ = Task.Run(Comercio.Bazar.SembrarRutas);   // leer los precios guardados (1 MB) sin frenar el arranque
         _ = Task.Run(() => Interfaz.Iconos.Recortar());
