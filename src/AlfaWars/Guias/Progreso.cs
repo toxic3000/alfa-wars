@@ -34,6 +34,13 @@ public sealed class Progreso
     public bool VentanaMaximizada { get; set; }
     public string UltimaPestana { get; set; } = "Inicio";
     public bool AsistenteVisto { get; set; }
+    // 0.9.1 · para quien empieza y para quien ya juega mucho
+    /// <summary>Lo que elegiste en el asistente: «novato» o «veterano» (null: no se eligió, por ejemplo si ya usabas Alfa Wars antes).</summary>
+    public string? Experiencia { get; set; }
+    /// <summary>Si quieres las explicaciones de cada pestaña (null: según la experiencia).</summary>
+    public bool? Explicaciones { get; set; }
+    /// <summary>Pestañas cuya explicación ya entendiste («✕ Entendido»).</summary>
+    public HashSet<string> AyudaVista { get; set; } = new();
     /// <summary>Última versión cuyas novedades viste en Inicio (null: ninguna todavía).</summary>
     public string? NovedadesVistas { get; set; }
 

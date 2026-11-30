@@ -1,0 +1,103 @@
+namespace AlfaWars.Datos;
+
+/// <summary>Una cosa que se puede hacer desde la paleta Ctrl+K: ir a una pestaña, una acción, un objetivo tuyo o una palabra del glosario.</summary>
+/// <param name="Id">Lo que entiende la ventana para hacerlo («tab:Oro», «accion:copia», «objetivo:123», «glosario:karma», «buscar:texto»).</param>
+/// <param name="Otras">Otras palabras con las que la gente lo busca (en inglés, sinónimos).</param>
+public sealed record Comando(string Icono, string Texto, string Grupo, string Id, string Otras = "", string? Explicacion = null);
+
+/// <summary>La paleta «¿Qué quieres hacer?» (Ctrl+K): para quien no sabe dónde está algo y para quien quiere llegar sin ratón.</summary>
+public static class Paleta
+{
+    public static readonly Comando[] Fijos =
+    {
+        new("⌂", "Inicio", "Ir a", "tab:Inicio", "home principal resumen plan de hoy"),
+        new("☀", "Hoy: tareas diarias y semanales", "Ir a", "tab:Hoy", "daily weekly diarias bóveda artesania jefes"),
+        new("⏰", "Eventos y jefes del mundo", "Ir a", "tab:Eventos", "events world boss meta temporizador horario"),
+        new("🛡", "Tu cuenta: inventario y cartera", "Ir a", "tab:Cuenta", "account bank banco inventario materiales cartera wallet"),
+        new("⚔", "Personajes", "Ir a", "tab:Personajes", "characters equipo build"),
+        new("🏆", "Logros y colecciones", "Ir a", "tab:Logros", "achievements collections puntos"),
+        new("◉", "Oro: resumen", "Ir a", "tab:Oro", "gold dinero valor"),
+        new("💰", "Oro: qué vender", "Ir a", "oro:Vender", "sell vender limpiar inventario"),
+        new("⚒", "Oro: fabricar para ganar", "Ir a", "oro:Fabricar", "craft profit fabricar beneficio"),
+        new("⇄", "Oro: revender en el Bazar", "Ir a", "oro:Reventa", "flip reventa flipping"),
+        new("📋", "Oro: tus órdenes e historial", "Ir a", "oro:Bazar", "orders trading post tp ordenes historial"),
+        new("👁", "Oro: precios que vigilas", "Ir a", "oro:Seguimiento", "watch alerta aviso precio"),
+        new("💎", "Oro: gemas y monedas", "Ir a", "oro:Gemas", "gems cambio de gemas"),
+        new("📖", "Enciclopedia: buscar un objeto", "Ir a", "tab:Enciclopedia", "items objetos recetas wiki"),
+        new("🎯", "Mis objetivos", "Ir a", "tab:Objetivos", "goals ruta legendaria"),
+        new("🧭", "Guías de mapas y exploración", "Ir a", "tab:Guias", "guides map completion exploracion mapa vistas"),
+        new("⚙", "Ajustes", "Ir a", "tab:Ajustes", "settings opciones configuracion"),
+
+        new("⟳", "Actualizar tu cuenta ahora", "Hacer", "accion:actualizar", "refresh f5 recargar leer"),
+        new("🔑", "Conectar o cambiar la clave de API", "Hacer", "accion:clave", "api key token permisos"),
+        new("⬇", "Descargar o actualizar la enciclopedia", "Hacer", "accion:descargar", "download catalogo datos"),
+        new("💾", "Hacer una copia de seguridad", "Hacer", "accion:copia", "backup guardar"),
+        new("♻", "Restaurar una copia de seguridad", "Hacer", "accion:restaurar", "restore recuperar"),
+        new("✨", "Ver las novedades de esta versión", "Hacer", "accion:novedades", "changelog cambios version"),
+        new("📄", "Ver el registro de lo que pasó", "Hacer", "accion:registro", "log errores"),
+        new("🎓", "Volver a ver el asistente de bienvenida", "Hacer", "accion:asistente", "tutorial ayuda empezar novato"),
+    };
+
+    /// <summary>Palabras del juego explicadas en una frase (escritas para Alfa Wars), para quien empieza.</summary>
+    public static readonly Comando[] Glosario =
+    {
+        G("Clave de API", "api key", "Un código que creas en tu cuenta de ArenaNet para que Alfa Wars pueda LEER lo que tienes. No sirve para entrar en tu cuenta ni para cambiar nada."),
+        G("Bazar (Trading Post)", "tp trading post lion", "El mercado entre jugadores. Puedes comprar al momento (al precio de venta) o dejar una orden más barata y esperar. Al vender, el Bazar se queda un 15 %."),
+        G("Orden de compra", "buy order", "Ofreces un precio por algo y esperas a que alguien te lo venda. Sale más barato que comprar al momento, pero tarda."),
+        G("Ligado a la cuenta / al usar", "account bound soulbound ligado", "Objetos que no se pueden vender en el Bazar: o nacen ligados o se ligan al equiparlos. Alfa Wars los marca «(ligado)» y nunca te dice que los vendas."),
+        G("Forja Mística", "mystic forge", "Un altar de León Negro donde se combinan 4 cosas para obtener otra. Ahí se hacen las armas legendarias y muchas recetas especiales."),
+        G("Legendario", "legendary", "La rareza más alta. Se fabrica con muchos pasos (o, en algunos casos, se consigue jugando) y te deja cambiar sus estadísticas cuando quieras."),
+        G("Ascendido", "ascended", "La rareza justo por debajo de legendario, con las mejores estadísticas. Muchos objetos ascendidos se fabrican con materiales que solo se pueden hacer una vez al día."),
+        G("Artesanía diaria", "daily crafting time gated", "Materiales (como el lingote de mithrilio o la seda de hechicería) que cada cuenta solo puede fabricar una vez al día. Hoy te dice cuáles te quedan."),
+        G("Bóveda del Brujo", "wizard's vault astral acclaim", "Tareas diarias, semanales y especiales que dan aclamación astral, con la que se canjean premios en su tienda."),
+        G("Aclamación astral", "astral acclaim", "La moneda de la Bóveda del Brujo. Se gana con sus tareas y se gasta en su tienda."),
+        G("Karma", "karma", "Una moneda que se gana haciendo eventos y corazones. Se gasta en vendedores de karma, por ejemplo en materiales para legendarios."),
+        G("Laureles", "laurels", "Una moneda antigua que ahora se consigue sobre todo en la Bóveda del Brujo. Sirve para comprar cosas como alhajas ascendidas."),
+        G("Punto de ruta", "waypoint wp", "Un punto azul del mapa al que puedes viajar pagando unas monedas. Copia su código en el chat y haz clic para verlo en el mapa."),
+        G("Vista", "vista", "Un punto alto del mapa con una pequeña escena. Cuenta para completar el mapa; muchas piden saltar un poco para llegar."),
+        G("Corazón (tarea de renombre)", "heart renown", "Una zona con un PNJ que pide ayuda. Al llenar la barra te da karma y desbloquea su vendedor."),
+        G("Desafío de héroe", "hero point", "Un punto que te da puntos de héroe para desbloquear especializaciones. Algunos son combates en grupo."),
+        G("Maestría", "mastery", "Habilidades de cuenta (planear, monturas…) que se suben con experiencia y puntos de maestría."),
+        G("Jefe del mundo", "world boss", "Un enemigo enorme que aparece a horas fijas y se derrota entre muchos jugadores. Su cofre se puede abrir una vez al día."),
+        G("Meta-evento", "meta event", "Una cadena de eventos de todo un mapa con un final grande y cofres. Cada uno tiene su horario: míralo en Eventos."),
+        G("Reinicio diario / semanal", "reset", "Las tareas diarias se reinician a las 00:00 UTC (las 01:00 en España en invierno). Las semanales, los lunes a las 07:30 UTC."),
+        G("Ecto (ectoplasma glob)", "ectoplasm ecto", "Un material muy usado en recetas caras. Se saca sobre todo reciclando equipo exótico o raro."),
+        G("Trébol místico", "mystic clover", "Ingrediente de casi todos los legendarios. Sale de la Forja Mística con una receta que a veces falla."),
+        G("Don (gift)", "gift", "Un paso intermedio de un legendario que junta muchos materiales. Por ejemplo, el Don de la Maestría o el Don de la Fortuna."),
+        G("Especialización de élite", "elite specialization", "Una variante de tu profesión con nuevas habilidades y arma. Se desbloquea con puntos de héroe."),
+        G("Reciclar", "salvage", "Romper un objeto con un kit para sacar sus materiales. A veces vale más reciclar que vender."),
+    };
+
+    private static Comando G(string termino, string otras, string explicacion) =>
+        new("📘", termino, "Qué es", "glosario:" + termino, otras, explicacion);
+
+    /// <summary>
+    /// Lo que coincide con lo que escribes, lo mejor primero. Coinciden todas las palabras (sin tildes ni mayúsculas) en el texto o en
+    /// sus sinónimos. Sin texto: las pestañas y las acciones.
+    /// </summary>
+    public static List<Comando> Filtrar(IEnumerable<Comando> todos, string texto, int maximo = 12)
+    {
+        var palabras = Buscador.Normalizar(texto ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        // «qué es …»: solo el glosario (con «qué es» a secas, entero)
+        bool glosario = palabras.Length >= 2 && palabras[0] == "que" && palabras[1] == "es";
+        if (glosario) { palabras = palabras[2..]; todos = todos.Where(c => c.Explicacion is not null); maximo = Math.Max(maximo, 40); }
+        if (palabras.Length == 0) return todos.Where(c => glosario || c.Explicacion is null).Take(maximo).ToList();
+        var r = new List<(Comando c, int puntos)>();
+        foreach (var c in todos)
+        {
+            var nombre = Buscador.Normalizar(c.Texto);
+            var resto = Buscador.Normalizar(c.Otras);
+            int puntos = 0; bool todas = true;
+            foreach (var p in palabras)
+            {
+                if (nombre.StartsWith(p, StringComparison.Ordinal)) puntos += 4;
+                else if ((" " + nombre).Contains(" " + p, StringComparison.Ordinal)) puntos += 3;
+                else if (nombre.Contains(p, StringComparison.Ordinal)) puntos += 2;
+                else if ((" " + resto).Contains(" " + p, StringComparison.Ordinal)) puntos += 1;
+                else { todas = false; break; }
+            }
+            if (todas) r.Add((c, puntos));
+        }
+        return r.OrderByDescending(x => x.puntos).ThenBy(x => x.c.Grupo == "Qué es" ? 1 : 0).Select(x => x.c).Take(maximo).ToList();
+    }
+}

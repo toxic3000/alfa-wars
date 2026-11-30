@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.1",
+    "titulo": "Fácil para quien empieza, rápida para quien ya juega",
+    "puntos": [
+      "Nuevo en Inicio: «Tu plan de hoy». Lo más útil que puedes hacer ahora (el próximo jefe, lo que te falta de la Bóveda, la colección casi hecha…), con un botón «Ir» en cada cosa.",
+      "Nuevo: pulsa Ctrl+K (o «¿Qué quieres hacer?», arriba) y escribe: «vender», «jefes», «copia»… Te lleva al sitio. Con «qué es» explica palabras del juego como karma o la Forja Mística.",
+      "¿Estás empezando? En Ajustes → Ayuda puedes activar una explicación corta en cada pestaña. Quien ya usaba Alfa Wars no ve ningún cambio."
+    ]
+  },
+  {
     "version": "0.9.0",
     "titulo": "Lista para la 1.0: segura y sin perder nada",
     "puntos": [

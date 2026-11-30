@@ -9,6 +9,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using AlfaWars.Api;
 using AlfaWars.Datos;
+using Calendario = AlfaWars.Eventos.Calendario;
 using AlfaWars.Guias;
 using AlfaWars.Objetivos;
 using Microsoft.Win32;
@@ -39,7 +40,7 @@ public partial class VentanaAlfa : Window
         InitializeComponent();
         PieVersion.Text = $"Alfa Wars {typeof(App).Assembly.GetName().Version?.ToString(3)} · toxic3000 · La Jauría";
         _esperaBusqueda.Tick += (_, _) => { _esperaBusqueda.Stop(); Filtrar(); };
-        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagHoy.Visibility == Visibility.Visible) PintarHoy(); if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
+        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible) PintarHoy(); if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
         _reloj.Start();
 
         FiltroTipo.ItemsSource = new[] { "Todo tipo" }.Concat(Textos.Tipos.Values.Distinct().OrderBy(x => x)).ToList();
@@ -93,6 +94,13 @@ public partial class VentanaAlfa : Window
         _iniciando = false;
 
         foreach (RadioButton r in Pestanas.Children) if ((string)r.Tag == A.UltimaPestana) r.IsChecked = true;
+        ChkExplicaciones.IsChecked = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
+        // Las opciones de exploración de Ajustes solo se marcaban al abrir Guías: antes, en Ajustes salían las tres vacías
+        ChkExplorarSolo.IsChecked = A.ExplorarAlEntrar;
+        ChkOfrecer.IsChecked = !A.ExplorarAlEntrar && A.OfrecerExploracion;
+        ExpNada.IsChecked = !A.ExplorarAlEntrar && !A.OfrecerExploracion;
+        (A.Experiencia == Ayuda.Veterano ? AsisVeterano : AsisNovato).IsChecked = true;
+        PintarAyuda();
         Asistente.Visibility = !A.AsistenteVisto && (Estado.Catalogo is null || Estado.Cuenta is null) ? Visibility.Visible : Visibility.Collapsed;
         Refrescar();
     }
@@ -232,6 +240,7 @@ public partial class VentanaAlfa : Window
         if (TabPersonajes.IsChecked == true) _ = PintarPersonajes();
         if (TabAjustes.IsChecked == true) PintarDiagnostico();
         if (TabOro.IsChecked == true) _ = PintarOro();
+        PintarAyuda();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -269,8 +278,50 @@ public partial class VentanaAlfa : Window
 
     private void CerrarAsistente_Click(object s, RoutedEventArgs e)
     {
-        A.AsistenteVisto = true; A.Guardar();
+        A.AsistenteVisto = true;
+        // Lo que elegiste en el paso 3 (al volver a abrir el asistente desde Ctrl+K también se puede cambiar)
+        var antes = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
+        A.Experiencia = AsisVeterano.IsChecked == true ? Ayuda.Veterano : Ayuda.Novato;
+        A.Explicaciones = null;
+        if (!antes && Ayuda.Mostrar(A.Experiencia, null)) A.AyudaVista.Clear();
+        A.Guardar();
         Asistente.Visibility = Visibility.Collapsed;
+        PintarAyuda();
+        ChkExplicaciones.IsChecked = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
+    }
+
+    // ---------------- explicaciones de cada pestaña (para quien empieza) ----------------
+
+    private string PestanaActual => Pestanas.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string ?? "Inicio";
+
+    private void PintarAyuda()
+    {
+        if (BarraAyuda is null) return;
+        var texto = Ayuda.De(PestanaActual, A.Experiencia, A.Explicaciones, A.AyudaVista);
+        AyudaTexto.Text = texto ?? "";
+        BarraAyuda.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void AyudaEntendido_Click(object s, RoutedEventArgs e)
+    {
+        A.AyudaVista.Add(PestanaActual); A.Guardar();
+        PintarAyuda();
+    }
+
+    private void AyudaGlosario_Click(object s, RoutedEventArgs e) => AbrirPaleta("qué es ");
+
+    private void AyudaOtraVez_Click(object s, RoutedEventArgs e)
+    {
+        A.AyudaVista.Clear(); A.Explicaciones = true; A.Guardar();
+        ChkExplicaciones.IsChecked = true;
+        PintarAyuda();
+        PieEstado.Text = "✔ Las explicaciones vuelven a salir en cada pestaña.";
+    }
+
+    private void Explicaciones_Click(object s, RoutedEventArgs e)
+    {
+        A.Explicaciones = ChkExplicaciones.IsChecked == true; A.Guardar();
+        PintarAyuda();
     }
 
     // ---------------- catálogo ----------------
@@ -390,6 +441,8 @@ public partial class VentanaAlfa : Window
             InicioSiguiente.Text = pasos.Count > 0 ? $"Siguiente: {pasos[0].Texto}" : "";
         }
 
+        PintarPlan();
+
         // Cifras rápidas
         InicioCifras.Children.Clear();
         var c = Estado.Cuenta;
@@ -410,6 +463,74 @@ public partial class VentanaAlfa : Window
             foreach (var r in A.Recientes) InicioAccesos.Children.Add(AccesoTexto("🔍 " + r, r));
         }
         if (InicioAccesos.Children.Count == 0) InicioAccesos.Children.Add(new TextBlock { Text = "Aquí aparecerán tus búsquedas y favoritos.", Style = (Style)FindResource("TextoTenue") });
+    }
+
+    /// <summary>«Tu plan de hoy»: lo más útil que puedes hacer ahora (Datos/PlanDeHoy), cada cosa con su botón «Ir».</summary>
+    private void PintarPlan()
+    {
+        var c = Estado.Cuenta; var cat = Estado.Catalogo;
+        string? objetivo = null, paso = null;
+        if (A.ObjetivoMostrado is int oid && Estado.Ruta(oid) is { Hecho: false } ruta)
+        {
+            objetivo = ruta.Nombre;
+            paso = GeneradorRuta.Pasos(ruta).FirstOrDefault()?.Texto;
+        }
+        (string, string?, TimeSpan)? jefe = null;
+        if (c is not null && c.PermisosClave.Contains("progression") && Calendario.Tren(DateTime.UtcNow, 1).FirstOrDefault() is { } o)
+            jefe = (Calendario.Nombre(o.Fase, A.NombresEnIngles), Calendario.Lugar(o.Fase.Chat)?.mapa, o.InicioUtc - DateTime.UtcNow);
+        int artesania = c is not null && c.PermisosClave.Contains("progression")
+            ? ArtesaniaDiaria.Count(a => !c.ArtesaniaHoy.Any(x => x.Equals(a.id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase))) : 0;
+        (string, int, int)? casi = null;
+        if (c is not null && cat is not null)
+            casi = cat.Logros.Where(l => !c.LogrosHechos.Contains(l.Id) && c.AvanceLogros.TryGetValue(l.Id, out var a) && a.total > 1 && a.hechos * 10 >= a.total * 8 && PuntosLogro.ParaCasi(cat, l))
+                .Select(l => (l, a: c.AvanceLogros[l.Id])).OrderByDescending(x => x.a.hechos / (double)x.a.total).ThenBy(x => x.a.total - x.a.hechos)
+                .Select(x => ((string, int, int)?)(x.l.Nombre, x.a.hechos, x.a.total)).FirstOrDefault();
+        long? vender = _valoracion is { } v ? Comercio.Analisis.QueVender(v).Sum(x => x.Valor.Rapido) : null;
+        var tareas = PlanDeHoy.Calcular(new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi, vender));
+
+        InicioPlanLista.Children.Clear();
+        InicioPlanHora.Text = $"actualizado a las {DateTime.Now:HH:mm}";
+        if (tareas.Count == 0)
+        {
+            InicioPlanLista.Children.Add(new TextBlock { Text = "✔ Todo al día: no hay nada urgente. Busca algo nuevo que conseguir en la Enciclopedia.", Foreground = (Brush)FindResource("Acento") });
+            return;
+        }
+        foreach (var t in tareas)
+        {
+            var fila = new DockPanel { Margin = new Thickness(0, 4, 0, 4), Background = Brushes.Transparent, ToolTip = "Ir: " + t.Titulo };
+            var ir = new Button { Content = "Ir  →", Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
+            System.Windows.Automation.AutomationProperties.SetName(ir, "Ir: " + t.Titulo);
+            var destino = t.Ir;
+            ir.Click += (_, _) => IrA(destino);
+            DockPanel.SetDock(ir, Dock.Right);
+            fila.Children.Add(ir);
+            var icono = new TextBlock { Text = t.Icono, FontSize = 18, Width = 34, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("Acento") };
+            DockPanel.SetDock(icono, Dock.Left);
+            fila.Children.Add(icono);
+            var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            textos.Children.Add(new TextBlock { Text = t.Titulo, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            textos.Children.Add(new TextBlock { Text = t.Detalle, Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
+            fila.Children.Add(textos);
+            InicioPlanLista.Children.Add(fila);
+        }
+    }
+
+    /// <summary>Lleva a la parte de Alfa Wars donde se hace una cosa del plan (o de la paleta Ctrl+K).</summary>
+    internal void IrA(Destino d)
+    {
+        switch (d)
+        {
+            case Destino.Clave: Clave_Click(this, new RoutedEventArgs()); break;
+            case Destino.Enciclopedia:
+                if (Estado.Catalogo is null) { TabInicio.IsChecked = true; Descargar_Click(this, new RoutedEventArgs()); }
+                else { TabEnciclopedia.IsChecked = true; Buscar.Focus(); }
+                break;
+            case Destino.Objetivos: TabObjetivos.IsChecked = true; break;
+            case Destino.Hoy: TabHoy.IsChecked = true; break;
+            case Destino.Eventos: TabEventos.IsChecked = true; break;
+            case Destino.Oro: TabOro.IsChecked = true; SecOroVender.IsChecked = true; break;
+            case Destino.Logros: TabLogros.IsChecked = true; break;
+        }
     }
 
     private Button Acceso(string texto, int id)
@@ -1836,6 +1957,7 @@ public partial class VentanaAlfa : Window
         }
         if (Keyboard.Modifiers != ModifierKeys.Control) return;
         if (tecla == Key.F) { BuscarArriba.Focus(); BuscarArriba.SelectAll(); e.Handled = true; return; }
+        if (tecla == Key.K) { AbrirPaleta(); e.Handled = true; return; }
         if (tecla == Key.OemComma) { TabAjustes.IsChecked = true; e.Handled = true; return; }
         if (tecla is Key.PageDown or Key.PageUp && TabOro.IsChecked == true)
         {
@@ -1855,6 +1977,117 @@ public partial class VentanaAlfa : Window
         if (d.ShowDialog(this) != true) return;
         try { A.Guardar(); Copias.Crear(d.FileName); CopiasTexto.Text = $"✔ Copia guardada en {d.FileName}"; }
         catch (Exception ex) { CopiasTexto.Text = "No se pudo guardar: " + Textos.Error(ex); Api.Registro.Escribir("Copia: " + ex.Message); }
+    }
+
+    // ---------------- paleta «¿Qué quieres hacer?» (Ctrl+K) ----------------
+
+    private void Paleta_Click(object s, RoutedEventArgs e) => AbrirPaleta();
+
+    internal void AbrirPaleta(string texto = "")
+    {
+        Paleta.Visibility = Visibility.Visible;
+        PaletaTexto.Text = texto;
+        PintarPaleta();
+        PaletaTexto.Focus();
+        PaletaTexto.CaretIndex = texto.Length;
+    }
+
+    private void CerrarPaleta() { Paleta.Visibility = Visibility.Collapsed; BuscarArriba.Focus(); }
+
+    /// <summary>Lo de siempre más tus objetivos y el glosario.</summary>
+    private List<Comando> TodosLosComandos()
+    {
+        var r = new List<Comando>(Datos.Paleta.Fijos);
+        if (Estado.Catalogo is not null)
+            foreach (var id in A.Objetivos)
+                if (Estado.Ruta(id) is { } ruta) r.Add(new("🎯", ruta.Nombre, "Tu objetivo", "objetivo:" + id, "objetivo ruta"));
+        r.AddRange(Datos.Paleta.Glosario);
+        return r;
+    }
+
+    private void PintarPaleta()
+    {
+        var texto = PaletaTexto.Text.Trim();
+        PaletaPista.Visibility = texto.Length == 0 ? Visibility.Visible : Visibility.Hidden;
+        var lista = Datos.Paleta.Filtrar(TodosLosComandos(), texto);
+        // Y siempre, al final: buscar lo escrito como objeto
+        if (texto.Length >= 2 && !Buscador.Normalizar(texto).StartsWith("que es", StringComparison.Ordinal)) lista.Add(new("🔍", $"Buscar «{texto}» en la Enciclopedia", "Buscar", "buscar:" + texto));
+        PaletaLista.ItemsSource = lista;
+        PaletaLista.SelectedIndex = lista.Count > 0 ? 0 : -1;
+        PaletaNada.Visibility = lista.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        PaletaNada.Text = "Escribe un poco más.";
+    }
+
+    private void PaletaTexto_Cambio(object s, TextChangedEventArgs e) { if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
+
+    private void PaletaTexto_Tecla(object s, KeyEventArgs e)
+    {
+        int n = PaletaLista.Items.Count;
+        switch (e.Key)
+        {
+            case Key.Escape: CerrarPaleta(); e.Handled = true; break;
+            case Key.Down when n > 0: PaletaLista.SelectedIndex = (PaletaLista.SelectedIndex + 1) % n; PaletaLista.ScrollIntoView(PaletaLista.SelectedItem); e.Handled = true; break;
+            case Key.Up when n > 0: PaletaLista.SelectedIndex = (PaletaLista.SelectedIndex - 1 + n) % n; PaletaLista.ScrollIntoView(PaletaLista.SelectedItem); e.Handled = true; break;
+            case Key.Enter: if (PaletaLista.SelectedItem is Comando c) Ejecutar(c); e.Handled = true; break;
+        }
+    }
+
+    /// <summary>Las palabras del glosario se explican al elegirlas (sin cerrar: así se pueden leer varias seguidas).</summary>
+    private void PaletaLista_Cambio(object s, SelectionChangedEventArgs e)
+    {
+        if (PaletaLista.SelectedItem is Comando { Explicacion: { } ex } c)
+        {
+            PaletaTermino.Text = c.Texto; PaletaExplicacion.Text = ex; PaletaCaja.Visibility = Visibility.Visible;
+        }
+        else PaletaCaja.Visibility = Visibility.Collapsed;
+    }
+
+    private void PaletaLista_Clic(object s, MouseButtonEventArgs e)
+    {
+        if (PaletaLista.SelectedItem is Comando c) Ejecutar(c);
+        if (Paleta.Visibility == Visibility.Visible) PaletaTexto.Focus();
+    }
+
+    private void PaletaFondo_Clic(object s, MouseButtonEventArgs e) => CerrarPaleta();
+    private void PaletaCaja_Clic(object s, MouseButtonEventArgs e) => e.Handled = true;   // un clic dentro no cierra
+
+    private void Ejecutar(Comando c)
+    {
+        if (c.Explicacion is not null) return;    // del glosario: ya se explica abajo
+        CerrarPaleta();
+        var (tipo, valor) = c.Id.IndexOf(':') is int i and > 0 ? (c.Id[..i], c.Id[(i + 1)..]) : (c.Id, "");
+        switch (tipo)
+        {
+            case "tab":
+                if (Pestanas.Children.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == valor) is { } p) p.IsChecked = true;
+                break;
+            case "oro":
+                TabOro.IsChecked = true;
+                if (FindName("SecOro" + valor) is RadioButton sec) sec.IsChecked = true;
+                break;
+            case "objetivo":
+                TabObjetivos.IsChecked = true;
+                if (int.TryParse(valor, out var oid) && ListaObjetivos.ItemsSource is List<ObjetivoVM> objs && objs.FirstOrDefault(o => o.Id == oid) is { } elegido)
+                    ListaObjetivos.SelectedItem = elegido;
+                break;
+            case "buscar":
+                if (Estado.Catalogo is null) { TabInicio.IsChecked = true; PieEstado.Text = "Para buscar objetos, primero descarga la enciclopedia (en Inicio)."; break; }
+                BuscarArriba.Text = valor;
+                break;
+            case "accion":
+                switch (valor)
+                {
+                    case "actualizar": Actualizar_Click(this, new RoutedEventArgs()); break;
+                    case "clave": Clave_Click(this, new RoutedEventArgs()); break;
+                    case "descargar": TabInicio.IsChecked = true; Descargar_Click(this, new RoutedEventArgs()); break;
+                    case "copia": TabAjustes.IsChecked = true; CopiaCrear_Click(this, new RoutedEventArgs()); break;
+                    case "restaurar": TabAjustes.IsChecked = true; CopiaRestaurar_Click(this, new RoutedEventArgs()); break;
+                    case "novedades": VerNovedades_Click(this, new RoutedEventArgs()); break;
+                    case "registro": Registro_Click(this, new RoutedEventArgs()); break;
+                    case "asistente": PintarCatalogo(); Asistente.Visibility = Visibility.Visible; break;
+                }
+                break;
+        }
     }
 
     private void CopiaRestaurar_Click(object s, RoutedEventArgs e)

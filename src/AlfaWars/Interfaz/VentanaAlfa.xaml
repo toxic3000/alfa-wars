@@ -74,6 +74,12 @@
                             <TextBox x:Name="BuscarArriba" AutomationProperties.Name="Buscar cualquier objeto" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" TextChanged="BuscarArriba_Cambio"/>
                         </Grid>
                     </Border>
+                    <!-- 0.9.1: la paleta «¿Qué quieres hacer?» (también con Ctrl+K) -->
+                    <Button x:Name="BotonPaleta" DockPanel.Dock="Right" Height="34" Padding="12,0" Margin="0,0,10,0" Click="Paleta_Click"
+                            WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Ir a cualquier sitio, hacer algo o saber qué significa una palabra del juego (Ctrl+K)"
+                            AutomationProperties.Name="Qué quieres hacer (Ctrl+K)">
+                        <TextBlock><Run Text="✦ ¿Qué quieres hacer?"/><Run Text="  Ctrl+K" Foreground="{DynamicResource Tenue}" FontSize="11"/></TextBlock>
+                    </Button>
                     <Border BorderBrush="{DynamicResource Oro}" BorderThickness="2,0,0,0" Padding="12,4" Background="{DynamicResource Fondo}" VerticalAlignment="Center" HorizontalAlignment="Left" x:Name="CabCaja">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
@@ -116,7 +122,20 @@
             </DockPanel>
         </Border>
 
-        <Grid Margin="24,16">
+        <DockPanel Margin="24,16">
+        <!-- 0.9.1: qué es esta pestaña, para quien empieza (se quita con «Entendido») -->
+        <Border x:Name="BarraAyuda" DockPanel.Dock="Top" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Acento}" BorderThickness="3,0,0,0"
+                Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button Content="Glosario" Padding="10,3" Margin="0,0,8,0" Click="AyudaGlosario_Click" ToolTip="Qué significa cada palabra del juego (Ctrl+K)"/>
+                    <Button Content="✕  Entendido" Padding="10,3" Click="AyudaEntendido_Click" AutomationProperties.Name="Entendido, quitar la explicación"/>
+                </StackPanel>
+                <TextBlock Text="💡" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                <TextBlock x:Name="AyudaTexto" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+        <Grid>
             <!-- ============ INICIO ============ -->
             <ScrollViewer x:Name="PagInicio" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
@@ -138,6 +157,17 @@
                                 <TextBlock x:Name="InicioSiguiente" FontSize="13" TextWrapping="Wrap"/>
                             </StackPanel>
                         </DockPanel>
+                    </Border>
+
+                    <!-- Tu plan de hoy (0.9.1): lo más útil que puedes hacer ahora, con un botón para ir -->
+                    <Border x:Name="InicioPlan" Background="{DynamicResource Tarjeta}" Padding="22,16" Margin="0,14,0,0">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock x:Name="InicioPlanHora" DockPanel.Dock="Right" Style="{StaticResource TextoTenue}" FontSize="12"/>
+                                <TextBlock Text="TU PLAN DE HOY" Style="{StaticResource Etiqueta}"/>
+                            </DockPanel>
+                            <StackPanel x:Name="InicioPlanLista" Margin="0,8,0,0"/>
+                        </StackPanel>
                     </Border>
 
                     <i:RejillaAdaptable x:Name="InicioCifras" Columnas="4" Margin="0,14,0,0"/>
@@ -706,6 +736,15 @@
                     </StackPanel>
                     <TextBlock x:Name="AjWiki" Style="{StaticResource TextoTenue}" Margin="0,8,0,0"/>
 
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Ayuda"/>
+                    <CheckBox x:Name="ChkExplicaciones" Content="Explicar cada pestaña al abrirla (para quien empieza)" Click="Explicaciones_Click" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <Button Content="Volver a enseñar todas las explicaciones" Padding="10,3" Margin="0,0,8,0" Click="AyudaOtraVez_Click"/>
+                        <Button Content="✦ Glosario y atajos (Ctrl+K)" Padding="10,3" Click="AyudaGlosario_Click"/>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="Atajos: Ctrl+K qué quieres hacer · Ctrl+F buscar un objeto · Ctrl+1…0 cambiar de pestaña · Ctrl+Tab la siguiente · F5 actualizar tu cuenta · Ctrl+, ajustes"/>
+
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Exploración"/>
                     <!-- Tres opciones que se excluyen (antes, dos casillas que se contradecían: con las dos, ganaba una sin decirlo) -->
                     <TextBlock Text="Al entrar en un mapa nuevo:" Style="{StaticResource TextoTenue}" Margin="0,0,0,6"/>
@@ -783,6 +822,7 @@
                 </StackPanel>
             </ScrollViewer>
         </Grid>
+        </DockPanel>
     </DockPanel>
 
     <!-- ============ Asistente de primer uso ============ -->
@@ -791,7 +831,7 @@
             <StackPanel>
                 <Image Source="{StaticResource Logo}" Width="84" Height="84" HorizontalAlignment="Left"/>
                 <TextBlock Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,14,0,4"/>
-                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Dos pasos y listo. Puedes cambiarlos cuando quieras en Ajustes."/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Tres pasos y listo. Puedes cambiarlos cuando quieras en Ajustes."/>
 
                 <Border Style="{StaticResource TarjetaAlfa}" Margin="0,18,0,8">
                     <DockPanel>
@@ -812,9 +852,54 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
+                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="3 · ¿Cuánto juegas a Guild Wars 2?" FontWeight="SemiBold"/>
+                        <RadioButton x:Name="AsisNovato" GroupName="Experiencia" IsChecked="True" Foreground="{DynamicResource Texto}" Margin="0,6,0,0"
+                                     Content="Estoy empezando: explícame cada pestaña y las palabras del juego"/>
+                        <RadioButton x:Name="AsisVeterano" GroupName="Experiencia" Foreground="{DynamicResource Texto}" Margin="0,4,0,0"
+                                     Content="Ya juego bastante: sin explicaciones, al grano"/>
+                    </StackPanel>
+                </Border>
                 <TextBlock x:Name="AsisSinClave" Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,4,0,0"
                            Text="Sin clave de API también puedes usar la Enciclopedia, Eventos, las guías de mapas y Oro (Revender, Fabricar para ganar y el cambio de gemas)."/>
                 <Button x:Name="AsisEmpezar" Style="{StaticResource BotonPrincipal}" Content="Empezar" HorizontalAlignment="Right" Margin="0,10,0,0" Click="CerrarAsistente_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+
+    <!-- ============ Paleta «¿Qué quieres hacer?» (Ctrl+K, 0.9.1) ============ -->
+    <Grid x:Name="Paleta" Background="#A0101310" Visibility="Collapsed" MouseLeftButtonDown="PaletaFondo_Clic">
+        <Border Width="640" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Acento}" BorderThickness="1" Padding="16"
+                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" MouseLeftButtonDown="PaletaCaja_Clic">
+            <StackPanel>
+                <Border Background="{DynamicResource Fondo}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="3" Height="40">
+                    <Grid>
+                        <TextBlock x:Name="PaletaPista" Text="✦  Escribe lo que buscas: «vender», «jefes», «karma», «copia»…" Foreground="{DynamicResource Tenue}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBox x:Name="PaletaTexto" AutomationProperties.Name="Qué quieres hacer" Background="Transparent" BorderThickness="0" FontSize="15" Padding="8,0"
+                                 VerticalContentAlignment="Center" TextChanged="PaletaTexto_Cambio" PreviewKeyDown="PaletaTexto_Tecla"/>
+                    </Grid>
+                </Border>
+                <ListBox x:Name="PaletaLista" Margin="0,10,0,0" MaxHeight="420" BorderThickness="0" Background="Transparent"
+                         SelectionChanged="PaletaLista_Cambio" MouseLeftButtonUp="PaletaLista_Clic" AutomationProperties.Name="Resultados">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="2,3">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Grupo}" Foreground="{DynamicResource Tenue}" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock Text="{Binding Icono}" Width="28" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource Acento}"/>
+                                <TextBlock Text="{Binding Texto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Border x:Name="PaletaCaja" Style="{StaticResource TarjetaAlfa}" Margin="0,10,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="PaletaTermino" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="PaletaExplicacion" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="PaletaNada" Style="{StaticResource TextoTenue}" Margin="4,10,0,0" Visibility="Collapsed"/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="11" Margin="4,10,0,0" Text="↑ ↓ elegir  ·  Enter hacerlo  ·  Esc cerrar  ·  «Qué es» explica palabras del juego"/>
             </StackPanel>
         </Border>
     </Grid>
