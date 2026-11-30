@@ -18,7 +18,10 @@ public sealed record DatosPlan(
     (string nombre, string? mapa, TimeSpan falta)? Jefe = null,
     int ArtesaniaPendiente = 0,
     (string nombre, int hechos, int total)? CasiColeccion = null,
-    long? OroParaVender = null);
+    long? OroParaVender = null,
+    Boveda? BovedaSemanal = null,
+    TimeSpan? FaltaDiario = null,
+    TimeSpan? FaltaSemanal = null);
 
 /// <summary>
 /// «Tu plan de hoy» (Inicio): lo más útil que puedes hacer ahora, ordenado. Pensado para quien empieza (no sabe por dónde seguir)
@@ -26,6 +29,13 @@ public sealed record DatosPlan(
 /// </summary>
 public static class PlanDeHoy
 {
+    /// <summary>«2 h 10 min», «45 min», «1 min».</summary>
+    public static string Duracion(TimeSpan t)
+    {
+        int min = Math.Max(1, (int)Math.Ceiling(t.TotalMinutes));
+        return min < 60 ? $"{min} min" : min % 60 == 0 ? $"{min / 60} h" : $"{min / 60} h {min % 60} min";
+    }
+
     public static List<Tarea> Calcular(DatosPlan d, int maximo = 5)
     {
         var r = new List<Tarea>();
@@ -52,8 +62,23 @@ public static class PlanDeHoy
             else if (b.MetaActual < b.MetaTotal && pendientes.Count > 0)
             {
                 int faltan = b.MetaTotal - b.MetaActual;
-                r.Add(new("✦", $"Bóveda del Brujo diaria: te {(faltan == 1 ? "falta 1 tarea" : $"faltan {faltan} tareas")}",
-                    string.Join(" · ", pendientes.Take(2).Select(t => $"{t.Titulo} ({t.Actual}/{t.Total})")), Destino.Hoy, 4));
+                // 0.9.3: si el día se acaba pronto, sube y lo dice (luego se pierde)
+                bool prisa = d.FaltaDiario is { } fd && fd <= TimeSpan.FromHours(3);
+                r.Add(new("✦", $"Bóveda del Brujo diaria: te {(faltan == 1 ? "falta 1 tarea" : $"faltan {faltan} tareas")}" + (prisa ? $" · el día acaba en {Duracion(d.FaltaDiario!.Value)}" : ""),
+                    string.Join(" · ", pendientes.Take(2).Select(t => $"{t.Titulo} ({t.Actual}/{t.Total})")), Destino.Hoy, prisa ? 2 : 4));
+            }
+        }
+
+        // 0.9.3: la semanal, solo cuando queda poco (o si ya puedes reclamarla): el resto de la semana no hace falta recordarla
+        if (d.BovedaSemanal is { } s)
+        {
+            if (s.MetaActual >= s.MetaTotal && !s.MetaReclamada)
+                r.Add(new("🎁", "Reclama el premio de la Bóveda del Brujo semanal", "Ya hiciste las tareas de la semana: el cofre te espera en el juego.", Destino.Hoy, 4));
+            else if (s.MetaActual < s.MetaTotal && d.FaltaSemanal is { } fs && fs <= TimeSpan.FromHours(24))
+            {
+                int faltan = s.MetaTotal - s.MetaActual;
+                r.Add(new("✦", $"Bóveda semanal: te {(faltan == 1 ? "falta 1 tarea" : $"faltan {faltan} tareas")} · la semana acaba en {Duracion(fs)}",
+                    string.Join(" · ", s.Tareas.Where(t => t.Actual < t.Total).Take(2).Select(t => $"{t.Titulo} ({t.Actual}/{t.Total})")), Destino.Hoy, 3));
             }
         }
 

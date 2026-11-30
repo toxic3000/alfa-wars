@@ -38,7 +38,7 @@ public partial class VentanaAlfa
 
     private void OroSeccion_Cambio(object s, RoutedEventArgs e)
     {
-        if (s is RadioButton { Tag: string t }) { _seccionOro = t; _ = PintarOro(); }
+        if (s is RadioButton { Tag: string t }) { _seccionOro = t; _ = PintarOro(); PintarAyuda(); }
     }
 
     /// <summary>Abre la pestaña Oro (atajo Ctrl + Alt + G).</summary>

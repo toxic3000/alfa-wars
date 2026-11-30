@@ -95,7 +95,9 @@ public static class Paleta
     public static List<Comando> Recordar(IEnumerable<Comando>? recientes, Comando usado, int maximo = 5)
     {
         var r = (recientes ?? Enumerable.Empty<Comando>()).Where(c => c.Id != usado.Id).ToList();
-        if (usado.Explicacion is null && !usado.Id.StartsWith("buscar:", StringComparison.Ordinal)) r.Insert(0, usado with { Grupo = "Reciente" });
+        // Las monedas tampoco: lo que tienes cambia y el reciente enseñaría una cantidad vieja
+        if (usado.Explicacion is null && !usado.Id.StartsWith("buscar:", StringComparison.Ordinal) && !usado.Id.StartsWith("moneda:", StringComparison.Ordinal))
+            r.Insert(0, usado with { Grupo = "Reciente" });
         return r.Take(maximo).ToList();
     }
 

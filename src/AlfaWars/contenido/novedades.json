@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.3",
+    "titulo": "Que no se te pase nada",
+    "puntos": [
+      "«Tu plan de hoy» te avisa cuando a la Bóveda semanal le queda menos de un día y cuando el día se acaba con la diaria a medias.",
+      "Ctrl+K encuentra tus personajes y tus monedas: escribe «karma» y ves cuánto tienes sin cambiar de pestaña.",
+      "Para quien empieza: cada sección de Oro tiene su explicación. Pasa el ratón por una pestaña para ver su atajo (Ctrl+1…)."
+    ]
+  },
+  {
     "version": "0.9.2",
     "titulo": "Encuentra cualquier cosa",
     "puntos": [

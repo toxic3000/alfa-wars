@@ -295,17 +295,19 @@ public partial class VentanaAlfa : Window
 
     private string PestanaActual => Pestanas.Children.OfType<RadioButton>().FirstOrDefault(r => r.IsChecked == true)?.Tag as string ?? "Inicio";
 
+    private string ClaveAyuda => Ayuda.Clave(PestanaActual, _seccionOro, A.AyudaVista);
+
     private void PintarAyuda()
     {
         if (BarraAyuda is null) return;
-        var texto = Ayuda.De(PestanaActual, A.Experiencia, A.Explicaciones, A.AyudaVista);
+        var texto = Ayuda.De(ClaveAyuda, A.Experiencia, A.Explicaciones, A.AyudaVista);
         AyudaTexto.Text = texto ?? "";
         BarraAyuda.Visibility = texto is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void AyudaEntendido_Click(object s, RoutedEventArgs e)
     {
-        A.AyudaVista.Add(PestanaActual); A.Guardar();
+        A.AyudaVista.Add(ClaveAyuda); A.Guardar();
         PintarAyuda();
     }
 
@@ -498,7 +500,9 @@ public partial class VentanaAlfa : Window
                 .Select(l => (l, a: c.AvanceLogros[l.Id])).OrderByDescending(x => x.a.hechos / (double)x.a.total).ThenBy(x => x.a.total - x.a.hechos)
                 .Select(x => ((string, int, int)?)(x.l.Nombre, x.a.hechos, x.a.total)).FirstOrDefault();
         long? vender = _valoracion is { } v ? Comercio.Analisis.QueVender(v).Sum(x => x.Valor.Rapido) : null;
-        var tareas = PlanDeHoy.Calcular(new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi, vender));
+        var (faltaDia, faltaSemana) = Estado.Reinicios();
+        var tareas = PlanDeHoy.Calcular(new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi, vender,
+            c?.BovedaSemanal, faltaDia, faltaSemana));
 
         InicioPlanLista.Children.Clear();
         InicioPlanHora.Text = $"actualizado a las {DateTime.Now:HH:mm}";
@@ -2049,11 +2053,22 @@ public partial class VentanaAlfa : Window
         var r = new List<Comando>();
         var palabras = Datos.Paleta.Palabras(texto);
         if (texto.Length < 3 || palabras.Length == 0) return r;
+        // Lo tuyo primero (personajes, monedas) y después lo del juego
+        if (Estado.Cuenta is { } cuenta)
+        {
+            foreach (var pj in Datos.Paleta.Mejores(cuenta.Personajes, p => p.Nombre, palabras, 2, p => p.Profesion))
+                r.Add(new("⚔", $"{pj.Nombre} · nivel {pj.Nivel}", "Personaje", "personaje:" + pj.Nombre));
+            // Las monedas con lo que tienes: «karma» te dice cuánto karma tienes sin cambiar de pestaña
+            if (Api.ClienteGw2.MonedasCache is { } nombres)
+                foreach (var (id, cant) in Datos.Paleta.Mejores(cuenta.Cartera.Where(x => nombres.ContainsKey(x.Item1)), x => nombres[x.Item1].Nombre, palabras, 2))
+                    r.Add(new("◉", $"{nombres[id].Nombre}: tienes {(id == 1 ? GeneradorRuta.Moneda(cant) : cant.ToString("N0"))}", "Cartera", "moneda:" + id));
+        }
         var cat = Estado.Catalogo;
         if (cat is not null)
         {
             if (BuscadorListo() is { } b)
-                foreach (var h in b.Buscar(texto, maximo: 3).resultados.Take(3))
+                // Sin repetir nombre: hay objetos distintos que se llaman igual (dos «Laureles de campeón»)
+                foreach (var h in b.Buscar(texto, maximo: 8).resultados.DistinctBy(h => h.Objeto.Nombre).Take(3))
                     r.Add(new("📦", h.Objeto.Nombre, "Objeto", "objeto:" + h.Objeto.Id));
             foreach (var l in Datos.Paleta.Mejores(cat.Logros, l => l.Nombre, palabras, 2))
                 r.Add(new("🏆", l.Nombre, "Logro", "logro:" + l.Id));
@@ -2133,6 +2148,12 @@ public partial class VentanaAlfa : Window
                 break;
             case "logro" when int.TryParse(valor, out var lid):
                 AbrirLogro(lid);
+                break;
+            case "personaje":
+                AbrirPersonaje(valor);
+                break;
+            case "moneda":
+                TabCuenta.IsChecked = true;
                 break;
             case "mapa" when int.TryParse(valor, out var mid):
                 AbrirMapa(mid);

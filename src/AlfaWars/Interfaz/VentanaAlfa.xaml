@@ -94,17 +94,17 @@
                     </Border>
                 </DockPanel>
                 <WrapPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
-                    <RadioButton x:Name="TabInicio" Tag="Inicio" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabHoy" Tag="Hoy" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabEventos" Tag="Eventos" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabCuenta" Tag="Cuenta" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabPersonajes" Tag="Personajes" Style="{StaticResource Pestana}" Content="⚔  Personajes" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabLogros" Tag="Logros" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabOro" Tag="Oro" Style="{StaticResource Pestana}" Content="◉  Oro" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabObjetivos" Tag="Objetivos" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabGuias" Tag="Guias" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabAjustes" Tag="Ajustes" Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabInicio" Tag="Inicio" ToolTip="Ctrl+1" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabHoy" Tag="Hoy" ToolTip="Ctrl+2" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEventos" Tag="Eventos" ToolTip="Ctrl+3" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabCuenta" Tag="Cuenta" ToolTip="Ctrl+4" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabPersonajes" Tag="Personajes" ToolTip="Ctrl+5" Style="{StaticResource Pestana}" Content="⚔  Personajes" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabLogros" Tag="Logros" ToolTip="Ctrl+6" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabOro" Tag="Oro" ToolTip="Ctrl+7" Style="{StaticResource Pestana}" Content="◉  Oro" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" ToolTip="Ctrl+8" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabObjetivos" Tag="Objetivos" ToolTip="Ctrl+9" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabGuias" Tag="Guias" ToolTip="Ctrl+0" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabAjustes" Tag="Ajustes" ToolTip="Ctrl+," Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
                 </WrapPanel>
             </StackPanel>
         </Border>

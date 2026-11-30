@@ -20,7 +20,22 @@ public static class Ayuda
         ["Objetivos"] = "La ruta de lo que quieres conseguir: qué comprar, qué fabricar y qué hacer, en orden, con el oro que falta. El panel del juego te enseña el siguiente paso.",
         ["Guias"] = "Guías para completar mapas: puntos de ruta, vistas, corazones y desafíos, en el orden más corto. Ábrela con el juego abierto y el panel te lleva de uno a otro.",
         ["Ajustes"] = "Tu clave, colores, el panel del juego, copias de seguridad y el informe por si algo falla. Desde aquí puedes volver a ver estas explicaciones.",
+
+        // 0.9.3: cada sección de Oro (salen después de entender la de Oro)
+        ["Oro:Resumen"] = "Cuánto vale todo lo que tienes si lo vendieras ya, cómo cambia día a día y dónde está lo más valioso. Arriba, las mejores formas de ganar oro hoy con tu cuenta.",
+        ["Oro:Vender"] = "Lo que puedes vender sin tocar lo que piden tus objetivos. «Véndelo ya» es lo que te pagan al momento; «ponlo a la venta», si esperas a que alguien lo compre. Pulsa «No vender» en lo que quieras guardar.",
+        ["Oro:Fabricar"] = "Recetas que dan beneficio: lo que te llevas al venderlo (ya sin el 15 %) menos lo que cuestan sus ingredientes (comprados o fabricados por ti, lo que salga más barato). Con tu clave, solo las de las disciplinas de tus personajes.",
+        ["Oro:Reventa"] = "Comprar barato con una orden y volver a vender más caro. El beneficio ya descuenta el 15 % del Bazar. Las órdenes tardan en llenarse: cuanto más se compra y se vende un objeto, antes.",
+        ["Oro:Bazar"] = "Tus órdenes de compra y de venta que siguen abiertas, y lo que compraste y vendiste en el Bazar en los últimos 90 días.",
+        ["Oro:Seguimiento"] = "Objetos cuyo precio vigilas. Añádelos desde su ficha (Enciclopedia → «👁 Vigilar precio») y el panel del juego te avisa cuando lleguen al precio que pongas.",
+        ["Oro:Gemas"] = "Cuánto oro cuesta una gema y cómo cambia (con aviso si baja del precio que pongas), y qué monedas de tu cartera se pueden convertir en oro comprando en sus tiendas.",
     };
+
+    /// <summary>
+    /// Qué explicación toca en una pestaña: en Oro, primero la general y, cuando la entiendes, la de cada sección.
+    /// </summary>
+    public static string Clave(string pestana, string? seccion, ICollection<string> vistas) =>
+        pestana == "Oro" && vistas.Contains("Oro") && seccion is { Length: > 0 } s && Pestanas.ContainsKey("Oro:" + s) ? "Oro:" + s : pestana;
 
     public const string Novato = "novato";
     public const string Veterano = "veterano";
