@@ -22,7 +22,11 @@ public partial class App : Application
             Registro.Escribir("Error: " + e.Exception);
             e.Handled = true;
         };
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Registro.Escribir("Error fatal: " + e.ExceptionObject);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Registro.Escribir("Error fatal: " + e.ExceptionObject);
+            Interfaz.Panel.Abierto?.QuitarBandeja();   // sin icono fantasma en la bandeja
+        };
         TaskScheduler.UnobservedTaskException += (_, e) => { Registro.Escribir("Tarea: " + e.Exception); e.SetObserved(); };
     }
 

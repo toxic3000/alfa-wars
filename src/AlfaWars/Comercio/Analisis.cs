@@ -194,7 +194,8 @@ public static class Analisis
             if (o is null) continue;
             // Lo que llevas puesto y la armería legendaria no cuentan como «para vender»
             int n = total - c.NoVendibles(id);
-            if (n <= 0) continue;
+            // Todo ligado al usarlo (y nada puesto): cuenta como «ligado» en el aviso de lo que no se valora
+            if (n <= 0) { if ((c.Ubicaciones.GetValueOrDefault(id) ?? new()).Any(l => l.lugar.EndsWith(Api.DatosCuenta.Ligado))) ligados++; continue; }
             if (o.Ligado || !precios.TryGetValue(id, out var p) || p.Compra == 0 && p.Venta == 0) { ligados++; continue; }
             var lugares = (c.Ubicaciones.GetValueOrDefault(id) ?? new()).Where(l => !Api.DatosCuenta.NoSeVende(l.lugar)).ToList();
             objetos.Add(new ValorObjeto(o, n, p, string.Join(" · ", lugares.Select(l => $"{l.lugar} ×{l.n}"))));
@@ -202,7 +203,8 @@ public static class Analisis
         }
         var v = new Valoracion(c.Oro, objetos.Sum(x => x.Rapido), objetos.Sum(x => x.Venta), ligados,
             porLugar.OrderByDescending(x => x.Value).ToDictionary(x => x.Key, x => x.Value), objetos.OrderByDescending(x => x.Rapido).ToList());
-        Historial.AnotarValor(v.Total);
+        // Si faltó algún precio (sin conexión), no se apunta en tu historial: antes bajaba el valor del día y «ESTA SEMANA» salía en negativo
+        if (!Bazar.SinConexion) Historial.AnotarValor(v.Total);
         return v;
     }
 
@@ -294,7 +296,7 @@ public static class Analisis
             int guardar = reservado.GetValueOrDefault(x.Objeto.Id);
             int sobran = x.Cantidad - guardar;   // x.Cantidad ya no incluye lo puesto ni la armería
             if (sobran <= 0) continue;
-            long valor = x.Precio.NetoRapido(sobran);
+            long valor = Math.Max(x.Precio.NetoRapido(sobran), x.Precio.Compra <= 0 ? x.Precio.NetoRealista(sobran) : 0);
             if (valor < minimo) continue;
             r.Add(new VentaSugerida(x with { Cantidad = sobran }, sobran, MotivoVenta(x.Precio, guardar, sobran)));
         }
@@ -409,7 +411,7 @@ public static class Analisis
         {
             var opciones = OpcionesMoneda(candidatos.Where(x => x.Moneda == id), precios, i => cat.Buscar(i)?.Nombre ?? "");
             // El valor de referencia es la mediana de las 5 mejores: un solo objeto con datos raros no dispara el valor
-            var top = opciones.Take(5).ToList();
+            var top = opciones.DistinctBy(o => o.Id).Take(5).ToList();
             var mediana = top.Count == 0 ? null : top[top.Count / 2];
             var m = monedas.GetValueOrDefault(id);
             r.Add(new ValorMoneda(id, m?.Nombre ?? $"Moneda {id}", m?.Icono ?? "", tienes, mediana?.CobrePorUnidad ?? 0, mediana?.Nombre ?? "")
@@ -468,9 +470,11 @@ public static class TiendaBoveda
         var hechos = new HashSet<int>();
         foreach (var (x, o, _) in opciones)
         {
-            if (!hechos.Add(x.id)) continue;   // una oferta por objeto (la mejor)
+            if (hechos.Contains(x.id)) continue;   // una oferta por objeto (la mejor que te alcance)
             int veces = Math.Min(Math.Min(o.Quedan - usadas.GetValueOrDefault(o), aclamacion / o.Coste), (x.faltan + o.Cantidad - 1) / o.Cantidad);
+            // Antes se daba el objeto por visto aunque no alcanzara, y otra oferta más pequeña del mismo nunca se miraba
             if (veces <= 0) continue;
+            hechos.Add(x.id);
             int unidades = Math.Min(x.faltan, veces * o.Cantidad);
             r.Add(new Pista(x.id, unidades, veces * o.Coste, (long)unidades * x.precio));
             aclamacion -= veces * o.Coste;
@@ -497,7 +501,13 @@ public static class TiendaBoveda
         {
             var obj = cat.Buscar(o.Objeto);
             long oro; string como;
-            if (obj is { Ligado: false } && precios.TryGetValue(o.Objeto, out var p) && p.Compra > 0) { oro = p.NetoRapido(o.Cantidad); como = "vendiéndolo ya en el Bazar"; }
+            // Se cuentan como mucho 1 de cada 10 que se piden: 250 unidades de algo que piden 3 no se venden (antes contaban todas)
+            if (obj is { Ligado: false } && precios.TryGetValue(o.Objeto, out var p) && p.Compra > 0)
+            {
+                int vendibles = Math.Min(o.Cantidad, Math.Max(1, p.Demanda / 10));
+                oro = p.NetoRapido(vendibles);
+                como = vendibles < o.Cantidad ? $"vendiéndolo ya en el Bazar (solo {vendibles} de {o.Cantidad}: hay poca demanda)" : "vendiéndolo ya en el Bazar";
+            }
             else if (obj is not null && OfertaBoveda.OroDeSaco(obj.Nombre) is long s) { oro = s * o.Cantidad; como = "oro directo"; }
             else continue;
             r.Add(new OroBoveda(o, obj, oro, oro / (double)o.Coste, como));

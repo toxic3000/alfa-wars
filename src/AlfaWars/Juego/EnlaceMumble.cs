@@ -23,7 +23,7 @@ public sealed record EstadoJugador(
     /// <summary>Metros por unidad de continente (1 unidad = 24 pulgadas).</summary>
     public const float MetrosPorUnidad = 0.6096f;
     /// <summary>Mapas de mundo abierto (PvE) donde tiene sentido explorar: tipo 5 = público.</summary>
-    public bool MundoAbierto => MapaTipo is 5 or 15 or 16;
+    public bool MundoAbierto => MapaTipo is 5 or 16;   // 15 es el Filo de la Niebla (McM), no mundo abierto
     /// <summary>Escala del panel que acompaña al tamaño de la interfaz elegido en el juego.</summary>
     public double EscalaUi => TamanoUi switch { 0 => 0.9, 2 => 1.1, 3 => 1.2, _ => 1.0 };
 }

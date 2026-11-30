@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.8",
+    "titulo": "Cuentas que cuadran",
+    "puntos": [
+      "Lo ligado al usarlo (un arma que ya equipaste, una reliquia usada) ya no cuenta como vendible. Por eso el valor de tu cuenta puede salir hoy más bajo que otros días: no has perdido oro, es que antes se contaba lo que no se puede vender.",
+      "Los eventos que cruzan la medianoche ya no salen ni avisan dos veces, y lo de mañana ya no sale como «hecho hoy».",
+      "La comisión del Bazar se calcula sobre el total, las joyas de tus abalorios suman en Personajes y el panel del juego no te quita el foco."
+    ]
+  },
+  {
     "version": "0.8.7",
     "titulo": "Instalar, jugar y calcular sin sorpresas",
     "puntos": [

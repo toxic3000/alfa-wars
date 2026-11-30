@@ -108,7 +108,8 @@ public partial class VentanaAlfa
         p.Children.Add(borde);
 
         // Cifras
-        string[] importantes = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1").ToArray();
+        // También la mano izquierda, si lleva algo (antes solo se miraba la derecha)
+        string[] importantes = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1").Concat(rarezas.ContainsKey("WeaponA2") ? new[] { "WeaponA2" } : Array.Empty<string>()).ToArray();
         int asc = importantes.Count(r => rarezas.GetValueOrDefault(r) is "Ascended" or "Legendary");
         int leg = importantes.Count(r => rarezas.GetValueOrDefault(r) == "Legendary");
         var cifras = new RejillaAdaptable { Columnas = 5 };
@@ -284,7 +285,7 @@ public partial class VentanaAlfa
     private UIElement PanelMejorar(Ficha f, Dictionary<string, string> rarezas)
     {
         var s = new StackPanel();
-        var faltan = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1")
+        var faltan = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1").Concat(rarezas.ContainsKey("WeaponA2") ? new[] { "WeaponA2" } : Array.Empty<string>())
             .Where(r => rarezas.GetValueOrDefault(r) is not ("Ascended" or "Legendary")).ToList();
         if (faltan.Count == 0) { s.Children.Add(new TextBlock { Text = "Todo ascendido o legendario. ✔", Foreground = (Brush)FindResource("Acento") }); return s; }
         foreach (var r in faltan)

@@ -146,10 +146,14 @@ public static class Estado
         if (Ajustes.Objetivos.Contains(id))
         {
             var reserva = Cuenta is null ? new Dictionary<int, int>() : new Dictionary<int, int>(Cuenta.Objetos);
+            var yaPedidas = (new HashSet<int>(), new HashSet<int>());
+            var cartera = Cuenta is null ? new Dictionary<int, long>() : Cuenta.Cartera.GroupBy(c => c.id).ToDictionary(g => g.Key, g => (long)g.Sum(c => c.valor));
             foreach (var o in Ajustes.Objetivos)
             {
                 // Un objetivo ya conseguido no se queda con materiales de los demás (antes, uno viejo seguía apartando lo suyo primero)
-                var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), Ajustes.CompartirInventario && !Ajustes.Conseguidos.Contains(o) ? reserva : null);
+                var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), Ajustes.CompartirInventario && !Ajustes.Conseguidos.Contains(o) ? reserva : null,
+                    Ajustes.Conseguidos.Contains(o) ? null : yaPedidas,
+                    Ajustes.CompartirInventario && !Ajustes.Conseguidos.Contains(o) ? cartera : null);
                 // Los logros se guardan como objetivos con id negativo
                 _rutas[o] = o < 0 ? g.GenerarLogro(-o) : g.Generar(o, Ajustes.Cantidad(o));
                 _faltanPrecios.UnionWith(g.PreciosQueFaltan);

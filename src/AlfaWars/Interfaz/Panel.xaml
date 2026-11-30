@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Alfa Wars · panel" Width="360" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" ShowActivated="False"
         FontFamily="Segoe UI" Foreground="{DynamicResource Texto}">
     <Border x:Name="Marco" Background="{DynamicResource Fondo}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="6">
         <StackPanel>

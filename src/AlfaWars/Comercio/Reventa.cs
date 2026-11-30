@@ -149,7 +149,7 @@ public static class Reventas
         foreach (var p in precios)
         {
             if (Evaluar(p) is not { } r) continue;
-            if (comparar && p.Fecha > foto!.Fecha.AddMinutes(1) && foto.Oferta.TryGetValue(p.Id, out int antes)) r = r with { Vendidos = Math.Max(0, antes - p.Oferta) };
+            if (comparar && p.Fecha > foto!.Fecha.AddMinutes(1) && foto.Oferta.TryGetValue(p.Id, out int antes)) r = r with { Vendidos = antes > p.Oferta ? antes - p.Oferta : null };
             lista.Add(r);
         }
         return lista;

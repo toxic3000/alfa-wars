@@ -21,9 +21,13 @@ public partial class VentanaAlfa
 {
     private const int CasiCompletados = -1, ColeccionesEnCurso = -2, LogrosQueSigues = -3, TerminarConOro = -4;
     private List<ColeccionConOro>? _conOro;
+    private Catalogo? _conOroCat;
+    private bool _conOroConCuenta;
+    private DateTime _conOroFecha;
     private bool _calculandoConOro;
     private Logro? _logroFicha;
     private bool _logrosPintados;
+    private Api.DatosCuenta? _logrosDeCuenta;
 
     // ---------------- progreso ----------------
 
@@ -63,7 +67,8 @@ public partial class VentanaAlfa
             int puntos = PuntosLogro.Total(cat, cuenta);
             int deRepetir = puntos - cuenta.PuntosDiarios - cuenta.PuntosMensuales - cat.Logros.Sum(l => PuntosLogro.DeLogro(l, Hecho(l), cuenta.AvanceLogros.GetValueOrDefault(l.Id).hechos));
             int colecciones = posibles.Count(l => l.Coleccion && Hecho(l));
-            int casi = validos.Count(l => !Hecho(l) && ParaCasi(l) && AvanceDe(l) >= 0.75);
+            // La misma cuenta que la lista «Casi completados» (antes contaba también los que estaban al 100 % sin cerrar)
+            int casi = validos.Count(l => !Hecho(l) && ParaCasi(l) && AvanceDe(l) is >= 0.75 and < 1);
             var extra = new List<string>();
             if (cuenta.PuntosDiarios + cuenta.PuntosMensuales > 0) extra.Add($"{cuenta.PuntosDiarios + cuenta.PuntosMensuales:N0} de diarios y mensuales");
             if (deRepetir > 0) extra.Add($"{deRepetir:N0} de repetibles");
@@ -73,8 +78,12 @@ public partial class VentanaAlfa
             LogrosCifras.Children.Add(Cifra("CASI LOS TIENES", casi.ToString("N0"), "al 75 % o más (en «Casi completados»)", "#62A4DA"));
         }
 
-        if (!_logrosPintados || ListaCategorias.ItemsSource is null)
+        // También al llegar otra lectura de la cuenta: antes las cuentas «12/45» de cada categoría no cambiaban nunca (y si abrías
+        // Logros antes de leer la cuenta, se quedaban en «45»)
+        if (!_logrosPintados || ListaCategorias.ItemsSource is null || !ReferenceEquals(_logrosDeCuenta, cuenta))
         {
+            _logrosDeCuenta = cuenta;
+            var seleccion = (ListaCategorias.SelectedItem as CategoriaVM)?.Id;
             var lista = new List<CategoriaVM>
             {
                 new(CasiCompletados, "★ Casi completados", "", "", Brushes.Transparent, "PARA TI"),
@@ -98,6 +107,7 @@ public partial class VentanaAlfa
             }
             ListaCategorias.ItemsSource = lista;
             _logrosPintados = true;
+            if (seleccion is int sel && lista.FirstOrDefault(x => x.Id == sel) is { } vuelta) ListaCategorias.SelectedItem = vuelta;
             if (ListaCategorias.SelectedItem is null) ListaCategorias.SelectedIndex = 0;
         }
         else FiltrarLogros();
@@ -136,7 +146,7 @@ public partial class VentanaAlfa
             titulo = c.Nombre;
             q = c.Id switch
             {
-                CasiCompletados => cat.Logros.Where(l => Cuenta(l) && !Hecho(l) && ParaCasi(l) && AvanceDe(l) is > 0 and < 1).OrderByDescending(AvanceDe).Take(80),
+                CasiCompletados => cat.Logros.Where(l => Cuenta(l) && !Hecho(l) && ParaCasi(l) && AvanceDe(l) is > 0 and < 1).OrderByDescending(AvanceDe),
                 ColeccionesEnCurso => cat.Logros.Where(l => Cuenta(l) && l.Coleccion && !Hecho(l) && !PuntosLogro.Historico(cat, l) && AvanceDe(l) > 0).OrderByDescending(AvanceDe),
                 LogrosQueSigues => A.Objetivos.Where(o => o < 0).Select(o => cat.LogroPorId.GetValueOrDefault(-o)).OfType<Logro>(),
                 TerminarConOro => ColeccionesQueSeTerminanConOro(),
@@ -147,6 +157,8 @@ public partial class VentanaAlfa
 
         if (LogOcultarHechos.IsChecked == true) q = q.Where(l => !Hecho(l));
         if (LogConObjeto.IsChecked == true) q = q.Where(l => l.Recompensas.Length > 0);
+        // Los 80 primeros después de los filtros (antes se cortaba primero: con «con objeto» salían solo los de premio entre esos 80)
+        if (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados }) q = q.Take(80);
         var verde = Textos.Pincel("#8BE04E"); var oro = Textos.Pincel("#E0B04B");
         var lista = q.Take(400).Select(l =>
         {
@@ -178,6 +190,10 @@ public partial class VentanaAlfa
     /// <summary>Las colecciones que se terminan solo con oro (se calculan la primera vez que se piden: unos segundos).</summary>
     private IEnumerable<Logro> ColeccionesQueSeTerminanConOro()
     {
+        // Se recalcula si cambió la enciclopedia, si se calculó sin tu cuenta o hace más de 10 minutos (antes valía toda la sesión:
+        // si fallaba la conexión quedaba vacío, y no se enteraba de las colecciones que terminabas)
+        if (_conOro is not null && (!ReferenceEquals(_conOroCat, Estado.Catalogo) || (!_conOroConCuenta && Estado.Cuenta is not null) || DateTime.Now - _conOroFecha > TimeSpan.FromMinutes(10)))
+            _conOro = null;
         if (_conOro is not null) return _conOro.Select(x => x.Logro);
         if (!_calculandoConOro && Estado.Catalogo is { } cat)
         {
@@ -187,7 +203,11 @@ public partial class VentanaAlfa
             {
                 _calculandoConOro = false;
                 _conOro = t.IsCompletedSuccessfully ? t.Result : new();
+                _conOroCat = cat; _conOroConCuenta = Estado.Cuenta is not null;
+                // Si falló (sin conexión), se reintenta al cabo de un minuto en vez de quedarse vacío
+                _conOroFecha = t.IsCompletedSuccessfully ? DateTime.Now : DateTime.Now.AddMinutes(-9);
                 FiltrarLogros();
+                if (!t.IsCompletedSuccessfully) { LogrosResumen.Text = "No se pudo calcular ahora (¿sin conexión con el Bazar?): se reintenta en un minuto."; return; }
                 var subir = ColeccionesConOro.QueSubir(_conOro).FirstOrDefault();
                 LogrosResumen.Text = $"Termínalas comprando · {_conOro.Count(x => x.SoloOro)} solo con oro, {_conOro.Count(x => !x.SoloOro && x.Disciplinas.Count == 0)} con oro y monedas que ya tienes"
                     + $" y {_conOro.Count(x => x.Disciplinas.Count > 0)} si subes una disciplina · {_conOro.Sum(x => x.Logro.Puntos)} puntos de logro en total"

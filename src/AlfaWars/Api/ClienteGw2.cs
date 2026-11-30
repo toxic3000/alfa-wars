@@ -110,7 +110,9 @@ public sealed record DatosCuenta
     public const string Armeria = "Armería legendaria", Entrega = "Entrega del Bazar";
 
     /// <summary>Lugares de los que no se sugiere vender: lo que llevas puesto y la armería legendaria.</summary>
-    public static bool NoSeVende(string lugar) => lugar.EndsWith(Puesto) || lugar == Armeria;
+    /// <summary>Objetos ligados a la cuenta o a un personaje al usarlos (un arma que ya equipaste y guardaste): no se venden.</summary>
+    public const string Ligado = " (ligado)";
+    public static bool NoSeVende(string lugar) => lugar.EndsWith(Puesto) || lugar.EndsWith(Ligado) || lugar == Armeria;
 
     /// <summary>Unidades de un objeto que no se sugiere vender (puestas o en la armería).</summary>
     public int NoVendibles(int objeto) => Ubicaciones.TryGetValue(objeto, out var l) ? l.Where(x => NoSeVende(x.lugar)).Sum(x => x.n) : 0;
@@ -421,7 +423,10 @@ public sealed class ClienteGw2
                 if (o.ValueKind != JsonValueKind.Object) continue; // huecos vacíos vienen como null
                 int id = o.GetProperty("id").GetInt32();
                 int n = o.TryGetProperty("count", out var c) ? c.GetInt32() : 1;
-                Uno(id, n, lugar);
+                // Ligado al usarlo (a la cuenta o a un personaje): sigue siendo tuyo para tus rutas, pero no se puede vender.
+                // Antes se valoraba a precio de mercado y salía en «Qué vender»
+                bool ligado = o.TryGetProperty("binding", out var b) && b.ValueKind == JsonValueKind.String;
+                Uno(id, n, ligado && !lugar.EndsWith(DatosCuenta.Puesto) ? lugar + DatosCuenta.Ligado : lugar);
             }
         }
         void Uno(int id, int n, string lugar)
@@ -535,6 +540,7 @@ public sealed class ClienteGw2
         if (completada) Completar(anterior!);
         void Completar(DatosCuenta a)
         {
+            static string SinLigado(string l) => l.EndsWith(DatosCuenta.Ligado) ? l[..^DatosCuenta.Ligado.Length] : l;
             bool F(string r) => fallidas.Any(f => f.Split('?')[0] == r.Split('?')[0]);
             string? Fuente(string lugar) => lugar switch
             {
@@ -544,7 +550,7 @@ public sealed class ClienteGw2
             };
             foreach (var (id, ls) in a.Ubicaciones)
                 foreach (var (lugar, n) in ls)
-                    if (F(Fuente(lugar)!)) Uno(id, n, lugar);
+                    if (F(Fuente(SinLigado(lugar))!)) Uno(id, n, lugar);
             if (F("account/achievements"))
             {
                 logros.UnionWith(a.LogrosHechos);

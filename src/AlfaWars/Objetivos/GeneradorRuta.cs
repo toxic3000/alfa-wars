@@ -81,6 +81,7 @@ public sealed class GeneradorRuta
     private readonly Catalogo _cat;
     private readonly DatosCuenta? _cuenta;
     private readonly Dictionary<int, int> _reserva;
+    private readonly Dictionary<int, long> _cartera;
     /// <summary>Unidades que sobran de una fabricación o compra por lotes de esta ruta (se usan antes de pagar otra tanda).</summary>
     private readonly Dictionary<int, int> _sobras = new();
     private readonly HashSet<string> _manuales;
@@ -95,8 +96,15 @@ public sealed class GeneradorRuta
     /// <param name="manuales">Claves de nodos que el jugador marcó como hechos (ver <see cref="NodoRuta.Clave"/>).</param>
     /// <param name="reserva">Inventario disponible compartido entre objetivos; si es null se copia el de la cuenta.</param>
     public GeneradorRuta(Catalogo cat, DatosCuenta? cuenta, IEnumerable<string>? manuales = null,
-        IReadOnlyDictionary<int, int>? precios = null, ModoRuta modo = ModoRuta.Barato, Dictionary<int, int>? reserva = null)
+        IReadOnlyDictionary<int, int>? precios = null, ModoRuta modo = ModoRuta.Barato, Dictionary<int, int>? reserva = null,
+        (HashSet<int> recetas, HashSet<int> hojas)? yaPedidas = null, Dictionary<int, long>? cartera = null)
     {
+        // Las monedas (karma, laureles, reliquias…) también se reservan: lo que paga una rama ya no está libre para otra ni para
+        // otro objetivo (antes, con 400 laureles, dos ramas de 300 contaban cada una con los 400)
+        _cartera = cartera ?? (cuenta is null ? new() : cuenta.Cartera.GroupBy(c => c.id).ToDictionary(g => g.Key, g => (long)g.Sum(c => c.valor)));
+        // Las recetas y hojas ya pedidas se comparten entre objetivos: una receta se aprende una vez por cuenta (antes, dos objetivos
+        // con la misma receta pedían dos hojas)
+        if (yaPedidas is { } yp) { _recetasPorAprender = yp.recetas; _hojasPedidas = yp.hojas; }
         _cat = cat;
         _cuenta = cuenta;
         _manuales = manuales?.ToHashSet() ?? new();
@@ -355,7 +363,7 @@ public sealed class GeneradorRuta
         if (oro is not null) return oro;
         if (_cuenta is not null)
         {
-            var cartera = _cuenta.Cartera.ToDictionary(c => c.id, c => c.valor);
+            var cartera = _cartera;
             // De las que puedes pagar, la más simple y barata (25 reliquias mejor que 500 reliquias y plata)
             var pagable = ventas.Where(v => v.Coste.All(c => c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= c.Valor))
                 .OrderBy(v => v.Coste.Length).ThenBy(v => v.Coste.Sum(c => (long)c.Valor) / Math.Max(1, v.Cantidad)).FirstOrDefault();
@@ -392,7 +400,7 @@ public sealed class GeneradorRuta
     private bool Alcanza(Venta v, int cantidad)
     {
         if (_cuenta is null) return false;
-        var cartera = _cuenta.Cartera.ToDictionary(c => c.id, c => c.valor);
+        var cartera = _cartera;
         return v.Coste.All(c => c.Moneda == 1 || (c.Moneda > 0 && cartera.GetValueOrDefault(c.Moneda) >= (long)c.Valor * v.Compras(cantidad)));
     }
 
@@ -460,6 +468,8 @@ public sealed class GeneradorRuta
         n.Fuente = Fuente.Vendedor;
         n.Venta = v;
         int compras = v.Compras(n.Faltan);
+        foreach (var c in v.Coste.Where(c => c.Moneda > 1))
+            _cartera[c.Moneda] = Math.Max(0, _cartera.GetValueOrDefault(c.Moneda) - (long)c.Valor * compras);
         if (compras * Math.Max(1, v.Cantidad) - n.Faltan is var sobraV and > 0) _sobras[n.Id] = _sobras.GetValueOrDefault(n.Id) + sobraV;
         n.Detalle = TextoVendedor(v, compras, id => _cat.Buscar(id)?.Nombre);
         // Si se paga con objetos, también hay que conseguirlos.

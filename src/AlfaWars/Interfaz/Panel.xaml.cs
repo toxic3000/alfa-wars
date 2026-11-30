@@ -180,6 +180,8 @@ public partial class Panel : Window
         var antes = _jugador?.Personaje;
         bool estabaFuera = _jugador is null;
         _jugador = _enlace.Leer();
+        var ritmo = TimeSpan.FromMilliseconds(_jugador is null ? 500 : 100);
+        if (_reloj.Interval != ritmo) _reloj.Interval = ritmo;
         // Al volver al juego (o abrirlo) con la cuenta leída hace más de un minuto: se lee ya, sin esperar al reloj
         if (estabaFuera && _jugador is not null && DateTime.Now - _ultimaLectura > TimeSpan.FromMinutes(1)) _ = LeerApi();
         AlfaWars.Estado.Jugador = _jugador;
@@ -196,7 +198,16 @@ public partial class Panel : Window
         Estado.Text = $"{_jugador.Personaje} · {Textos.ProfesionYElite(_jugador.Profesion, _jugador.Especializacion)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
         Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
 
-        if (_jugador.Personaje != antes) RestaurarProgreso();
+        // Solo al cambiar de personaje de verdad (antes también tras cada pantalla de carga, y pisaba la guía que acababas de elegir
+        // con el juego cargando o cerrado)
+        if (_jugador.Personaje.Length > 0 && _jugador.Personaje != _ultimoPersonaje)
+        {
+            bool primero = _ultimoPersonaje is null;
+            _ultimoPersonaje = _jugador.Personaje;
+            if (!(primero && _motor.Guia is not null && _guiaElegidaSinJuego)) RestaurarProgreso();
+            else GuardarProgreso();   // la guía que elegiste con el juego cerrado pasa a ser la de este personaje
+            _guiaElegidaSinJuego = false;
+        }
         RevisarMapa();
         foreach (var punto in Explorador.Actualizar(_jugador))
         {
@@ -497,6 +508,9 @@ public partial class Panel : Window
     }
 
 
+    private string? _ultimoPersonaje;
+    private bool _guiaElegidaSinJuego;
+
     private void RestaurarProgreso()
     {
         if (_jugador is null || !_ajustes.PorPersonaje.TryGetValue(_jugador.Personaje, out var marca)) return;
@@ -507,7 +521,10 @@ public partial class Panel : Window
     private void GuardarProgreso()
     {
         if (_motor.Guia is null) return;
-        var clave = string.IsNullOrEmpty(_jugador?.Personaje) ? "(sin personaje)" : _jugador!.Personaje;
+        // Con el juego cerrado o cargando, el último personaje con el que jugaste (antes se guardaba en «(sin personaje)»)
+        var clave = !string.IsNullOrEmpty(_jugador?.Personaje) ? _jugador!.Personaje
+            : _ultimoPersonaje ?? (string.IsNullOrEmpty(_ajustes.UltimoPersonaje) ? "(sin personaje)" : _ajustes.UltimoPersonaje);
+        if (_jugador is null && _ultimoPersonaje is null) _guiaElegidaSinJuego = true;
         _ajustes.PorPersonaje[clave] = new Progreso.Marca(_motor.Guia.Id, _motor.Indice);
         _ajustes.Guardar();
     }

@@ -222,7 +222,7 @@ public partial class VentanaAlfa
         if (A.EventosFavoritos.Count == 0) { PieEstado.Text = "Marca algún evento con ★ para exportarlo"; return; }
         var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "AlfaWars-eventos.ics", Filter = "Calendario (*.ics)|*.ics" };
         if (dlg.ShowDialog(this) != true) return;
-        System.IO.File.WriteAllText(dlg.FileName, Calendario.Ics(A.EventosFavoritos, DateTime.UtcNow));
+        System.IO.File.WriteAllText(dlg.FileName, Calendario.Ics(A.EventosFavoritos, DateTime.UtcNow, avisoMin: A.AvisoEventosMin));
         PieEstado.Text = "Calendario guardado: ábrelo con Google Calendar u Outlook";
     }
 
@@ -236,8 +236,10 @@ public partial class VentanaAlfa
         }
         s.Children.Add(new TextBlock { Text = Traducir(_faseHorario.Nombre), FontWeight = FontWeights.SemiBold, FontSize = 14 });
         if (Calendario.Lugar(_faseHorario.Chat) is { } l) s.Children.Add(new TextBlock { Text = $"{l.mapa} · {l.punto}", Style = (Style)FindResource("TextoTenue") });
-        var horas = Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime(), new[] { _grupoHorario })
-            .Concat(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime().AddDays(1), new[] { _grupoHorario }))
+        // El grupo por su id: tras la actualización semanal de los horarios, el guardado puede ser el de antes
+        if (Calendario.Grupos.FirstOrDefault(g => g.Id == _grupoHorario.Id) is { } actual) _grupoHorario = actual;
+        var horas = Calendario.SinRepetir(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime(), new[] { _grupoHorario })
+            .Concat(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime().AddDays(1), new[] { _grupoHorario })))
             .Where(o => o.Fase.Clave == _faseHorario.Clave && o.InicioUtc.ToLocalTime().Date == ahora.ToLocalTime().Date).ToList();
         var w = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         foreach (var o in horas)

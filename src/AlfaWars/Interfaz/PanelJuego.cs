@@ -66,12 +66,12 @@ public partial class Panel
 
         // Avisos de favoritos (aunque la caja esté oculta); sin favoritos no hay nada que buscar
         if (hayFav)
-        foreach (var o in Calendario.Proximos(ahora, Math.Max(1, _ajustes.AvisoEventosMin) / 60.0 + 0.01).Where(o => _ajustes.EventosFavoritos.Contains(o.Clave)))
+        foreach (var o in Calendario.Proximos(ahora, (Math.Max(1, _ajustes.AvisoEventosMin) * 60 + 5) / 3600.0).Where(o => _ajustes.EventosFavoritos.Contains(o.Clave)))
         {
             var id = $"{o.Clave}@{o.InicioUtc:O}";
             if (o.InicioUtc <= ahora || !_avisados.Add(id)) continue;
             var donde = Calendario.Lugar(o.Fase.Chat) is { } l ? $" · {l.mapa}" : "";
-            var texto = $"{Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} en {Math.Max(1, (int)Math.Ceiling((o.InicioUtc - ahora).TotalMinutes))} min{donde}";
+            var texto = $"{Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} en {Math.Max(1, (int)Math.Round((o.InicioUtc - ahora).TotalMinutes))} min{donde}";
             Avisar("⏰ " + texto);
             if (_ajustes.SonidoEventos) Sonar(true);
             if (_ajustes.NotificarWindows && (Visibility != Visibility.Visible || !JuegoDelante())) Notificar("Alfa Wars · evento", texto + (o.Fase.Chat is null ? "" : $"\nPunto de ruta: {o.Fase.Chat} (Ctrl+Alt+C lo copia)"));
@@ -156,13 +156,35 @@ public partial class Panel
     private void MantenerEnPantalla()
     {
         if (_ajustes.PosicionPorPantalla.TryGetValue(ClavePantalla, out var pos) && pos.Length == 2) { Left = pos[0]; Top = pos[1]; }
-        double x = SystemParameters.VirtualScreenLeft, y = SystemParameters.VirtualScreenTop;
-        double w = SystemParameters.VirtualScreenWidth, h = SystemParameters.VirtualScreenHeight;
-        if (Left < x - 300 || Left > x + w - 60 || Top < y - 10 || Top > y + h - 40)
+        // Se mira si la esquina de arriba del panel (con un margen) cae en algún monitor de verdad. Antes se miraba el rectángulo
+        // que envuelve a todos: con dos monitores de distinto tamaño, un hueco entre ellos contaba como «en pantalla» y el panel
+        // quedaba donde nadie lo veía
+        if (!EnAlgunMonitor(Left + 30, Top + 10))
         {
-            Left = x + 40; Top = y + 200;
+            PosicionInicial();
             GuardarPosicion();
         }
+    }
+
+    /// <summary>El área de trabajo (sin la barra de tareas) del monitor principal, en unidades de WPF.</summary>
+    private void PosicionInicial() { Left = SystemParameters.WorkArea.Left + 40; Top = SystemParameters.WorkArea.Top + 200; }
+
+    private double EscalaPantalla() => PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice.M11 ?? VisualTreeHelper.GetDpi(this).DpiScaleX;
+
+    private bool EnAlgunMonitor(double x, double y)
+    {
+        double e = EscalaPantalla();
+        var punto = new System.Drawing.Point((int)(x * e), (int)(y * e));
+        return System.Windows.Forms.Screen.AllScreens.Any(s => s.WorkingArea.Contains(punto));
+    }
+
+    /// <summary>El área de trabajo del monitor donde está el panel, en unidades de WPF.</summary>
+    private Rect AreaDelMonitor()
+    {
+        double e = EscalaPantalla();
+        var h = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        var a = h == IntPtr.Zero ? System.Windows.Forms.Screen.PrimaryScreen!.WorkingArea : System.Windows.Forms.Screen.FromHandle(h).WorkingArea;
+        return new Rect(a.Left / e, a.Top / e, a.Width / e, a.Height / e);
     }
 
     private void MenuPanel()
@@ -220,7 +242,7 @@ public partial class Panel
         if (_historial.Count == 0) hist.Items.Add(new MenuItem { Header = "(ninguno todavía)", IsEnabled = false });
         m.Items.Add(hist);
         var centrar = new MenuItem { Header = "Volver a la posición inicial" };
-        centrar.Click += (_, _) => { Left = SystemParameters.VirtualScreenLeft + 40; Top = SystemParameters.VirtualScreenTop + 200; GuardarPosicion(); };
+        centrar.Click += (_, _) => { PosicionInicial(); GuardarPosicion(); };   // en el monitor principal, siempre visible
         m.Items.Add(centrar);
         Cabecera.ContextMenu = m;
         m.IsOpen = true;
@@ -263,7 +285,7 @@ public partial class Panel
 
     internal static string TipoMapa(uint tipo) => tipo switch
     {
-        2 or 6 or 8 => " · PvP", 4 => " · instancia", 9 or 10 or 11 or 12 or 18 => " · McM", 7 => " · tutorial", _ => "",
+        2 or 6 or 8 => " · PvP", 4 => " · instancia", 9 or 10 or 11 or 12 or 13 or 14 or 15 or 18 => " · McM", 7 => " · tutorial", _ => "",
     };
 
     internal static string Montura(byte m) => m switch
@@ -295,7 +317,8 @@ public partial class Panel
 
     private void AEsquina(bool derecha, bool abajo)
     {
-        var a = SystemParameters.WorkArea;
+        // En el monitor donde está el panel (antes, siempre en el principal aunque jugaras en otro)
+        var a = AreaDelMonitor();
         UpdateLayout();
         Left = derecha ? a.Right - ActualWidth - 12 : a.Left + 12;
         Top = abajo ? a.Bottom - ActualHeight - 12 : a.Top + 12;
@@ -363,6 +386,12 @@ public partial class Panel
     // ---- icono de la bandeja ----
 
     private System.Windows.Forms.NotifyIcon? _bandeja;
+
+    /// <summary>El panel abierto (para quitar el icono de la bandeja si la app se cae).</summary>
+    internal static Panel? Abierto { get; private set; }
+
+    /// <summary>Quita el icono de la bandeja ya (al cerrarse por un error, para que no quede un icono fantasma).</summary>
+    internal void QuitarBandeja() { try { if (_bandeja is { } b) { b.Visible = false; b.Dispose(); _bandeja = null; } } catch { } }
     private System.Windows.Forms.ToolStripMenuItem? _bandejaAtravesable, _bandejaPanel;
 
     private void CrearBandeja()
@@ -372,6 +401,7 @@ public partial class Panel
         {
             var icono = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? "") ?? System.Drawing.SystemIcons.Application;
             _bandeja = new System.Windows.Forms.NotifyIcon { Icon = icono, Text = "Alfa Wars", Visible = true };
+            Abierto = this;
             var menu = new System.Windows.Forms.ContextMenuStrip();
             menu.Items.Add("Abrir Alfa Wars (Ctrl+Alt+A)", null, (_, _) => Dispatcher.Invoke(TraerVentana));
             _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Mostrar el panel", null, (_, _) => Dispatcher.Invoke(() => { _ocultoPorUsuario = !_ocultoPorUsuario; ActualizarBandeja(); })) { CheckOnClick = false };
@@ -465,7 +495,7 @@ public partial class Panel
         }
     }
 
-    internal static bool EsCompetitivo(Juego.EstadoJugador j) => j.Competitivo || j.MapaTipo is 2 or 6 or 8 or 9 or 10 or 11 or 12 or 18;
+    internal static bool EsCompetitivo(Juego.EstadoJugador j) => j.Competitivo || j.MapaTipo is 2 or 6 or 8 or 9 or 10 or 11 or 12 or 13 or 14 or 15 or 18;
 
     // ---- atajos que respetan tu teclado ----
 

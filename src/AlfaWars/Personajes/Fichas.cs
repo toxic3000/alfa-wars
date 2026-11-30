@@ -257,6 +257,12 @@ public static class Fichas
             if (p.Atributos is { } at) foreach (var (a, n) in at) Sumar(a, n);
             else if (objetos.TryGetValue(p.Id, out var o) && o.TryGetProperty("details", out var d) && d.TryGetProperty("infix_upgrade", out var ix) && ix.TryGetProperty("attributes", out var attrs))
                 foreach (var x in attrs.EnumerateArray()) Sumar(x.GetProperty("attribute").GetString() ?? "", x.GetProperty("modifier").GetInt32());
+            // La joya de los abalorios exóticos (p. ej. +32 potencia): antes no se sumaba y salían ~200 puntos de menos con 6 exóticos.
+            // Las runas y los sellos van aparte (sus efectos son por piezas o texto)
+            if (Abalorios.Contains(p.Ranura))
+                foreach (var m in p.Mejoras)
+                    if (objetos.TryGetValue(m, out var mo) && mo.TryGetProperty("details", out var md) && md.TryGetProperty("infix_upgrade", out var mix) && mix.TryGetProperty("attributes", out var ma))
+                        foreach (var x in ma.EnumerateArray()) Sumar(x.GetProperty("attribute").GetString() ?? "", x.GetProperty("modifier").GetInt32());
             foreach (var inf in p.Infusiones)
                 if (objetos.TryGetValue(inf, out var io) && io.TryGetProperty("details", out var idt) && idt.TryGetProperty("infix_upgrade", out var iix) && iix.TryGetProperty("attributes", out var ia))
                     foreach (var x in ia.EnumerateArray()) Sumar(x.GetProperty("attribute").GetString() ?? "", x.GetProperty("modifier").GetInt32());

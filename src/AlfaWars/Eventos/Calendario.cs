@@ -163,7 +163,16 @@ public static class Calendario
         for (var d = ahoraUtc.Date.AddDays(-1); d < hasta; d = d.AddDays(1))
             foreach (var o in Dia(d, lista))
                 if (o.FinUtc > ahoraUtc && o.InicioUtc < hasta) dias.Add(o);
-        return dias.OrderBy(o => o.InicioUtc).ThenBy(o => o.Grupo.Nombre, StringComparer.Ordinal).ToList();
+        // Un evento que empieza antes de las 00:00 UTC y sigue después aparece también al principio del día siguiente (así viene en
+        // los datos de la wiki): es el mismo, y se queda solo el que empezó antes. Antes salía dos veces y el aviso sonaba dos veces.
+        return SinRepetir(dias.OrderBy(o => o.InicioUtc).ThenBy(o => o.Grupo.Nombre, StringComparer.Ordinal)).ToList();
+    }
+
+    /// <summary>Quita las copias de un evento que cruza la medianoche UTC (misma fase y misma hora de fin).</summary>
+    public static IEnumerable<Ocurrencia> SinRepetir(IEnumerable<Ocurrencia> ordenadas)
+    {
+        var vistas = new HashSet<(string, DateTime)>();
+        foreach (var o in ordenadas) if (vistas.Add((o.Clave, o.FinUtc))) yield return o;
     }
 
     /// <summary>La próxima vez (o la actual) de una fase concreta.</summary>
@@ -347,21 +356,33 @@ public static class Calendario
         var lista = cofres ?? Estado.Cuenta?.CofresMapaHoy;
         if (lista is null) return false;
         var clave = ClaveCofre(g.Nombre);
-        return lista.Any(c => c.StartsWith(clave + "_", StringComparison.OrdinalIgnoreCase));
+        return lista.Any(c => c.StartsWith(clave + "_", StringComparison.OrdinalIgnoreCase) || c.StartsWith("the_" + clave + "_", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Fases que no son un evento en sí (descansos o el ciclo de día y noche).</summary>
     public static bool EsRelleno(Fase f) => f.Nombre is "Reset" or "Night" or "Day" or "Dawn" or "Dusk" or "Prep" or "(continued)" || f.Nombre.StartsWith("Preparation", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Hecho hoy: jefe del mundo según la API o cofre de la meta del mapa reclamado.</summary>
-    public static bool Hecho(Ocurrencia o) => HechoHoy(o.Fase) || (!EsRelleno(o.Fase) && o.Grupo.Categoria != "Core Tyria" && CofreHecho(o.Grupo));
+    /// <remarks>
+    /// Solo cuenta para lo que empieza antes del próximo reinicio diario (lo de mañana aún no lo has hecho: antes salía con ✔ y
+    /// se ocultaba). Y el jefe del mundo solo en los grupos de jefes: «Death-Branded Shatterer» de Jahai salía hecho al matar
+    /// al Destructor de Tyria central.
+    /// </remarks>
+    public static bool Hecho(Ocurrencia o)
+    {
+        var proximo = Api.CuentaGuardada.UltimosReinicios(DateTime.UtcNow).diario.AddDays(1);
+        if (o.InicioUtc >= proximo) return false;
+        bool deJefes = o.Grupo.Id is "core-wb" or "core-hwb" || ClaveJefe(o.Fase) == "drakkar";
+        return (deJefes && HechoHoy(o.Fase)) || (!EsRelleno(o.Fase) && o.Grupo.Categoria != "Core Tyria" && CofreHecho(o.Grupo));
+    }
 
     /// <summary>«Tren de jefes»: los próximos jefes del mundo que aún no hiciste hoy, en orden.</summary>
     public static List<Ocurrencia> Tren(DateTime ahoraUtc, int cuantos = 8, Func<Fase, bool>? hecho = null)
     {
         hecho ??= HechoHoy;
         var jefes = Grupos.Where(g => g.Id is "core-wb" or "core-hwb");
-        return Proximos(ahoraUtc, 6, jefes).Where(o => o.InicioUtc >= ahoraUtc.AddMinutes(-3) && !hecho(o.Fase))
+        var proximo = Api.CuentaGuardada.UltimosReinicios(ahoraUtc).diario.AddDays(1);
+        return Proximos(ahoraUtc, 6, jefes).Where(o => o.InicioUtc >= ahoraUtc.AddMinutes(-3) && !(o.InicioUtc < proximo && hecho(o.Fase)))
             .GroupBy(o => o.Fase.Nombre).Select(g => g.First()).OrderBy(o => o.InicioUtc).Take(cuantos).ToList();
     }
 
@@ -376,7 +397,7 @@ public static class Calendario
     }
 
     /// <summary>Calendario .ics con las próximas veces de tus favoritos (para Google Calendar, Outlook…).</summary>
-    public static string Ics(IEnumerable<string> favoritos, DateTime desdeUtc, int dias = 7, IEnumerable<Grupo>? grupos = null)
+    public static string Ics(IEnumerable<string> favoritos, DateTime desdeUtc, int dias = 7, IEnumerable<Grupo>? grupos = null, int avisoMin = 5)
     {
         var fav = favoritos.ToHashSet();
         const string N = "\r\n";
@@ -384,8 +405,9 @@ public static class Calendario
         sb.Append("BEGIN:VCALENDAR" + N + "VERSION:2.0" + N + "PRODID:-//Alfa Wars//Eventos GW2//ES" + N + "CALSCALE:GREGORIAN" + N);
         foreach (var o in Proximos(desdeUtc, dias * 24, grupos).Where(o => fav.Contains(o.Clave) && o.InicioUtc < desdeUtc.AddDays(dias)))
         {
-            static string F(DateTime d) => d.ToString("yyyyMMdd'T'HHmmss'Z'");
-            static string E(string t) => t.Replace(@"\", @"\\").Replace(",", @"\,").Replace(";", @"\;");
+            var antes = sb.Length;
+            static string F(DateTime d) => d.ToString("yyyyMMdd'T'HHmmss'Z'", System.Globalization.CultureInfo.InvariantCulture);
+            static string E(string t) => t.Replace(@"\", @"\\").Replace(",", @"\,").Replace(";", @"\;").Replace("\r\n", @"\n").Replace("\n", @"\n");
             var lugar = Lugar(o.Fase.Chat) is { } l ? $"{l.mapa} · {l.punto}" : MapaEs(o.Grupo.Nombre);
             sb.Append("BEGIN:VEVENT" + N)
               .Append($"UID:{o.Clave.Replace(':', '-')}-{F(o.InicioUtc)}@alfawars" + N)
@@ -393,10 +415,35 @@ public static class Calendario
               .Append($"SUMMARY:GW2 · {E(Nombre(o.Fase))}" + N)
               .Append($"LOCATION:{E(lugar)}" + N)
               .Append(o.Fase.Chat is null ? "" : $"DESCRIPTION:Punto de ruta {E(o.Fase.Chat)}" + N)
-              .Append("BEGIN:VALARM" + N + "TRIGGER:-PT5M" + N + "ACTION:DISPLAY" + N + "DESCRIPTION:GW2" + N + "END:VALARM" + N)
+              .Append("BEGIN:VALARM" + N + $"TRIGGER:-PT{Math.Max(1, avisoMin)}M" + N + "ACTION:DISPLAY" + N + "DESCRIPTION:GW2" + N + "END:VALARM" + N)
               .Append("END:VEVENT" + N);
+            var bloque = Plegar(sb.ToString(antes, sb.Length - antes), N);
+            sb.Length = antes; sb.Append(bloque);
         }
         return sb.Append("END:VCALENDAR" + N).ToString();
+    }
+
+    /// <summary>
+    /// Parte las líneas de más de 75 bytes como pide el formato de calendario (RFC 5545), sin cortar una letra con tilde por la
+    /// mitad. Antes un «LOCATION» largo podía hacer que algún calendario rechazara el archivo.
+    /// </summary>
+    internal static string Plegar(string texto, string N)
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var linea in texto.Split(N))
+        {
+            if (linea.Length == 0) continue;
+            int bytes = 0; bool primera = true;
+            var actual = new System.Text.StringBuilder();
+            foreach (var r in linea.EnumerateRunes())
+            {
+                int b = r.Utf8SequenceLength;
+                if (bytes + b > (primera ? 75 : 74)) { sb.Append(actual).Append(N).Append(' '); actual.Clear(); bytes = 0; primera = false; }
+                actual.Append(r.ToString()); bytes += b;
+            }
+            sb.Append(actual).Append(N);
+        }
+        return sb.ToString();
     }
 
     /// <summary>Si ya hiciste hoy esa fase (solo se sabe para los jefes del mundo, con la API).</summary>

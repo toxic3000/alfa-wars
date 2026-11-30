@@ -79,6 +79,7 @@ public static class Motor
     public static void Instalar(Opciones o, IProgress<(double, string)> avance)
     {
         var destino = o.Carpeta;
+        var vieja = Instalada()?.carpeta;
         var respaldo = destino.TrimEnd('\\', '/') + ".anterior";
         // Una instalación que se quedó a medias (se cerró el instalador, se fue la luz): se recupera la versión anterior apartada.
         // Antes la carpeta a medias se tomaba por «ajena» y ya no se podía volver a instalar ahí.
@@ -153,6 +154,11 @@ public static class Motor
             }
             throw;
         }
+        // Si actualizaste a otra carpeta, la instalación vieja se quita (antes se quedaba para siempre, sin desinstalador, y los
+        // iconos anclados a la barra de tareas seguían abriendo la versión vieja)
+        if (vieja is not null && !string.Equals(Path.GetFullPath(vieja).TrimEnd('\\'), Path.GetFullPath(destino).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
+            && File.Exists(Path.Combine(vieja, "AlfaWars.exe")))
+            try { Directory.Delete(vieja, true); } catch { }
         // Quitar la copia de la versión anterior es lo último y no puede deshacer una instalación que salió bien
         // (antes, si un antivirus tenía abierto un archivo, se deshacía todo con el registro ya cambiado)
         try { if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true); } catch { }
@@ -188,7 +194,9 @@ public static class Motor
             var anterior = carpeta.TrimEnd('\\', '/') + ".anterior";
             var orden = $"Wait-Process -Id {Environment.ProcessId} -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; " +
                         $"Remove-Item -LiteralPath {Lit(carpeta)} -Recurse -Force -ErrorAction SilentlyContinue; " +
-                        $"Remove-Item -LiteralPath {Lit(anterior)} -Recurse -Force -ErrorAction SilentlyContinue";
+                        $"Remove-Item -LiteralPath {Lit(anterior)} -Recurse -Force -ErrorAction SilentlyContinue; " +
+                        // Lo que .NET desempaqueta en la carpeta temporal al abrir Alfa Wars (una carpeta por versión)
+                        $"Remove-Item -LiteralPath {Lit(Path.Combine(Path.GetTempPath(), ".net", "AlfaWars"))} -Recurse -Force -ErrorAction SilentlyContinue";
             Process.Start(new ProcessStartInfo("powershell.exe", $"-NoProfile -WindowStyle Hidden -Command \"{orden}\"") { CreateNoWindow = true, UseShellExecute = false });
         }
         // La entrada de «Aplicaciones» se quita cuando el programa ya está en camino de borrarse
@@ -394,7 +402,13 @@ public sealed class Asistente : Window
         cambiar.Click += (_, _) =>
         {
             var d = new OpenFolderDialog { Title = "Elige dónde instalar Alfa Wars" };
-            if (d.ShowDialog(this) == true) { _carpeta = Path.Combine(d.FolderName, "AlfaWars"); texto.Text = _carpeta; }
+            // Si eliges una carpeta que ya se llama AlfaWars, se usa tal cual (antes salía «…\AlfaWars\AlfaWars»)
+            if (d.ShowDialog(this) == true)
+            {
+                _carpeta = string.Equals(Path.GetFileName(d.FolderName.TrimEnd('\\', '/')), "AlfaWars", StringComparison.OrdinalIgnoreCase)
+                    ? d.FolderName : Path.Combine(d.FolderName, "AlfaWars");
+                texto.Text = _carpeta;
+            }
         };
         fila.Children.Add(cambiar); fila.Children.Add(texto);
         s.Children.Add(fila);
