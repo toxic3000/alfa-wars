@@ -75,12 +75,16 @@ public sealed class Buscador
         {
             var cat = CharUnicodeInfo.GetUnicodeCategory(ch);
             if (cat == UnicodeCategory.NonSpacingMark) continue;
+            // El apóstrofo no separa palabras: «Zojja's» → «zojjas» (antes «zojja s», y «zojjas» no encontraba nada)
+            if (ch is '\'' or '’' or '´') continue;
             if (char.IsLetterOrDigit(ch)) { sb.Append(char.ToLowerInvariant(ch)); espacio = false; }
             else if (!espacio) { sb.Append(' '); espacio = true; }
         }
         if (sb.Length > 0 && sb[^1] == ' ') sb.Length--;
         return sb.ToString();
     }
+
+    private static readonly HashSet<string> Enlace = new() { "de", "del", "la", "el", "los", "las", "y", "a", "of", "the", "an", "and" };
 
     /// <summary>Id del objeto de un código de chat del juego ([&amp;Ag…]): 0x02, cantidad, id en 3 bytes.</summary>
     public static int? IdDeChat(string texto)
@@ -109,6 +113,17 @@ public sealed class Buscador
         if (IdDeChat(texto) is not null) return (r, null);
 
         var q = Normalizar(texto);
+        // Un párrafo pegado no congela la ventana: se busca con las primeras 8 palabras
+        var partes = q.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (partes.Length > 8) q = string.Join(' ', partes.Take(8));
+        // «moneda de mística» o «glob of ecto»: las palabras de enlace no son obligatorias (si queda alguna otra)
+        var utiles = q.Split(' ').Where(w => !Enlace.Contains(w)).ToList();
+        if (utiles.Count > 0 && utiles.Count < q.Split(' ').Length)
+        {
+            var sinEnlace = string.Join(' ', utiles);
+            var conEnlace = Coincidencias(q, filtro, maximo).ToList();
+            if (conEnlace.Count == 0) q = sinEnlace;
+        }
         r.AddRange(Coincidencias(q, filtro, maximo).Where(h => h.Objeto.Id != id));
         if (r.Count > 0 || q.Length < 4) return (r.Take(maximo).ToList(), null);
 

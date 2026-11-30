@@ -503,7 +503,7 @@ public partial class VentanaAlfa : Window
             (favoritos.Contains(h.Objeto.Id) ? "★" : "") + (cuenta?.Cantidad(h.Objeto.Id) is > 0 and var n ? $" ×{n}" : ""))).ToList();
         Lista.ItemsSource = lista;
         Resultados.Text = (corregida is not null ? $"Nada con «{texto}»: mostrando «{corregida}». " : "")
-            + (lista.Count >= 400 ? "Más de 400 resultados: escribe más para afinar" : Textos.N(lista.Count, "resultado", "resultados"))
+            + (lista.Count >= 400 ? "400 resultados o más: escribe más para afinar" : Textos.N(lista.Count, "resultado", "resultados"))
             + (cuenta is null && (tengo || fabricar) ? " · «Lo que tengo» y «Lo que puedo fabricar» necesitan tu clave de API (Ajustes → 🔑)" : "")
             + (texto.Length > 0 && !(_buscador?.ConIngles ?? false) ? " · los nombres en inglés se están descargando" : "");
     }
@@ -1190,8 +1190,11 @@ public partial class VentanaAlfa : Window
         var reinicios = new RejillaAdaptable { Columnas = 4 };
         reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"a las {Estado.ProximosReinicios().diario:HH:mm} (tu hora)", "#8BE04E"));
         reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), $"el {Estado.ProximosReinicios().semanal.ToString("dddd 'a las' HH:mm", Textos.Es)} (tu hora)", "#62A4DA"));
-        reinicios.Children.Add(Cifra("JEFES DEL MUNDO", c is null ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} / {Diarios.Jefes.Length}", "hechos hoy", "#E0B04B"));
-        reinicios.Children.Add(Cifra("COFRES DE MAPA", c is null ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", "hechos hoy", "#B57BFF"));
+        // Sin el permiso «progression» no se sabe qué hiciste: «—» y por qué (antes «0 / 15», como si no hubieras hecho nada)
+        bool progreso = c is not null && c.PermisosClave.Contains("progression");
+        string sinProgreso = "tu clave no tiene el permiso «progression»";
+        reinicios.Children.Add(Cifra("JEFES DEL MUNDO", !progreso ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c!.JefesHoy, j.id))} / {Diarios.Jefes.Length}", c is not null && !progreso ? sinProgreso : "hechos hoy", "#E0B04B"));
+        reinicios.Children.Add(Cifra("COFRES DE MAPA", !progreso ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c!.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", c is not null && !progreso ? sinProgreso : "hechos hoy", "#B57BFF"));
         reinicios.Columnas = 5;
         reinicios.Children.Add(Cifra("ORO DE LA SESIÓN", Comercio.Avisos.OroSesion is long os ? (os >= 0 ? "+" : "−") + GeneradorRuta.Moneda(Math.Abs(os)) : "—", "desde que abriste Alfa Wars", "#E0B04B"));
         p.Children.Add(reinicios);
@@ -1307,7 +1310,7 @@ public partial class VentanaAlfa : Window
         var s = new StackPanel();
         int aclamacion = c.Cartera.FirstOrDefault(x => x.id == 63).valor;
         var cat = Estado.Catalogo;
-        var abiertas = c.TiendaBoveda.Where(o => o.Quedan > 0).ToList();
+        var abiertas = c.TiendaBoveda.Where(o => o.Limite is int && o.Quedan > 0).ToList();   // antes contaba las sin límite y nunca llegaba a 0
         s.Children.Add(new TextBlock { Text = $"Tienes {aclamacion:N0} de aclamación astral · te quedan {Textos.N(abiertas.Count(o => o.Tipo != "Legacy"), "oferta", "ofertas")} de esta temporada por comprar (y {abiertas.Count(o => o.Tipo == "Legacy")} de temporadas anteriores)",
             FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         var dos = new RejillaAdaptable { Columnas = 2 };
@@ -1383,7 +1386,8 @@ public partial class VentanaAlfa : Window
         cifras.Children.Add(Cifra("HORAS DE JUEGO", c.HorasJugadas.ToString("N0"), $"{Textos.N(c.Personajes.Count, "personaje", "personajes")}", "#62A4DA"));
         cifras.Children.Add(Cifra("FRACTALES", c.NivelFractales.ToString(), "nivel de dominio", "#B57BFF"));
         cifras.Children.Add(Cifra("MUNDO CONTRA MUNDO", c.RangoWvw.ToString("N0"), "rango", "#E0674B"));
-        cifras.Children.Add(Cifra("LEGENDARIAS", c.Legendarias.ToString(), "en la armería legendaria", "#E0B04B"));
+        bool verArmeria = c.PermisosClave.Contains("inventories") && c.PermisosClave.Contains("unlocks");
+        cifras.Children.Add(Cifra("LEGENDARIAS", verArmeria ? c.Legendarias.ToString() : "—", verArmeria ? "en la armería legendaria" : "tu clave no tiene los permisos «inventories» y «unlocks»", "#E0B04B"));
         p.Children.Add(cifras);
 
         var exp = new WrapPanel();
@@ -1477,7 +1481,13 @@ public partial class VentanaAlfa : Window
         try { cats = await Desbloqueos.Leer(clave); }
         catch (Exception ex) { s.Children.Clear(); s.Children.Add(Linea("No se pudo leer: " + Textos.Error(ex))); Api.Registro.Escribir("Colección: " + ex.Message); return; }
         s.Children.Clear();
-        if (cats.Count == 0) { s.Children.Add(Linea("Tu clave de API necesita el permiso «unlocks» para ver lo que tienes desbloqueado.")); return; }
+        // Con el permiso, que no haya nada es que la API no respondió (antes siempre culpaba a la clave)
+        if (cats.Count == 0)
+        {
+            s.Children.Add(Linea(c.PermisosClave.Contains("unlocks") ? "No se pudo leer tu colección ahora (la API no responde). Se reintenta al volver a esta pestaña."
+                : "Tu clave de API necesita el permiso «unlocks» para ver lo que tienes desbloqueado."));
+            return;
+        }
         var rejilla = new RejillaAdaptable { Columnas = 3 };
         foreach (var k in cats)
         {

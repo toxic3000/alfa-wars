@@ -309,7 +309,8 @@ public sealed class ClienteGw2
     /// </param>
     public static async Task<DatosCuenta> Leer(string clave, DatosCuenta? anterior = null)
     {
-        if (clave.GetHashCode() != _ultimaClave) anterior = null;   // otra clave: nada de la cuenta anterior
+        // Otra clave: nada de la cuenta anterior. La guardada en el PC ya se comprobó que es de esta clave al cargarla
+        if (clave.GetHashCode() != _ultimaClave && anterior is not { Guardada: true }) anterior = null;
         // Lo diario o semanal de la lectura anterior no vale si hubo un reinicio en medio (no se dan por hechos los jefes de ayer)
         if (anterior is not null) anterior = CuentaGuardada.Caducar(anterior, DateTime.UtcNow);
         var fallidas = new HashSet<string>();

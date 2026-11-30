@@ -15,7 +15,12 @@ public sealed record Reventa(PrecioBazar Precio, int Pagar, int Poner, int Benef
 {
     public int Id => Precio.Id;
     public double Roi => Pagar == 0 ? 0 : Beneficio / (double)Pagar;
-    public long Inversion => (long)Pagar * Cantidad;
+    /// <summary>
+    /// Lo que hace falta por unidad: la orden de compra y el 5 % de publicar que se paga al ponerlo a la venta (antes no se contaba,
+    /// y un plan de 100 o necesitaba en realidad unos 106).
+    /// </summary>
+    public int CapitalPorUnidad => Pagar + Math.Max(1, (int)Math.Round(Poner * 0.05));
+    public long Inversion => (long)CapitalPorUnidad * Cantidad;
     public long Ganancia => (long)Beneficio * Cantidad;
     /// <summary>Unidades que se piden y se ofrecen (la menor de las dos): cuánto mercado hay.</summary>
     public int Profundidad => Math.Min(Precio.Demanda, Precio.Oferta);
@@ -70,12 +75,12 @@ public static class Reventas
         foreach (var r in candidatas.Where(r => !r.Floja && r.Vendidos is not 0).OrderByDescending(r => r.Puntos).ThenByDescending(r => r.Profundidad))
         {
             if (plan.Count >= maximo) break;
-            if (queda < r.Pagar) continue;   // no cabe: a por el siguiente (más barato)
-            int n = (int)Math.Min(r.Cantidad, Math.Min(tope, queda) / r.Pagar);
+            if (queda < r.CapitalPorUnidad) continue;   // no cabe: a por el siguiente (más barato)
+            int n = (int)Math.Min(r.Cantidad, Math.Min(tope, queda) / r.CapitalPorUnidad);
             if (r.Vendidos is int v) n = Math.Min(n, Math.Max(1, v));   // no pedir más de lo que se vio venderse
             if (n < 1 || (long)n * r.Beneficio < presupuesto / 500) continue;   // restos que casi no dejan nada (menos del 0,2 % del presupuesto)
             plan.Add(r with { Cantidad = n });
-            queda -= (long)n * r.Pagar;
+            queda -= (long)n * r.CapitalPorUnidad;
         }
         return plan;
     }

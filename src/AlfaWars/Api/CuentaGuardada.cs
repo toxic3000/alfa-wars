@@ -95,9 +95,11 @@ public static class CuentaGuardada
     {
         var leida = c.Fecha.Kind == DateTimeKind.Utc ? c.Fecha : c.Fecha.ToUniversalTime();
         var (diario, semanal) = UltimosReinicios(ahoraUtc);
-        if (leida < diario)
+        bool diarioVacio = c.JefesHoy.Length == 0 && c.MazmorrasHoy.Length == 0 && c.CofresMapaHoy.Length == 0 && c.ArtesaniaHoy.Length == 0 && c.BovedaDiaria is null;
+        bool semanalVacio = c.IncursionesSemana.Length == 0 && c.BovedaSemanal is null;
+        if (leida < diario && !diarioVacio)
             c = c with { JefesHoy = Array.Empty<string>(), MazmorrasHoy = Array.Empty<string>(), CofresMapaHoy = Array.Empty<string>(), ArtesaniaHoy = Array.Empty<string>(), BovedaDiaria = null };
-        if (leida < semanal)
+        if (leida < semanal && !semanalVacio)
             c = c with { IncursionesSemana = Array.Empty<string>(), BovedaSemanal = null };
         return c;
     }

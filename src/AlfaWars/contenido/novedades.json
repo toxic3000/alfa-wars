@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.9",
+    "titulo": "Explorar y buscar sin tropiezos",
+    "puntos": [
+      "Explorar mapas: el marcado automático funciona en todos los mapas, la ruta empieza desde donde estás al llegar, y las vistas ya no se marcan solas al pasar por debajo.",
+      "El buscador entiende «zojjas claymore» y «moneda de mistica», y las metas de Eventos se dan por hechas al reclamar su cofre.",
+      "Oro: la venta te avisa de lo que de verdad te espera en la entrega, y la reventa cuenta lo que cuesta publicar."
+    ]
+  },
+  {
     "version": "0.8.8",
     "titulo": "Cuentas que cuadran",
     "puntos": [

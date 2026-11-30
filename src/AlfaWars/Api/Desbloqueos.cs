@@ -78,7 +78,9 @@ public static class Desbloqueos
                 if (vieja.Tuyos.TryGetValue(c.tuyo, out var ids)) tuyos[c.tuyo] = ids.ToHashSet();
                 if (vieja.Categorias.FirstOrDefault(x => x.Nombre == c.nombre) is { } cat) r.Add(cat);
             }
-        _tuyos = tuyos; _ultimas = r; _fecha = DateTime.Now;
+        _tuyos = tuyos; _ultimas = r;
+        // Si no se pudo leer nada, no se guarda 10 minutos: se reintenta la próxima vez (antes quedaba vacío 10 minutos)
+        _fecha = r.Count > 0 ? DateTime.Now : DateTime.MinValue;
         if (r.Count > 0)
         {
             var copia = new Copia(DateTime.Now, r, tuyos.ToDictionary(k => k.Key, k => k.Value.ToList()));
@@ -216,7 +218,8 @@ public static class Desbloqueos
             var donde = string.Join(" · ", (c.Ubicaciones.GetValueOrDefault(id) ?? new()).Select(l => l.lugar));
             string? que = null;
             // Aspectos: solo armas, armaduras y espaldas guardadas (lo puesto ya lo desbloqueó o lleva otro aspecto encima; las bolsas no van al armario)
-            bool guardado = (c.Ubicaciones.GetValueOrDefault(id) ?? new()).Any(l => !DatosCuenta.NoSeVende(l.lugar));
+            // Lo ligado y guardado sí cuenta (un arma de un cofre de logro, nunca equipada): antes se descartaba por «no se vende»
+            bool guardado = (c.Ubicaciones.GetValueOrDefault(id) ?? new()).Any(l => !l.lugar.EndsWith(DatosCuenta.Puesto) && l.lugar != DatosCuenta.Armeria && l.lugar != DatosCuenta.Entrega);
             bool conArmario = e.TryGetProperty("type", out var tp) && tp.GetString() is "Weapon" or "Armor" or "Back";
             if (aspectos.Count > 0 && guardado && conArmario && e.TryGetProperty("default_skin", out var sk) && sk.ValueKind == JsonValueKind.Number && !aspectos.Contains(sk.GetInt32()))
                 que = "un aspecto nuevo para tu armario (equípalo un momento)";

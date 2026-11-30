@@ -156,7 +156,8 @@ public static class Bazar
     public static async Task<Dictionary<int, PrecioBazar>> Precios(IEnumerable<int> ids, IProgress<double>? avance = null)
     {
         var lista = ids.Where(i => i > 0).Distinct().ToList();
-        var pedir = lista.Where(i => !_precios.TryGetValue(i, out var p) || DateTime.Now - p.Fecha > Validez).ToList();
+        List<int> pedir;
+        lock (_precios) pedir = lista.Where(i => !_precios.TryGetValue(i, out var p) || DateTime.Now - p.Fecha > Validez).ToList();
         int hechos = 0, bien = 0;
         var lotes = pedir.Chunk(200).ToList();
         await Task.WhenAll(lotes.Select(async lote =>

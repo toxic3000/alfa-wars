@@ -44,6 +44,6 @@ public class PruebasAvisos065
         var l = Avisos.Llenadas(h, Desde, id => $"obj{id}", id => id == 7 ? P(1000, 1250) : null);
         Assert.Equal(2, l.Count);
         Assert.Contains(l, x => x.texto.Contains("8 × obj7") && x.texto.Contains("ponlo a la venta a 12 p 49 c"));
-        Assert.Contains(l, x => x.texto.Contains("💰 Vendiste 2 × obj8") && x.texto.Contains("34 p"));   // 4.000 c × 0,85
+        Assert.Contains(l, x => x.texto.Contains("💰 Vendiste 2 × obj8") && x.texto.Contains("36 p"));   // 4.000 c × 0,90 (lo que espera en la entrega)
     }
 }

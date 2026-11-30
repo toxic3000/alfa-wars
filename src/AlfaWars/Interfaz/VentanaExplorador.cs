@@ -64,7 +64,7 @@ public partial class VentanaAlfa
                 double av = total == 0 ? 0 : h / (double)total;
                 string niveles = m.NivelMin == m.NivelMax ? $"nivel {m.NivelMax}" : $"niveles {m.NivelMin}–{m.NivelMax}";
                 return new MapaVM(m, (enJuego == m.Id ? "📍 " : "") + (Explorador.Mapa?.Id == m.Id ? "▶ " : "") + m.Nombre,
-                    $"{m.Region} · {niveles}" + (total > 0 ? $" · {h}/{total}" : ""), av, total == 0 ? "" : av >= 1 ? "✔" : $"{av:P0}");
+                    $"{m.Region} · {niveles}" + (total > 0 ? $" · {h}/{total}" : ""), av, total == 0 ? "" : av >= 1 ? "✔" : $"{Math.Floor(av * 100):0} %");   // 199 de 200 es 99 %, no «100 %» sin ✔
             }).ToList();
         var antes = _mapaFicha?.Id;
         ListaMapas.ItemsSource = lista;
@@ -161,9 +161,32 @@ public partial class VentanaAlfa
         if (_mapaFicha is null) return;
         var wps = _puntosFicha.Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null).ToList();
         if (wps.Count == 0) { PieEstado.Text = $"{_mapaFicha.Nombre} no tiene puntos de ruta con código de chat"; return; }
-        PieEstado.Text = Textos.Copiar(string.Join(" ", wps.Select(p => p.Chat)))
-            ? $"Copiado{(wps.Count == 1 ? "" : "s")} {Textos.N(wps.Count, "punto de ruta", "puntos de ruta")} de {_mapaFicha.Nombre}"
-            : "No se pudo copiar: otro programa está usando el portapapeles. Prueba otra vez.";
+        // El chat del juego admite unos 199 caracteres: se copian en tandas que quepan, y cada clic copia la siguiente
+        // (antes se copiaban todos juntos y al pegarlos se perdía el final)
+        var tandas = Tandas(wps.Select(p => p.Chat!), 199);
+        if (_tandaMapa != _mapaFicha.Id || _tanda >= tandas.Count) { _tandaMapa = _mapaFicha.Id; _tanda = 0; }
+        var texto = tandas[_tanda];
+        int n = texto.Split(' ').Length;
+        PieEstado.Text = !Textos.Copiar(texto) ? "No se pudo copiar: otro programa está usando el portapapeles. Prueba otra vez."
+            : tandas.Count == 1 ? $"Copiado{(n == 1 ? "" : "s")} {Textos.N(n, "punto de ruta", "puntos de ruta")} de {_mapaFicha.Nombre}"
+            : $"Copiada la tanda {_tanda + 1} de {tandas.Count} ({Textos.N(n, "punto de ruta", "puntos de ruta")}): pégala en el chat y vuelve a pulsar para la siguiente";
+        _tanda++;
+    }
+
+    private int _tandaMapa, _tanda;
+
+    /// <summary>Junta códigos separados por espacios sin pasar de <paramref name="maximo"/> caracteres por tanda.</summary>
+    internal static List<string> Tandas(IEnumerable<string> codigos, int maximo)
+    {
+        var r = new List<string>(); var actual = new System.Text.StringBuilder();
+        foreach (var c in codigos)
+        {
+            if (actual.Length > 0 && actual.Length + 1 + c.Length > maximo) { r.Add(actual.ToString()); actual.Clear(); }
+            if (actual.Length > 0) actual.Append(' ');
+            actual.Append(c);
+        }
+        if (actual.Length > 0) r.Add(actual.ToString());
+        return r;
     }
 
     private void PuntoHecho_Click(object s, RoutedEventArgs e)

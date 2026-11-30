@@ -115,7 +115,7 @@ public static class Avisos
                 r.Add((clave, texto));
             }
             else
-                r.Add((clave, $"💰 Vendiste {n:N0} × {nombre(g.Key.Id)}: cobras {GeneradorRuta.Moneda((long)Math.Floor(total * 0.85))} (ya sin el 15 %). Recógelo en el Bazar"));
+                r.Add((clave, $"💰 Vendiste {n:N0} × {nombre(g.Key.Id)}: te esperan {GeneradorRuta.Moneda((long)Math.Floor(total * 0.90))} en la entrega del Bazar (el 5 % de publicar ya lo pagaste al ponerlo)"));
         }
         return r;
     }

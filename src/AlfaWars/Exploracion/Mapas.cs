@@ -59,17 +59,17 @@ public static class Mapas
     public static async Task<List<MapaInfo>> Lista()
     {
         if (_lista is not null) return _lista;
-        var f = Path.Combine(Carpeta, "lista.json");
+        var f = Path.Combine(Carpeta, "lista-2.json");   // desde la 0.8.9 guarda todas las versiones de cada mapa
         if (File.Exists(f) && DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromDays(7))
         {
-            try { return _lista = JsonSerializer.Deserialize<List<MapaInfo>>(await File.ReadAllTextAsync(f)) ?? new(); } catch { }
+            try { return Unicos(JsonSerializer.Deserialize<List<MapaInfo>>(await File.ReadAllTextAsync(f)) ?? new()); } catch { }
         }
         JsonDocument doc;
         try { doc = JsonDocument.Parse(await Http.GetStringAsync("maps?ids=all&lang=es")); }
         catch when (File.Exists(f))
         {
             // Sin conexión: la lista vieja sirve (los mapas casi nunca cambian); antes, pasada una semana, no había lista
-            return _lista = JsonSerializer.Deserialize<List<MapaInfo>>(await File.ReadAllTextAsync(f)) ?? new();
+            return Unicos(JsonSerializer.Deserialize<List<MapaInfo>>(await File.ReadAllTextAsync(f)) ?? new());
         }
         using var _doc = doc;
         var lista = new List<MapaInfo>();
@@ -82,14 +82,29 @@ public static class Mapas
                 m.GetProperty("continent_id").GetInt32(), m.GetProperty("default_floor").GetInt32(), reg.GetInt32(),
                 m.GetProperty("min_level").GetInt32(), m.GetProperty("max_level").GetInt32(), tipo));
         }
-        // El mismo mapa aparece varias veces (versiones de historia): se queda uno por nombre y región.
-        lista = lista.GroupBy(m => (m.Nombre, m.Region)).Select(g => g.OrderBy(m => m.Id).First())
-            .OrderBy(m => m.Continente).ThenBy(m => m.Region).ThenBy(m => m.NivelMin).ThenBy(m => m.Nombre).ToList();
         Datos.ArchivoSeguro.Escribir(f, JsonSerializer.Serialize(lista));
-        return _lista = lista;
+        return Unicos(lista);
     }
 
-    public static MapaInfo? Buscar(uint id) => _lista?.FirstOrDefault(m => m.Id == id);
+    private static Dictionary<int, MapaInfo> _porId = new();
+
+    /// <summary>
+    /// El mismo mapa aparece varias veces en la API (versiones de historia): la lista enseña uno por nombre y región, pero se
+    /// recuerda qué número corresponde a cuál. Antes, si el juego daba otro de esos números, el mapa «no existía»: no se ofrecía
+    /// explorarlo, el panel decía «Viaja a X» estando en X y no se marcaba nada solo.
+    /// </summary>
+    private static List<MapaInfo> Unicos(List<MapaInfo> todos)
+    {
+        var unicos = todos.GroupBy(m => (m.Nombre, m.Region)).Select(g => g.OrderBy(m => m.Id).First()).ToList();
+        var canon = unicos.ToDictionary(m => (m.Nombre, m.Region));
+        _porId = todos.GroupBy(m => m.Id).ToDictionary(g => g.Key, g => canon[(g.First().Nombre, g.First().Region)]);
+        return _lista = unicos.OrderBy(m => m.Continente).ThenBy(m => m.Region).ThenBy(m => m.NivelMin).ThenBy(m => m.Nombre).ToList();
+    }
+
+    public static MapaInfo? Buscar(uint id) => _porId.GetValueOrDefault((int)id) ?? _lista?.FirstOrDefault(m => m.Id == id);
+
+    /// <summary>¿Ese número de mapa (el que da el juego) es este mapa, en cualquiera de sus versiones?</summary>
+    public static bool Es(uint id, int mapa) => id == mapa || Buscar(id)?.Id == mapa;
 
     /// <summary>Los puntos de un mapa si ya están en el PC (sin pedir nada a la API); si no, null.</summary>
     public static List<Punto>? PuntosEnCache(int id)
@@ -169,7 +184,9 @@ public static class Mapas
     /// </summary>
     public static List<Punto> Ordenar(IReadOnlyList<Punto> puntos, (float x, float y)? desde)
     {
-        if (puntos.Count <= 2) return puntos.ToList();
+        if (puntos.Count <= 1) return puntos.ToList();
+        if (puntos.Count == 2 && desde is { } d2) return puntos.OrderBy(p => D2(d2.x, d2.y, p.X, p.Y)).ToList();
+        if (puntos.Count == 2) return puntos.ToList();
         var pendientes = puntos.ToList();
         var inicio = desde ?? (pendientes.FirstOrDefault(p => p.Tipo == TipoPunto.PuntoRuta) is { } wp ? (wp.X, wp.Y) : (pendientes[0].X, pendientes[0].Y));
         var ruta = new List<Punto>();
@@ -191,6 +208,8 @@ public static class Mapas
                     double despues = D(ruta[i], ruta[j]) + D(ruta[i + 1], ruta[j + 1]);
                     if (despues + 0.01 < antes) { ruta.Reverse(i + 1, j - i); mejoras++; }
                 }
+            for (int i = 0; i < ruta.Count - 2; i++)
+                if (D(ruta[i], ruta[^1]) + 0.01 < D(ruta[i], ruta[i + 1])) { ruta.Reverse(i + 1, ruta.Count - i - 1); mejoras++; }
         }
         return ruta;
     }

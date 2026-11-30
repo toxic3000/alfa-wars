@@ -249,9 +249,10 @@ public static class Analisis
     public static Dictionary<int, int> Reservado()
     {
         var r = new Dictionary<int, int>();
-        foreach (var o in Estado.Ajustes.Objetivos)
+        foreach (var o in Estado.Ajustes.Objetivos.Where(o => !Estado.Ajustes.Conseguidos.Contains(o)))
             if (Estado.Ruta(o) is { } ruta)
-                foreach (var n in GeneradorRuta.Recorrer(ruta).Where(n => n.Id > 0 && n.Tienes > 0 && n.Profundidad > 0))
+                // Lo que sale de un sobrante o marcaste a mano no ocupa inventario (antes se apartaba igual y no se sugería vender nada)
+                foreach (var n in GeneradorRuta.Recorrer(ruta).Where(n => n.Id > 0 && n.Tienes > 0 && n.Profundidad > 0 && !n.Reutilizado && !n.Manual))
                     r[n.Id] = r.GetValueOrDefault(n.Id) + n.Tienes;
         return r;
     }
@@ -332,10 +333,12 @@ public static class Analisis
         var precios = await Bazar.Precios(ids, avance);
         // El cálculo (miles de recetas con sus intermedios) va fuera del hilo de la ventana: antes la congelaba al abrir
         // «Fabricar para ganar» o el resumen de Oro
-        return await Task.Run(() => CalcularRentables(cat, c, recetas, precios, PuedeHacer));
+        var reservado = c is null ? new Dictionary<int, int>() : Reservado();   // en el hilo de la ventana (usa las rutas)
+        return await Task.Run(() => CalcularRentables(cat, c, recetas, precios, PuedeHacer, reservado));
     }
 
-    private static List<Rentable> CalcularRentables(Catalogo cat, DatosCuenta? c, List<Receta> recetas, Dictionary<int, PrecioBazar> precios, Func<Receta, bool> PuedeHacer)
+    private static List<Rentable> CalcularRentables(Catalogo cat, DatosCuenta? c, List<Receta> recetas, Dictionary<int, PrecioBazar> precios, Func<Receta, bool> PuedeHacer,
+        IReadOnlyDictionary<int, int> reservado)
     {
         // Un intermedio solo cuenta como fabricable si tu cuenta ya conoce la receta o no hace falta hoja (se descubre o es automática)
         var conocidas = c?.RecetasConocidas;
@@ -355,7 +358,8 @@ public static class Analisis
                 fabricados.AddRange(calc.Fabricados(i.Id));
             }
             if (!ok || coste <= 0) continue;
-            int puedes = c is null ? 0 : rec.Ingredientes.Min(i => c.Cantidad(i.Id) / Math.Max(1, i.Cantidad));
+            // Antes contaba todo lo que tienes: «Fabrica lingotes, 125 veces» con el mineral que aparta tu legendaria
+            int puedes = c is null ? 0 : rec.Ingredientes.Min(i => Math.Max(0, c.Cantidad(i.Id) - c.NoVendibles(i.Id) - reservado.GetValueOrDefault(i.Id)) / Math.Max(1, i.Cantidad));
             string disc = TextoDisciplinas(rec.Disciplinas, rec.Nivel);
             // Mercado flojo: casi nadie compra, o el precio de venta dobla al de compra (el beneficio sería de papel)
             bool flojo = ps.PocaDemanda || ps.Compra == 0 || ps.Venta > ps.Compra * 2;

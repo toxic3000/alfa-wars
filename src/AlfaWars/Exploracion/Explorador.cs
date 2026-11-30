@@ -47,6 +47,7 @@ public static class Explorador
         foreach (var p in puntos)
         {
             if (ocultos.Count > 0 && ocultos.Contains(p.Tipo.ToString())) continue;
+            if (p.Tipo == TipoPunto.Maestria) continue;   // el juego no los cuenta para completar el mapa
             total++;
             if (h.Contains(p.Clave)) hechos++;
         }
@@ -70,10 +71,11 @@ public static class Explorador
     public static void Recalcular(IReadOnlyList<Punto>? puntos = null)
     {
         if (Mapa is null) return;
-        var todos = puntos ?? Ruta;
+        var todos = puntos ?? _todos;
         var h = Hechos(Mapa.Id);
         var j = Estado.Jugador;
-        (float, float)? desde = j is not null && j.MapaId == Mapa.Id ? (j.ContX, j.ContY) : null;
+        (float, float)? desde = j is not null && Mapas.Es(j.MapaId, Mapa.Id) ? (j.ContX, j.ContY) : null;
+        _ordenadoDesdeAqui = desde is not null;
         var pendientes = todos.Where(p => Incluido(p.Tipo) && !h.Contains(p.Clave)).ToList();
         Ruta = Mapas.Ordenar(pendientes, desde).Concat(todos.Where(p => Incluido(p.Tipo) && h.Contains(p.Clave))).ToList();
         // Ruta guarda también los hechos (al final) para poder deshacer
@@ -82,6 +84,7 @@ public static class Explorador
     }
 
     private static List<Punto> _todos = new();
+    private static bool _ordenadoDesdeAqui;
     public static IReadOnlyList<Punto> Todos => _todos;
 
     public static void Terminar() { Mapa = null; Ruta = new(); A.ExplorandoMapa = null; A.Guardar(); Cambio?.Invoke(); }
@@ -121,10 +124,14 @@ public static class Explorador
     public static List<Punto> Actualizar(EstadoJugador j)
     {
         var nuevos = new List<Punto>();
-        if (Mapa is null || j.MapaId != Mapa.Id) return nuevos;
+        if (Mapa is null || !Mapas.Es(j.MapaId, Mapa.Id)) return nuevos;
+        // La primera vez que estás en el mapa (al retomar o al elegirlo desde otro sitio), la ruta se ordena desde ti: antes
+        // empezaba por el primer punto de ruta de la lista, que podía estar en la otra punta
+        if (!_ordenadoDesdeAqui) Recalcular(_todos);
         var h = Hechos(Mapa.Id);
         foreach (var p in Ruta)
-            if (!h.Contains(p.Clave) && (p.SeDescubreAlLlegar || p.Tipo == TipoPunto.Vista) && Mapas.Cerca(j, p))
+            // Antes las vistas se marcaban al pasar por debajo (las coordenadas del mapa no tienen altura): ahora con «Hecho»
+            if (!h.Contains(p.Clave) && p.SeDescubreAlLlegar && Mapas.Cerca(j, p))
             {
                 h.Add(p.Clave);
                 nuevos.Add(p);

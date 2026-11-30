@@ -356,7 +356,8 @@ public static class Calendario
         var lista = cofres ?? Estado.Cuenta?.CofresMapaHoy;
         if (lista is null) return false;
         var clave = ClaveCofre(g.Nombre);
-        return lista.Any(c => c.StartsWith(clave + "_", StringComparison.OrdinalIgnoreCase) || c.StartsWith("the_" + clave + "_", StringComparison.OrdinalIgnoreCase));
+        // Antes nunca coincidía con lo que de verdad se guarda (con espacios), y en Eventos la meta no salía hecha en todo el día
+        return lista.Select(c => c.Replace(' ', '_')).Any(c => c.StartsWith(clave + "_", StringComparison.OrdinalIgnoreCase) || c.StartsWith("the_" + clave + "_", StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Fases que no son un evento en sí (descansos o el ciclo de día y noche).</summary>
