@@ -51,7 +51,7 @@ public partial class VentanaAlfa
     private void PintarLogros()
     {
         var cat = Estado.Catalogo;
-        if (cat is null) { LogrosResumen.Text = "Descarga la enciclopedia primero."; return; }
+        if (cat is null) { LogrosResumen.Text = "Descarga la enciclopedia primero: botón «⬇ Descargar enciclopedia» en Inicio, o Ctrl+K → «descargar»."; return; }
         if (cat.Categorias.Count == 0) { LogrosResumen.Text = "Actualizando la enciclopedia para traer las categorías de logros…"; return; }
 
         var validos = cat.Logros.Where(Cuenta).ToList();
@@ -108,7 +108,9 @@ public partial class VentanaAlfa
             ListaCategorias.ItemsSource = lista;
             _logrosPintados = true;
             if (seleccion is int sel && lista.FirstOrDefault(x => x.Id == sel) is { } vuelta) ListaCategorias.SelectedItem = vuelta;
-            if (ListaCategorias.SelectedItem is null) ListaCategorias.SelectedIndex = 0;
+            // Sin clave, las vistas de tu avance («Casi completados»…) salen vacías: se abre la primera categoría del juego
+            if (ListaCategorias.SelectedItem is null)
+                ListaCategorias.SelectedIndex = Estado.Cuenta is null ? Math.Max(0, lista.FindIndex(x => x.Id >= 0)) : 0;
         }
         else FiltrarLogros();
     }
@@ -165,7 +167,7 @@ public partial class VentanaAlfa
             double av = AvanceDe(l);
             var a = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
             string marca = Hecho(l) ? "✔" : a is { total: > 0 } x ? $"{x.hechos}/{x.total}" : l.Puntos > 0 ? $"{l.Puntos} pts" : "";
-            var detalle = (l.Coleccion ? "Colección · " : "") + (l.Descripcion.Length > 0 ? l.Requisito : l.Texto);
+            var detalle = (l.Coleccion ? "Colección · " : "") + Catalogo.SinMarcas(l.Descripcion.Length > 0 ? l.Requisito : l.Texto);
             if (_conOro?.FirstOrDefault(x => x.Logro.Id == l.Id) is { } co && ListaCategorias.SelectedItem is CategoriaVM { Id: TerminarConOro })
             {
                 var monedas = Api.ClienteGw2.MonedasCache;
@@ -240,9 +242,9 @@ public partial class VentanaAlfa
         LogroIcono.Source = Imagen(l.Icono.Length > 0 ? l.Icono : categoria?.Icono ?? "");
         LogroCategoria.Text = categoria is null ? "LOGRO" : $"{categoria.Grupo.ToUpperInvariant()} · {categoria.Nombre.ToUpperInvariant()}";
         LogroNombre.Text = l.Nombre;
-        LogroTexto.Text = l.Texto;
+        LogroTexto.Text = Catalogo.SinMarcas(l.Texto);
         LogroTexto.Visibility = l.Texto.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        LogroRequisito.Text = l.Requisito;
+        LogroRequisito.Text = Catalogo.SinMarcas(l.Requisito);
 
         LogroChips.Children.Clear();
         if (Hecho(l)) LogroChips.Children.Add(Chip.Crear("Completado", "#8BE04E"));
@@ -330,8 +332,8 @@ public partial class VentanaAlfa
                 Clic.Hacer(f, () => AbrirFicha(o.Id));
             }
             var textos = new StackPanel();
-            textos.Children.Add(new TextBlock { Text = nombrePaso ?? o?.Nombre ?? (p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1}"), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource(ok ? "Tenue" : "Texto") });
-            var sub = comoPaso ?? (o is not null && p.Texto.Length > 0 ? p.Texto : null);
+            textos.Children.Add(new TextBlock { Text = nombrePaso ?? o?.Nombre ?? (p.Texto.Length > 0 ? Catalogo.SinMarcas(p.Texto) : $"Paso {i + 1}"), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource(ok ? "Tenue" : "Texto") });
+            var sub = comoPaso ?? (o is not null && p.Texto.Length > 0 ? Catalogo.SinMarcas(p.Texto) : null);
             if (sub is not null) textos.Children.Add(new TextBlock { Text = sub, FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Tenue") });
             f.Children.Add(textos);
             LogroPasos.Children.Add(f);

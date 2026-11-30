@@ -387,6 +387,37 @@ public static class Calendario
             .GroupBy(o => o.Fase.Nombre).Select(g => g.First()).OrderBy(o => o.InicioUtc).Take(cuantos).ToList();
     }
 
+    /// <summary>
+    /// 0.9.6: los favoritos se guardan como «grupo:número de fase» de la wiki. Si la wiki reordena las fases de un grupo, el número
+    /// apunta a otro evento: con el nombre guardado de cada favorito se vuelve a encontrar (en su grupo y, si no, en cualquiera).
+    /// Los favoritos sin nombre (de antes) se apuntan con el de ahora. Devuelve si cambió algo (para guardar).
+    /// </summary>
+    public static bool RepararFavoritos(HashSet<string> favoritos, Dictionary<string, string> nombres, IReadOnlyList<Grupo> grupos)
+    {
+        if (grupos.Count == 0) return false;
+        var fases = grupos.SelectMany(g => g.Fases.Values.Where(f => f.Nombre.Length > 0).Select(f => (clave: $"{g.Id}:{f.Clave}", grupo: g.Id, nombre: f.Nombre))).ToList();
+        var porClave = fases.ToDictionary(f => f.clave, f => f.nombre);
+        bool cambio = false;
+        foreach (var fav in favoritos.ToList())
+        {
+            var actual = porClave.GetValueOrDefault(fav);
+            if (!nombres.TryGetValue(fav, out var guardado))
+            {
+                if (actual is not null) { nombres[fav] = actual; cambio = true; }
+                continue;
+            }
+            if (actual == guardado) continue;
+            var grupo = fav.Split(':')[0];
+            var nueva = fases.Where(f => f.nombre == guardado && !favoritos.Contains(f.clave)).OrderByDescending(f => f.grupo == grupo).Select(f => f.clave).FirstOrDefault();
+            if (nueva is null) continue;          // ya no existe con ese nombre: se deja como estaba
+            favoritos.Remove(fav); nombres.Remove(fav);
+            favoritos.Add(nueva); nombres[nueva] = guardado;
+            cambio = true;
+        }
+        foreach (var k in nombres.Keys.Where(k => !favoritos.Contains(k)).ToList()) { nombres.Remove(k); cambio = true; }
+        return cambio;
+    }
+
     /// <summary>Busca eventos por nombre (en español o inglés) o por mapa.</summary>
     public static bool Coincide(Ocurrencia o, string texto)
     {

@@ -106,7 +106,13 @@ public partial class Panel : Window
             Copias.Diaria();
             Diagnostico.SoltarMemoria("arranque");
             _ = Task.Delay(11_000).ContinueWith(_ => Diagnostico.GuardarArranque());
-            try { await Calendario.Actualizar(); await Calendario.CargarNombres(); _ultimosEventos = DateTime.MinValue; } catch (Exception ex) { Registro.Escribir("Eventos: " + ex.Message); }
+            try
+            {
+                await Calendario.Actualizar(); await Calendario.CargarNombres(); _ultimosEventos = DateTime.MinValue;
+                // Si la wiki cambió el orden de las fases, tus favoritos siguen apuntando a lo mismo
+                if (Calendario.RepararFavoritos(_ajustes.EventosFavoritos, _ajustes.EventosFavoritosNombre, Calendario.Grupos)) _ajustes.Guardar();
+            }
+            catch (Exception ex) { Registro.Escribir("Eventos: " + ex.Message); }
             await ActualizarCatalogoSiViejo();
             // Nombres en inglés para el buscador: una vez, en segundo plano y sin prisa
             if (AlfaWars.Estado.Catalogo is { } cat && await NombresIngles.ActualizarSiHaceFalta(cat.Fecha))

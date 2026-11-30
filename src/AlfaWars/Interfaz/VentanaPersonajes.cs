@@ -103,7 +103,7 @@ public partial class VentanaAlfa
         cab.Children.Add(new TextBlock { Text = string.Join(" · ", linea), Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
         var gremio = new TextBlock { Style = (Style)FindResource("TextoTenue") };
         cab.Children.Add(gremio);
-        if (f.Gremio is string g) _ = Task.Run(async () => await Fichas.Gremio(g)).ContinueWith(r => Dispatcher.Invoke(() => gremio.Text = r.Result is string n ? $"Gremio: {n}" : ""));
+        if (f.Gremio is string g) _ = Task.Run(async () => await Fichas.Gremio(g)).ContinueWith(r => Dispatcher.Invoke(() => gremio.Text = r.Result is string n && !A.OcultarCuenta ? $"Gremio: {n}" : ""));   // el gremio tampoco al retransmitir
         var borde = new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(color), BorderThickness = new Thickness(3, 0, 0, 0), Child = cab };
         p.Children.Add(borde);
 

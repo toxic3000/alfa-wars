@@ -257,6 +257,9 @@ public static class NombresIngles
         catch (Exception ex) { Registro.Escribir("nombres-en: " + ex.Message); return null; }
     }
 
+    /// <summary>Si se están descargando ahora (para no decir «se están descargando» cuando no).</summary>
+    public static bool Descargando => _descargando;
+
     /// <summary>Descarga si no hay o si son más viejos que la enciclopedia. Devuelve true si descargó.</summary>
     public static async Task<bool> ActualizarSiHaceFalta(DateTime fechaEnciclopedia)
     {

@@ -126,7 +126,7 @@ public partial class VentanaAlfa
         var orden = Mapas.Ordenar(_puntosFicha.Where(p => Explorador.Incluido(p.Tipo) && !hechos.Contains(p.Clave)).ToList(), null);
         double metros = Mapas.Metros(orden);
         MapaInfoTexto.Text = _puntosFicha.Count == 0
-            ? "Este mapa no tiene nada que explorar (o la API no lo publica)."
+            ? "Este mapa no tiene nada que explorar, o no se pudo leer ahora (¿sin conexión?): elígelo otra vez para reintentar."
             : $"Niveles {m.NivelMin}–{m.NivelMax} · {h} de {total} hechos · te quedan ~{metros / 1000:0.0} km de recorrido";
         MapaBarra.Value = total == 0 ? 0 : h / (double)total;
         BotonGuiar.Content = Explorador.Mapa?.Id == m.Id ? "✔  Guiando en el juego" : "▶  Guiar en el juego";

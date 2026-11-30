@@ -144,7 +144,7 @@
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="20,0,0,0">
                                 <Button x:Name="InicioVerRuta" Style="{StaticResource BotonPrincipal}" Content="▶  Ver mi ruta" Click="IrObjetivos_Click"/>
-                                <Button x:Name="InicioElegir" Content="Elegir otro objeto" Margin="0,8,0,0" Click="IrEnciclopedia_Click"/>
+                                <Button x:Name="InicioElegir" Content="Elegir otro objeto" Margin="0,8,0,0" Click="InicioElegir_Click"/>
                             </StackPanel>
                             <Border x:Name="InicioMarco" DockPanel.Dock="Left" Width="64" Height="64" BorderBrush="{DynamicResource Acento}" BorderThickness="1" Margin="0,0,18,0" Background="{DynamicResource AcentoSuave}">
                                 <Image x:Name="InicioIcono"/>
@@ -828,7 +828,7 @@
     </DockPanel>
 
     <!-- ============ Asistente de primer uso ============ -->
-    <Grid x:Name="Asistente" Background="#D0101310" Visibility="Collapsed">
+    <Grid x:Name="Asistente" Background="#D0101310" Visibility="Collapsed" Margin="0,56,0,0">
         <Border Width="560" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Acento}" BorderThickness="1" Padding="32" HorizontalAlignment="Center" VerticalAlignment="Center">
             <StackPanel>
                 <Image Source="{StaticResource Logo}" Width="84" Height="84" HorizontalAlignment="Left"/>

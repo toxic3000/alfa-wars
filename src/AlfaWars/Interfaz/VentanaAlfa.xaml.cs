@@ -246,6 +246,7 @@ public partial class VentanaAlfa : Window
     }
 
     private void IrEnciclopedia_Click(object s, RoutedEventArgs e) => TabEnciclopedia.IsChecked = true;
+    private void InicioElegir_Click(object s, RoutedEventArgs e) => IrA(Destino.Enciclopedia);   // sin enciclopedia, la descarga
     private void IrObjetivos_Click(object s, RoutedEventArgs e) => TabObjetivos.IsChecked = true;
     private void IrHoy_Click(object s, RoutedEventArgs e) => TabHoy.IsChecked = true;
     private void IrLogros_Click(object s, RoutedEventArgs e) => TabLogros.IsChecked = true;
@@ -342,11 +343,16 @@ public partial class VentanaAlfa : Window
 
     // ---------------- catálogo ----------------
 
+    private string? _errorDescarga;
+
     private void PintarCatalogo()
     {
         var cat = Estado.Catalogo;
         bool hay = cat is not null;
-        CatTitulo.Text = hay ? $"Enciclopedia lista: {Textos.N(cat!.Objetos.Count, "objeto", "objetos")}" : "La enciclopedia todavía no está en este equipo";
+        CatTitulo.Text = hay ? $"Enciclopedia lista: {Textos.N(cat!.Objetos.Count, "objeto", "objetos")}"
+            // Antes, al repintar (cada minuto sin clave) se borraba el error y no te enterabas de que había fallado
+            : _errorDescarga is { } err ? $"No se pudo descargar la enciclopedia: {err}. Pulsa «Descargar» otra vez."
+            : "La enciclopedia todavía no está en este equipo";
         CatSub.Text = hay ? $"{Textos.N(cat!.Recetas.Count, "receta", "recetas")} y {Textos.N(cat.Logros.Count, "logro", "logros")} y colecciones · descargada el {cat.Fecha:dd/MM/yyyy}"
                           : "Se descarga una vez de la API oficial: todos los objetos, recetas, logros y colecciones del juego (unos 3 minutos).";
         BotonDescargar.Content = hay ? "⟳  Actualizar" : "⬇  Descargar enciclopedia";
@@ -367,8 +373,15 @@ public partial class VentanaAlfa : Window
         BotonDescargar.IsEnabled = AsisDescargar.IsEnabled = false;
         CatBarra.Visibility = AsisBarra.Visibility = Visibility.Visible;
         if (Asistente.Visibility != Visibility.Visible) TabInicio.IsChecked = true;
+        Action<int>? reintento = null;
         try
         {
+            reintento = n => Dispatcher.BeginInvoke(() =>
+            {
+                CatTitulo.Text = $"Sin conexión o la API no responde: reintentando ({n} de 5)…";
+                if (Asistente.Visibility == Visibility.Visible) AsisPaso2.Text = $"2 · Sin conexión: reintentando ({n} de 5)…";
+            });
+            Catalogo.Reintento += reintento;
             var prog = new Progress<(string fase, double avance)>(p =>
             {
                 CatTitulo.Text = $"Descargando: {p.fase}…";
@@ -378,17 +391,22 @@ public partial class VentanaAlfa : Window
             Estado.Catalogo = await Task.Run(() => Catalogo.Descargar(prog));
             Lista.ItemsSource = null;
             PieEstado.Text = "Enciclopedia descargada";
+            _errorDescarga = null;
             Estado.Avisar();
+            // Los nombres en inglés (para buscar «mithril ingot»): antes solo se pedían al arrancar, y la primera vez aún no había enciclopedia
+            var descargada = Estado.Catalogo;
+            _ = Task.Run(() => NombresIngles.ActualizarSiHaceFalta(descargada.Fecha));
         }
         catch (Exception ex)
         {
+            _errorDescarga = Textos.Error(ex);
             CatTitulo.Text = "No se pudo descargar la enciclopedia: " + Textos.Error(ex) + ". Pulsa «Descargar» otra vez; si sigue fallando, mira Ajustes → Diagnóstico.";
             // También en el asistente del primer arranque, que tapa Inicio (antes la barra desaparecía sin decir nada)
             AsisPaso2.Text = "2 · No se pudo descargar (" + Textos.Error(ex) + "). Pulsa «Descargar» otra vez.";
             PieEstado.Text = "⚠ No se pudo descargar la enciclopedia";
             Registro.Escribir("Descarga: " + ex);
         }
-        finally { BotonDescargar.IsEnabled = AsisDescargar.IsEnabled = true; CatBarra.Visibility = AsisBarra.Visibility = Visibility.Collapsed; }
+        finally { if (reintento is not null) Catalogo.Reintento -= reintento; BotonDescargar.IsEnabled = AsisDescargar.IsEnabled = true; CatBarra.Visibility = AsisBarra.Visibility = Visibility.Collapsed; }
     }
 
     private void Registro_Click(object s, RoutedEventArgs e)
@@ -440,7 +458,8 @@ public partial class VentanaAlfa : Window
         InicioMarco.Visibility = hay ? Visibility.Visible : Visibility.Collapsed;
         InicioBarra.Visibility = hay ? Visibility.Visible : Visibility.Collapsed;
         InicioVerRuta.Visibility = hay ? Visibility.Visible : Visibility.Collapsed;
-        InicioElegir.Content = hay ? "Elegir otro objeto" : "🔍  Buscar un objeto";
+        // Sin enciclopedia, «Buscar un objeto» llevaba a una página que decía «primero descárgala» sin botón: ahora descarga
+        InicioElegir.Content = Estado.Catalogo is null ? "⬇  Descargar enciclopedia" : hay ? "Elegir otro objeto" : "🔍  Buscar un objeto";
         if (ruta is null)
         {
             InicioTitulo.Text = Estado.Catalogo is null ? "Descarga la enciclopedia para empezar" : "Aún no sigues ningún objeto";
@@ -633,7 +652,7 @@ public partial class VentanaAlfa : Window
     private void Filtrar()
     {
         var cat = Estado.Catalogo;
-        if (cat is null) { Resultados.Text = "Primero descarga la enciclopedia en Inicio."; Lista.ItemsSource = Array.Empty<FilaVM>(); return; }
+        if (cat is null) { Resultados.Text = "Primero descarga la enciclopedia: botón «⬇ Descargar enciclopedia» en Inicio, o Ctrl+K → «descargar»."; Lista.ItemsSource = Array.Empty<FilaVM>(); return; }
 
         var texto = Buscar.Text.Trim();
         string? tipo = FiltroTipo.SelectedIndex > 0 ? (string)FiltroTipo.SelectedItem : null;
@@ -668,7 +687,7 @@ public partial class VentanaAlfa : Window
         Resultados.Text = (corregida is not null ? $"Nada con «{texto}»: mostrando «{corregida}». " : "")
             + (lista.Count >= 400 ? "400 resultados o más: escribe más para afinar" : Textos.N(lista.Count, "resultado", "resultados"))
             + (cuenta is null && (tengo || fabricar) ? " · «Lo que tengo» y «Lo que puedo fabricar» necesitan tu clave de API (Ajustes → 🔑)" : "")
-            + (texto.Length > 0 && !(_buscador?.ConIngles ?? false) ? " · los nombres en inglés se están descargando" : "");
+            + (texto.Length > 0 && !(_buscador?.ConIngles ?? false) && NombresIngles.Descargando ? " · los nombres en inglés se están descargando" : "");
     }
 
     private void Lista_Cambio(object s, SelectionChangedEventArgs e)
@@ -861,7 +880,8 @@ public partial class VentanaAlfa : Window
         BotonSubir.IsEnabled = BotonBajar.IsEnabled = lista.Count > 1;
         ObjEligeTexto.Text = lista.Count == 0
             ? "Aquí verás la ruta completa de lo que sigas: qué comprar, qué fabricar, qué hacer y cuánto oro falta.\n"
-              + (Estado.Cuenta is null ? "Busca en la Enciclopedia lo que quieras conseguir y pulsa «Seguir como objetivo»." : "Empieza por una de las legendarias más cercanas (abajo a la izquierda) o búscala en la Enciclopedia.")
+              + (Estado.Catalogo is null ? "Primero descarga la enciclopedia (botón «⬇ Descargar enciclopedia» en Inicio): sin ella no se pueden armar rutas."
+                 : Estado.Cuenta is null ? "Busca en la Enciclopedia lo que quieras conseguir y pulsa «Seguir como objetivo»." : "Empieza por una de las legendarias más cercanas (abajo a la izquierda) o búscala en la Enciclopedia.")
             : "Elige un objetivo de la lista.";
         ListaObjetivos.SelectedItem = lista.FirstOrDefault(o => o.Id == antes) ?? lista.FirstOrDefault(o => o.Id == activo) ?? lista.FirstOrDefault();
     }
@@ -1240,7 +1260,7 @@ public partial class VentanaAlfa : Window
     private async Task PintarSugerencias()
     {
         var cat = Estado.Catalogo; var cuenta = Estado.Cuenta;
-        if (cat is null) { SugerenciasEstado.Text = "Descarga la enciclopedia primero."; return; }
+        if (cat is null) { SugerenciasEstado.Text = "Descarga la enciclopedia primero: botón «⬇ Descargar enciclopedia» en Inicio."; return; }
         if (cuenta is null) { SugerenciasEstado.Text = "Conecta la clave de API para saber qué tienes."; return; }
         // Se recalculan solo si cambió tu cuenta, la enciclopedia o tus objetivos: son las rutas de ~100 legendarios y antes se
         // rehacían en cada visita a «Mis objetivos» (segundos de procesador cada vez)
@@ -1650,7 +1670,8 @@ public partial class VentanaAlfa : Window
             _valoracion = await Comercio.Analisis.Valorar();
             valor.Text = _valoracion is { } v
                 ? $"Lo que tienes y se puede vender: ~{GeneradorRuta.Moneda(v.Rapido)} si lo vendes ya, o ~{GeneradorRuta.Moneda(v.Venta)} poniéndolo a la venta (ya sin el 15 %). No cuenta lo que llevas puesto. Más detalle en la pestaña Oro."
-                : "No se pudieron consultar los precios.";
+                : Estado.Catalogo is null ? "Para valorar tus objetos hace falta la enciclopedia: descárgala en Inicio."
+                : "No se pudieron consultar los precios del Bazar (¿sin conexión?). Prueba otra vez en un rato.";
             calc.IsEnabled = true;
         };
         baz.Children.Add(calc); baz.Children.Add(valor);

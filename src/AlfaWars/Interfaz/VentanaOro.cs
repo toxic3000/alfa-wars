@@ -58,7 +58,15 @@ public partial class VentanaAlfa
         var p = new StackPanel();
         OroContenido.Children.Clear();
         OroContenido.Children.Add(p);
-        if (Estado.Catalogo is null) { p.Children.Add(Aviso("Descarga la enciclopedia primero (Inicio).")); return; }
+        // Gemas no necesita la enciclopedia (antes se bloqueaba todo Oro); el resto avisa con un botón para descargarla
+        if (Estado.Catalogo is null && _seccionOro != "Gemas")
+        {
+            p.Children.Add(Aviso("Esta parte de Oro necesita la enciclopedia (todos los objetos y recetas del juego). Mientras, «Gemas y monedas» ya funciona."));
+            var bajar = new Button { Content = "⬇  Descargar enciclopedia", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+            bajar.Click += (_, _) => IrA(Datos.Destino.Enciclopedia);
+            p.Children.Add(bajar);
+            return;
+        }
         bool necesitaCuenta = _seccionOro is "Resumen" or "Vender" or "Bazar";
         if (necesitaCuenta && Estado.Cuenta is null)
         {

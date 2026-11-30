@@ -96,6 +96,12 @@ public sealed class Catalogo
     private static readonly Dictionary<string, Objeto> SinNombre = new();
     [JsonIgnore] public Dictionary<string, Objeto> PorNombre { get; private set; } = SinNombre;
 
+    /// <summary>
+    /// 0.9.6: el texto del juego sin sus marcas («&lt;c=@reminder&gt;…&lt;/c&gt;», «&lt;br&gt;»). Antes salían tal cual en la descripción de muchos logros.
+    /// </summary>
+    public static string SinMarcas(string? s) =>
+        System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(s ?? "", @"<br\s*/?>", "\n", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "<[^>]+>", "").Trim();
+
     private static string Limpiar(string? s)
     {
         var t = System.Text.RegularExpressions.Regex.Replace(s ?? "", "<[^>]+>", "").Trim();
@@ -404,6 +410,9 @@ public sealed class Catalogo
             });
     }
 
+    /// <summary>Se avisa cada vez que una página de la descarga falla por la conexión y se vuelve a intentar (número de intento, 1 a 5).</summary>
+    public static event Action<int>? Reintento;
+
     private static async Task<(JsonDocument doc, string paginas)> Pedir(string ruta, CancellationToken ct)
     {
         for (int intento = 0; ; intento++)
@@ -414,6 +423,7 @@ public sealed class Catalogo
             try { res = await Http.GetAsync(ruta, ct); }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested && intento < 5)
             {
+                Reintento?.Invoke(intento + 1);   // 0.9.6: que se vea (antes, ~30 s sin decir nada)
                 await Task.Delay(2000 * (intento + 1), ct);
                 continue;
             }

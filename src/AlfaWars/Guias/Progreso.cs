@@ -84,6 +84,8 @@ public sealed class Progreso
 
     // 0.3.0 · eventos
     public HashSet<string> EventosFavoritos { get; set; } = new();                    // "grupo:fase"
+    /// <summary>0.9.6: el nombre (de la wiki) de cada favorito, para encontrarlo si la wiki cambia el número de su fase.</summary>
+    public Dictionary<string, string> EventosFavoritosNombre { get; set; } = new();
     public HashSet<string> CategoriasOcultas { get; set; } = new();
     public int AvisoEventosMin { get; set; } = 5;                                     // avisar N minutos antes de un favorito
     public double VentanaEventosHoras { get; set; } = 2;

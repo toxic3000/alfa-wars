@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.6",
+    "titulo": "La primera vez, sin callejones",
+    "puntos": [
+      "Se revisó lo que ve alguien que abre Alfa Wars por primera vez (sin clave, sin enciclopedia o sin conexión): cada pantalla dice qué falta y dónde se consigue, Inicio y Oro tienen botón para descargar la enciclopedia, y la descarga avisa si se corta la conexión.",
+      "Los logros ya no enseñan marcas del juego como «<c=@reminder>» en su descripción.",
+      "Tus eventos favoritos siguen siendo los mismos aunque la wiki cambie el orden de los eventos, y el modo para retransmitir también oculta tu gremio."
+    ]
+  },
+  {
     "version": "0.9.5",
     "titulo": "Retransmitir tranquilo, y todo revisado",
     "puntos": [

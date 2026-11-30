@@ -30,6 +30,7 @@ public partial class VentanaAlfa
         var p = EventosContenido;
         if (p is null) return;
         await Calendario.CargarNombres();
+        if (Calendario.RepararFavoritos(A.EventosFavoritos, A.EventosFavoritosNombre, Calendario.Grupos)) A.Guardar();
         p.Children.Clear();
         var ahora = DateTime.UtcNow;
         var grupos = Calendario.Grupos;
@@ -167,7 +168,12 @@ public partial class VentanaAlfa
         bool favorito = A.EventosFavoritos.Contains(o.Clave);
         var estrella = new Button { Content = favorito ? "★" : "☆", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), Foreground = Textos.Pincel(favorito ? "#E0B04B" : "#8F998F"),
             ToolTip = favorito ? "Quitar de favoritos" : "Favorito: te aviso en el juego antes de que empiece", VerticalAlignment = VerticalAlignment.Center };
-        estrella.Click += (_, _) => { if (!A.EventosFavoritos.Remove(o.Clave)) A.EventosFavoritos.Add(o.Clave); A.Guardar(); _ = PintarEventos(); };
+        estrella.Click += (_, _) =>
+        {
+            if (!A.EventosFavoritos.Remove(o.Clave)) { A.EventosFavoritos.Add(o.Clave); A.EventosFavoritosNombre[o.Clave] = o.Fase.Nombre; }
+            else A.EventosFavoritosNombre.Remove(o.Clave);
+            A.Guardar(); _ = PintarEventos();
+        };
         DockPanel.SetDock(estrella, Dock.Right);
         f.Children.Add(estrella);
         if (o.Fase.Chat is string chat)
