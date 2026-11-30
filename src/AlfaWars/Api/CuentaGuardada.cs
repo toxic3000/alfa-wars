@@ -15,7 +15,9 @@ namespace AlfaWars.Api;
 /// </summary>
 public static class CuentaGuardada
 {
-    private const int Version = 1;
+    // 2 desde la 0.9.0: la de antes no separaba lo ligado al usarlo (salía como vendible hasta la primera lectura) y en versiones
+    // muy viejas no traía los permisos de la clave. Es solo una copia: se vuelve a leer de la API
+    private const int Version = 2;
     private static string Ruta => Path.Combine(Rutas.Datos, "cuenta.json");
     private static DateTime _ultimaEscritura = DateTime.MinValue;
 
@@ -76,6 +78,8 @@ public static class CuentaGuardada
     {
         foreach (var n in new[] { "personajes.json", "coleccion.json", "coleccion.json.bak" })
             try { File.Delete(Path.Combine(Guias.Rutas.Datos, n)); } catch { }
+        // Y la copia completa de personajes (inventarios, equipo) de la clave anterior: antes solo se borraba al quitar la clave
+        try { foreach (var f in Directory.GetFiles(Guias.Rutas.Datos, "personajes-api-*.json")) File.Delete(f); } catch { }
         Personajes.Fichas.Olvidar();
         Desbloqueos.Olvidar();
     }

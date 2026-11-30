@@ -89,10 +89,13 @@ public static class Diagnostico
         sb.AppendLine(cat is null ? "Enciclopedia: no cargada" : $"Enciclopedia: {cat.Objetos.Count} objetos · {cat.Recetas.Count} recetas · {cat.Logros.Count} logros · del {cat.Fecha:dd/MM/yyyy}");
         sb.AppendLine(Estado.Cuenta is null ? "API: sin conectar" : $"API: conectada · {Estado.Cuenta.Personajes.Count} personajes");
         sb.AppendLine("Juego: " + (Estado.Jugador is null ? "cerrado" : $"abierto · mapa {Estado.Jugador.MapaId}"));
-        sb.AppendLine("Archivos: " + string.Join(", ", Archivos().Select(a => $"{a.nombre} {a.kb} KB")));
+        // El nombre de la copia de personajes lleva una huella de tu clave: se oculta en el informe
+        sb.AppendLine("Archivos: " + string.Join(", ", Archivos().Select(a => $"{(a.nombre.StartsWith("personajes-api-") ? "personajes-api-….json" : a.nombre)} {a.kb} KB")));
         sb.AppendLine("Últimos registros:");
         foreach (var l in UltimosErrores(15).Reverse()) sb.AppendLine("  " + l);
-        return sb.ToString();
+        // Y tu carpeta de usuario de Windows (sale en los errores con rutas) como %USERPROFILE%
+        var perfil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        return perfil.Length > 3 ? sb.ToString().Replace(perfil, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase) : sb.ToString();
     }
 
     /// <summary>Borra lo que se puede volver a descargar (mapas, nombres, vendedores consultados). No toca tus ajustes.</summary>
@@ -144,24 +147,48 @@ public static class Copias
         finally { if (File.Exists(tmp)) File.Delete(tmp); }
     }
 
+    /// <summary>¿Esta entrada de una copia se restaura? Solo los archivos conocidos y «guias/<nombre>.json», de 50 MB como mucho.</summary>
+    internal static bool SeRestaura(string ruta, string nombre, long largo)
+    {
+        bool guia = ruta.StartsWith("guias/") && nombre.EndsWith(".json") && ruta == "guias/" + nombre
+                    && nombre.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !nombre.Contains("..");
+        return (Incluir.Contains(ruta) || guia) && largo <= 50_000_000;
+    }
+
     /// <summary>Restaura un .zip de copia (antes guarda una copia de lo que hay ahora, por si acaso).</summary>
     public static void Restaurar(string origen)
     {
+        ZipArchive abierto;
+        try { abierto = ZipFile.OpenRead(origen); }
+        catch (InvalidDataException) { throw new InvalidDataException("Ese archivo no es una copia de Alfa Wars (no es un .zip válido). No se ha cambiado nada."); }
+        using var zip = abierto;
+        // Antes de tocar nada: que los ajustes de la copia se puedan leer (antes se ponían igual y, al arrancar, se recuperaba en
+        // silencio tu .bak de antes: creías haber restaurado y no)
+        if (zip.GetEntry("progreso.json") is { } ajustes)
+        {
+            using var r = new StreamReader(ajustes.Open());
+            try { if (Progreso.Deserializar(r.ReadToEnd()) is null) throw new InvalidDataException(); }
+            catch (Exception) { throw new InvalidDataException("La copia está dañada: sus ajustes no se pueden leer. No se ha cambiado nada."); }
+        }
         Crear(Path.Combine(Carpeta, $"antes-de-restaurar-{DateTime.Now:yyyyMMdd-HHmmss}.zip"));
-        using var zip = ZipFile.OpenRead(origen);
+        // Desde aquí, nada de Alfa Wars escribe encima de lo que se restaura (antes se congelaba al final)
+        Datos.ArchivoSeguro.Congelado = true;
         foreach (var e in zip.Entries)
         {
             if (e.Name.Length == 0) continue;
-            bool valido = Incluir.Contains(e.FullName) || e.FullName.StartsWith("guias/") && e.Name.EndsWith(".json");
-            if (!valido) continue;   // nada fuera de lo que sabemos restaurar
+            // Solo lo que sabemos restaurar: los archivos conocidos o «guias/<nombre>.json» sin rutas raras. Antes «guias/../cuenta.json»
+            // pasaba el filtro y una copia manipulada podía cambiar otros archivos; y sin límite de tamaño podía llenar el disco
+            if (!SeRestaura(e.FullName, e.Name, e.Length)) continue;
+            var raiz = Path.GetFullPath(Rutas.Datos).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             var ruta = Path.GetFullPath(Path.Combine(Rutas.Datos, e.FullName));
-            if (!ruta.StartsWith(Path.GetFullPath(Rutas.Datos), StringComparison.OrdinalIgnoreCase)) continue;
+            if (!ruta.StartsWith(raiz, StringComparison.OrdinalIgnoreCase)) continue;
             Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
             // Primero a un .tmp y luego se cambia: si la copia está cortada, tu archivo actual no queda a medias
             e.ExtractToFile(ruta + ".tmp", true);
             File.Move(ruta + ".tmp", ruta, true);
+            // La copia de seguridad (.bak) era de lo de antes: fuera, para que no se recupere en lugar de lo restaurado
+            try { File.Delete(ruta + ".bak"); } catch { }
         }
-        Datos.ArchivoSeguro.Congelado = true;
     }
 
     /// <summary>Una copia automática al día; se guardan las 7 últimas.</summary>
@@ -172,6 +199,11 @@ public static class Copias
             var hoy = Path.Combine(Carpeta, $"auto-{DateTime.Now:yyyy-MM-dd}.zip");
             if (!File.Exists(hoy)) Crear(hoy);
             foreach (var vieja in Directory.GetFiles(Carpeta, "auto-*.zip").OrderByDescending(f => f).Skip(7)) File.Delete(vieja);
+            // Antes estas no se borraban nunca: se guardan las 5 últimas de cada tipo
+            foreach (var vieja in Directory.GetFiles(Carpeta, "antes-de-restaurar-*.zip").OrderByDescending(f => f).Skip(5)) File.Delete(vieja);
+            foreach (var vieja in Directory.GetFiles(Rutas.Datos, "*.dañado-*", SearchOption.AllDirectories).OrderByDescending(File.GetLastWriteTime).Skip(5)) File.Delete(vieja);
+            // La lista de mapas de antes de la 0.8.9 (ahora es lista-2.json)
+            foreach (var n in new[] { "lista.json", "lista.json.bak" }) { var f = Path.Combine(Rutas.Datos, "mapas", n); if (File.Exists(f)) File.Delete(f); }
         }
         catch (Exception ex) { Registro.Escribir("Copia diaria: " + ex.Message); }
     }

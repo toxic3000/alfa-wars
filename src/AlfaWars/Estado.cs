@@ -115,6 +115,7 @@ public static class Estado
         if (Ajustes.Objetivos.Contains(id)) return;
         Ajustes.Objetivos.Add(id);
         Ajustes.Añadidos[id] = DateTime.Now;
+        Ajustes.Conseguidos.Remove(id);   // de una vez anterior que lo seguiste: ahora empieza de nuevo
         _rutas.Clear();
         if (Ruta(id) is { Hecho: true }) Ajustes.Conseguidos.Add(id);
     }

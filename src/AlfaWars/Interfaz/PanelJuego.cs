@@ -205,7 +205,7 @@ public partial class Panel
         m.Items.Add(Opcion("Ver guía y flecha", _ajustes.PanelVerGuia, () => _ajustes.PanelVerGuia = !_ajustes.PanelVerGuia));
         m.Items.Add(Opcion("Ver próximos eventos", _ajustes.PanelVerEventos, () => _ajustes.PanelVerEventos = !_ajustes.PanelVerEventos));
         m.Items.Add(Opcion("Ver Bóveda del Brujo", _ajustes.PanelVerBoveda, () => _ajustes.PanelVerBoveda = !_ajustes.PanelVerBoveda));
-        m.Items.Add(Opcion("Ver pendientes del día", _ajustes.PanelVerPendientes, () => _ajustes.PanelVerPendientes = !_ajustes.PanelVerPendientes));
+        m.Items.Add(Opcion("Ver mis pendientes", _ajustes.PanelVerPendientes, () => _ajustes.PanelVerPendientes = !_ajustes.PanelVerPendientes));
         m.Items.Add(Opcion("Ver tiempo de sesión", _ajustes.PanelVerSesion, () => _ajustes.PanelVerSesion = !_ajustes.PanelVerSesion));
         m.Items.Add(Opcion("Eventos arriba del todo", _ajustes.EventosArriba, () => _ajustes.EventosArriba = !_ajustes.EventosArriba));
         m.Items.Add(new Separator());

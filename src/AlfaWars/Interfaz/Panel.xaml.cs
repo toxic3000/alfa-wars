@@ -100,7 +100,7 @@ public partial class Panel : Window
             PintarCuenta();
             try { await Mapas.Lista(); await Explorador.Retomar(); } catch (Exception ex) { Registro.Escribir("Mapas: " + ex.Message); }
             Diagnostico.Marca("mapas");
-            Explorador.Cambio += Pintar;
+            Explorador.Cambio += () => { Pintar(); AnunciarExplorado(); };
             await LeerApi();
             Diagnostico.Marca("datos de la cuenta leídos");
             Copias.Diaria();
@@ -213,12 +213,8 @@ public partial class Panel : Window
         {
             Avisar($"✔ {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre}");
             Sonar();
-            if (Explorador.Mapa is { } m && Explorador.Actual is null)
-            {
-                Avisar($"🏆 ¡{m.Nombre} explorado!");
-                Sonar(true);
-            }
         }
+        AnunciarExplorado();
         if (_motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
         Pintar();
     }
@@ -376,8 +372,13 @@ public partial class Panel : Window
     private void ExpChat_Click(object s, RoutedEventArgs e)
     {
         if (_jugador is null || Explorador.Mapa is null) return;
-        var wp = Explorador.Todos.Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null)
-            .MinBy(p => (p.X - _jugador.ContX) * (p.X - _jugador.ContX) + (p.Y - _jugador.ContY) * (p.Y - _jugador.ContY));
+        // El punto de ruta ya descubierto más cercano al siguiente punto que te toca: al que puedes ir de verdad (antes, el más
+        // cercano a ti: normalmente en el que ya estabas, y a veces uno aún sin descubrir)
+        var hechos = Explorador.Hechos(Explorador.Mapa.Id);
+        float ox = Explorador.Actual?.X ?? _jugador.ContX, oy = Explorador.Actual?.Y ?? _jugador.ContY;
+        var candidatos = Explorador.Todos.Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null).ToList();
+        var descubiertos = candidatos.Where(p => hechos.Contains(p.Clave)).ToList();
+        var wp = (descubiertos.Count > 0 ? descubiertos : candidatos).MinBy(p => (p.X - ox) * (p.X - ox) + (p.Y - oy) * (p.Y - oy));
         if (wp is null) return;
         Textos.Copiar(wp.Chat!);
         Avisar($"⧉ Copiado: {wp.Nombre} {wp.Chat}");
@@ -403,10 +404,10 @@ public partial class Panel : Window
         }
         TextoPaso.Text = $"{p.Icono} {p.Nombre}";
         NotaPaso.Text = Punto.NombreTipo(p.Tipo) + (p.Nivel > 0 ? $" · nivel {p.Nivel}" : "")
-            + (p.SeDescubreAlLlegar || p.Tipo == TipoPunto.Vista ? " · se marca solo al llegar" : " · pulsa «Hecho» al terminarlo");
+            + (p.SeDescubreAlLlegar ? " · se marca solo al llegar" : " · pulsa «Hecho» al terminarlo");   // las vistas, a mano (hay que subir)
         var sig = Explorador.Despues;
         Proximo.Text = sig is null ? "" : $"Después: {sig.Icono} {sig.Nombre}";
-        if (_jugador is null || _jugador.MapaId != m.Id)
+        if (_jugador is null || !Mapas.Es(_jugador.MapaId, m.Id))   // cualquier versión del mapa
         {
             Flecha.Visibility = Visibility.Hidden;
             Distancia.Text = _jugador is null ? "Entra al juego" : $"Viaja a {m.Nombre}";
@@ -507,6 +508,21 @@ public partial class Panel : Window
         pincel.BeginAnimation(SolidColorBrush.ColorProperty, anim);
     }
 
+
+    private readonly HashSet<int> _anunciados = new();
+
+    /// <summary>
+    /// «¡Mapa explorado!» una vez por mapa, también si el último punto se marca a mano (antes solo al marcarse solo al llegar).
+    /// Nunca con un mapa sin puntos que contar.
+    /// </summary>
+    private void AnunciarExplorado()
+    {
+        if (Explorador.Mapa is not { } m || Explorador.Actual is not null) return;
+        var (hechos, total) = Explorador.Cuenta(m.Id, Explorador.Todos);
+        if (total == 0 || hechos < total || !_anunciados.Add(m.Id)) return;
+        Avisar($"🏆 ¡{m.Nombre} explorado!");
+        Sonar(true);
+    }
 
     private string? _ultimoPersonaje;
     private bool _guiaElegidaSinJuego;

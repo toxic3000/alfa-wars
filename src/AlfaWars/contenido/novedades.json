@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.0",
+    "titulo": "Lista para la 1.0: segura y sin perder nada",
+    "puntos": [
+      "Tus ajustes ya no se pierden por un valor estropeado, restaurar una copia comprueba antes que sea buena, y volver a una versión anterior ya no borra ajustes nuevos.",
+      "El instalador y el desinstalador solo tocan lo que es de Alfa Wars: si guardaste otras cosas en su carpeta, se quedan.",
+      "Si exploraste mapas antes de la 0.8.9, alguna vista puede estar marcada solo por pasar por debajo: revísalas en Guías."
+    ]
+  },
+  {
     "version": "0.8.9",
     "titulo": "Explorar y buscar sin tropiezos",
     "puntos": [

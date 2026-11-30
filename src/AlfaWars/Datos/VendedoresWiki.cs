@@ -52,7 +52,7 @@ public static class VendedoresWiki
 
     private static HttpClient CrearHttp()
     {
-        var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 20_000_000 };   // la wiki: con tope
         h.DefaultRequestHeaders.UserAgent.ParseAdd($"AlfaWars/{AlfaWars.App.VersionCorta} (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
         return h;
     }
@@ -85,6 +85,8 @@ public static class VendedoresWiki
         lock (Cache) foto = Cache.ToArray();
         foreach (var (id, e) in foto)
         {
+            // Las de versiones viejas (antes de la 0.3.7) no sabían leer «10 por 1» ni quitar ofertas retiradas: no se usan
+            if (e.Version < VersionDatos) continue;
             if (e.Cajas.Count > 0) cat.ContenidoEn[id] = e.Cajas;
             if (e.Ventas.Count == 0) continue;
             cat.Vendedores[id] = e.Ventas.Select(v => v.AVenta()).ToList();

@@ -116,7 +116,7 @@ public partial class VentanaAlfa : Window
         Opcion("Mostrar la guía y la flecha", () => A.PanelVerGuia, v => A.PanelVerGuia = v);
         Opcion("Mostrar los próximos eventos", () => A.PanelVerEventos, v => A.PanelVerEventos = v);
         Opcion("Mostrar la Bóveda del Brujo", () => A.PanelVerBoveda, v => A.PanelVerBoveda = v);
-        Opcion("Mostrar 3 pendientes del día (se marcan desde el panel)", () => A.PanelVerPendientes, v => A.PanelVerPendientes = v);
+        Opcion("Mostrar 3 de mis pendientes (se marcan desde el panel)", () => A.PanelVerPendientes, v => A.PanelVerPendientes = v);
         Opcion("Mostrar el tiempo de sesión y el oro ganado", () => A.PanelVerSesion, v => A.PanelVerSesion = v);
         Opcion("Eventos arriba del todo", () => A.EventosArriba, v => A.EventosArriba = v);
         Opcion("Más transparente si el ratón no está encima", () => A.PanelDesvanecer, v => A.PanelDesvanecer = v);
@@ -1864,6 +1864,7 @@ public partial class VentanaAlfa : Window
         if (MessageBox.Show(this, "Se reemplazarán tus ajustes, objetivos e historial por los de la copia (antes se guarda una copia de lo actual).\n\nAlfa Wars se cerrará: vuelve a abrirlo para ver la copia restaurada. ¿Seguir?",
                 "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try { Copias.Restaurar(d.FileName); Application.Current.Shutdown(); }
+        catch (InvalidDataException ex) { CopiasTexto.Text = "⚠ " + ex.Message; Api.Registro.Escribir("Restaurar copia: " + ex.Message); }   // copia dañada: nada cambió
         catch (Exception ex) { CopiasTexto.Text = "No se pudo restaurar: " + Textos.Error(ex); Api.Registro.Escribir("Restaurar copia: " + ex.Message); }
     }
 
@@ -1940,7 +1941,7 @@ public partial class VentanaAlfa : Window
     /// </summary>
     public static ImageSource? Imagen(string url)
     {
-        if (string.IsNullOrEmpty(url)) return null;
+        if (string.IsNullOrEmpty(url) || !Iconos.Valido(url)) return null;
         if (_iconos.TryGetValue(url, out var ya)) return ya;
         try
         {
@@ -1976,17 +1977,29 @@ public static class Iconos
     public static string Ruta(string url)
     {
         var h = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(url)))[..20];
-        return Path.Combine(Carpeta, h + Path.GetExtension(new Uri(url).AbsolutePath));
+        // La extensión, solo de imagen (antes la que trajera la dirección, también .lnk o .url)
+        var ext = Path.GetExtension(new Uri(url).AbsolutePath).ToLowerInvariant();
+        return Path.Combine(Carpeta, h + (ext is ".png" or ".jpg" or ".jpeg" or ".gif" or ".webp" ? ext : ".png"));
     }
+
+    /// <summary>
+    /// Solo iconos por https de los servidores de ArenaNet. Antes valía cualquier dirección que viniera en los datos guardados
+    /// (una ruta de red \\equipo\carpeta haría que Windows enviara tus credenciales a ese equipo).
+    /// </summary>
+    public static bool Valido(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps
+        && (u.Host.EndsWith(".guildwars2.com", StringComparison.OrdinalIgnoreCase) || u.Host.Equals("guildwars2.com", StringComparison.OrdinalIgnoreCase));
 
     public static void Guardar(string url, string destino)
     {
+        if (!Valido(url)) return;
         lock (_bajando) if (!_bajando.Add(url)) return;
         _ = Task.Run(async () =>
         {
             try
             {
                 var bytes = await Http.GetByteArrayAsync(url);
+                if (bytes.Length > 2_000_000) return;   // un icono no pesa más de unos KB: nada de descargas enormes
                 var tmp = destino + ".tmp";
                 await File.WriteAllBytesAsync(tmp, bytes);
                 File.Move(tmp, destino, true);

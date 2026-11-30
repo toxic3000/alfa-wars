@@ -166,7 +166,21 @@ public sealed class Progreso
     private static string Ruta => Path.Combine(Rutas.Datos, "progreso.json");
 
     /// <summary>Carga tus ajustes; si el archivo está dañado, recupera la copia .bak (nunca empieza de cero sin avisar).</summary>
-    public static Progreso Cargar() => Datos.ArchivoSeguro.Leer(Ruta, Deserializar) ?? new();
+    public static Progreso Cargar()
+    {
+        // Si algo falla al cargar (permisos, disco), Alfa Wars arranca igual con lo de siempre (antes no podía ni abrirse)
+        try { return Datos.ArchivoSeguro.Leer(Ruta, Deserializar) ?? new(); }
+        catch (Exception ex) { Api.Registro.Escribir("No se pudo cargar progreso.json: " + ex.Message); return new(); }
+    }
+
+    /// <summary>Versión del formato de este archivo (para poder migrarlo a propósito en versiones futuras).</summary>
+    public int Esquema { get; set; } = 1;
+
+    /// <summary>
+    /// Lo que escriba una versión más nueva y esta no conozca se guarda tal cual: así volver a una versión anterior y luego
+    /// actualizar no pierde esos ajustes.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonExtensionData] public Dictionary<string, System.Text.Json.JsonElement>? Otros { get; set; }
 
     private static System.Windows.Threading.DispatcherTimer? _pendiente;
     private static Progreso? _aGuardar;
@@ -206,7 +220,36 @@ public sealed class Progreso
     }
 
     public static string Serializar(Progreso p) => JsonSerializer.Serialize(p, Opciones);
-    public static Progreso? Deserializar(string texto) => JsonSerializer.Deserialize<Progreso>(texto, Opciones);
+    /// <summary>
+    /// Lee tus ajustes. Si un valor tiene una forma que no se entiende (un número donde va texto, un perfil vacío…), se lee campo a
+    /// campo y solo se pierde ese valor: antes uno solo hacía que se ignorara el archivo entero y volvías a los ajustes de fábrica.
+    /// </summary>
+    public static Progreso? Deserializar(string texto)
+    {
+        try { return Limpio(JsonSerializer.Deserialize<Progreso>(texto, Opciones)); }
+        catch (JsonException)
+        {
+            using var doc = JsonDocument.Parse(texto);   // si ni siquiera es JSON, está dañado de verdad (y se recupera la copia)
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
+            var p = new Progreso();
+            foreach (var prop in typeof(Progreso).GetProperties().Where(x => x.CanWrite && x.GetIndexParameters().Length == 0))
+            {
+                if (!doc.RootElement.TryGetProperty(prop.Name, out var v)) continue;
+                try { prop.SetValue(p, v.Deserialize(prop.PropertyType, Opciones)); }
+                catch (Exception ex) { Api.Registro.Escribir($"progreso.json: se ignora «{prop.Name}» ({ex.Message})"); }
+            }
+            return Limpio(p);
+        }
+    }
+
+    /// <summary>Quita lo que no puede ser null (perfiles vacíos) para que no falle más tarde.</summary>
+    private static Progreso? Limpio(Progreso? p)
+    {
+        if (p is null) return null;
+        p.Perfiles ??= new();
+        foreach (var k in p.Perfiles.Where(x => x.Value is null).Select(x => x.Key).ToList()) p.Perfiles.Remove(k);
+        return p;
+    }
 
     // NaN (posición de ventana sin guardar) debe poder escribirse.
     private static readonly JsonSerializerOptions Opciones = new()

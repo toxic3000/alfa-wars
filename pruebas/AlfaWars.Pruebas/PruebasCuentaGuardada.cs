@@ -63,7 +63,7 @@ public class PruebasCuentaGuardada
     [Fact]
     public void Una_version_distinta_se_ignora()
     {
-        var texto = CuentaGuardada.Serializar(Ejemplo(Jueves), "k").Replace("\"Version\":1", "\"Version\":99");
+        var texto = System.Text.RegularExpressions.Regex.Replace(CuentaGuardada.Serializar(Ejemplo(Jueves), "k"), "\"Version\":\\d+", "\"Version\":99");
         Assert.Null(CuentaGuardada.Deserializar(texto, "k", Jueves));
     }
 

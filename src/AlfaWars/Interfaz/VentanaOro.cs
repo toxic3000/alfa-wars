@@ -260,7 +260,7 @@ public partial class VentanaAlfa
         if (d.ShowDialog(this) != true) return;
         var sb = new StringBuilder("objeto;id;cantidad;oferta de compra (c);venta más barata (c);si vendes ya (c);a la venta (c);dónde\n");
         foreach (var x in v.Objetos)
-            sb.Append($"\"{x.Objeto.Nombre}\";{x.Objeto.Id};{x.Cantidad};{x.Precio.Compra};{x.Precio.Venta};{x.Rapido};{x.Venta};\"{x.Lugares}\"\n");
+            sb.Append($"\"{x.Objeto.Nombre.Replace("\"", "\"\"")}\";{x.Objeto.Id};{x.Cantidad};{x.Precio.Compra};{x.Precio.Venta};{x.Rapido};{x.Venta};\"{x.Lugares.Replace("\"", "\"\"")}\"\n");
         File.WriteAllText(d.FileName, sb.ToString(), new UTF8Encoding(true));
         PieEstado.Text = $"Inventario exportado: {d.FileName}";
     }

@@ -22,7 +22,8 @@ public static class HttpApi
     private static readonly Reintentos Cadena = new(Manejador);
 
     /// <summary>Un cliente con su propio tiempo de espera sobre las conexiones compartidas (no se cierra el manejador al tirarlo).</summary>
-    public static HttpClient Crear(int segundos) => new(Cadena, disposeHandler: false) { BaseAddress = Base, Timeout = TimeSpan.FromSeconds(segundos) };
+    /// <remarks>Con un tope de 200 MB por respuesta (la más grande, la lista de mapas, pesa unos pocos MB): nada de descargas sin fin.</remarks>
+    public static HttpClient Crear(int segundos) => new(Cadena, disposeHandler: false) { BaseAddress = Base, Timeout = TimeSpan.FromSeconds(segundos), MaxResponseContentBufferSize = 200_000_000 };
 
     /// <summary>Espera antes del intento <paramref name="n"/> (1, 2…): la que pida la API (Retry-After, como mucho 5 s) o 0,5 s, 1 s…</summary>
     internal static TimeSpan Espera(int n, TimeSpan? pedida) =>

@@ -59,8 +59,19 @@ public static class Motor
     /// Una carpeta que ya existe, tiene cosas y no es una instalación de Alfa Wars: no se toca (antes se apartaba y,
     /// si la instalación salía bien, se borraba con lo que tuviera dentro).
     /// </summary>
+    /// <remarks>
+    /// Desde la 0.9.0 basta con que tenga algo que no sea de Alfa Wars (antes valía con que hubiera un AlfaWars.exe: una carpeta con el
+    /// .exe suelto junto a tus capturas se apartaba y se borraba entera).
+    /// </remarks>
     public static bool CarpetaAjena(string carpeta) =>
-        Directory.Exists(carpeta) && !File.Exists(Path.Combine(carpeta, "AlfaWars.exe")) && Directory.EnumerateFileSystemEntries(carpeta).Any();
+        Directory.Exists(carpeta) && Directory.EnumerateFileSystemEntries(carpeta).Any() && !SoloNuestro(carpeta);
+
+    /// <summary>Lo que instala Alfa Wars en su carpeta: el .exe y la carpeta «contenido». Nada más se borra nunca.</summary>
+    public static readonly string[] Nuestros = { "AlfaWars.exe", "contenido" };
+
+    /// <summary>¿La carpeta solo tiene cosas de Alfa Wars? (solo entonces se aparta o se borra entera)</summary>
+    public static bool SoloNuestro(string carpeta) =>
+        Directory.Exists(carpeta) && Directory.EnumerateFileSystemEntries(carpeta).All(e => Nuestros.Contains(Path.GetFileName(e), StringComparer.OrdinalIgnoreCase));
 
     /// <summary>Lo que ocupa el programa instalado (el propio .exe y su contenido), en bytes.</summary>
     public static long Tamano => (Environment.ProcessPath is { } p && File.Exists(p) ? new FileInfo(p).Length : 0) + 2_000_000;
@@ -87,13 +98,17 @@ public static class Motor
         {
             try { if (Directory.Exists(destino)) Directory.Delete(destino, true); Directory.Move(respaldo, destino); } catch { }
         }
-        if (CarpetaAjena(destino) && !EsNuestra(destino))
-            throw new InvalidOperationException($"La carpeta «{destino}» ya existe y no es de Alfa Wars. Elige otra (o una vacía) para no tocar lo que hay dentro.");
+        if (CarpetaAjena(destino))
+            throw new InvalidOperationException($"La carpeta «{destino}» tiene otras cosas además de Alfa Wars. Elige una carpeta solo para Alfa Wars (o una vacía) para no tocar lo que hay dentro.");
         if (FaltaEspacio(LibresMb(destino), Tamano))
             throw new IOException($"No hay sitio en el disco: hacen falta unos {Tamano / 1_048_576 + 50} MB y quedan {LibresMb(destino)} MB.");
         avance.Report((0.02, "Cerrando Alfa Wars si está abierto…"));
         CerrarOtros();
-        if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true);
+        if (Directory.Exists(respaldo))
+        {
+            if (!SoloNuestro(respaldo)) throw new InvalidOperationException($"Hay una carpeta «{respaldo}» con cosas que no son de Alfa Wars: muévela o bórrala tú antes de instalar.");
+            Directory.Delete(respaldo, true);
+        }
         bool habia = Directory.Exists(destino);
         if (habia) { avance.Report((0.06, "Guardando la versión anterior por si algo falla…")); Directory.Move(destino, respaldo); }
 
@@ -158,10 +173,20 @@ public static class Motor
         // iconos anclados a la barra de tareas seguían abriendo la versión vieja)
         if (vieja is not null && !string.Equals(Path.GetFullPath(vieja).TrimEnd('\\'), Path.GetFullPath(destino).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
             && File.Exists(Path.Combine(vieja, "AlfaWars.exe")))
-            try { Directory.Delete(vieja, true); } catch { }
+            try { BorrarLoNuestro(vieja); } catch { }
         // Quitar la copia de la versión anterior es lo último y no puede deshacer una instalación que salió bien
         // (antes, si un antivirus tenía abierto un archivo, se deshacía todo con el registro ya cambiado)
-        try { if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true); } catch { }
+        try { if (Directory.Exists(respaldo)) BorrarLoNuestro(respaldo); } catch { }
+    }
+
+    /// <summary>Borra el .exe y «contenido» de una carpeta, y la carpeta si queda vacía. Lo demás que haya no se toca.</summary>
+    public static void BorrarLoNuestro(string carpeta)
+    {
+        var exe = Path.Combine(carpeta, "AlfaWars.exe");
+        if (File.Exists(exe)) File.Delete(exe);
+        var cont = Path.Combine(carpeta, "contenido");
+        if (Directory.Exists(cont)) Directory.Delete(cont, true);
+        if (!Directory.EnumerateFileSystemEntries(carpeta).Any()) Directory.Delete(carpeta);
     }
 
     /// <summary>¿Es la carpeta de una instalación nuestra aunque le falte el .exe (antivirus, instalación a medias)?</summary>
@@ -190,14 +215,24 @@ public static class Motor
         // Alfa Wars (antes se borraba la carpeta que dijera el registro, sin comprobarlo). También la copia «.anterior» que quedara.
         if (File.Exists(Path.Combine(carpeta, "AlfaWars.exe")))
         {
-            string Lit(string r) => "'" + r.Replace("'", "''") + "'";
-            var anterior = carpeta.TrimEnd('\\', '/') + ".anterior";
-            var orden = $"Wait-Process -Id {Environment.ProcessId} -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; " +
-                        $"Remove-Item -LiteralPath {Lit(carpeta)} -Recurse -Force -ErrorAction SilentlyContinue; " +
-                        $"Remove-Item -LiteralPath {Lit(anterior)} -Recurse -Force -ErrorAction SilentlyContinue; " +
-                        // Lo que .NET desempaqueta en la carpeta temporal al abrir Alfa Wars (una carpeta por versión)
-                        $"Remove-Item -LiteralPath {Lit(Path.Combine(Path.GetTempPath(), ".net", "AlfaWars"))} -Recurse -Force -ErrorAction SilentlyContinue";
-            Process.Start(new ProcessStartInfo("powershell.exe", $"-NoProfile -WindowStyle Hidden -Command \"{orden}\"") { CreateNoWindow = true, UseShellExecute = false });
+            // Solo se borra lo de Alfa Wars (el .exe y «contenido») y la carpeta si queda vacía: si guardaste otras cosas ahí, se quedan.
+            // Las rutas van en variables de entorno, no dentro de la orden: un nombre de carpeta con comillas raras (D’Angelo) ya no
+            // puede romperla. Y PowerShell desde su ruta de Windows, no el primero que se encuentre.
+            const string orden = "Wait-Process -Id $env:AW_PID -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; " +
+                "foreach ($c in @($env:AW_CARPETA, $env:AW_ANTERIOR)) { if (Test-Path -LiteralPath $c) { " +
+                "Remove-Item -LiteralPath (Join-Path $c 'AlfaWars.exe') -Force -ErrorAction SilentlyContinue; " +
+                "Remove-Item -LiteralPath (Join-Path $c 'contenido') -Recurse -Force -ErrorAction SilentlyContinue; " +
+                "if (-not (Get-ChildItem -LiteralPath $c -Force)) { Remove-Item -LiteralPath $c -Force -ErrorAction SilentlyContinue } } }; " +
+                "Remove-Item -LiteralPath $env:AW_NET -Recurse -Force -ErrorAction SilentlyContinue";
+            var ps = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"),
+                "-NoProfile -WindowStyle Hidden -EncodedCommand " + Convert.ToBase64String(System.Text.Encoding.Unicode.GetBytes(orden)))
+                { CreateNoWindow = true, UseShellExecute = false };
+            ps.Environment["AW_PID"] = Environment.ProcessId.ToString();
+            ps.Environment["AW_CARPETA"] = carpeta;
+            ps.Environment["AW_ANTERIOR"] = carpeta.TrimEnd('\\', '/') + ".anterior";
+            // Lo que .NET desempaqueta en la carpeta temporal al abrir Alfa Wars (una carpeta por versión)
+            ps.Environment["AW_NET"] = Path.Combine(Path.GetTempPath(), ".net", "AlfaWars");
+            Process.Start(ps);
         }
         // La entrada de «Aplicaciones» se quita cuando el programa ya está en camino de borrarse
         Registry.CurrentUser.DeleteSubKeyTree(ClaveDesinstalar, false);

@@ -24,7 +24,10 @@ public class PruebasInstalador078
             File.WriteAllText(Path.Combine(d, "mis-fotos.txt"), "x");
             Assert.True(Motor.CarpetaAjena(d));                            // con cosas ajenas: no
             File.WriteAllText(Path.Combine(d, "AlfaWars.exe"), "");
-            Assert.False(Motor.CarpetaAjena(d));                           // una instalación anterior: sí
+            Assert.True(Motor.CarpetaAjena(d));                            // un .exe suelto junto a tus cosas: tampoco (0.9.0)
+            File.Delete(Path.Combine(d, "mis-fotos.txt"));
+            Directory.CreateDirectory(Path.Combine(d, "contenido"));
+            Assert.False(Motor.CarpetaAjena(d));                           // una instalación anterior (solo lo de Alfa Wars): sí
             Assert.False(Motor.CarpetaAjena(Path.Combine(d, "no-existe")));
         }
         finally { Directory.Delete(d, true); }

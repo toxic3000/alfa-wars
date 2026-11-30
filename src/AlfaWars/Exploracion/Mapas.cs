@@ -6,7 +6,8 @@ using AlfaWars.Guias;
 
 namespace AlfaWars.Exploracion;
 
-public enum TipoPunto { PuntoRuta, Interes, Vista, Corazon, Desafio, Maestria }
+/// <summary>Los números se guardan en tu progreso de exploración: nunca se cambian ni se reordenan.</summary>
+public enum TipoPunto { PuntoRuta = 0, Interes = 1, Vista = 2, Corazon = 3, Desafio = 4, Maestria = 5 }
 
 /// <summary>Un mapa jugable con lo que cuenta para completarlo.</summary>
 public sealed record MapaInfo(int Id, string Nombre, string Region, int Continente, int Planta, int RegionId, int NivelMin, int NivelMax, string Tipo);

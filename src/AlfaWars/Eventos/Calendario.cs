@@ -36,7 +36,7 @@ public static class Calendario
 
     private static HttpClient CrearHttp()
     {
-        var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var h = new HttpClient { Timeout = TimeSpan.FromSeconds(30), MaxResponseContentBufferSize = 20_000_000 };   // la wiki: con tope
         h.DefaultRequestHeaders.UserAgent.ParseAdd($"AlfaWars/{AlfaWars.App.VersionCorta} (herramienta de fans para GW2; github.com/toxic3000/alfa-wars)");
         return h;
     }
@@ -408,10 +408,10 @@ public static class Calendario
         {
             var antes = sb.Length;
             static string F(DateTime d) => d.ToString("yyyyMMdd'T'HHmmss'Z'", System.Globalization.CultureInfo.InvariantCulture);
-            static string E(string t) => t.Replace(@"\", @"\\").Replace(",", @"\,").Replace(";", @"\;").Replace("\r\n", @"\n").Replace("\n", @"\n");
+            static string E(string t) => t.Replace(@"\", @"\\").Replace(",", @"\,").Replace(";", @"\;").Replace("\r\n", @"\n").Replace("\n", @"\n").Replace("\r", @"\n");
             var lugar = Lugar(o.Fase.Chat) is { } l ? $"{l.mapa} · {l.punto}" : MapaEs(o.Grupo.Nombre);
             sb.Append("BEGIN:VEVENT" + N)
-              .Append($"UID:{o.Clave.Replace(':', '-')}-{F(o.InicioUtc)}@alfawars" + N)
+              .Append($"UID:{new string(o.Clave.Select(ch => char.IsAsciiLetterOrDigit(ch) ? ch : '-').ToArray())}-{F(o.InicioUtc)}@alfawars" + N)
               .Append($"DTSTAMP:{F(desdeUtc)}" + N + $"DTSTART:{F(o.InicioUtc)}" + N + $"DTEND:{F(o.FinUtc)}" + N)
               .Append($"SUMMARY:GW2 · {E(Nombre(o.Fase))}" + N)
               .Append($"LOCATION:{E(lugar)}" + N)
