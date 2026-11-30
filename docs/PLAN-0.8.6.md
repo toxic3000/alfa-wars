@@ -31,7 +31,7 @@ Foco: el tema claro que quedó fuera en la 0.8.3, y lo pendiente de la 0.8.5 (gu
 15. Nombres e iconos de objetos, rasgos y habilidades: pasados 14 días se vuelven a pedir, pero sin conexión se usan los viejos (antes salían sin nombre).
 
 ## Lo que queda
-- Cargar los iconos fuera del hilo de la ventana. Se midió que cada icono pequeño tarda menos de 1 ms, así que se deja.
+- Cargar los iconos fuera del hilo de la ventana. No se ha medido si se nota; desde esta versión ya salen de la copia del PC y a tamaño reducido.
 - Que el panel diga el porcentaje de la actualización semanal de la enciclopedia.
 - «Puedes desbloquear ya» con una categoría sin leer.
 
