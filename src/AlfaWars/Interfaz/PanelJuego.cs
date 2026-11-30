@@ -262,7 +262,7 @@ public partial class Panel
         ActualizarBandeja();   // oro y reinicio al pasar el ratón por el icono
         LineaSesion.Text = (DateTime.Now - InicioSesion < TimeSpan.FromMinutes(1) ? "⏱ Sesión recién empezada" : $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.Now - InicioSesion)}")
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
-        LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal);
+        LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal, AlfaWars.Estado.Reinicios().semanal);
         LineaBoveda.Visibility = _ajustes.PanelVerBoveda && !compacto && LineaBoveda.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         CajaPendientes.Children.Clear();
         if (_ajustes.PanelVerPendientes && !compacto)
@@ -275,11 +275,13 @@ public partial class Panel
             }
     }
 
-    internal static string TextoBoveda(Api.Boveda? diaria, Api.Boveda? semanal)
+    internal static string TextoBoveda(Api.Boveda? diaria, Api.Boveda? semanal, TimeSpan? faltaSemanal = null)
     {
         if (diaria is null && semanal is null) return "";
         // Lo mismo que la ventana principal: avance hacia el premio de la Bóveda (no el número de tareas visibles)
-        string Uno(string n, Api.Boveda b) => b.MetaReclamada ? $"{n} ✔" : $"{n} {b.MetaActual}/{b.MetaTotal}";
+        string Uno(string n, Api.Boveda b) => b.MetaReclamada ? $"{n} ✔" : $"{n} {b.MetaActual}/{b.MetaTotal}"
+            // 0.9.4: la semanal a medias con menos de un día: que se vea en el juego, no solo en la ventana
+            + (n == "semanal" && b.MetaActual < b.MetaTotal && faltaSemanal is { } f && f <= TimeSpan.FromHours(24) ? $" (acaba en {Datos.PlanDeHoy.Duracion(f)})" : "");
         return "✦ Bóveda: " + string.Join(" · ", new[] { diaria is null ? null : Uno("diaria", diaria), semanal is null ? null : Uno("semanal", semanal) }.Where(x => x is not null));
     }
 

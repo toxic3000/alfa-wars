@@ -21,7 +21,8 @@ public sealed record DatosPlan(
     long? OroParaVender = null,
     Boveda? BovedaSemanal = null,
     TimeSpan? FaltaDiario = null,
-    TimeSpan? FaltaSemanal = null);
+    TimeSpan? FaltaSemanal = null,
+    Boveda? BovedaEspecial = null);
 
 /// <summary>
 /// «Tu plan de hoy» (Inicio): lo más útil que puedes hacer ahora, ordenado. Pensado para quien empieza (no sabe por dónde seguir)
@@ -80,6 +81,15 @@ public static class PlanDeHoy
                 r.Add(new("✦", $"Bóveda semanal: te {(faltan == 1 ? "falta 1 tarea" : $"faltan {faltan} tareas")} · la semana acaba en {Duracion(fs)}",
                     string.Join(" · ", s.Tareas.Where(t => t.Actual < t.Total).Take(2).Select(t => $"{t.Titulo} ({t.Actual}/{t.Total})")), Destino.Hoy, 3));
             }
+        }
+
+        // 0.9.4: la especial (de temporada), la última: no caduca cada semana. Las más avanzadas primero
+        if (d.BovedaEspecial is { } e && e.Tareas.Where(t => !t.Reclamada && t.Actual < t.Total).ToList() is { Count: > 0 } quedan)
+        {
+            int aclamacion = quedan.Sum(t => t.Aclamacion);
+            r.Add(new("✦", $"Bóveda especial: {(quedan.Count == 1 ? "te queda 1 tarea" : $"te quedan {quedan.Count} tareas")} · {aclamacion:N0} de aclamación",
+                string.Join(" · ", quedan.OrderByDescending(t => t.Actual / (double)Math.Max(1, t.Total)).Take(2).Select(t => $"{t.Titulo} ({t.Actual}/{t.Total})")),
+                Destino.Hoy, 8));
         }
 
         if (d.CasiColeccion is { } c && c.total > 0)

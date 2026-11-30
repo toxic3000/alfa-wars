@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.4",
+    "titulo": "La Bóveda entera, y tu oro día a día",
+    "puntos": [
+      "Las tareas especiales de la Bóveda del Brujo (las de temporada) salen en Hoy y en «Tu plan de hoy», con la aclamación que te queda por ganar. Ahora mismo no hay temporada especial: saldrán cuando la haya.",
+      "Inicio dice cuánto cambió el valor de tu cuenta desde ayer. Empieza a contar desde hoy: los días de antes se contaban de otra forma y no se comparan.",
+      "El panel del juego avisa cuando a la Bóveda semanal le queda menos de un día, y en el modo para retransmitir ya no enseña el nombre de tu personaje."
+    ]
+  },
+  {
     "version": "0.9.3",
     "titulo": "Que no se te pase nada",
     "puntos": [

@@ -83,6 +83,8 @@ public sealed record DatosCuenta
 
     public Boveda? BovedaDiaria { get; init; }
     public Boveda? BovedaSemanal { get; init; }
+    /// <summary>Las tareas especiales de la temporada de la Bóveda (no se reinician cada semana; sin premio final: Meta = hechas de total).</summary>
+    public Boveda? BovedaEspecial { get; init; }
     /// <summary>Permisos de la clave con la que se leyó (para avisar de lo que falta).</summary>
     public string[] PermisosClave { get; init; } = Array.Empty<string>();
     /// <summary>Recetas aprendidas por la cuenta (con hoja o descubiertas). Null si la clave no tiene el permiso «unlocks».</summary>
@@ -381,6 +383,7 @@ public sealed class ClienteGw2
         var tRecetas = P("unlocks") ? Intentar("account/recipes") : Task.FromResult<JsonDocument?>(null);
         var tBovedaD = P("progression") ? Intentar("account/wizardsvault/daily?lang=es") : Task.FromResult<JsonDocument?>(null);
         var tBovedaS = P("progression") ? Intentar("account/wizardsvault/weekly?lang=es") : Task.FromResult<JsonDocument?>(null);
+        var tBovedaE = P("progression") ? Intentar("account/wizardsvault/special?lang=es") : Task.FromResult<JsonDocument?>(null);
         var tTienda = P("progression") ? Intentar("account/wizardsvault/listings") : Task.FromResult<JsonDocument?>(null);
         var tJefes = P("progression") ? Intentar("account/worldbosses") : Task.FromResult<JsonDocument?>(null);
         var tMazmorras = P("progression") ? Intentar("account/dungeons") : Task.FromResult<JsonDocument?>(null);
@@ -499,7 +502,10 @@ public sealed class ClienteGw2
                     o.GetProperty("title").GetString() ?? "", o.GetProperty("track").GetString() ?? "",
                     o.GetProperty("progress_current").GetInt32(), o.GetProperty("progress_complete").GetInt32(),
                     o.GetProperty("acclaim").GetInt32(), o.GetProperty("claimed").GetBoolean())).ToList();
-                return new Boveda(r.GetProperty("meta_progress_current").GetInt32(), r.GetProperty("meta_progress_complete").GetInt32(),
+                // La especial no tiene premio final: se cuentan las tareas hechas
+                if (!r.TryGetProperty("meta_progress_current", out var actual))
+                    return new Boveda(tareas.Count(t => t.Reclamada || t.Actual >= t.Total), tareas.Count, true, tareas);
+                return new Boveda(actual.GetInt32(), r.GetProperty("meta_progress_complete").GetInt32(),
                     r.GetProperty("meta_reward_claimed").GetBoolean(), tareas);
             }
         }
@@ -594,6 +600,7 @@ public sealed class ClienteGw2
             Legendarias = legendarias,
             BovedaDiaria = Leido("account/wizardsvault/daily", () => LeerBoveda(tBovedaD.Result), null) ?? (Usar("account/wizardsvault/daily?lang=es") ? anterior!.BovedaDiaria : null),
             BovedaSemanal = Leido("account/wizardsvault/weekly", () => LeerBoveda(tBovedaS.Result), null) ?? (Usar("account/wizardsvault/weekly?lang=es") ? anterior!.BovedaSemanal : null),
+            BovedaEspecial = Leido("account/wizardsvault/special", () => LeerBoveda(tBovedaE.Result), null) ?? (Usar("account/wizardsvault/special?lang=es") ? anterior!.BovedaEspecial : null),
             TiendaBoveda = Leido("account/wizardsvault/listings", () => LeerTienda(tTienda.Result), new()) is { Count: > 0 } tb ? tb
                 : Usar("account/wizardsvault/listings") ? anterior!.TiendaBoveda : new(),
             RecetasConocidas = Leido("account/recipes", () => LeerRecetas(tRecetas.Result), null) ?? (Usar("account/recipes") ? anterior!.RecetasConocidas : null),

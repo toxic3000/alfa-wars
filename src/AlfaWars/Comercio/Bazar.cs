@@ -338,6 +338,11 @@ public static class Historial
     public sealed class Datos
     {
         public SortedDictionary<string, long> ValorCuenta { get; set; } = new();     // fecha → cobre
+        /// <summary>
+        /// Fecha → con qué forma de contar se calculó ese valor (0.9.4). Los días sin apuntar son de antes: no se comparan con los de
+        /// ahora (en la 0.8.8 lo ligado dejó de contar como vendible y el valor bajó sin que perdieras nada).
+        /// </summary>
+        public Dictionary<string, int> MetodoValor { get; set; } = new();
         public SortedDictionary<string, int> Gemas { get; set; } = new();            // fecha → cobre por gema (comprando)
         public Dictionary<int, SortedDictionary<string, int[]>> Precios { get; set; } = new(); // id → fecha → [compra, venta]
     }
@@ -360,13 +365,32 @@ public static class Historial
         {
             foreach (var s in D.Precios.Values) while (s.Count > 90) s.Remove(s.Keys.First());
             while (D.ValorCuenta.Count > 365) D.ValorCuenta.Remove(D.ValorCuenta.Keys.First());
+            foreach (var viejo in D.MetodoValor.Keys.Where(k => !D.ValorCuenta.ContainsKey(k)).ToList()) D.MetodoValor.Remove(viejo);
             while (D.Gemas.Count > 365) D.Gemas.Remove(D.Gemas.Keys.First());
             AlfaWars.Datos.ArchivoSeguro.Escribir(Ruta, JsonSerializer.Serialize(D));
         }
         catch (Exception ex) { Registro.Escribir("historial-oro.json: " + ex.Message); }
     }
 
-    public static void AnotarValor(long cobre) { D.ValorCuenta[Hoy] = cobre; Guardar(); }
+    /// <summary>La forma de contar el valor de ahora. Súbelo si cambia qué cuenta (así no se compara con días contados de otra forma).</summary>
+    public const int MetodoActual = 2;
+
+    public static void AnotarValor(long cobre) { D.ValorCuenta[Hoy] = cobre; D.MetodoValor[Hoy] = MetodoActual; Guardar(); }
+
+    /// <summary>
+    /// Cuánto cambió el valor de tu cuenta desde el último día anterior a <paramref name="hoy"/> que se apuntó (null si aún no hay dos días).
+    /// <c>dias</c> es cuántos días hace de aquel valor (1 = ayer).
+    /// </summary>
+    public static (long cambio, int dias)? Cambio(SortedDictionary<string, long> serie, IReadOnlyDictionary<string, int> metodos, DateTime hoy)
+    {
+        var clave = hoy.ToString("yyyy-MM-dd");
+        if (!serie.TryGetValue(clave, out var ahora) || metodos.GetValueOrDefault(clave) != MetodoActual) return null;
+        // Solo con días contados igual que hoy
+        var antes = serie.Where(x => string.CompareOrdinal(x.Key, clave) < 0 && metodos.GetValueOrDefault(x.Key) == MetodoActual)
+            .Select(x => (KeyValuePair<string, long>?)x).LastOrDefault();
+        if (antes is not { } a || !DateTime.TryParseExact(a.Key, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var fecha)) return null;
+        return (ahora - a.Value, (int)(hoy.Date - fecha.Date).TotalDays);
+    }
     public static void AnotarGemas(int cobrePorGema) { D.Gemas[Hoy] = cobrePorGema; Guardar(); }
 
     public static void AnotarPrecio(PrecioBazar p)

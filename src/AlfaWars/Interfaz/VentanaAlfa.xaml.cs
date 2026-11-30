@@ -212,7 +212,7 @@ public partial class VentanaAlfa : Window
         PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Textos.N(Estado.Catalogo.Objetos.Count, "objeto", "objetos")}";
         PieCatalogo.Foreground = Estado.Catalogo is null ? gris : verde;
         var j = Estado.Jugador;
-        PieJuego.Text = j is null ? "● Juego cerrado" : $"● En el juego: {j.Personaje}";
+        PieJuego.Text = j is null ? "● Juego cerrado" : (A.OcultarCuenta ? "● En el juego" : $"● En el juego: {j.Personaje}");
         PieJuego.Foreground = j is null ? gris : verde;
     }
 
@@ -459,7 +459,7 @@ public partial class VentanaAlfa : Window
         var (diario, semanal) = Estado.Reinicios();
         var valor = Comercio.Historial.D.ValorCuenta.LastOrDefault();
         InicioCifras.Children.Add(Cifra("ORO", c is null ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la clave de API"
-            : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}", "#E0B04B"));
+            : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}" + TextoCambio(Comercio.Historial.Cambio(Comercio.Historial.D.ValorCuenta, Comercio.Historial.D.MetodoValor, DateTime.Now)), "#E0B04B"));
         InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : c is null ? "Conecta la clave de API" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), A.Objetivos.Count == 1 ? "objeto que sigues" : "objetos que sigues", "#B57BFF"));
@@ -474,6 +474,10 @@ public partial class VentanaAlfa : Window
         }
         if (InicioAccesos.Children.Count == 0) InicioAccesos.Children.Add(new TextBlock { Text = "Aquí aparecerán tus búsquedas y favoritos.", Style = (Style)FindResource("TextoTenue") });
     }
+
+    /// <summary>0.9.4: « · +12 o desde ayer» junto al valor de tu cuenta (o «desde hace 3 días» si no abriste Alfa Wars ayer).</summary>
+    internal static string TextoCambio((long cambio, int dias)? c) => c is not { } x || x.dias <= 0 ? ""
+        : $" · {(x.cambio >= 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(x.cambio))} {(x.dias == 1 ? "desde ayer" : $"en {x.dias} días")}";
 
     /// <summary>«Tu plan de hoy»: lo más útil que puedes hacer ahora (Datos/PlanDeHoy), cada cosa con su botón «Ir».</summary>
     private void PintarPlan()
@@ -502,7 +506,7 @@ public partial class VentanaAlfa : Window
         long? vender = _valoracion is { } v ? Comercio.Analisis.QueVender(v).Sum(x => x.Valor.Rapido) : null;
         var (faltaDia, faltaSemana) = Estado.Reinicios();
         var tareas = PlanDeHoy.Calcular(new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi, vender,
-            c?.BovedaSemanal, faltaDia, faltaSemana));
+            c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial));
 
         InicioPlanLista.Children.Clear();
         InicioPlanHora.Text = $"actualizado a las {DateTime.Now:HH:mm}";
@@ -1358,6 +1362,7 @@ public partial class VentanaAlfa : Window
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · DIARIA", c.BovedaDiaria));
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · SEMANAL", c.BovedaSemanal));
             p.Children.Add(dos);
+            if (c.BovedaEspecial is { Tareas.Count: > 0 } esp) p.Children.Add(TarjetaEspecial(esp));
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTienda(c));
 
             var hecho = new RejillaAdaptable { Columnas = 2 };
@@ -1505,6 +1510,37 @@ public partial class VentanaAlfa : Window
             s.Children.Add(f);
         }
         return Tarjeta(titulo, s);
+    }
+
+    /// <summary>
+    /// 0.9.4: las tareas especiales de la temporada (antes no salían en ningún sitio). Son muchas: las que te faltan, las más avanzadas
+    /// primero, y las hechas solo se cuentan.
+    /// </summary>
+    private Border TarjetaEspecial(Boveda b)
+    {
+        var s = new StackPanel();
+        var quedan = b.Tareas.Where(t => !t.Reclamada && t.Actual < t.Total).OrderByDescending(t => t.Actual / (double)Math.Max(1, t.Total)).ThenByDescending(t => t.Aclamacion).ToList();
+        var porReclamar = b.Tareas.Count(t => !t.Reclamada && t.Actual >= t.Total);
+        s.Children.Add(new TextBlock { Text = $"{b.MetaActual} de {Textos.N(b.MetaTotal, "tarea", "tareas")} · te quedan {quedan.Sum(t => t.Aclamacion):N0} de aclamación por ganar", FontSize = 14, FontWeight = FontWeights.SemiBold });
+        s.Children.Add(new ProgressBar { Maximum = Math.Max(1, b.MetaTotal), Value = b.MetaActual, Margin = new Thickness(0, 6, 0, 6) });
+        s.Children.Add(Linea("No se reinician cada semana: duran toda la temporada." + (porReclamar > 0 ? $" Tienes {Textos.N(porReclamar, "tarea hecha", "tareas hechas")} sin reclamar en el juego." : "")));
+        var rejilla = new RejillaAdaptable { Columnas = 2, Margin = new Thickness(0, 8, 0, 0) };
+        foreach (var t in quedan.Take(12))
+        {
+            var f = new DockPanel { Margin = new Thickness(0, 0, 12, 7) };
+            var der = new TextBlock { Text = $"{t.Actual}/{t.Total}", Foreground = (Brush)FindResource("Tenue"), Margin = new Thickness(8, 0, 0, 0) };
+            DockPanel.SetDock(der, Dock.Right);
+            f.Children.Add(der);
+            var izq = new StackPanel();
+            izq.Children.Add(new TextBlock { Text = t.Titulo, TextWrapping = TextWrapping.Wrap });
+            izq.Children.Add(new TextBlock { Text = $"{t.Pista} · {t.Aclamacion} de aclamación astral", FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
+            izq.Children.Add(new ProgressBar { Maximum = Math.Max(1, t.Total), Value = t.Actual, Height = 3, Margin = new Thickness(0, 3, 0, 0) });
+            f.Children.Add(izq);
+            rejilla.Children.Add(f);
+        }
+        s.Children.Add(rejilla);
+        if (quedan.Count > 12) s.Children.Add(Linea($"y {Textos.N(quedan.Count - 12, "tarea más", "tareas más")} (en el panel de la Bóveda del juego)."));
+        return Tarjeta("BÓVEDA DEL BRUJO · ESPECIAL DE LA TEMPORADA", s);
     }
 
     // ---------------- cuenta ----------------
