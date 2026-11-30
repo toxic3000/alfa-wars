@@ -41,6 +41,11 @@ public sealed class Progreso
     public bool? Explicaciones { get; set; }
     /// <summary>Pestañas cuya explicación ya entendiste («✕ Entendido»).</summary>
     public HashSet<string> AyudaVista { get; set; } = new();
+    // 0.9.2 · para retransmitir o hacer capturas
+    /// <summary>No enseñar el nombre de tu cuenta (Nombre.1234) y ocultar la clave mientras la pegas.</summary>
+    public bool OcultarCuenta { get; set; }
+    /// <summary>Lo último que usaste en la paleta Ctrl+K (sale primero al abrirla).</summary>
+    public List<AlfaWars.Datos.Comando> PaletaRecientes { get; set; } = new();
     /// <summary>Última versión cuyas novedades viste en Inicio (null: ninguna todavía).</summary>
     public string? NovedadesVistas { get; set; }
 

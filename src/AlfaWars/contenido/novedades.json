@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.2",
+    "titulo": "Encuentra cualquier cosa",
+    "puntos": [
+      "Ctrl+K ahora también encuentra objetos, logros, mapas y eventos por su nombre: escribe «tequatl» o «valle de la reina» y te lleva a su ficha. Lo último que usaste sale primero.",
+      "Nuevo modo para retransmitir (Ajustes → Cuenta): no enseña el nombre de tu cuenta, tampoco en el panel del juego, y la clave se pega oculta.",
+      "«Tu plan de hoy» dice en qué mapa está el próximo jefe aunque no hayas abierto Eventos."
+    ]
+  },
+  {
     "version": "0.9.1",
     "titulo": "Fácil para quien empieza, rápida para quien ya juega",
     "puntos": [

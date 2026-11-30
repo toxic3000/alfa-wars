@@ -95,6 +95,7 @@ public partial class VentanaAlfa : Window
 
         foreach (RadioButton r in Pestanas.Children) if ((string)r.Tag == A.UltimaPestana) r.IsChecked = true;
         ChkExplicaciones.IsChecked = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
+        ChkOcultarCuenta.IsChecked = A.OcultarCuenta;
         // Las opciones de exploración de Ajustes solo se marcaban al abrir Guías: antes, en Ajustes salían las tres vacías
         ChkExplorarSolo.IsChecked = A.ExplorarAlEntrar;
         ChkOfrecer.IsChecked = !A.ExplorarAlEntrar && A.OfrecerExploracion;
@@ -195,7 +196,7 @@ public partial class VentanaAlfa : Window
         // Al cambiar los textos puede dejar de caber (o volver a caber)
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => { if (CabFila.IsLoaded) CabFila_Cambio(this, null!); });
         var c = Estado.Cuenta;
-        CabCuenta.Text = c is null ? "Sin clave de API" : c.Cuenta;
+        CabCuenta.Text = c is null ? "Sin clave de API" : Textos.Cuenta(c.Cuenta);
         CabDetalle.Text = c is null ? "Ajustes → 🔑 Clave de API para ver tu progreso"
             : $"{Textos.N(c.Personajes.Count, "personaje", "personajes")} · {Textos.N(c.LogrosHechos.Count, "logro", "logros")} · {c.Cuando(DateTime.Now)}";
         CabOro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro);
@@ -206,7 +207,7 @@ public partial class VentanaAlfa : Window
     {
         var verde = (Brush)FindResource("Acento"); var gris = (Brush)FindResource("Tenue");
         PieApi.Text = Estado.ErrorApi is string err ? $"● API: {err}" + (Estado.Cuenta is { } u ? $" · mostrando datos de las {u.Fecha:HH:mm}" : "")
-            : Estado.Cuenta is null ? "● API sin conectar" : $"● API: {Estado.Cuenta.Cuenta}" + (Estado.Cuenta.Guardada ? " · datos guardados, actualizando…" : "");
+            : Estado.Cuenta is null ? "● API sin conectar" : $"● API: {Textos.Cuenta(Estado.Cuenta.Cuenta)}" + (Estado.Cuenta.Guardada ? " · datos guardados, actualizando…" : "");
         PieApi.Foreground = Estado.ErrorApi is not null ? Textos.Pincel("#E0674B") : Estado.Cuenta is null ? gris : Estado.Cuenta.Guardada ? Textos.Pincel("#E0B04B") : verde;
         PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Textos.N(Estado.Catalogo.Objetos.Count, "objeto", "objetos")}";
         PieCatalogo.Foreground = Estado.Catalogo is null ? gris : verde;
@@ -318,6 +319,13 @@ public partial class VentanaAlfa : Window
         PieEstado.Text = "✔ Las explicaciones vuelven a salir en cada pestaña.";
     }
 
+    private void OcultarCuenta_Click(object s, RoutedEventArgs e)
+    {
+        A.OcultarCuenta = ChkOcultarCuenta.IsChecked == true; A.Guardar();
+        PintarCabecera(); PintarPie(); PintarCatalogo();
+        PieEstado.Text = A.OcultarCuenta ? "✔ El nombre de tu cuenta ya no se enseña (tampoco en el panel del juego)." : "El nombre de tu cuenta vuelve a verse.";
+    }
+
     private void Explicaciones_Click(object s, RoutedEventArgs e)
     {
         A.Explicaciones = ChkExplicaciones.IsChecked == true; A.Guardar();
@@ -337,7 +345,7 @@ public partial class VentanaAlfa : Window
         AjCatalogo.Text = CatSub.Text + (hay ? " · se actualiza sola cada 7 días" : "");
         AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {Textos.N(cat.Vendedores.Count, "objeto", "objetos")} con vendedor. Tiendas de las monedas de la cartera: {Textos.N(Comercio.TiendasMonedas.Ofertas().Count, "oferta", "ofertas")} (incluidas). "
             + $"Los vendedores se consultan a demanda (solo los de tus rutas) y se guardan 30 días: {Textos.N(VendedoresWiki.EnCache, "consultado", "consultados")}. Licencia GNU FDL 1.2." : "";
-        AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Estado.Cuenta.Cuenta} ✓";
+        AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Textos.Cuenta(Estado.Cuenta.Cuenta)} ✓";
         AsisPaso2.Text = hay ? "2 · Enciclopedia descargada ✓" : "2 · Descarga la enciclopedia";
         // Lo ya hecho se ve en los botones; y sin clave, qué se puede usar igualmente
         AsisClave.Content = Estado.Cuenta is null ? "🔑  Conectar" : "Cambiar clave";
@@ -477,7 +485,11 @@ public partial class VentanaAlfa : Window
         }
         (string, string?, TimeSpan)? jefe = null;
         if (c is not null && c.PermisosClave.Contains("progression") && Calendario.Tren(DateTime.UtcNow, 1).FirstOrDefault() is { } o)
+        {
             jefe = (Calendario.Nombre(o.Fase, A.NombresEnIngles), Calendario.Lugar(o.Fase.Chat)?.mapa, o.InicioUtc - DateTime.UtcNow);
+            // Antes salía sin mapa hasta abrir Eventos (los nombres de los puntos de ruta solo se cargaban allí)
+            if (jefe.Value.Item2 is null && o.Fase.Chat is not null && !_nombresPedidos) { _nombresPedidos = true; _ = PedirNombresParaPlan(); }
+        }
         int artesania = c is not null && c.PermisosClave.Contains("progression")
             ? ArtesaniaDiaria.Count(a => !c.ArtesaniaHoy.Any(x => x.Equals(a.id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase))) : 0;
         (string, int, int)? casi = null;
@@ -513,6 +525,13 @@ public partial class VentanaAlfa : Window
             fila.Children.Add(textos);
             InicioPlanLista.Children.Add(fila);
         }
+    }
+
+    private bool _nombresPedidos;
+    private async Task PedirNombresParaPlan()
+    {
+        try { await Calendario.CargarNombres(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); }
+        catch (Exception ex) { Registro.Escribir("Plan, nombres: " + ex.Message); }
     }
 
     /// <summary>Lleva a la parte de Alfa Wars donde se hace una cosa del plan (o de la paleta Ctrl+K).</summary>
@@ -2009,13 +2028,51 @@ public partial class VentanaAlfa : Window
     {
         var texto = PaletaTexto.Text.Trim();
         PaletaPista.Visibility = texto.Length == 0 ? Visibility.Visible : Visibility.Hidden;
-        var lista = Datos.Paleta.Filtrar(TodosLosComandos(), texto);
+        var lista = Datos.Paleta.Filtrar(TodosLosComandos(), texto, 6);
+        // Sin escribir nada: lo último que usaste, primero
+        if (texto.Length == 0 && A.PaletaRecientes.Count > 0)
+            lista = A.PaletaRecientes.Concat(lista.Where(c => A.PaletaRecientes.All(r => r.Id != c.Id))).Take(12).ToList();
+        lista.AddRange(EnTusDatos(texto));
         // Y siempre, al final: buscar lo escrito como objeto
         if (texto.Length >= 2 && !Buscador.Normalizar(texto).StartsWith("que es", StringComparison.Ordinal)) lista.Add(new("🔍", $"Buscar «{texto}» en la Enciclopedia", "Buscar", "buscar:" + texto));
         PaletaLista.ItemsSource = lista;
         PaletaLista.SelectedIndex = lista.Count > 0 ? 0 : -1;
         PaletaNada.Visibility = lista.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         PaletaNada.Text = "Escribe un poco más.";
+    }
+
+    /// <summary>
+    /// 0.9.2: la paleta también encuentra objetos, logros y colecciones, mapas y eventos por su nombre (desde 3 letras), y lleva a su ficha.
+    /// </summary>
+    private List<Comando> EnTusDatos(string texto)
+    {
+        var r = new List<Comando>();
+        var palabras = Datos.Paleta.Palabras(texto);
+        if (texto.Length < 3 || palabras.Length == 0) return r;
+        var cat = Estado.Catalogo;
+        if (cat is not null)
+        {
+            if (BuscadorListo() is { } b)
+                foreach (var h in b.Buscar(texto, maximo: 3).resultados.Take(3))
+                    r.Add(new("📦", h.Objeto.Nombre, "Objeto", "objeto:" + h.Objeto.Id));
+            foreach (var l in Datos.Paleta.Mejores(cat.Logros, l => l.Nombre, palabras, 2))
+                r.Add(new("🏆", l.Nombre, "Logro", "logro:" + l.Id));
+        }
+        if (AlfaWars.Exploracion.Mapas.EnMemoria is { } mapas)
+            foreach (var m in Datos.Paleta.Mejores(mapas, m => m.Nombre, palabras, 2))
+                r.Add(new("🗺", m.Nombre, "Mapa", "mapa:" + m.Id));
+        else if (!_mapasPedidos) { _mapasPedidos = true; _ = PedirMapasParaPaleta(); }
+        var fases = Calendario.Grupos.Where(g => !g.Id.EndsWith("-dn")).SelectMany(g => g.Fases.Values).Where(f => f.Nombre.Length > 0);
+        foreach (var f in Datos.Paleta.Mejores(fases, f => Calendario.Nombre(f, A.NombresEnIngles), palabras, 2, f => f.Nombre))
+            r.Add(new("⏰", Calendario.Nombre(f, A.NombresEnIngles), "Evento", "evento:" + Calendario.Nombre(f, A.NombresEnIngles)));
+        return r;
+    }
+
+    private bool _mapasPedidos;
+    private async Task PedirMapasParaPaleta()
+    {
+        try { await AlfaWars.Exploracion.Mapas.Lista(); if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
+        catch (Exception ex) { Registro.Escribir("Paleta, mapas: " + ex.Message); }
     }
 
     private void PaletaTexto_Cambio(object s, TextChangedEventArgs e) { if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
@@ -2055,6 +2112,7 @@ public partial class VentanaAlfa : Window
     {
         if (c.Explicacion is not null) return;    // del glosario: ya se explica abajo
         CerrarPaleta();
+        A.PaletaRecientes = Datos.Paleta.Recordar(A.PaletaRecientes, c); A.Guardar();
         var (tipo, valor) = c.Id.IndexOf(':') is int i and > 0 ? (c.Id[..i], c.Id[(i + 1)..]) : (c.Id, "");
         switch (tipo)
         {
@@ -2069,6 +2127,19 @@ public partial class VentanaAlfa : Window
                 TabObjetivos.IsChecked = true;
                 if (int.TryParse(valor, out var oid) && ListaObjetivos.ItemsSource is List<ObjetivoVM> objs && objs.FirstOrDefault(o => o.Id == oid) is { } elegido)
                     ListaObjetivos.SelectedItem = elegido;
+                break;
+            case "objeto" when int.TryParse(valor, out var obj):
+                TabEnciclopedia.IsChecked = true; AbrirFicha(obj);
+                break;
+            case "logro" when int.TryParse(valor, out var lid):
+                AbrirLogro(lid);
+                break;
+            case "mapa" when int.TryParse(valor, out var mid):
+                AbrirMapa(mid);
+                break;
+            case "evento":
+                _eventoPedido = valor;
+                if (TabEventos.IsChecked == true) _ = PintarEventos(); else TabEventos.IsChecked = true;
                 break;
             case "buscar":
                 if (Estado.Catalogo is null) { TabInicio.IsChecked = true; PieEstado.Text = "Para buscar objetos, primero descarga la enciclopedia (en Inicio)."; break; }

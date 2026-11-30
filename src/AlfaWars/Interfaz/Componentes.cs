@@ -28,6 +28,10 @@ public static class Clic
 
 public static class Textos
 {
+    /// <summary>El nombre de tu cuenta tal como se enseña: «cuenta oculta» con el modo para retransmitir (Ajustes → Cuenta).</summary>
+    public static string Cuenta(string? nombre) => Cuenta(nombre, AlfaWars.Estado.Ajustes.OcultarCuenta);
+    public static string Cuenta(string? nombre, bool ocultar) => ocultar ? "cuenta oculta" : nombre ?? "";
+
     /// <summary>Español, para nombres de días y meses («lunes»), aunque Windows esté en otro idioma.</summary>
     public static readonly System.Globalization.CultureInfo Es = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
 

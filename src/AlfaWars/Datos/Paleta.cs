@@ -84,20 +84,56 @@ public static class Paleta
         if (palabras.Length == 0) return todos.Where(c => glosario || c.Explicacion is null).Take(maximo).ToList();
         var r = new List<(Comando c, int puntos)>();
         foreach (var c in todos)
-        {
-            var nombre = Buscador.Normalizar(c.Texto);
-            var resto = Buscador.Normalizar(c.Otras);
-            int puntos = 0; bool todas = true;
-            foreach (var p in palabras)
-            {
-                if (nombre.StartsWith(p, StringComparison.Ordinal)) puntos += 4;
-                else if ((" " + nombre).Contains(" " + p, StringComparison.Ordinal)) puntos += 3;
-                else if (nombre.Contains(p, StringComparison.Ordinal)) puntos += 2;
-                else if ((" " + resto).Contains(" " + p, StringComparison.Ordinal)) puntos += 1;
-                else { todas = false; break; }
-            }
-            if (todas) r.Add((c, puntos));
-        }
+            if (Puntos(c.Texto, c.Otras, palabras) is int puntos and >= 0) r.Add((c, puntos));
         return r.OrderByDescending(x => x.puntos).ThenBy(x => x.c.Grupo == "Qué es" ? 1 : 0).Select(x => x.c).Take(maximo).ToList();
+    }
+
+    /// <summary>
+    /// Apunta lo que acabas de usar al principio de «Recientes» (sin repetir, como mucho 5). Las palabras del glosario y las búsquedas no
+    /// se apuntan: son de una vez.
+    /// </summary>
+    public static List<Comando> Recordar(IEnumerable<Comando>? recientes, Comando usado, int maximo = 5)
+    {
+        var r = (recientes ?? Enumerable.Empty<Comando>()).Where(c => c.Id != usado.Id).ToList();
+        if (usado.Explicacion is null && !usado.Id.StartsWith("buscar:", StringComparison.Ordinal)) r.Insert(0, usado with { Grupo = "Reciente" });
+        return r.Take(maximo).ToList();
+    }
+
+    /// <summary>Las palabras de lo escrito (sin tildes ni mayúsculas). Vacío si es «qué es…» (eso es solo para el glosario).</summary>
+    public static string[] Palabras(string texto)
+    {
+        var p = Buscador.Normalizar(texto ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return p.Length >= 2 && p[0] == "que" && p[1] == "es" ? Array.Empty<string>() : p;
+    }
+
+    /// <summary>
+    /// Cuánto se parece un nombre a lo escrito: -1 si falta alguna palabra; más cuanto más al principio están.
+    /// <paramref name="otras"/> son sinónimos (cuentan menos).
+    /// </summary>
+    public static int Puntos(string texto, string otras, IReadOnlyList<string> palabras)
+    {
+        var nombre = Buscador.Normalizar(texto);
+        var resto = otras.Length == 0 ? "" : Buscador.Normalizar(otras);
+        int puntos = 0;
+        foreach (var p in palabras)
+        {
+            if (nombre.StartsWith(p, StringComparison.Ordinal)) puntos += 4;
+            else if ((" " + nombre).Contains(" " + p, StringComparison.Ordinal)) puntos += 3;
+            else if (nombre.Contains(p, StringComparison.Ordinal)) puntos += 2;
+            else if (resto.Length > 0 && (" " + resto).Contains(" " + p, StringComparison.Ordinal)) puntos += 1;
+            else return -1;
+        }
+        if (nombre == string.Join(' ', palabras)) puntos += 10;   // el nombre exacto, el primero
+        return puntos;
+    }
+
+    /// <summary>Los <paramref name="cuantos"/> nombres que mejor encajan con lo escrito (sin repetir nombre), el mejor primero.</summary>
+    public static List<T> Mejores<T>(IEnumerable<T> todos, Func<T, string> nombre, IReadOnlyList<string> palabras, int cuantos, Func<T, string>? otras = null)
+    {
+        if (palabras.Count == 0) return new();
+        return todos.Select(x => (x, n: nombre(x), p: Puntos(nombre(x), otras?.Invoke(x) ?? "", palabras)))
+            .Where(t => t.p >= 0 && t.n.Length > 0)
+            .GroupBy(t => t.n, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
+            .OrderByDescending(t => t.p).ThenBy(t => t.n.Length).Take(cuantos).Select(t => t.x).ToList();
     }
 }

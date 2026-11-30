@@ -23,6 +23,8 @@ public partial class VentanaAlfa
 
     private static string ColorDe(Grupo g) => ColorCategoria.GetValueOrDefault(g.Categoria, "#8F998F");
 
+    private string? _eventoPedido;
+
     private async Task PintarEventos()
     {
         var p = EventosContenido;
@@ -74,6 +76,8 @@ public partial class VentanaAlfa
             _buscarEventos.TextChanged += (_, _) => Luego("eventos", () => _ = PintarEventos());   // antes: la página entera en cada tecla
         }
         (_buscarEventos.Parent as System.Windows.Controls.Panel)?.Children.Remove(_buscarEventos);
+        // Desde la paleta Ctrl+K: el evento elegido (al cambiar el texto se vuelve a pintar, ya filtrado)
+        if (_eventoPedido is { } pedido) { _eventoPedido = null; _buscarEventos.Text = pedido; }
         var lblBuscar = new TextBlock { Text = "🔍 Buscar:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
         DockPanel.SetDock(lblBuscar, Dock.Left); buscar.Children.Add(lblBuscar);
         var ics = new Button { Content = "📅 Exportar favoritos (.ics)", Padding = new Thickness(8, 2, 8, 2), ToolTip = "Guarda tus favoritos de los próximos 7 días para Google Calendar u Outlook" };

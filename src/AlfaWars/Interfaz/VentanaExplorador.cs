@@ -24,6 +24,15 @@ public partial class VentanaAlfa
         [TipoPunto.Corazon] = "#E0B04B", [TipoPunto.Desafio] = "#4BC0C0", [TipoPunto.Maestria] = "#8BE04E",
     };
 
+    private int? _mapaPedido;
+
+    /// <summary>Abre Guías con ese mapa elegido (desde la paleta Ctrl+K).</summary>
+    internal void AbrirMapa(int id)
+    {
+        _mapaPedido = id;
+        if (TabGuias.IsChecked == true) _ = PintarMapas(); else TabGuias.IsChecked = true;
+    }
+
     private async Task PintarMapas()
     {
         ChkExplorarSolo.IsChecked = A.ExplorarAlEntrar;
@@ -40,6 +49,20 @@ public partial class VentanaAlfa
             _llenandoRegiones = false;
         }
         FiltrarMapas();
+        // Desde la paleta Ctrl+K: ese mapa, quitando los filtros si lo escondían
+        if (_mapaPedido is int pedido)
+        {
+            _mapaPedido = null;
+            var lista = (List<MapaVM>)ListaMapas.ItemsSource;
+            if (lista.All(v => v.Mapa.Id != pedido))
+            {
+                BuscarMapa.Text = ""; MapaMiNivel.IsChecked = false;
+                _llenandoRegiones = true; FiltroRegion.SelectedIndex = 0; _llenandoRegiones = false;
+                FiltrarMapas(); lista = (List<MapaVM>)ListaMapas.ItemsSource;
+            }
+            if (lista.FirstOrDefault(v => v.Mapa.Id == pedido) is { } elegido) { ListaMapas.SelectedItem = elegido; ListaMapas.ScrollIntoView(elegido); }
+            return;
+        }
         // Al abrir la pestaña: el mapa en el que estás, o el que exploras
         var actual = Estado.Jugador?.MapaId is uint j && j > 0 ? _mapas.FirstOrDefault(m => m.Id == j) : null;
         actual ??= Explorador.Mapa;

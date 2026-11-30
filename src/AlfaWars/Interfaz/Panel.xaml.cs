@@ -81,7 +81,7 @@ public partial class Panel : Window
             if (AlfaWars.Estado.Cuenta is null && await tGuardada is { } guardada)
             {
                 AlfaWars.Estado.Cuenta = guardada;
-                EstadoApi.Text = $"API: {guardada.Cuenta} · {guardada.Cuando(DateTime.Now)} · actualizando…";
+                EstadoApi.Text = $"API: {Textos.Cuenta(guardada.Cuenta)} · {guardada.Cuando(DateTime.Now)} · actualizando…";
                 Diagnostico.Marca("datos guardados de la cuenta");
                 PintarCuenta(); _ultimosEventos = DateTime.MinValue; PintarEventos();
             }
@@ -269,10 +269,10 @@ public partial class Panel : Window
             if (_primeraLectura) Diagnostico.Marca("api: cuenta");
             AlfaWars.Estado.ErrorApi = null;
             { var leida = AlfaWars.Estado.Cuenta; _ = Task.Run(() => CuentaGuardada.Guardar(leida, clave)); }
-            EstadoApi.Text = $"API: {AlfaWars.Estado.Cuenta.Cuenta} · {AlfaWars.Estado.Cuenta.Cuando(DateTime.Now)}";
+            EstadoApi.Text = $"API: {Textos.Cuenta(AlfaWars.Estado.Cuenta.Cuenta)} · {AlfaWars.Estado.Cuenta.Cuando(DateTime.Now)}";
             try { await ClienteGw2.Monedas(); } catch { /* sin nombres de monedas se muestran los ids */ }
             var c = AlfaWars.Estado.Cuenta;
-            EstadoApi.Text = $"API: {c.Cuenta} · {c.Cuando(DateTime.Now)}" + (c.Errores.Count > 0 ? $" · {Textos.N(c.Errores.Count, "dato", "datos")} sin leer (se usan los de antes)" : "");
+            EstadoApi.Text = $"API: {Textos.Cuenta(c.Cuenta)} · {c.Cuando(DateTime.Now)}" + (c.Errores.Count > 0 ? $" · {Textos.N(c.Errores.Count, "dato", "datos")} sin leer (se usan los de antes)" : "");
             EstadoApi.ToolTip = c.Errores.Count > 0 ? "Algunas partes de la API no respondieron; se reintenta cada minuto. Detalle en Ajustes → Diagnóstico." : null;
             if (_motor.Actualizar(_jugador, c)) PasoCumplido();
             AlfaWars.Estado.Avisar();
@@ -303,7 +303,7 @@ public partial class Panel : Window
         {
             bool claveMala = ex is InvalidOperationException ie && (ie.Message.Contains("(401)") || ie.Message.Contains("(403)") || ie.Message.Contains("(400)"));
             EstadoApi.Text = !claveMala && AlfaWars.Estado.Cuenta is { } ultima
-                ? $"API sin respuesta · {ultima.Cuenta} · {(ultima.Guardada ? ultima.Cuando(DateTime.Now) : $"datos de las {ultima.Fecha:HH:mm}")}"
+                ? $"API sin respuesta · {Textos.Cuenta(ultima.Cuenta)} · {(ultima.Guardada ? ultima.Cuando(DateTime.Now) : $"datos de las {ultima.Fecha:HH:mm}")}"
                 : TextoErrorApi(ex);
             AlfaWars.Estado.ErrorApi = TextoErrorApi(ex)["API: ".Length..];
             if (claveMala) { EstadoApi.Cursor = Cursors.Hand; EstadoApi.ToolTip = "Clic: cambiar la clave de API"; }

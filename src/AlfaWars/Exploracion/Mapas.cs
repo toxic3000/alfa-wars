@@ -102,6 +102,9 @@ public static class Mapas
         return _lista = unicos.OrderBy(m => m.Continente).ThenBy(m => m.Region).ThenBy(m => m.NivelMin).ThenBy(m => m.Nombre).ToList();
     }
 
+    /// <summary>La lista de mapas si ya se cargó (null si no: no espera).</summary>
+    public static IReadOnlyList<MapaInfo>? EnMemoria => _lista;
+
     public static MapaInfo? Buscar(uint id) => _porId.GetValueOrDefault((int)id) ?? _lista?.FirstOrDefault(m => m.Id == id);
 
     /// <summary>¿Ese número de mapa (el que da el juego) es este mapa, en cualquiera de sus versiones?</summary>

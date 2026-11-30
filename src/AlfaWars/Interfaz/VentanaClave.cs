@@ -12,6 +12,11 @@ namespace AlfaWars.Interfaz;
 public sealed class VentanaClave : Window
 {
     private readonly TextBox _caja = new() { FontFamily = new FontFamily("Consolas"), Padding = new Thickness(6, 5, 6, 5), Margin = new Thickness(0, 6, 0, 8) };
+    // Modo para retransmitir (0.9.2): la clave se pega en una caja de puntos, para que no se vea en directo ni en capturas
+    private readonly PasswordBox _oculta = new() { FontFamily = new FontFamily("Consolas"), Padding = new Thickness(6, 5, 6, 5), Margin = new Thickness(0, 6, 0, 8) };
+    private readonly bool _ocultar = AlfaWars.Estado.Ajustes.OcultarCuenta;
+    private Control Caja => _ocultar ? _oculta : _caja;
+    private string Texto { get => _ocultar ? _oculta.Password : _caja.Text; set { if (_ocultar) _oculta.Password = value; else _caja.Text = value; } }
     private readonly TextBlock _resultado = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) };
     private readonly Button _probar = new() { Content = "Probar y guardar", Margin = new Thickness(0, 0, 8, 0) };
 
@@ -24,12 +29,12 @@ public sealed class VentanaClave : Window
         SetResourceReference(BackgroundProperty, "Fondo");
         SetResourceReference(ForegroundProperty, "Texto");
         _probar.SetResourceReference(StyleProperty, "BotonPrincipal");
-        Loaded += (_, _) => { if (Owner is not null) { WindowStartupLocation = WindowStartupLocation.CenterOwner; } _caja.Focus(); };
+        Loaded += (_, _) => { if (Owner is not null) { WindowStartupLocation = WindowStartupLocation.CenterOwner; } Caja.Focus(); };
 
         // La clave guardada no se enseña (por si compartes pantalla o haces stream): solo sus últimos 4 caracteres
         var guardada = AlmacenClave.Cargar();
         var actual = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0),
-            Text = guardada is { Length: > 4 } g ? $"Tienes una clave guardada (…{g[^4..]}). Déjalo vacío y pulsa «Probar y guardar» para comprobarla, o pega otra para cambiarla." : "" };
+            Text = guardada is { Length: > 4 } g ? $"Tienes una clave guardada{(_ocultar ? "" : $" (…{g[^4..]})")}. Déjalo vacío y pulsa «Probar y guardar» para comprobarla, o pega otra para cambiarla." : "" };
         actual.SetResourceReference(TextBlock.ForegroundProperty, "Tenue");
 
         var enlace = new TextBlock { Margin = new Thickness(0, 10, 0, 4) };
@@ -40,15 +45,15 @@ public sealed class VentanaClave : Window
         enlace.Inlines.Add(link);
 
         var pegar = new Button { Content = "📋  Pegar", Margin = new Thickness(0, 0, 8, 0), ToolTip = "Pegar la clave que copiaste" };
-        pegar.Click += (_, _) => { try { if (Clipboard.ContainsText()) _caja.Text = Limpiar(Clipboard.GetText()); } catch { } _caja.Focus(); };
+        pegar.Click += (_, _) => { try { if (Clipboard.ContainsText()) Texto = Limpiar(Clipboard.GetText()); } catch { } Caja.Focus(); };
         var borrar = new Button { Content = "Borrar clave", IsEnabled = guardada is not null, ToolTip = "Olvidar la clave guardada en este equipo" };
         _probar.Click += async (_, _) => await Probar();
-        _caja.KeyDown += async (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; await Probar(); } };
+        Caja.KeyDown += async (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; await Probar(); } };
         borrar.Click += (_, _) =>
         {
             if (MessageBox.Show(this, "¿Olvidar la clave de API guardada en este equipo? Alfa Wars dejará de ver tu cuenta hasta que pegues otra.", "Alfa Wars",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-            AlmacenClave.Guardar(null); CuentaGuardada.Borrar(); Comercio.Bazar.OlvidarCuenta(); _caja.Text = ""; _resultado.Text = "Clave borrada."; DialogResult = true;
+            AlmacenClave.Guardar(null); CuentaGuardada.Borrar(); Comercio.Bazar.OlvidarCuenta(); Texto = ""; _resultado.Text = "Clave borrada."; DialogResult = true;
         };
 
         var permisos = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), LineHeight = 19,
@@ -63,7 +68,7 @@ public sealed class VentanaClave : Window
                 new TextBlock { Text = "Conecta tu cuenta de Guild Wars 2", FontSize = 18, FontWeight = FontWeights.SemiBold },
                 new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), Text =
                     "Pega tu clave de API. Alfa Wars solo la usa para leer tu cuenta (nunca cambia nada) y la guarda cifrada en este equipo." },
-                permisos, enlace, actual, _caja,
+                permisos, enlace, actual, Caja,
                 new StackPanel { Orientation = Orientation.Horizontal, Children = { _probar, pegar, borrar } },
                 _resultado,
             },
@@ -103,11 +108,11 @@ public sealed class VentanaClave : Window
     private async Task Probar()
     {
         if (_cerrarAlPulsar) { DialogResult = true; return; }
-        var clave = Limpiar(_caja.Text);
+        var clave = Limpiar(Texto);
         if (clave.Length == 0 && AlmacenClave.Cargar() is { } guardada) clave = guardada;   // comprobar la que ya tienes
         if (clave.Length == 0) { _resultado.Text = "Pega tu clave de API (puedes usar el botón «📋 Pegar»)."; return; }
         if (ProblemaDeFormato(clave) is { } problema) { _resultado.Text = "✖ " + problema; return; }
-        if (_caja.Text != clave && _caja.Text.Length > 0) _caja.Text = clave;
+        if (Texto != clave && Texto.Length > 0) Texto = clave;
         _resultado.Text = "Comprobando…";
         _probar.IsEnabled = false;
         try
@@ -118,7 +123,7 @@ public sealed class VentanaClave : Window
             AlmacenClave.Guardar(clave);
             Comercio.Bazar.OlvidarCuenta();   // otra clave puede ser otra cuenta
             if (otra) CuentaGuardada.BorrarCopias();
-            _resultado.Text = $"✔ Clave guardada para la cuenta «{nombre}»." + (faltan.Count == 0 ? " Tiene todos los permisos."
+            _resultado.Text = $"✔ Clave guardada para la cuenta «{Textos.Cuenta(nombre)}»." + (faltan.Count == 0 ? " Tiene todos los permisos."
                 : "\nLe faltan permisos, y sin ellos no verás:\n" + string.Join("\n", faltan.Select(f => $"  • {f.permiso}: {f.para}")) +
                   "\nPuedes crear otra clave con todos y pegarla aquí.");
             // Si faltan permisos, la ventana no se cierra sola: antes se cerraba a los 6 s, antes de poder leer la lista
