@@ -278,8 +278,17 @@ public sealed class ClienteGw2
         lock (_topes) return ids.Where(_topes.ContainsKey).ToDictionary(i => i, i => _topes[i]);
     }
 
-    public static async Task<DatosCuenta> Leer(string clave)
+    private static int _ultimaClave;
+
+    /// <param name="anterior">
+    /// La lectura anterior (de la misma clave): lo que falle esta vez se toma de ahí. Antes, si el banco o los logros fallaban un
+    /// minuto (429, 503), durante ese minuto desaparecían de las rutas, «¿dónde lo tengo?» y el avance de tus objetivos.
+    /// </param>
+    public static async Task<DatosCuenta> Leer(string clave, DatosCuenta? anterior = null)
     {
+        if (clave.GetHashCode() != _ultimaClave) anterior = null;   // otra clave: nada de la cuenta anterior
+        var fallidas = new HashSet<string>();
+        Exception? errorCuenta = null;
         string[] permisos;
         if (PermisosVigentes(clave, DateTime.UtcNow)) permisos = _permisos!.Value.permisos;
         else { (_, permisos) = await Validar(clave); _permisos = (clave.GetHashCode(), permisos, DateTime.UtcNow); }
@@ -300,7 +309,21 @@ public sealed class ClienteGw2
                 if (ruta == RutaPersonajes) GuardarCopiaPersonajes(clave, bytes);
                 return JsonDocument.Parse(bytes);
             }
-            catch (Exception ex) { lock (errores) errores.Add($"{ruta}: {ex.Message}"); return null; }
+            catch (Exception ex) { lock (errores) { errores.Add($"{ruta}: {ex.Message}"); fallidas.Add(ruta); if (ruta == "account") errorCuenta = ex; } return null; }
+        }
+
+        // Cada parte se interpreta por separado: si la API cambia la forma de un dato, se pierde esa parte y no toda la lectura
+        // (antes un campo nuevo o que faltaba en la Bóveda tiraba la lectura entera, cada minuto)
+        void Seguro(string ruta, Action a)
+        {
+            try { a(); }
+            catch (Exception ex) { lock (errores) { errores.Add($"{ruta}: datos con otra forma ({ex.GetType().Name})"); fallidas.Add(ruta); } }
+        }
+        bool Usar(string ruta) => anterior is not null && fallidas.Any(f => f.Split('?')[0] == ruta.Split('?')[0]);
+        T Leido<T>(string ruta, Func<T> f, T siFalla)
+        {
+            try { return f(); }
+            catch (Exception ex) { lock (errores) { errores.Add($"{ruta}: datos con otra forma ({ex.GetType().Name})"); fallidas.Add(ruta); } return siFalla; }
         }
 
         var tCuenta = Intentar("account");
@@ -334,6 +357,7 @@ public sealed class ClienteGw2
         var repeticiones = new Dictionary<int, int>();
         using (var doc = tLogros.Result)
             if (doc is not null)
+                Seguro("account/achievements", () => {
                 foreach (var a in doc.RootElement.EnumerateArray())
                 {
                     int id = a.GetProperty("id").GetInt32();
@@ -344,6 +368,7 @@ public sealed class ClienteGw2
                     if (a.TryGetProperty("bits", out var bs)) pasosHechos[id] = bs.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
                     if (a.TryGetProperty("repeated", out var rp) && rp.GetInt32() > 0) repeticiones[id] = rp.GetInt32();
                 }
+                });
         var topes = await TopesDe(repeticiones.Keys, errores);
 
         // Objetos y dónde están
@@ -367,15 +392,16 @@ public sealed class ClienteGw2
             int i = l.FindIndex(p => p.Item1 == lugar);
             if (i >= 0) l[i] = (lugar, l[i].Item2 + n); else l.Add((lugar, n));
         }
-        using (var d = tBanco.Result) if (d is not null) Guardar(d.RootElement, "Banco");
-        using (var d = tMateriales.Result) if (d is not null) Guardar(d.RootElement, "Almacén de materiales");
-        using (var d = tCompartido.Result) if (d is not null) Guardar(d.RootElement, "Inventario compartido");
+        using (var d = tBanco.Result) if (d is not null) Seguro("account/bank", () => Guardar(d.RootElement, "Banco"));
+        using (var d = tMateriales.Result) if (d is not null) Seguro("account/materials", () => Guardar(d.RootElement, "Almacén de materiales"));
+        using (var d = tCompartido.Result) if (d is not null) Seguro("account/inventory", () => Guardar(d.RootElement, "Inventario compartido"));
 
         // Personajes (y sus bolsas)
         var personajes = new List<Personaje>();
         using (var doc = tPersonajes.Result)
             if (doc is not null)
                 foreach (var pj in doc.RootElement.EnumerateArray())
+                Seguro("characters?ids=all", () =>
                 {
                     var nombre = pj.GetProperty("name").GetString() ?? "";
                     if (pj.TryGetProperty("bags", out var bolsas))
@@ -397,24 +423,24 @@ public sealed class ClienteGw2
                         : new();
                     personajes.Add(new Personaje(nombre, pj.GetProperty("profession").GetString() ?? "", pj.GetProperty("race").GetString() ?? "",
                         pj.GetProperty("level").GetInt32(), pj.GetProperty("age").GetInt32() / 3600, disc));
-                }
+                });
 
         var cartera = new List<(int, int)>();
         using (var d = tCartera.Result)
             if (d is not null)
-                cartera = d.RootElement.EnumerateArray().Select(x => (x.GetProperty("id").GetInt32(), x.GetProperty("value").GetInt32())).ToList();
+                cartera = Leido("account/wallet", () => d.RootElement.EnumerateArray().Select(x => (x.GetProperty("id").GetInt32(), x.GetProperty("value").GetInt32())).ToList(), cartera);
 
         var maestrias = new List<Maestria>();
         using (var d = tMaestrias.Result)
             if (d is not null && d.RootElement.TryGetProperty("totals", out var tot))
-                maestrias = tot.EnumerateArray().Select(x => new Maestria(x.GetProperty("region").GetString() ?? "",
-                    x.GetProperty("earned").GetInt32(), x.GetProperty("spent").GetInt32())).ToList();
+                maestrias = Leido("account/mastery/points", () => tot.EnumerateArray().Select(x => new Maestria(x.GetProperty("region").GetString() ?? "",
+                    x.GetProperty("earned").GetInt32(), x.GetProperty("spent").GetInt32())).ToList(), maestrias);
 
         int legendarias;
         using (var d = tLegendarias.Result)
         {
-            legendarias = d?.RootElement.GetArrayLength() ?? 0;
-            if (d is not null) Guardar(d.RootElement, DatosCuenta.Armeria);
+            legendarias = Leido("account/legendaryarmory", () => d?.RootElement.GetArrayLength() ?? 0, 0);
+            if (d is not null) Seguro("account/legendaryarmory", () => Guardar(d.RootElement, DatosCuenta.Armeria));
         }
 
         static Boveda? LeerBoveda(JsonDocument? d)
@@ -453,15 +479,46 @@ public sealed class ClienteGw2
         int oroPorRecoger = 0, objPorRecoger = 0;
         using (var d = tEntrega.Result)
             if (d is not null)
-            {
-                oroPorRecoger = d.RootElement.GetProperty("coins").GetInt32();
-                objPorRecoger = d.RootElement.GetProperty("items").EnumerateArray().Sum(x => x.GetProperty("count").GetInt32());
-                // Lo comprado que espera en la entrega del Bazar ya es tuyo
-                Guardar(d.RootElement.GetProperty("items"), DatosCuenta.Entrega);
-            }
+                Seguro("commerce/delivery", () =>
+                {
+                    oroPorRecoger = d.RootElement.GetProperty("coins").GetInt32();
+                    objPorRecoger = d.RootElement.GetProperty("items").EnumerateArray().Sum(x => x.GetProperty("count").GetInt32());
+                    // Lo comprado que espera en la entrega del Bazar ya es tuyo
+                    Guardar(d.RootElement.GetProperty("items"), DatosCuenta.Entrega);
+                });
         int compras, ventas;
-        using (var d = tCompras.Result) compras = d?.RootElement.GetArrayLength() ?? 0;
-        using (var d = tVentas.Result) ventas = d?.RootElement.GetArrayLength() ?? 0;
+        using (var d = tCompras.Result) compras = Leido("commerce/transactions/current/buys", () => d?.RootElement.GetArrayLength() ?? 0, 0);
+        using (var d = tVentas.Result) ventas = Leido("commerce/transactions/current/sells", () => d?.RootElement.GetArrayLength() ?? 0, 0);
+
+        // Lo que falló esta vez, de la lectura anterior: objetos de ese lugar, logros, personajes, cartera…
+        if (anterior is not null && fallidas.Count > 0) Completar(anterior);
+        void Completar(DatosCuenta a)
+        {
+            bool F(string r) => fallidas.Any(f => f.Split('?')[0] == r.Split('?')[0]);
+            string? Fuente(string lugar) => lugar switch
+            {
+                "Banco" => "account/bank", "Almacén de materiales" => "account/materials", "Inventario compartido" => "account/inventory",
+                _ when lugar == DatosCuenta.Armeria => "account/legendaryarmory", _ when lugar == DatosCuenta.Entrega => "commerce/delivery",
+                _ => "characters?ids=all",
+            };
+            foreach (var (id, ls) in a.Ubicaciones)
+                foreach (var (lugar, n) in ls)
+                    if (F(Fuente(lugar)!)) Uno(id, n, lugar);
+            if (F("account/achievements"))
+            {
+                logros.UnionWith(a.LogrosHechos);
+                foreach (var (k, v) in a.AvanceLogros) avance.TryAdd(k, v);
+                foreach (var (k, v) in a.PasosHechos) pasosHechos.TryAdd(k, v);
+                foreach (var (k, v) in a.Repeticiones) repeticiones.TryAdd(k, v);
+            }
+            if (F("characters?ids=all") && personajes.Count == 0) personajes.AddRange(a.Personajes);
+            if (F("account/wallet")) cartera = a.Cartera.ToList();
+            if (F("account/mastery/points")) maestrias = a.Maestrias.ToList();
+            if (F("account/legendaryarmory")) legendarias = a.Legendarias;
+            if (F("commerce/delivery")) { oroPorRecoger = a.BazarOroPorRecoger; objPorRecoger = a.BazarObjetosPorRecoger; }
+            if (F("commerce/transactions/current/buys")) compras = a.BazarCompras;
+            if (F("commerce/transactions/current/sells")) ventas = a.BazarVentas;
+        }
 
         var cuenta = tCuenta.Result;
         var rc = cuenta?.RootElement;
@@ -487,16 +544,17 @@ public sealed class ClienteGw2
             Personajes = personajes,
             Maestrias = maestrias,
             Legendarias = legendarias,
-            BovedaDiaria = LeerBoveda(tBovedaD.Result),
-            BovedaSemanal = LeerBoveda(tBovedaS.Result),
-            TiendaBoveda = LeerTienda(tTienda.Result),
-            RecetasConocidas = LeerRecetas(tRecetas.Result),
+            BovedaDiaria = Leido("account/wizardsvault/daily", () => LeerBoveda(tBovedaD.Result), null) ?? (Usar("account/wizardsvault/daily?lang=es") ? anterior!.BovedaDiaria : null),
+            BovedaSemanal = Leido("account/wizardsvault/weekly", () => LeerBoveda(tBovedaS.Result), null) ?? (Usar("account/wizardsvault/weekly?lang=es") ? anterior!.BovedaSemanal : null),
+            TiendaBoveda = Leido("account/wizardsvault/listings", () => LeerTienda(tTienda.Result), new()) is { Count: > 0 } tb ? tb
+                : Usar("account/wizardsvault/listings") ? anterior!.TiendaBoveda : new(),
+            RecetasConocidas = Leido("account/recipes", () => LeerRecetas(tRecetas.Result), null) ?? (Usar("account/recipes") ? anterior!.RecetasConocidas : null),
             PermisosClave = permisos,
-            JefesHoy = Lista(tJefes.Result),
-            MazmorrasHoy = Lista(tMazmorras.Result),
-            IncursionesSemana = Lista(tIncursiones.Result),
-            CofresMapaHoy = Lista(tCofres.Result),
-            ArtesaniaHoy = Lista(tArtesania.Result),
+            JefesHoy = Leido("account/worldbosses", () => Lista(tJefes.Result), Array.Empty<string>()) is { Length: > 0 } j ? j : Usar("account/worldbosses") ? anterior!.JefesHoy : Array.Empty<string>(),
+            MazmorrasHoy = Leido("account/dungeons", () => Lista(tMazmorras.Result), Array.Empty<string>()) is { Length: > 0 } mz ? mz : Usar("account/dungeons") ? anterior!.MazmorrasHoy : Array.Empty<string>(),
+            IncursionesSemana = Leido("account/raids", () => Lista(tIncursiones.Result), Array.Empty<string>()) is { Length: > 0 } ir ? ir : Usar("account/raids") ? anterior!.IncursionesSemana : Array.Empty<string>(),
+            CofresMapaHoy = Leido("account/mapchests", () => Lista(tCofres.Result), Array.Empty<string>()) is { Length: > 0 } cm ? cm : Usar("account/mapchests") ? anterior!.CofresMapaHoy : Array.Empty<string>(),
+            ArtesaniaHoy = Leido("account/dailycrafting", () => Lista(tArtesania.Result), Array.Empty<string>()) is { Length: > 0 } ar ? ar : Usar("account/dailycrafting") ? anterior!.ArtesaniaHoy : Array.Empty<string>(),
             BazarOroPorRecoger = oroPorRecoger,
             BazarObjetosPorRecoger = objPorRecoger,
             BazarCompras = compras,
@@ -505,6 +563,10 @@ public sealed class ClienteGw2
         };
         cuenta?.Dispose();
         foreach (var e in errores) Registro.Escribir("API " + e);
+        // Sin los datos básicos de la cuenta (sin conexión, la API caída) no hay lectura: antes salía una cuenta vacía, con 0 de oro,
+        // que se apuntaba en tu historial y fijaba el «oro de la sesión» en 0
+        if (errorCuenta is not null) throw errorCuenta;
+        _ultimaClave = clave.GetHashCode();
         return datos;
     }
 
@@ -516,8 +578,9 @@ public sealed class ClienteGw2
         using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
         req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
-        using var res = await Http.SendAsync(req);
-        var bytes = await res.Content.ReadAsByteArrayAsync();
+        using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        using var res = await Http.SendAsync(req, limite.Token);
+        var bytes = await res.Content.ReadAsByteArrayAsync(limite.Token);
         if (res.IsSuccessStatusCode) return bytes;
         if ((int)res.StatusCode is 401 or 403) OlvidarPermisos();
         throw new InvalidOperationException($"API de GW2 ({(int)res.StatusCode})");
@@ -528,18 +591,28 @@ public sealed class ClienteGw2
         using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
         if (clave is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
         req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
-        using var res = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
+        using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        using var res = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, limite.Token);
         if (res.IsSuccessStatusCode)
         {
             // Se interpreta directamente del flujo: sin copiar antes toda la respuesta a un texto
-            await using var flujo = await res.Content.ReadAsStreamAsync();
-            return await JsonDocument.ParseAsync(flujo);
+            await using var flujo = await res.Content.ReadAsStreamAsync(limite.Token);
+            return await JsonDocument.ParseAsync(flujo, cancellationToken: limite.Token);
         }
         if ((int)res.StatusCode is 401 or 403) OlvidarPermisos();
-        var cuerpo = await res.Content.ReadAsStringAsync();
-        string msg = cuerpo;
-        try { using var e = JsonDocument.Parse(cuerpo); msg = e.RootElement.GetProperty("text").GetString() ?? cuerpo; } catch { }
-        throw new InvalidOperationException($"API de GW2 ({(int)res.StatusCode}): {msg}");
+        var cuerpo = await res.Content.ReadAsStringAsync(limite.Token);
+        throw new InvalidOperationException($"API de GW2 ({(int)res.StatusCode}): {MensajeCorto(cuerpo)}");
+    }
+
+    /// <summary>
+    /// El texto de error de la API en una línea: su campo «text» si es JSON; si no (en mantenimiento llega una página HTML entera),
+    /// los primeros 100 caracteres sin saltos. Antes la página entera iba al registro cada minuto y lo llenaba.
+    /// </summary>
+    internal static string MensajeCorto(string cuerpo)
+    {
+        try { using var e = JsonDocument.Parse(cuerpo); if (e.RootElement.TryGetProperty("text", out var t) && t.GetString() is { } s) return s; } catch { }
+        var plano = System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(cuerpo, "<[^>]*>", " "), @"\s+", " ").Trim();
+        return plano.Length <= 100 ? plano : plano[..100] + "…";
     }
 }
 
@@ -550,18 +623,29 @@ public static class AlmacenClave
 
     public static string? Cargar()
     {
+        if (!File.Exists(Ruta)) return null;
         try
         {
             var datos = Dpapi.Descifrar(File.ReadAllBytes(Ruta));
             return System.Text.Encoding.UTF8.GetString(datos);
         }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            // Antes no quedaba rastro: una clave que Windows ya no puede descifrar (otro usuario, perfil restaurado) parecía «sin clave»
+            if (!_avisado) { _avisado = true; Registro.Escribir("No se pudo leer clave.bin (habrá que pegar la clave otra vez): " + ex.Message); }
+            return null;
+        }
     }
+
+    private static bool _avisado;
 
     public static void Guardar(string? clave)
     {
         if (string.IsNullOrWhiteSpace(clave)) { File.Delete(Ruta); return; }
-        File.WriteAllBytes(Ruta, Dpapi.Cifrar(System.Text.Encoding.UTF8.GetBytes(clave.Trim())));
+        // A un .tmp y luego se cambia: un corte a medias no deja una clave rota
+        File.WriteAllBytes(Ruta + ".tmp", Dpapi.Cifrar(System.Text.Encoding.UTF8.GetBytes(clave.Trim())));
+        File.Move(Ruta + ".tmp", Ruta, true);
+        _avisado = false;
     }
 }
 

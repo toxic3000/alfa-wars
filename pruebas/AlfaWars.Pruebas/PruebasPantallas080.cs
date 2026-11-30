@@ -19,7 +19,7 @@ public class PruebasPantallas080
     public void Los_errores_se_dicen_para_personas()
     {
         Assert.StartsWith("sin conexión", Textos.Error(new System.Net.Http.HttpRequestException("No se puede establecer una conexión…")));
-        Assert.Contains("API key", Textos.Error(new InvalidOperationException("API de GW2 (401): Invalid access token")));
+        Assert.Contains("clave de API", Textos.Error(new InvalidOperationException("API de GW2 (401): Invalid access token")));
         Assert.Contains("mantenimiento", Textos.Error(new InvalidOperationException("API de GW2 (503): API not active")));
         Assert.Equal("Windows no deja escribir en esa carpeta", Textos.Error(new UnauthorizedAccessException("Access to the path 'C:\\x' is denied.")));
         Assert.Equal("el archivo está en uso por otro programa", Textos.Error(new System.IO.IOException("The process cannot access the file")));

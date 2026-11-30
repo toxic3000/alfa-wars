@@ -24,7 +24,7 @@ public static class CuentaGuardada
     private sealed class Archivo
     {
         public int Version { get; set; }
-        public string Clave { get; set; } = "";       // huella de la API key (no se puede volver atrás a la clave)
+        public string Clave { get; set; } = "";       // huella de la clave de API (no se puede volver atrás a la clave)
         public DatosCuenta? Datos { get; set; }
     }
 
@@ -63,6 +63,19 @@ public static class CuentaGuardada
         foreach (var f in new[] { Ruta, Ruta + ".bak" }) try { File.Delete(f); } catch { }
         // Y las copias de personajes de la API (una por clave)
         try { foreach (var f in Directory.GetFiles(Guias.Rutas.Datos, "personajes-api-*.json")) File.Delete(f); } catch { }
+        BorrarCopias();
+    }
+
+    /// <summary>
+    /// Las copias sin conexión de personajes y colección son de una cuenta: al borrar o cambiar la clave se borran
+    /// (antes seguían ahí, con el equipo y la build de tus personajes en claro, y se enseñaban con la clave nueva si la API fallaba).
+    /// </summary>
+    public static void BorrarCopias()
+    {
+        foreach (var n in new[] { "personajes.json", "coleccion.json", "coleccion.json.bak" })
+            try { File.Delete(Path.Combine(Guias.Rutas.Datos, n)); } catch { }
+        Personajes.Fichas.Olvidar();
+        Desbloqueos.Olvidar();
     }
 
     /// <summary>Último reinicio diario (00:00 UTC) y semanal (lunes 07:30 UTC) antes de «ahora».</summary>

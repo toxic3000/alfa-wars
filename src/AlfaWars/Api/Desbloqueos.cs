@@ -84,6 +84,9 @@ public static class Desbloqueos
 
     private sealed record Copia(DateTime Fecha, List<CategoriaDesbloqueo> Categorias, Dictionary<string, List<int>> Tuyos);
     private static string RutaCopia => System.IO.Path.Combine(Guias.Rutas.Datos, "coleccion.json");
+
+    /// <summary>Al cambiar o borrar la clave: la colección de la otra cuenta no se enseña como tuya.</summary>
+    public static void Olvidar() { _ultimas = null; _tuyos = null; }
     private static Copia? Guardada() => Datos.ArchivoSeguro.Leer(RutaCopia, t => JsonSerializer.Deserialize<Copia>(t));
 
     /// <summary>Lo tuyo de una categoría (de la última lectura), p. ej. «account/skins».</summary>

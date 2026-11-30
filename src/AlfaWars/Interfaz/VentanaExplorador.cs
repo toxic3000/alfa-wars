@@ -148,7 +148,9 @@ public partial class VentanaAlfa
     private void ReiniciarMapa_Click(object s, RoutedEventArgs e)
     {
         if (_mapaFicha is null) return;
-        if (MessageBox.Show(this, $"¿Borrar tu progreso en {_mapaFicha.Nombre} para {Explorador.Personaje}?", "Alfa Wars", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        var para = Explorador.Personaje == "(sin personaje)" ? "" : $" para {Explorador.Personaje}";
+        if (MessageBox.Show(this, $"¿Borrar los puntos que marcaste en {_mapaFicha.Nombre}{para}? No se puede deshacer.", "Alfa Wars",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         Explorador.Reiniciar(_mapaFicha.Id);
         PintarFichaMapa(); FiltrarMapas();
     }
@@ -157,8 +159,10 @@ public partial class VentanaAlfa
     {
         if (_mapaFicha is null) return;
         var wps = _puntosFicha.Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null).ToList();
-        Clipboard.SetText(string.Join(" ", wps.Select(p => p.Chat)));
-        PieEstado.Text = $"Copiados {wps.Count} puntos de ruta de {_mapaFicha.Nombre}";
+        if (wps.Count == 0) { PieEstado.Text = $"{_mapaFicha.Nombre} no tiene puntos de ruta con código de chat"; return; }
+        PieEstado.Text = Textos.Copiar(string.Join(" ", wps.Select(p => p.Chat)))
+            ? $"Copiado{(wps.Count == 1 ? "" : "s")} {Textos.N(wps.Count, "punto de ruta", "puntos de ruta")} de {_mapaFicha.Nombre}"
+            : "No se pudo copiar: otro programa está usando el portapapeles. Prueba otra vez.";
     }
 
     private void PuntoHecho_Click(object s, RoutedEventArgs e)
@@ -172,7 +176,7 @@ public partial class VentanaAlfa
     {
         if (ListaPuntos.SelectedItem is PuntoVM { Chat.Length: > 0 } v)
         {
-            Clipboard.SetText(v.Chat);
+            Textos.Copiar(v.Chat);
             PieEstado.Text = $"Copiado {v.Nombre}: {v.Chat} (pégalo en el chat del juego)";
         }
     }

@@ -39,7 +39,7 @@ public partial class VentanaAlfa
         foreach (var (id, nombre) in new[] { ("core-dn", "TYRIA"), ("eod-dn", "CANTHA") })
             if (grupos.FirstOrDefault(g => g.Id == id) is { } dn && Calendario.Proximos(ahora, 0.01, new[] { dn }).FirstOrDefault(o => o.EnCurso(ahora)) is { } o)
                 cifras.Children.Add(Cifra(nombre, Traducir(o.Fase.Nombre), $"cambia en {Restante(o.FinUtc - ahora)}", "#62A4DA"));
-        cifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(Estado.Reinicios().diario), "00:00 UTC", "#E0B04B"));
+        cifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(Estado.Reinicios().diario), $"a las {DateTime.Now + Estado.Reinicios().diario:HH:mm} (tu hora)", "#E0B04B"));
         p.Children.Add(cifras);
 
         // Filtros
@@ -64,14 +64,14 @@ public partial class VentanaAlfa
         opciones.Children.Add(new TextBlock { Text = "Mostrar las próximas:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
         opciones.Children.Add(ventana);
         var ingles = new CheckBox { Content = "Nombres en inglés", IsChecked = A.NombresEnIngles, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
-            ToolTip = "Los nombres en español son traducción de Alfa Wars; el original sale siempre en el tooltip" };
+            ToolTip = "Los nombres en español son traducción de Alfa Wars; el original sale siempre al pasar el ratón por encima" };
         ingles.Click += (_, _) => { A.NombresEnIngles = ingles.IsChecked == true; A.Guardar(); _ = PintarEventos(); };
         opciones.Children.Add(ingles);
         var buscar = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
         if (_buscarEventos is null)
         {
             _buscarEventos = new TextBox { Width = 260, Padding = new Thickness(4, 2, 4, 2), ToolTip = "Busca por jefe, evento o mapa (en español o inglés)" };
-            _buscarEventos.TextChanged += (_, _) => _ = PintarEventos();
+            _buscarEventos.TextChanged += (_, _) => Luego("eventos", () => _ = PintarEventos());   // antes: la página entera en cada tecla
         }
         (_buscarEventos.Parent as System.Windows.Controls.Panel)?.Children.Remove(_buscarEventos);
         var lblBuscar = new TextBlock { Text = "🔍 Buscar:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) };
@@ -110,9 +110,10 @@ public partial class VentanaAlfa
         der.Children.Add(Tarjeta("HORARIO DE HOY", PanelHorario(ahora)));
         der.Children.Add(Tarjeta("TREN DE JEFES (LOS QUE TE FALTAN HOY)", PanelTren(ahora)));
         var fav = new StackPanel();
+        var proximas48 = A.EventosFavoritos.Count > 0 ? Calendario.Proximos(ahora, 48) : null;   // una vez, no una por favorito
         foreach (var clave in A.EventosFavoritos.ToList())
         {
-            if (Calendario.Siguiente(clave, ahora) is not { } o) continue;
+            if (Calendario.Siguiente(clave, ahora, proximas48) is not { } o) continue;
             fav.Children.Add(FilaDoble($"★ {Traducir(o.Fase.Nombre)}", o.EnCurso(ahora) ? "¡ahora!" : $"en {Restante(o.InicioUtc - ahora)} · {o.InicioUtc.ToLocalTime():HH:mm}"));
         }
         if (fav.Children.Count == 0) fav.Children.Add(new TextBlock { Text = "Marca eventos con ★ y te aviso en el juego antes de que empiecen.", Style = (Style)FindResource("TextoTenue") });
@@ -129,7 +130,7 @@ public partial class VentanaAlfa
         p.Children.Add(dos);
 
         p.Children.Add(Tarjeta("LÍNEA DE TIEMPO (DE HACE 30 MIN A DENTRO DE 2 H)", LineaDeTiempo(visibles, ahora)));
-        p.Children.Add(new TextBlock { Text = $"Horario del temporizador de la wiki de GW2 ({Calendario.Version}, {Calendario.Fecha[..Math.Min(10, Calendario.Fecha.Length)]}), licencia GNU FDL 1.2. Se actualiza solo cada semana. Los nombres en español son traducción de Alfa Wars (la wiki solo los da en inglés): el original sale en el tooltip. ✔ = jefe hecho hoy o cofre de la meta del mapa reclamado (API).",
+        p.Children.Add(new TextBlock { Text = $"Horario del temporizador de la wiki de GW2 ({Calendario.Version}, {Calendario.Fecha[..Math.Min(10, Calendario.Fecha.Length)]}), licencia GNU FDL 1.2. Se actualiza solo cada semana. Los nombres en español son traducción de Alfa Wars (la wiki solo los da en inglés): el original sale al pasar el ratón por encima. ✔ = jefe hecho hoy o cofre de la meta del mapa reclamado (API).",
             Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
     }
 
@@ -164,7 +165,7 @@ public partial class VentanaAlfa
         if (o.Fase.Chat is string chat)
         {
             var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), ToolTip = $"Copiar el punto de ruta {chat} para pegarlo en el chat", VerticalAlignment = VerticalAlignment.Center };
-            copiar.Click += (_, _) => { Clipboard.SetText(chat); PieEstado.Text = $"Copiado {chat}: pégalo en el chat del juego"; };
+            copiar.Click += (_, _) => { Textos.Copiar(chat); PieEstado.Text = $"Copiado {chat}: pégalo en el chat del juego"; };
             DockPanel.SetDock(copiar, Dock.Right);
             f.Children.Add(copiar);
         }
@@ -196,7 +197,7 @@ public partial class VentanaAlfa
             if (o.Fase.Chat is string chat)
             {
                 var c = new Button { Content = "⧉", Padding = new Thickness(6, 0, 6, 0), ToolTip = $"Copiar {chat}" };
-                c.Click += (_, _) => { Clipboard.SetText(chat); PieEstado.Text = $"Copiado {chat}: pégalo en el chat del juego"; };
+                c.Click += (_, _) => { Textos.Copiar(chat); PieEstado.Text = $"Copiado {chat}: pégalo en el chat del juego"; };
                 DockPanel.SetDock(c, Dock.Right); fila.Children.Add(c);
             }
             var hora = new TextBlock { Text = o.EnCurso(ahora) ? "ahora" : o.InicioUtc.ToLocalTime().ToString("HH:mm"), Width = 46, FontWeight = FontWeights.SemiBold, Foreground = Textos.Pincel(o.EnCurso(ahora) ? "#8BE04E" : "#E0B04B") };
@@ -204,13 +205,13 @@ public partial class VentanaAlfa
             fila.Children.Add(new TextBlock { Text = $"{Traducir(o.Fase.Nombre)} · {donde}", TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = o.Fase.Nombre });
             s.Children.Add(fila);
         }
-        if (tren.Count == 0) s.Children.Add(new TextBlock { Text = Estado.Cuenta is null ? "Conecta tu API key para saber qué jefes te faltan." : "¡Ya hiciste todos los jefes de las próximas horas! 🐺", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
+        if (tren.Count == 0) s.Children.Add(new TextBlock { Text = Estado.Cuenta is null ? "Conecta tu clave de API para saber qué jefes te faltan." : "¡Ya hiciste todos los jefes de las próximas horas! 🐺", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
         else
         {
             var todos = new Button { Content = "⧉ Copiar la ruta entera", Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Padding = new Thickness(8, 2, 8, 2),
                 ToolTip = "Copia los puntos de ruta en orden, para pegarlos en el chat del grupo" };
             var texto = string.Join(" → ", tren.Where(o => o.Fase.Chat is not null).Select(o => $"{o.InicioUtc.ToLocalTime():HH:mm} {o.Fase.Chat}"));
-            todos.Click += (_, _) => { Clipboard.SetText(texto); PieEstado.Text = "Ruta de jefes copiada"; };
+            todos.Click += (_, _) => { Textos.Copiar(texto); PieEstado.Text = "Ruta de jefes copiada"; };
             s.Children.Add(todos);
         }
         return s;

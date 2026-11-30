@@ -31,14 +31,21 @@ public partial class Panel : Window
     public Panel()
     {
         InitializeComponent();
-        // Un poco transparentes, como antes, pero con los colores del tema
-        Marco.Background = Temas.ConAlfa(Marco.Background, 0xEE);
-        Cabecera.Background = Temas.ConAlfa(Cabecera.Background, 0xF0);
+        // Un poco transparentes, como antes, pero con los colores del tema (y al cambiar de tema, al momento)
+        void Fondos()
+        {
+            Marco.Background = Temas.ConAlfa((Brush)FindResource("Fondo"), 0xEE);
+            Cabecera.Background = Temas.ConAlfa((Brush)FindResource("Fondo2"), 0xF0);
+        }
+        Fondos();
+        Temas.Cambiado += Fondos;
+        Closed += (_, _) => Temas.Cambiado -= Fondos;
         Left = _ajustes.PanelX;
         Top = _ajustes.PanelY;
         Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
 
         AlfaWars.Estado.Cambio += () => { PintarObjetivo(); PintarCuenta(); AplicarCompacto(); AplicarPanel(); };
+        AlfaWars.Estado.PanelCambiado += () => { AplicarCompacto(); AplicarPanel(); };
         AlfaWars.Estado.GuiaElegida += g => { _motor.Iniciar(g); GuardarProgreso(); Pintar(); };
         AlfaWars.Estado.PedirActualizar += LeerApi;
         // Llegaron los personajes que se pidieron aparte: se vuelve a leer la cuenta con ellos (o al terminar la lectura en curso)
@@ -132,7 +139,11 @@ public partial class Panel : Window
             Avisar("✔ Enciclopedia actualizada");
             Diagnostico.SoltarMemoria("enciclopedia actualizada");
         }
-        catch (Exception ex) { Registro.Escribir("Actualizar enciclopedia: " + ex.Message); }
+        catch (Exception ex)
+        {
+            Registro.Escribir("Actualizar enciclopedia: " + ex.Message);
+            Avisar("⚠ No se pudo actualizar la enciclopedia; sigues con la que tenías. Se reintenta al abrir Alfa Wars.");
+        }
         finally { _descargando = false; }
     }
 
@@ -224,7 +235,7 @@ public partial class Panel : Window
             => "API: la clave ya no vale; pega otra en ☰ → Ajustes",
         InvalidOperationException e when e.Message.Contains("(429)") => "API: demasiadas consultas; se reintenta en un minuto",
         InvalidOperationException e when System.Text.RegularExpressions.Regex.IsMatch(e.Message, @"\(5\d\d\)") => "API: GW2 en mantenimiento o sin servicio; se reintenta cada minuto",
-        _ => "API: " + ex.Message,
+        _ => "API: no se pudo leer tu cuenta; se reintenta cada minuto",
     };
 
     private async Task LeerApi()
@@ -242,7 +253,9 @@ public partial class Panel : Window
             var temprana = LecturaTemprana; LecturaTemprana = null;
             (string clave, DatosCuenta datos)? yaLeida = null;
             if (temprana is not null) try { yaLeida = await temprana; } catch { /* sin conexión al arrancar: se lee ahora */ }
-            AlfaWars.Estado.Cuenta = yaLeida is { } y && y.clave == clave ? y.datos : await ClienteGw2.Leer(clave);
+            // Fuera del hilo de la ventana: interpretar logros, banco y personajes (cientos de KB) congelaba el panel un momento cada minuto
+            var anterior = AlfaWars.Estado.Cuenta;
+            AlfaWars.Estado.Cuenta = yaLeida is { } y && y.clave == clave ? y.datos : await Task.Run(() => ClienteGw2.Leer(clave, anterior));
             if (_primeraLectura) Diagnostico.Marca("api: cuenta");
             AlfaWars.Estado.ErrorApi = null;
             { var leida = AlfaWars.Estado.Cuenta; _ = Task.Run(() => CuentaGuardada.Guardar(leida, clave)); }
@@ -268,10 +281,12 @@ public partial class Panel : Window
         }
         catch (Exception ex)
         {
-            EstadoApi.Text = AlfaWars.Estado.Cuenta is { } ultima
+            bool claveMala = ex is InvalidOperationException ie && (ie.Message.Contains("(401)") || ie.Message.Contains("(403)") || ie.Message.Contains("(400)"));
+            EstadoApi.Text = !claveMala && AlfaWars.Estado.Cuenta is { } ultima
                 ? $"API sin respuesta · {ultima.Cuenta} · {(ultima.Guardada ? ultima.Cuando(DateTime.Now) : $"datos de las {ultima.Fecha:HH:mm}")}"
                 : TextoErrorApi(ex);
             AlfaWars.Estado.ErrorApi = TextoErrorApi(ex)["API: ".Length..];
+            if (claveMala) { EstadoApi.Cursor = Cursors.Hand; EstadoApi.ToolTip = "Clic: cambiar la clave de API"; }
             Registro.Escribir("API: " + ex.Message);
             AlfaWars.Estado.Avisar();
         }
@@ -340,7 +355,7 @@ public partial class Panel : Window
         var wp = Explorador.Todos.Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null)
             .MinBy(p => (p.X - _jugador.ContX) * (p.X - _jugador.ContX) + (p.Y - _jugador.ContY) * (p.Y - _jugador.ContY));
         if (wp is null) return;
-        Clipboard.SetText(wp.Chat!);
+        Textos.Copiar(wp.Chat!);
         Avisar($"⧉ Copiado: {wp.Nombre} {wp.Chat}");
     }
 
@@ -407,10 +422,10 @@ public partial class Panel : Window
         _ventana?.IrAGuias();
     }
 
-    /// <summary>«API: sin clave»: un clic abre la ventana para pegarla.</summary>
+    /// <summary>«API: sin clave» o «la clave ya no vale»: un clic abre la ventana para pegarla (antes, con una clave caducada, no hacía nada).</summary>
     private void EstadoApi_Click(object s, MouseButtonEventArgs e)
     {
-        if (AlmacenClave.Cargar() is not null) return;
+        if (AlmacenClave.Cargar() is not null && AlfaWars.Estado.ErrorApi is null) return;
         new VentanaClave().ShowDialog();
         _ = LeerApi();
     }
@@ -446,11 +461,11 @@ public partial class Panel : Window
 
         Distancia.Text = p.Tipo switch
         {
-            "logro" or "objeto" when cuenta is null => "Necesita la API key",
+            "logro" or "objeto" when cuenta is null => "Necesita la clave de API",
             "objeto" when p.Objeto is int o => $"Tienes {cuenta!.Cantidad(o)} / {p.Cantidad}",
             "logro" => "Pendiente según la API",
             _ when r is not null => $"{r.Value.distancia:0} m" + (cerca ? " · ¡ya casi!" : ""),
-            _ when p.Mapa is uint m && _jugador is not null && m != _jugador.MapaId => $"Viaja al mapa {m}",
+            _ when p.Mapa is uint m && _jugador is not null && m != _jugador.MapaId => $"Viaja a {Calendario.MapaPorId(m) ?? Mapas.Buscar(m)?.Nombre ?? "otro mapa"}",
             _ => "",
         };
     }
@@ -542,7 +557,7 @@ public partial class Panel : Window
     {
         if (_jugador is null) { Avisar("Entra al juego con un personaje para grabar."); return; }
         var c = CultureInfo.InvariantCulture;
-        Clipboard.SetText($"{{ \"texto\": \"\", \"mapa\": {_jugador.MapaId}, \"destino\": [{_jugador.X.ToString("0.0", c)}, {_jugador.Y.ToString("0.0", c)}, {_jugador.Z.ToString("0.0", c)}], \"radio\": 8 }},");
+        Textos.Copiar($"{{ \"texto\": \"\", \"mapa\": {_jugador.MapaId}, \"destino\": [{_jugador.X.ToString("0.0", c)}, {_jugador.Y.ToString("0.0", c)}, {_jugador.Z.ToString("0.0", c)}], \"radio\": 8 }},");
         Avisar("📍 Punto copiado al portapapeles");
     }
 
@@ -565,7 +580,13 @@ public partial class Panel : Window
 
     private void Cerrar_Click(object s, RoutedEventArgs e)
     {
-        if (_bandeja is null || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) { Application.Current.Shutdown(); return; }
+        if (_bandeja is null || Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+        {
+            // Cerrar del todo se pregunta: el ✕ dice «Ocultar el panel» y con Mayús (o sin icono en la bandeja) cerraba sin avisar
+            if (MessageBox.Show("¿Cerrar Alfa Wars? El panel y los avisos del juego dejarán de funcionar hasta que lo vuelvas a abrir.", "Alfa Wars",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes) Application.Current.Shutdown();
+            return;
+        }
         _ocultoPorUsuario = true;
         ActualizarBandeja();
         Actualizar();

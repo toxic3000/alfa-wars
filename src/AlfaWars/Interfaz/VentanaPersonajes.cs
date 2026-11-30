@@ -39,7 +39,7 @@ public partial class VentanaAlfa
 
     private async Task PintarPersonajes(bool forzar = false)
     {
-        if (Estado.Cuenta is null) { PjContenido.Children.Clear(); PjContenido.Children.Add(AvisoClave("Conecta tu API key para ver tus personajes: equipo, atributos, build y plantillas.")); return; }
+        if (Estado.Cuenta is null) { PjContenido.Children.Clear(); PjContenido.Children.Add(AvisoClave("Conecta tu clave de API para ver tus personajes: equipo, atributos, build y plantillas.")); return; }
         PjResumen.Text = "Leyendo tus personajes…";
         try
         {
@@ -60,7 +60,7 @@ public partial class VentanaAlfa
         {
             string elite = Elite(f) is string el ? $" · {el}" : "";
             return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + f.Nombre, $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
-                $"{f.Horas:N0} h · RA {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres",
+                $"{f.Horas:N0} h · agonía {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres",
                 Textos.Pincel(Textos.ColorProfesion(f.Profesion)));
         }).ToList();
         var antes = (PjLista.SelectedItem as PersonajeVM)?.Ficha.Nombre ?? _pjPendiente;
@@ -116,7 +116,7 @@ public partial class VentanaAlfa
         cifras.Children.Add(Cifra("ASCENDIDO O MEJOR", $"{asc} / {importantes.Length}", leg > 0 ? $"{leg} legendarias" : "armadura, abalorios y arma", "#FB3E8D"));
         cifras.Children.Add(Cifra("HORAS", f.Horas.ToString("N0"), $"{f.Muertes:N0} muertes", "#62A4DA"));
         cifras.Children.Add(Cifra("BOLSAS", $"{f.HuecosTotales - f.HuecosUsados} libres", $"{f.HuecosUsados} de {f.HuecosTotales} ocupados", f.HuecosTotales - f.HuecosUsados < 10 ? "#E0674B" : "#8BE04E"));
-        cifras.Children.Add(Cifra("OFICIOS", f.Disciplinas.Count(d => d.Activa).ToString(), string.Join(", ", f.Disciplinas.Where(d => d.Activa).Select(d => $"{Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}")), "#E0B04B"));
+        cifras.Children.Add(Cifra("DISCIPLINAS", f.Disciplinas.Count(d => d.Activa).ToString(), string.Join(", ", f.Disciplinas.Where(d => d.Activa).Select(d => $"{Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}")), "#E0B04B"));
         p.Children.Add(cifras);
 
         var dos = new RejillaAdaptable { Columnas = 2 };
@@ -248,7 +248,7 @@ public partial class VentanaAlfa
         }
         s.Children.Add(habs);
         var copiar = new Button { Content = "⧉ Copiar la build como texto", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
-        copiar.Click += (_, _) => { Clipboard.SetText(TextoBuild(f, b)); PieEstado.Text = "Build copiada al portapapeles"; };
+        copiar.Click += (_, _) => { Textos.Copiar(TextoBuild(f, b)); PieEstado.Text = "Build copiada al portapapeles"; };
         s.Children.Add(copiar);
         return s;
     }

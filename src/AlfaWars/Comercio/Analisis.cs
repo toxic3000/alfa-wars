@@ -191,10 +191,13 @@ public static class Analisis
     /// <summary>Valor del almacén de materiales por categoría (Materiales comunes, de cocina, ascendidos…).</summary>
     public static async Task<List<(string categoria, long valor, int objetos)>> PorCategoriaDeMaterial(Valoracion v)
     {
+        // La cuenta de antes de esperar: si se relee mientras tanto y un objeto ya no está, no falla (antes: «No se pudo calcular»)
+        var cuenta = Estado.Cuenta;
         var categorias = await CategoriasMateriales();
         var almacen = v.Objetos.Where(x => x.Lugares.Contains("Almacén de materiales")).ToList();
+        int EnAlmacen(int id) => (cuenta?.Ubicaciones.GetValueOrDefault(id) ?? new()).Where(l => l.lugar == "Almacén de materiales").Sum(l => l.n);
         return almacen.GroupBy(x => categorias.GetValueOrDefault(x.Objeto.Id, "Otros"))
-            .Select(g => (g.Key, g.Sum(x => x.Precio.NetoRapido(Estado.Cuenta!.Ubicaciones[x.Objeto.Id].Where(l => l.lugar == "Almacén de materiales").Sum(l => l.n))), g.Count()))
+            .Select(g => (g.Key, g.Sum(x => x.Precio.NetoRapido(EnAlmacen(x.Objeto.Id))), g.Count()))
             .OrderByDescending(x => x.Item2).ToList();
     }
 

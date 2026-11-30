@@ -15,8 +15,15 @@ public static class ArchivoSeguro
     /// <summary>Archivos que hubo que recuperar desde su copia en esta sesión (para avisar).</summary>
     public static List<string> Recuperados { get; } = new();
 
+    /// <summary>
+    /// Tras restaurar una copia, Alfa Wars se cierra sin volver a guardar: si no, al cerrarse escribía sus ajustes de memoria
+    /// encima de los restaurados y la restauración no servía de nada.
+    /// </summary>
+    public static bool Congelado { get; set; }
+
     public static void Escribir(string ruta, string texto)
     {
+        if (Congelado) return;
         lock (Bloqueo)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
@@ -59,6 +66,9 @@ public static class ArchivoSeguro
         foreach (var candidato in new[] { ruta, ruta + ".bak" })
         {
             if (!File.Exists(candidato)) continue;
+            // La copia .bak solo se usa si el archivo principal falta o está dañado; si es bueno pero no sirve (otra clave),
+            // la copia vieja no lo pisa ni se avisa de un daño que no hay
+            if (candidato != ruta && File.Exists(ruta) && !danado) break;
             try
             {
                 var bytes = File.ReadAllBytes(candidato);

@@ -4,11 +4,11 @@
         Title="Alfa Wars · panel" Width="360" SizeToContent="Height"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
-        FontFamily="Segoe UI" Foreground="{StaticResource Texto}">
-    <Border x:Name="Marco" Background="{StaticResource Fondo}" BorderBrush="{StaticResource Borde}" BorderThickness="1" CornerRadius="6">
+        FontFamily="Segoe UI" Foreground="{DynamicResource Texto}">
+    <Border x:Name="Marco" Background="{DynamicResource Fondo}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="6">
         <StackPanel>
             <!-- Cabecera: se arrastra desde aquí -->
-            <DockPanel x:Name="Cabecera" Background="{StaticResource Fondo2}" MouseLeftButtonDown="Cabecera_Arrastrar" ToolTip="Arrastra para mover · clic derecho: opciones del panel">
+            <DockPanel x:Name="Cabecera" Background="{DynamicResource Fondo2}" MouseLeftButtonDown="Cabecera_Arrastrar" ToolTip="Arrastra para mover · clic derecho: opciones del panel">
                 <Button DockPanel.Dock="Right" Content="✕" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Cerrar_Click" ToolTip="Ocultar el panel (Alfa Wars sigue en la bandeja; Ctrl+Alt+O lo vuelve a mostrar). Mayús + clic: cerrar Alfa Wars"/>
                 <Button DockPanel.Dock="Right" x:Name="BotonPlegar" Content="▾" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Plegar_Click" ToolTip="Plegar o desplegar"/>
                 <TextBlock DockPanel.Dock="Right" x:Name="Candado" Text="🔒" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed" ToolTip="Posición bloqueada (clic derecho para desbloquear)"/>
@@ -18,25 +18,25 @@
                     <TextBlock Text="ALFA WARS" FontWeight="Bold" FontSize="13" VerticalAlignment="Center"/>
                 </StackPanel>
             </DockPanel>
-            <Border Height="2" Background="{StaticResource Acento}" HorizontalAlignment="Left" Width="48"/>
+            <Border Height="2" Background="{DynamicResource Acento}" HorizontalAlignment="Left" Width="48"/>
 
             <StackPanel x:Name="Cuerpo" Margin="12,8,12,12">
-                <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" Foreground="{StaticResource Tenue}" Cursor="Hand"
+                <TextBlock x:Name="Estado" Text="Esperando a Guild Wars 2…" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource Tenue}" Cursor="Hand"
                            ToolTip="Ver el equipo y la build de este personaje" MouseLeftButtonUp="Personaje_Click"/>
-                <TextBlock x:Name="EstadoApi" Text="API: leyendo…" FontSize="11" Foreground="{StaticResource Tenue}" MouseLeftButtonUp="EstadoApi_Click"/>
+                <TextBlock x:Name="EstadoApi" Text="API: leyendo…" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource Tenue}" MouseLeftButtonUp="EstadoApi_Click"/>
                 <DockPanel x:Name="FilaOro" Margin="0,2,0,2">
-                    <TextBlock DockPanel.Dock="Right" x:Name="Reinicio" FontSize="11" Foreground="{StaticResource Tenue}" ToolTip="Tiempo hasta el reinicio diario"/>
+                    <TextBlock DockPanel.Dock="Right" x:Name="Reinicio" FontSize="11" Foreground="{DynamicResource Tenue}" ToolTip="Tiempo hasta el reinicio diario"/>
                     <TextBlock x:Name="Oro" FontSize="12" Foreground="{StaticResource Oro}"/>
                 </DockPanel>
 
-                <TextBlock x:Name="LineaSesion" FontSize="11" Foreground="{StaticResource Tenue}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="LineaBoveda" FontSize="11" Foreground="{StaticResource Acento}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" Cursor="Hand"
+                <TextBlock x:Name="LineaSesion" FontSize="11" Foreground="{DynamicResource Tenue}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="LineaBoveda" FontSize="11" Foreground="{DynamicResource Acento}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" Cursor="Hand"
                            ToolTip="Bóveda del Brujo (clic: pestaña Hoy)" MouseLeftButtonUp="Hoy_Click"/>
                 <StackPanel x:Name="CajaPendientes" Margin="0,0,0,2"/>
                 <Border Height="6"/>
 
                 <!-- Objetivo activo -->
-                <Border x:Name="CajaObjetivo" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Oro}" BorderThickness="3,0,0,0" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
+                <Border x:Name="CajaObjetivo" Background="{DynamicResource Tarjeta}" BorderBrush="{StaticResource Oro}" BorderThickness="3,0,0,0" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
                     <DockPanel>
                         <Image DockPanel.Dock="Left" x:Name="ObjIcono" Width="40" Height="40" Margin="0,0,10,0" VerticalAlignment="Top"/>
                         <StackPanel>
@@ -44,7 +44,7 @@
                             <TextBlock x:Name="ObjNombre" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             <ProgressBar x:Name="ObjBarra" Maximum="1" Margin="0,5,0,5" Foreground="{StaticResource Oro}"/>
                             <TextBlock x:Name="ObjPaso" TextWrapping="Wrap" FontSize="12"/>
-                            <TextBlock x:Name="ObjNota" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource Tenue}"/>
+                            <TextBlock x:Name="ObjNota" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Tenue}"/>
                             <Button x:Name="BotonHecho" Content="✔ Hecho" HorizontalAlignment="Left" Padding="8,2" Margin="0,6,0,0" FontSize="11"
                                     Click="Hecho_Click" ToolTip="Marca este paso como hecho (para los que la API no ve)"/>
                         </StackPanel>
@@ -52,7 +52,7 @@
                 </Border>
 
                 <!-- Oferta de explorar el mapa al que acabas de entrar -->
-                <Border x:Name="CajaOferta" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="1" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
+                <Border x:Name="CajaOferta" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Acento}" BorderThickness="1" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Content="▶ Explorar" Padding="8,3" Click="Explorar_Click" VerticalAlignment="Center"/>
                         <TextBlock x:Name="OfertaTexto" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
@@ -60,11 +60,11 @@
                 </Border>
 
                 <!-- Guía con flecha -->
-                <Border x:Name="CajaGuia" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource Acento}" BorderThickness="3,0,0,0" Padding="10" MouseLeftButtonUp="CajaGuia_Click">
+                <Border x:Name="CajaGuia" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Acento}" BorderThickness="3,0,0,0" Padding="10" MouseLeftButtonUp="CajaGuia_Click">
                     <StackPanel>
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" x:Name="Contador" FontSize="10" Foreground="{StaticResource Tenue}"/>
-                            <TextBlock x:Name="TituloGuia" Text="GUÍA" FontSize="10" FontWeight="Bold" Foreground="{StaticResource Acento}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock DockPanel.Dock="Right" x:Name="Contador" FontSize="10" Foreground="{DynamicResource Tenue}"/>
+                            <TextBlock x:Name="TituloGuia" Text="GUÍA" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Acento}" TextTrimming="CharacterEllipsis"/>
                         </DockPanel>
                         <ProgressBar x:Name="BarraGuia" Maximum="1" Margin="0,5,0,8"/>
                         <Grid>
@@ -74,17 +74,17 @@
                             </Grid.ColumnDefinitions>
                             <!-- Brújula: el anillo se pone verde al acercarte -->
                             <Grid x:Name="Brujula" Width="54" Height="54" VerticalAlignment="Top">
-                                <Ellipse x:Name="Anillo" Stroke="{StaticResource Borde}" StrokeThickness="2" Fill="#1A8BE04E"/>
-                                <Path x:Name="Flecha" Data="M 27,5 L 39,39 L 27,31 L 15,39 Z" Fill="{StaticResource Acento}"
+                                <Ellipse x:Name="Anillo" Stroke="{DynamicResource Borde}" StrokeThickness="2" Fill="#1A8BE04E"/>
+                                <Path x:Name="Flecha" Data="M 27,5 L 39,39 L 27,31 L 15,39 Z" Fill="{DynamicResource Acento}"
                                       RenderTransformOrigin="0.5,0.5" Visibility="Hidden">
                                     <Path.RenderTransform><RotateTransform x:Name="Giro"/></Path.RenderTransform>
                                 </Path>
                             </Grid>
                             <StackPanel Grid.Column="1">
                                 <TextBlock x:Name="TextoPaso" TextWrapping="Wrap" FontSize="14" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="NotaPaso" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Tenue}" Margin="0,3,0,0"/>
-                                <TextBlock x:Name="Distancia" FontSize="12" Foreground="{StaticResource Acento}" Margin="0,3,0,0"/>
-                                <TextBlock x:Name="Proximo" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource Tenue}" Margin="0,6,0,0"/>
+                                <TextBlock x:Name="NotaPaso" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Tenue}" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="Distancia" FontSize="12" Foreground="{DynamicResource Acento}" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="Proximo" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Tenue}" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -102,14 +102,14 @@
                     <Button Content="⧉ Chat" Click="ExpChat_Click" Margin="3,0,0,0" Padding="2,5" ToolTip="Copiar el código del punto de ruta más cercano"/>
                 </UniformGrid>
                 <!-- Próximos eventos -->
-                <Border x:Name="CajaEventos" Background="{StaticResource Tarjeta}" BorderBrush="#E0B04B" BorderThickness="3,0,0,0" Padding="10,8" Margin="0,8,0,0" Cursor="Hand"
+                <Border x:Name="CajaEventos" Background="{DynamicResource Tarjeta}" BorderBrush="#E0B04B" BorderThickness="3,0,0,0" Padding="10,8" Margin="0,8,0,0" Cursor="Hand"
                         MouseLeftButtonUp="Eventos_Click" ToolTip="Abrir la pestaña Eventos">
                     <StackPanel>
                         <TextBlock x:Name="TituloEventos" Text="PRÓXIMOS EVENTOS" FontSize="10" FontWeight="Bold" Foreground="#E0B04B"/>
                         <StackPanel x:Name="ListaEventos" Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
-                <TextBlock x:Name="Aviso" FontSize="11" Foreground="{StaticResource Acento}" Margin="0,6,0,0" Visibility="Collapsed"/>
+                <TextBlock x:Name="Aviso" FontSize="11" Foreground="{DynamicResource Acento}" Margin="0,6,0,0" Visibility="Collapsed"/>
             </StackPanel>
         </StackPanel>
     </Border>

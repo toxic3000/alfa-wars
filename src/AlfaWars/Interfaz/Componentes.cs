@@ -10,6 +10,24 @@ namespace AlfaWars.Interfaz;
 
 public static class Textos
 {
+    /// <summary>Español, para nombres de días y meses («lunes»), aunque Windows esté en otro idioma.</summary>
+    public static readonly System.Globalization.CultureInfo Es = System.Globalization.CultureInfo.GetCultureInfo("es-ES");
+
+    /// <summary>
+    /// Copia al portapapeles. Si otro programa lo tiene abierto, se reintenta un momento; si aun así no se puede, devuelve false
+    /// (antes el error se tragaba sin más y no salía «Copiado», ni en el atajo Ctrl+Alt+C).
+    /// </summary>
+    public static bool Copiar(string texto)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            try { System.Windows.Clipboard.SetText(texto); return true; }
+            catch (System.Runtime.InteropServices.COMException) { Thread.Sleep(40); }
+        }
+        Api.Registro.Escribir("No se pudo copiar: el portapapeles está ocupado por otro programa");
+        return false;
+    }
+
     public static readonly Dictionary<string, (string nombre, string color)> Rarezas = new()
     {
         ["Junk"] = ("Basura", "#9A9A9A"), ["Basic"] = ("Básico", "#E8EDE6"), ["Fine"] = ("Bueno", "#62A4DA"),
@@ -79,7 +97,18 @@ public static class Textos
     public static string Tipo(string t) => Tipos.GetValueOrDefault(t, t);
     public static string Profesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.nombre : p;
     public static string ColorProfesion(string p) => Profesiones.TryGetValue(p, out var x) ? x.color : "#8F998F";
-    public static Brush Pincel(string hex) => (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Brush> _pinceles = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Un pincel de un color, hecho una vez y congelado. Antes se creaba uno nuevo en cada llamada: miles al pintar Eventos u Oro,
+    /// y en el panel del juego, 10 veces por segundo (el texto de tu personaje se volvía a dibujar sin cambiar nada).
+    /// </summary>
+    public static Brush Pincel(string hex) => _pinceles.GetOrAdd(hex, h =>
+    {
+        var b = (SolidColorBrush)new BrushConverter().ConvertFromString(h)!;
+        b.Freeze();
+        return b;
+    });
 
     /// <summary>
     /// Un error dicho para personas, en una frase (antes se enseñaba el mensaje técnico, a veces en inglés o con rutas de Windows).
@@ -87,14 +116,22 @@ public static class Textos
     /// </summary>
     public static string Error(Exception ex) => ex switch
     {
+        // Un error HTTP con código no es «sin conexión»: una clave revocada o la API en mantenimiento se dicen como son
+        System.Net.Http.HttpRequestException { StatusCode: System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.BadRequest }
+            => "la clave de API no vale o le faltan permisos (Ajustes → 🔑 Clave de API)",
+        System.Net.Http.HttpRequestException { StatusCode: System.Net.HttpStatusCode.TooManyRequests } => "demasiadas consultas a la API; prueba en un minuto",
+        System.Net.Http.HttpRequestException { StatusCode: >= System.Net.HttpStatusCode.InternalServerError } => "la API de GW2 está en mantenimiento o sin servicio; prueba en un rato",
         System.Net.Http.HttpRequestException or TaskCanceledException => "sin conexión con la API de GW2; vuelve a intentarlo en un rato",
-        InvalidOperationException e when e.Message.Contains("(401)") || e.Message.Contains("(403)") => "la API key no vale o le faltan permisos (Ajustes → API key)",
+        InvalidOperationException e when e.Message.Contains("(401)") || e.Message.Contains("(403)") || e.Message.Contains("(400)") => "la clave de API no vale o le faltan permisos (Ajustes → 🔑 Clave de API)",
+        // Mensajes que Alfa Wars ya escribe para personas (empiezan por «Tu clave…» o «Falta…»): tal cual
+        InvalidOperationException e when e.Message.StartsWith("Tu clave") || e.Message.StartsWith("Falta") => e.Message.TrimEnd('.'),
         InvalidOperationException e when e.Message.Contains("(429)") => "demasiadas consultas a la API; prueba en un minuto",
         InvalidOperationException e when System.Text.RegularExpressions.Regex.IsMatch(e.Message, @"\(5\d\d\)") => "la API de GW2 está en mantenimiento o sin servicio; prueba en un rato",
         UnauthorizedAccessException => "Windows no deja escribir en esa carpeta",
         System.IO.IOException e when e.HResult is unchecked((int)0x80070070) or unchecked((int)0x80070027) => "no queda sitio en el disco",
         System.IO.IOException => "el archivo está en uso por otro programa",
-        _ => ex.Message,
+        // Lo demás no se enseña en crudo (a veces sale en inglés o con rutas de Windows): el detalle está en el registro
+        _ => "algo falló al leer los datos (el detalle está en Ajustes → Diagnóstico → Abrir el registro)",
     };
 
     /// <summary>«1 paso», «3 pasos»: el número con la palabra en singular o plural (antes salía «1 pasos», «1 órdenes»…).</summary>

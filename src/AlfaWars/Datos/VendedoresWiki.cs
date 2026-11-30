@@ -80,7 +80,10 @@ public static class VendedoresWiki
     /// <summary>Pone en el catálogo lo que ya se sabe de consultas anteriores (al arrancar).</summary>
     public static void Aplicar(Catalogo cat)
     {
-        foreach (var (id, e) in Cache)
+        // Se recorre una foto bajo el cerrojo: la lectura de la cuenta puede estar añadiendo a la vez (antes: «Collection was modified»)
+        KeyValuePair<int, Entrada>[] foto;
+        lock (Cache) foto = Cache.ToArray();
+        foreach (var (id, e) in foto)
         {
             if (e.Cajas.Count > 0) cat.ContenidoEn[id] = e.Cajas;
             if (e.Ventas.Count == 0) continue;
@@ -90,7 +93,9 @@ public static class VendedoresWiki
 
     /// <summary>¿Hace falta preguntar por este objeto? (no lo sabemos, o lo que sabemos es viejo).</summary>
     public static bool HaceFalta(int id) =>
-        id > 0 && !_fallidosHoy.Contains(id) && (!Cache.TryGetValue(id, out var e) || e.Version < VersionDatos || DateTime.Now - e.Fecha > Validez);
+        id > 0 && !_fallidosHoy.Contains(id) && (!Leer(id, out var e) || e!.Version < VersionDatos || DateTime.Now - e.Fecha > Validez);
+
+    private static bool Leer(int id, out Entrada? e) { lock (Cache) return Cache.TryGetValue(id, out e); }
 
     /// <summary>
     /// Pregunta a la wiki por los objetos indicados (como mucho <paramref name="maximo"/> por llamada).

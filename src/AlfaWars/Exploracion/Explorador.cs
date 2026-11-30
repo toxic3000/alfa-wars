@@ -49,6 +49,7 @@ public static class Explorador
     public static async Task Iniciar(MapaInfo m)
     {
         var puntos = await Mapas.Puntos(m);
+        if (puntos.Count == 0) return;   // no se pudieron leer: mejor nada que un «¡explorado!» falso
         Mapa = m;
         A.ExplorandoMapa = m.Id; A.Guardar();
         _saltados.Clear();

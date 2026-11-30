@@ -20,6 +20,13 @@ public static class Estado
     public static event Action? Cambio;
     public static void Avisar() { _rutas.Clear(); Cambio?.Invoke(); }
 
+    /// <summary>
+    /// Solo cambió el aspecto del panel del juego (tamaño, ancho, opacidad): el panel se recoloca sin recalcular rutas ni repintar
+    /// la ventana. Antes cada paso de un deslizador recalculaba todas las rutas y congelaba la ventana al arrastrar.
+    /// </summary>
+    public static event Action? PanelCambiado;
+    public static void AvisarPanel() => PanelCambiado?.Invoke();
+
     /// <summary>La ventana principal pide al panel que use una guía.</summary>
     public static event Action<Guia>? GuiaElegida;
     public static void ElegirGuia(Guia g) => GuiaElegida?.Invoke(g);

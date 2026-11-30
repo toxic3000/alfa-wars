@@ -39,7 +39,7 @@ public static class Fichas
     public static async Task<List<Ficha>> Leer(bool forzar = false)
     {
         if (!forzar && _fichas is not null && DateTime.Now - _fecha < TimeSpan.FromMinutes(5)) return _fichas;
-        var clave = AlmacenClave.Cargar() ?? throw new InvalidOperationException("Falta la API key");
+        var clave = AlmacenClave.Cargar() ?? throw new InvalidOperationException("Falta la clave de API");
         byte[] bytes;
         DeLaCopia = null;
         // La lectura de la cuenta ya pidió lo mismo hace menos de 5 minutos: se reutiliza (esa consulta tarda 3-6 s)
@@ -67,7 +67,11 @@ public static class Fichas
         {
             // Copia para cuando no haya conexión (venga de la API o de la lectura de la cuenta)
             var copia = bytes;
-            _ = Task.Run(() => { try { File.WriteAllBytes(RutaCopia, copia); } catch { } });
+            _ = Task.Run(() =>
+            {
+                try { File.WriteAllBytes(RutaCopia + ".tmp", copia); File.Move(RutaCopia + ".tmp", RutaCopia, true); }
+                catch (Exception ex) { Api.Registro.Escribir("personajes.json: " + ex.Message); }
+            });
         }
         using var doc = JsonDocument.Parse(bytes);
         _fichas = doc.RootElement.EnumerateArray().Select(LeerFicha).ToList();
@@ -78,6 +82,9 @@ public static class Fichas
     /// <summary>Si los personajes vienen de la copia guardada (la API no respondió), de cuándo es.</summary>
     public static DateTime? DeLaCopia { get; private set; }
     private static string RutaCopia => Path.Combine(Rutas.Datos, "personajes.json");
+
+    /// <summary>Al cambiar o borrar la clave: los personajes de la otra cuenta no se enseñan como tuyos.</summary>
+    public static void Olvidar() { _fichas = null; }
 
     private static int[] Enteros(JsonElement e, string prop) =>
         e.TryGetProperty(prop, out var a) && a.ValueKind == JsonValueKind.Array ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number).Select(x => x.GetInt32()).ToArray() : Array.Empty<int>();

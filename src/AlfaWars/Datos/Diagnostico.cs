@@ -122,12 +122,24 @@ public static class Copias
     /// <summary>Crea un .zip con tus datos.</summary>
     public static void Crear(string destino)
     {
-        if (File.Exists(destino)) File.Delete(destino);
-        using var zip = ZipFile.Open(destino, ZipArchiveMode.Create);
-        foreach (var f in Incluir.Select(f => Path.Combine(Rutas.Datos, f)).Where(File.Exists))
-            zip.CreateEntryFromFile(f, Path.GetFileName(f));
-        foreach (var g in Directory.GetFiles(Rutas.GuiasUsuario, "*.json"))
-            zip.CreateEntryFromFile(g, "guias/" + Path.GetFileName(g));
+        // Se arma en un .tmp y se mueve al final: una copia a medias (archivo en uso, disco lleno) no queda con el nombre bueno
+        // (antes, la copia diaria rota impedía hacer otra ese día)
+        var tmp = destino + ".tmp";
+        if (File.Exists(tmp)) File.Delete(tmp);
+        try
+        {
+            using (var zip = ZipFile.Open(tmp, ZipArchiveMode.Create))
+            {
+                foreach (var f in Incluir.Select(f => Path.Combine(Rutas.Datos, f)).Where(File.Exists))
+                    using (var lector = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    using (var entrada = zip.CreateEntry(Path.GetFileName(f)).Open())
+                        lector.CopyTo(entrada);
+                foreach (var g in Directory.GetFiles(Rutas.GuiasUsuario, "*.json"))
+                    zip.CreateEntryFromFile(g, "guias/" + Path.GetFileName(g));
+            }
+            File.Move(tmp, destino, true);
+        }
+        finally { if (File.Exists(tmp)) File.Delete(tmp); }
     }
 
     /// <summary>Restaura un .zip de copia (antes guarda una copia de lo que hay ahora, por si acaso).</summary>
@@ -143,8 +155,11 @@ public static class Copias
             var ruta = Path.GetFullPath(Path.Combine(Rutas.Datos, e.FullName));
             if (!ruta.StartsWith(Path.GetFullPath(Rutas.Datos), StringComparison.OrdinalIgnoreCase)) continue;
             Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
-            e.ExtractToFile(ruta, true);
+            // Primero a un .tmp y luego se cambia: si la copia está cortada, tu archivo actual no queda a medias
+            e.ExtractToFile(ruta + ".tmp", true);
+            File.Move(ruta + ".tmp", ruta, true);
         }
+        Datos.ArchivoSeguro.Congelado = true;
     }
 
     /// <summary>Una copia automática al día; se guardan las 7 últimas.</summary>

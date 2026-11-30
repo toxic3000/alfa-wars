@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.4",
+    "titulo": "Más seguro y más claro, camino de la 1.0",
+    "puntos": [
+      "Los colores se cambian al momento, sin reiniciar. Y restaurar una copia de seguridad ahora sí funciona (antes Alfa Wars la pisaba al cerrarse).",
+      "Si la API de GW2 falla a ratos, ya no desaparecen tu banco, tus logros ni tu oro: se usa lo último que se leyó. Los errores se explican en español y con qué hacer.",
+      "Eventos, la Enciclopedia y el panel del juego van más ligeros; y todo dice «clave de API», los reinicios salen en tu hora y se pide confirmación antes de borrar cosas."
+    ]
+  },
+  {
     "version": "0.8.3",
     "titulo": "Elige tus colores",
     "puntos": [

@@ -64,7 +64,14 @@ public static class Mapas
         {
             try { return _lista = JsonSerializer.Deserialize<List<MapaInfo>>(await File.ReadAllTextAsync(f)) ?? new(); } catch { }
         }
-        using var doc = JsonDocument.Parse(await Http.GetStringAsync("maps?ids=all&lang=es"));
+        JsonDocument doc;
+        try { doc = JsonDocument.Parse(await Http.GetStringAsync("maps?ids=all&lang=es")); }
+        catch when (File.Exists(f))
+        {
+            // Sin conexión: la lista vieja sirve (los mapas casi nunca cambian); antes, pasada una semana, no había lista
+            return _lista = JsonSerializer.Deserialize<List<MapaInfo>>(await File.ReadAllTextAsync(f)) ?? new();
+        }
+        using var _doc = doc;
         var lista = new List<MapaInfo>();
         foreach (var m in doc.RootElement.EnumerateArray())
         {
@@ -143,7 +150,14 @@ public static class Mapas
             }
             Datos.ArchivoSeguro.Escribir(f, JsonSerializer.Serialize(lista));
         }
-        catch (Exception ex) { Registro.Escribir($"Mapa {m.Id}: {ex.Message}"); }
+        catch (Exception ex)
+        {
+            Registro.Escribir($"Mapa {m.Id}: {ex.Message}");
+            // Sin conexión: los puntos guardados, aunque sean viejos; y si no hay, no se recuerda «vacío» para toda la sesión
+            // (antes el mapa salía como «¡explorado!» y no se reintentaba hasta reiniciar)
+            if (File.Exists(f)) try { return _puntos[m.Id] = JsonSerializer.Deserialize<List<Punto>>(await File.ReadAllTextAsync(f)) ?? new(); } catch { }
+            return lista;
+        }
         return _puntos[m.Id] = lista;
     }
 

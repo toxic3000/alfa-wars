@@ -170,20 +170,25 @@ public static class Bazar
                 // 200/206: lo que no viene no se vende; 404: ninguno se vende. Cualquier otro error (la API caída, 500, 503…):
                 // NO se toca nada y se siguen usando los precios que ya había (antes se ponían todos a 0, como si no se vendieran)
                 bool respuesta = res.IsSuccessStatusCode || (int)res.StatusCode is 206 or 404;
-                if (respuesta) SinConexion = false; else Fallo();
-                if (respuesta) lock (_precios) foreach (var i in lote) _precios[i] = new PrecioBazar(i, 0, 0, 0, 0, ahora); // no se vende
+                if (!respuesta) { Fallo(); return; }
+                var leidos = new List<PrecioBazar>();
                 if (res.IsSuccessStatusCode || (int)res.StatusCode == 206)
                 {
                     using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
-                    lock (_precios)
-                        foreach (var p in doc.RootElement.EnumerateArray())
-                        {
-                            var b = p.GetProperty("buys"); var s = p.GetProperty("sells");
-                            int id = p.GetProperty("id").GetInt32();
-                            _precios[id] = new PrecioBazar(id, b.GetProperty("unit_price").GetInt32(), s.GetProperty("unit_price").GetInt32(),
-                                b.GetProperty("quantity").GetInt32(), s.GetProperty("quantity").GetInt32(), ahora);
-                        }
+                    foreach (var p in doc.RootElement.EnumerateArray())
+                    {
+                        if (!p.TryGetProperty("buys", out var b) || !p.TryGetProperty("sells", out var s) || !p.TryGetProperty("id", out var idp)) continue;
+                        int id = idp.GetInt32();
+                        leidos.Add(new PrecioBazar(id, b.GetProperty("unit_price").GetInt32(), s.GetProperty("unit_price").GetInt32(),
+                            b.GetProperty("quantity").GetInt32(), s.GetProperty("quantity").GetInt32(), ahora));
+                    }
                 }
+                lock (_precios)
+                {
+                    foreach (var i in lote) _precios[i] = new PrecioBazar(i, 0, 0, 0, 0, ahora);   // lo que no viene no se vende
+                    foreach (var p in leidos) _precios[p.Id] = p;
+                }
+                SinConexion = false;
             }
             catch (Exception ex) { bool ya = EnPausa; Fallo(); if (!ya) Registro.Escribir("Bazar (precios): " + ex.Message); }
             finally { Turno.Release(); avance?.Report(Interlocked.Increment(ref hechos) / (double)Math.Max(1, lotes.Count)); }
@@ -213,12 +218,12 @@ public static class Bazar
 
     private static async Task<JsonDocument> PedirCuenta(string ruta)
     {
-        var clave = AlmacenClave.Cargar() ?? throw new InvalidOperationException("Falta la API key");
+        var clave = AlmacenClave.Cargar() ?? throw new InvalidOperationException("Falta tu clave de API: conéctala en Ajustes → 🔑 Clave de API");
         using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
         req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
         req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
         using var res = await Http.SendAsync(req);
-        if ((int)res.StatusCode == 403) throw new InvalidOperationException("Tu API key no tiene el permiso «tradingpost».");
+        if ((int)res.StatusCode == 403) throw new InvalidOperationException("Tu clave de API no tiene el permiso «tradingpost» (el del Bazar). Crea otra con ese permiso en account.arena.net/applications y pégala en Ajustes → 🔑 Clave de API.");
         res.EnsureSuccessStatusCode();
         return JsonDocument.Parse(await res.Content.ReadAsStringAsync());
     }
@@ -284,7 +289,7 @@ public static class Bazar
     }
 
     /// <summary>Olvida órdenes e historial guardados (al cambiar de clave o pulsar «Actualizar ahora»).</summary>
-    public static void OlvidarCuenta() { _ordenes = null; _historial = null; }
+    public static void OlvidarCuenta() { _ordenes = null; _historial = null; Avisos.OlvidarCuenta(); }
 
     /// <summary>Una orden propia que ya no es la mejor (te superaron).</summary>
     public static bool Superada(Orden o) => Precio(o.Id) is { } p && (o.Compra ? p.Compra > o.Precio : p.Venta > 0 && p.Venta < o.Precio);

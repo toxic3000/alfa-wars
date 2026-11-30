@@ -223,7 +223,7 @@ public sealed class Asistente : Window
     private readonly CheckBox _menu = Casilla("Crear un acceso en el menú Inicio", true);
     private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows", false);
     private readonly CheckBox _abrir = Casilla("Abrir Alfa Wars ahora", true);
-    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis ajustes, objetivos, la API key guardada y la enciclopedia descargada", false);
+    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis ajustes, objetivos, la clave de API guardada y la enciclopedia descargada", false);
     private readonly ProgressBar _barra = new() { Height = 6, Maximum = 1, Foreground = Pincel("#8BE04E"), Background = Pincel("#323B33"), BorderThickness = new Thickness(0) };
     private readonly TextBlock _estado = new() { Foreground = Pincel("#8F998F"), Margin = new Thickness(0, 10, 0, 0) };
     private string? _error;
@@ -360,7 +360,7 @@ public sealed class Asistente : Window
         }
         s.Children.Add(Titulo("¡Listo! 🐺"));
         s.Children.Add(Parrafo($"Alfa Wars {Motor.Version} quedó instalado."));
-        s.Children.Add(Aviso("Para empezar: abre Alfa Wars, conecta tu API key y descarga la enciclopedia (el asistente te guía).", Acento));
+        s.Children.Add(Aviso("Para empezar: abre Alfa Wars, conecta tu clave de API y descarga la enciclopedia (el asistente te guía).", Acento));
         s.Children.Add(Parrafo("· Pon Guild Wars 2 en «ventana sin bordes» para ver el panel encima del juego.\n· Ctrl + Alt + A abre la ventana de Alfa Wars en cualquier momento."));
         s.Children.Add(new Border { Height = 8 });
         s.Children.Add(Suelto(_abrir));

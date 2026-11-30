@@ -189,8 +189,18 @@ public sealed class Progreso
 public static class Rutas
 {
     /// <summary>Carpeta de datos. ALFAWARS_DATOS la cambia (lo usan las pruebas para no tocar nunca tus archivos).</summary>
-    public static string Datos => Crear(Environment.GetEnvironmentVariable("ALFAWARS_DATOS") is { Length: > 0 } d ? d
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AlfaWars"));
+    // La carpeta se crea una vez por ruta (antes se comprobaba en disco en cada uso: al guardar cada icono, cada línea del registro…).
+    public static string Datos
+    {
+        get
+        {
+            var r = Environment.GetEnvironmentVariable("ALFAWARS_DATOS") is { Length: > 0 } d ? d
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AlfaWars");
+            if (r != _creada || !Directory.Exists(r)) { Directory.CreateDirectory(r); _creada = r; }
+            return r;
+        }
+    }
+    private static string? _creada;
     public static string GuiasUsuario => Crear(Path.Combine(Datos, "guias"));
     public static string GuiasIncluidas => Path.Combine(AppContext.BaseDirectory, "contenido");
     private static string Crear(string r) { Directory.CreateDirectory(r); return r; }

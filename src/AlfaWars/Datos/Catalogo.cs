@@ -231,9 +231,12 @@ public sealed class Catalogo
 
     private void Guardar()
     {
-        using var f = File.Create(RutaCache);
-        using var gz = new GZipStream(f, CompressionLevel.Optimal);
-        JsonSerializer.Serialize(gz, this);
+        // A un .tmp y luego se cambia: si Alfa Wars se cierra a medias o el disco se llena, la enciclopedia buena sigue ahí
+        var tmp = RutaCache + ".tmp";
+        using (var f = File.Create(tmp))
+        using (var gz = new GZipStream(f, CompressionLevel.Optimal))
+            JsonSerializer.Serialize(gz, this);
+        File.Move(tmp, RutaCache, true);
     }
 
     // ---------- descarga ----------
@@ -247,7 +250,23 @@ public sealed class Catalogo
     }
 
     /// <summary>Descarga toda la enciclopedia (unas 500 peticiones; un par de minutos la primera vez).</summary>
-    public static async Task<Catalogo> Descargar(IProgress<(string fase, double avance)> progreso, CancellationToken ct = default)
+    private static readonly object _bloqueoDescarga = new();
+    private static Task<Catalogo>? _descargaEnCurso;
+
+    /// <summary>
+    /// Descarga la enciclopedia. Si ya hay una descarga en marcha (la semanal del panel y el botón «Descargar» a la vez), se espera
+    /// a esa en vez de empezar otra: antes las dos escribían el mismo archivo y la segunda fallaba tras minutos de descarga.
+    /// </summary>
+    public static Task<Catalogo> Descargar(IProgress<(string fase, double avance)> progreso, CancellationToken ct = default)
+    {
+        lock (_bloqueoDescarga)
+        {
+            if (_descargaEnCurso is { IsCompleted: false } t) return t;
+            return _descargaEnCurso = DescargarUna(progreso, ct);
+        }
+    }
+
+    private static async Task<Catalogo> DescargarUna(IProgress<(string fase, double avance)> progreso, CancellationToken ct)
     {
         var c = new Catalogo { Fecha = DateTime.Now };
 

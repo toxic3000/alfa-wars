@@ -8,8 +8,8 @@ public sealed record TemaColor(string Nombre, string Descripcion, string Fondo, 
     string Acento, string Texto, string Tenue);
 
 /// <summary>
-/// Temas de color. Se aplican al arrancar, antes de abrir ninguna ventana: WPF congela los colores de los estilos en cuanto se usan,
-/// así que cambiar de tema necesita reiniciar Alfa Wars (Ajustes → Colores lo hace con un botón).
+/// Temas de color. Se aplican al arrancar y también al momento desde Ajustes → Colores: las ventanas y los estilos piden sus
+/// colores con DynamicResource, así que cambian solos al sustituirlos en el diccionario de Tema.xaml.
 /// </summary>
 public static class Temas
 {
@@ -89,6 +89,50 @@ public static class Temas
     public static void Aplicar(ResourceDictionary tema, TemaColor t, string? acentoPersonal)
     {
         foreach (var (clave, valor) in Valores(t, acentoPersonal)) tema[clave] = valor;
+    }
+
+    /// <summary>Avisa cuando cambia el tema (el panel del juego rehace sus fondos semitransparentes).</summary>
+    public static event Action? Cambiado;
+
+    /// <summary>
+    /// Cambia el tema con la app abierta: todo lo que pide sus colores con DynamicResource (los estilos y las ventanas) se repinta
+    /// solo; lo que se dibuja desde el código se rehace con el aviso <see cref="Cambiado"/>.
+    /// </summary>
+    public static void AplicarAhora(Application app, TemaColor t, string? acentoPersonal)
+    {
+        if (Diccionario(app) is not { } d) return;
+        var antes = Valores(Todos[0], null).Keys.ToDictionary(k => k, k => d[k]);
+        Aplicar(d, t, acentoPersonal);
+        // Lo dibujado desde el código guarda el pincel que había (o su color escrito a mano): se cambia por el nuevo
+        var porPincel = new Dictionary<object, Brush>(ReferenceEqualityComparer.Instance);
+        var porColor = new Dictionary<Color, Brush>();
+        foreach (var (k, viejo) in antes)
+        {
+            if (viejo is not SolidColorBrush vb || d[k] is not Brush nuevo) continue;
+            porPincel[vb] = nuevo;
+            // Por color solo los neutros: el verde del acento de Jauría también significa «hecho» y no debe cambiar
+            if (k is "Fondo" or "Fondo2" or "Tarjeta" or "TarjetaHover" or "Borde" or "Texto" or "Tenue") porColor.TryAdd(vb.Color, nuevo);
+        }
+        foreach (Window w in app.Windows) Repintar(w, porPincel, porColor, new HashSet<object>(ReferenceEqualityComparer.Instance));
+        Cambiado?.Invoke();
+    }
+
+    /// <summary>Cambia, en todo un árbol de controles, los pinceles del tema anterior puestos a mano por los del nuevo.</summary>
+    internal static void Repintar(DependencyObject o, IReadOnlyDictionary<object, Brush> porPincel, IReadOnlyDictionary<Color, Brush> porColor, HashSet<object> vistos)
+    {
+        if (!vistos.Add(o)) return;
+        var cambios = new List<(DependencyProperty, Brush)>();
+        var e = o.GetLocalValueEnumerator();
+        while (e.MoveNext())
+        {
+            var v = e.Current;
+            if (v.Property.ReadOnly || v.Value is not SolidColorBrush b) continue;
+            if (porPincel.TryGetValue(b, out var n) || (b.Color.A == 255 && porColor.TryGetValue(b.Color, out n))) cambios.Add((v.Property, n));
+        }
+        foreach (var (p, n) in cambios) o.SetValue(p, n);
+        foreach (var hijo in LogicalTreeHelper.GetChildren(o).OfType<DependencyObject>()) Repintar(hijo, porPincel, porColor, vistos);
+        if (o is Visual or System.Windows.Media.Media3D.Visual3D)
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) Repintar(VisualTreeHelper.GetChild(o, i), porPincel, porColor, vistos);
     }
 
     /// <summary>El diccionario de Tema.xaml de la app (o null).</summary>

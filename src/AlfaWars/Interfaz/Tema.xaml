@@ -287,6 +287,9 @@
 
     <!-- Botones de la barra de título -->
     <Style x:Key="BotonTitulo" TargetType="Button">
+        <!-- Minimizar, maximizar y cerrar: con nombre para lectores de pantalla (antes decían «—», «☐», «✕») y foco visible -->
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Foreground" Value="{DynamicResource Tenue}"/>
         <Setter Property="Width" Value="44"/>
         <Setter Property="Height" Value="32"/>

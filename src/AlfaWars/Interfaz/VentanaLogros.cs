@@ -54,7 +54,7 @@ public partial class VentanaAlfa
         var cuenta = Estado.Cuenta;
         LogrosCifras.Children.Clear();
         if (cuenta is null)
-            LogrosCifras.Children.Add(Cifra("TU PROGRESO", "—", "Conecta la API key para ver tus logros", "#E0B04B"));
+            LogrosCifras.Children.Add(Cifra("TU PROGRESO", "—", "Conecta la clave de API para ver tus logros", "#E0B04B"));
         else
         {
             // Los históricos que no hiciste ya no se pueden hacer: no cuentan en el total
@@ -113,7 +113,7 @@ public partial class VentanaAlfa
     private void BuscarLogro_Cambio(object s, TextChangedEventArgs e)
     {
         PistaLogro.Visibility = BuscarLogro.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
-        FiltrarLogros();
+        Luego("logros", FiltrarLogros);   // ~9.000 logros: se filtra al dejar de escribir
     }
 
     private void FiltroLogros_Click(object s, RoutedEventArgs e) => FiltrarLogros();
@@ -152,7 +152,7 @@ public partial class VentanaAlfa
         {
             double av = AvanceDe(l);
             var a = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
-            string marca = Hecho(l) ? "✔" : a is { total: > 0 } x ? $"{x.hechos}/{x.total}" : l.Puntos > 0 ? $"{l.Puntos} PL" : "";
+            string marca = Hecho(l) ? "✔" : a is { total: > 0 } x ? $"{x.hechos}/{x.total}" : l.Puntos > 0 ? $"{l.Puntos} pts" : "";
             var detalle = (l.Coleccion ? "Colección · " : "") + (l.Descripcion.Length > 0 ? l.Requisito : l.Texto);
             if (_conOro?.FirstOrDefault(x => x.Logro.Id == l.Id) is { } co && ListaCategorias.SelectedItem is CategoriaVM { Id: TerminarConOro })
             {
@@ -182,6 +182,7 @@ public partial class VentanaAlfa
         if (!_calculandoConOro && Estado.Catalogo is { } cat)
         {
             _calculandoConOro = true;
+            Dispatcher.BeginInvoke(() => { if (_calculandoConOro) LogrosResumen.Text = "Calculando qué colecciones puedes terminar comprando… (unos segundos)"; });
             _ = ColeccionesConOro.CalcularAsync(cat, Estado.Cuenta).ContinueWith(t => Dispatcher.Invoke(() =>
             {
                 _calculandoConOro = false;
@@ -189,7 +190,7 @@ public partial class VentanaAlfa
                 FiltrarLogros();
                 var subir = ColeccionesConOro.QueSubir(_conOro).FirstOrDefault();
                 LogrosResumen.Text = $"Termínalas comprando · {_conOro.Count(x => x.SoloOro)} solo con oro, {_conOro.Count(x => !x.SoloOro && x.Disciplinas.Count == 0)} con oro y monedas que ya tienes"
-                    + $" y {_conOro.Count(x => x.Disciplinas.Count > 0)} si subes una disciplina · {_conOro.Sum(x => x.Logro.Puntos)} PL en total"
+                    + $" y {_conOro.Count(x => x.Disciplinas.Count > 0)} si subes una disciplina · {_conOro.Sum(x => x.Logro.Puntos)} puntos de logro en total"
                     + (subir.colecciones > 0 ? $" · subir {Textos.Disciplinas.GetValueOrDefault(subir.disciplina, subir.disciplina)} a {subir.nivel} te abre {subir.colecciones}" : "");
             }));
         }
@@ -229,7 +230,7 @@ public partial class VentanaAlfa
         if (l.Puntos > 0) LogroChips.Children.Add(Chip.Crear($"{l.Puntos} puntos de logro", "#E0B04B"));
         if (l.Repetible) LogroChips.Children.Add(Chip.Crear("Repetible", "#62A4DA"));
         if (l.Oculto) LogroChips.Children.Add(Chip.Crear("Oculto", "#8F998F"));
-        if (Estado.Cuenta is null) LogroChips.Children.Add(Chip.Crear("Sin API key: no sé cómo vas", "#8F998F"));
+        if (Estado.Cuenta is null) LogroChips.Children.Add(Chip.Crear("Sin clave de API: no sé cómo vas", "#8F998F"));
 
         double av = AvanceDe(l);
         var a = Estado.Cuenta?.AvanceLogros.GetValueOrDefault(l.Id);
@@ -237,7 +238,7 @@ public partial class VentanaAlfa
         LogroAvance.Text = Hecho(l) ? "¡Completado!" : a is { total: > 0 } x ? $"Llevas {x.hechos} de {x.total} ({av:P0})"
             : Estado.Cuenta is null ? "" : "Aún no lo has empezado";
         if (l.Niveles is { Length: > 1 } n && l.PuntosNivel is { } pn)
-            LogroAvance.Text += " · niveles: " + string.Join(" → ", n.Zip(pn).Select(z => $"{z.First} ({z.Second} PL)"));
+            LogroAvance.Text += " · niveles: " + string.Join(" → ", n.Zip(pn).Select(z => $"{z.First} ({z.Second} pts)"));
 
         bool siguiendo = A.Objetivos.Contains(-l.Id);
         BotonSeguirLogro.Content = siguiendo ? "✔  Ya lo sigues" : "🎯  Seguir como objetivo";

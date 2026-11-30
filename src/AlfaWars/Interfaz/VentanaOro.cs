@@ -47,20 +47,26 @@ public partial class VentanaAlfa
     public void IrAHoy() { TabHoy.IsChecked = true; Activate(); }
     public void IrAGuias() { TabGuias.IsChecked = true; Activate(); }
 
+    private int _versionOro;
+
     private async Task PintarOro()
     {
         if (OroContenido is null) return;
-        var p = OroContenido;
-        p.Children.Clear();
+        // Cada pintado va a su propia capa: si se pide otro antes de que acabe (cambiar de sección, ✕, «no vender»…), el viejo
+        // sigue en una capa que ya no se ve. Antes los dos escribían en el mismo sitio y salía contenido mezclado o repetido.
+        int version = ++_versionOro;
+        var p = new StackPanel();
+        OroContenido.Children.Clear();
+        OroContenido.Children.Add(p);
         if (Estado.Catalogo is null) { p.Children.Add(Aviso("Descarga la enciclopedia primero (Inicio).")); return; }
         bool necesitaCuenta = _seccionOro is "Resumen" or "Vender" or "Bazar";
         if (necesitaCuenta && Estado.Cuenta is null)
         {
             p.Children.Add(AvisoClave(_seccionOro switch
             {
-                "Vender" => "Conecta tu API key para saber qué te sobra y cuánto te dan por ello.",
-                "Bazar" => "Conecta tu API key (con el permiso tradingpost) para ver tus órdenes y tu historial del Bazar.",
-                _ => "Conecta tu API key para ver tu oro, lo que vale tu cuenta y cómo ganar oro hoy con lo que tienes.",
+                "Vender" => "Conecta tu clave de API para saber qué te sobra y cuánto te dan por ello.",
+                "Bazar" => "Conecta tu clave de API (con el permiso tradingpost) para ver tus órdenes y tu historial del Bazar.",
+                _ => "Conecta tu clave de API para ver tu oro, lo que vale tu cuenta y cómo ganar oro hoy con lo que tienes.",
             }));
             if (_seccionOro == "Resumen")
             {
@@ -91,6 +97,7 @@ public partial class VentanaAlfa
                 case "Seguimiento": await OroSeguimiento(p); break;
                 case "Gemas": await OroGemas(p); break;
             }
+            if (version != _versionOro) return;
             OroEstado.Text = Bazar.UltimaActualizacion is DateTime f
                 ? (Bazar.SinConexion ? $"⚠ El Bazar no responde: precios guardados del {f:dd/MM HH:mm}" : $"Precios del Bazar de las {f:HH:mm} (se renuevan cada 5 minutos)") + " · comisión del Bazar: 15 %"
                 : "";
@@ -101,7 +108,7 @@ public partial class VentanaAlfa
             OroEstado.Text = "⚠ Sin conexión con la API de GW2: se enseña lo que hay guardado en tu PC. Vuelve a intentarlo en un rato.";
             Api.Registro.Escribir("Oro (sin conexión): " + ex.Message);
         }
-        catch (Exception ex) { OroEstado.Text = "No se pudo consultar: " + ex.Message; Api.Registro.Escribir("Oro: " + ex); }
+        catch (Exception ex) { OroEstado.Text = "No se pudo consultar el Bazar: " + Textos.Error(ex) + "."; Api.Registro.Escribir("Oro: " + ex); }
     }
 
     // ---------------- resumen ----------------
@@ -169,7 +176,7 @@ public partial class VentanaAlfa
     {
         var nuevo = new StackPanel();
         try { await OroHoy(nuevo, v); }
-        catch (Exception ex) { Api.Registro.Escribir("Oro hoy: " + ex); nuevo.Children.Add(Aviso("No se pudo calcular: " + ex.Message)); }
+        catch (Exception ex) { Api.Registro.Escribir("Oro hoy: " + ex); nuevo.Children.Add(Aviso("No se pudo calcular: " + Textos.Error(ex) + ".")); }
         hueco.Children.Clear();
         foreach (var x in nuevo.Children.Cast<UIElement>().ToList()) { nuevo.Children.Remove(x); hueco.Children.Add(x); }
     }
@@ -302,7 +309,7 @@ public partial class VentanaAlfa
             no.Click += (_, _) => { A.NoVender.Add(id); A.Guardar(); _ = PintarOro(); };
             var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Copiar el nombre para buscarlo en el Bazar", VerticalAlignment = VerticalAlignment.Center };
             var nombre = x.Valor.Objeto.Nombre;
-            copiar.Click += (_, _) => { Clipboard.SetText(nombre); PieEstado.Text = $"Copiado: {nombre}"; };
+            copiar.Click += (_, _) => { Textos.Copiar(nombre); PieEstado.Text = $"Copiado: {nombre}"; };
             DockPanel.SetDock(no, Dock.Right); DockPanel.SetDock(copiar, Dock.Right);
             f.Children.Insert(0, no); f.Children.Insert(0, copiar);
             filas.Children.Add(f);
@@ -345,12 +352,12 @@ public partial class VentanaAlfa
         todas.Click += (_, _) => { A.FabricarTodas = todas.IsChecked == true; A.Guardar(); _rentables = null; _ = PintarOro(); };
         flojos.Click += (_, _) => { _verFlojos = flojos.IsChecked == true; _ = PintarOro(); };
         var margen = CajaPrecio((int)A.MargenMinimo, "Beneficio mínimo por receta (en plata)");
-        margen.LostFocus += (_, _) => { A.MargenMinimo = LeerPlata(margen.Text); A.Guardar(); _ = PintarOro(); };
+        margen.LostFocus += (_, _) => { if (PlataValida(margen, A.MargenMinimo) is int x && x != A.MargenMinimo) { A.MargenMinimo = x; A.Guardar(); _ = PintarOro(); } };
         var fila = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(16, 0, 0, 0) };
         fila.Children.Add(new TextBlock { Text = "Beneficio mínimo (plata):", VerticalAlignment = VerticalAlignment.Center });
         fila.Children.Add(margen);
         if (Estado.Cuenta is not null) opciones.Children.Add(todas);
-        else opciones.Children.Add(new TextBlock { Text = "Sin API key: todas las recetas (no se sabe qué disciplinas tienen tus personajes).", Style = (Style)FindResource("TextoTenue"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) });
+        else opciones.Children.Add(new TextBlock { Text = "Sin clave de API: todas las recetas (no se sabe qué disciplinas tienen tus personajes).", Style = (Style)FindResource("TextoTenue"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) });
         opciones.Children.Add(flojos);
         if (Estado.Cuenta?.RecetasConocidas is not null) opciones.Children.Add(conocidas);
         opciones.Children.Add(fila);
@@ -469,7 +476,7 @@ public partial class VentanaAlfa
             var (detalleRev, avisoRev) = TextosReventa(r, mias.TryGetValue(r.Id, out var mia) ? mia : null);
             var f = FilaObjeto(r.Id, $"{nombre} ×{r.Cantidad:N0}", detalleRev, derecha, avisoRev);
             var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Copiar el nombre para buscarlo en el Bazar", VerticalAlignment = VerticalAlignment.Center };
-            copiar.Click += (_, _) => { Clipboard.SetText(nombre); PieEstado.Text = $"Copiado: {nombre}"; };
+            copiar.Click += (_, _) => { Textos.Copiar(nombre); PieEstado.Text = $"Copiado: {nombre}"; };
             var vigilar = new Button { Content = "👁", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(6, 0, 0, 0), FontSize = 11, ToolTip = "Vigilar su precio: te avisa cuando te paguen lo que pide la reventa", VerticalAlignment = VerticalAlignment.Center };
             vigilar.Click += (_, _) =>
             {
@@ -516,7 +523,7 @@ public partial class VentanaAlfa
                     ? "No compraste y vendiste el mismo objeto en los últimos 90 días."
                     : $"{Textos.N(hechas.Count, "objeto", "objetos")} comprados y vendidos · en total {(total >= 0 ? "ganaste" : "perdiste")} {M(Math.Abs(total))} (ya sin el 15 %, con el precio medio de cada uno)" });
                 foreach (var h in hechas.Take(5).Concat(hechas.Where(h => h.Beneficio < 0).TakeLast(3)).Distinct())
-                    t.Children.Add(FilaObjeto(h.Id, $"{cat.Buscar(h.Id)?.Nombre} ×{h.Unidades:N0}", $"pagaste {M(h.Gastado)} · cobraste {M(h.Cobrado)}", (h.Beneficio >= 0 ? "+" : "−") + M(Math.Abs(h.Beneficio))));
+                    t.Children.Add(FilaObjeto(h.Id, $"{cat.Buscar(h.Id)?.Nombre ?? $"Objeto {h.Id}"} ×{h.Unidades:N0}", $"pagaste {M(h.Gastado)} · cobraste {M(h.Cobrado)}", (h.Beneficio >= 0 ? "+" : "−") + M(Math.Abs(h.Beneficio))));
                 p.Children.Add(Tarjeta("TUS REVENTAS (90 DÍAS)", t));
             }
             catch (InvalidOperationException) { /* sin permiso tradingpost: lo dice Cuenta */ }
@@ -534,7 +541,7 @@ public partial class VentanaAlfa
     {
         List<Orden> ordenes; List<Transaccion> historial;
         try { ordenes = await Bazar.Ordenes(); historial = await Bazar.Historial(); }
-        catch (InvalidOperationException ex) { p.Children.Add(Aviso(ex.Message)); return; }
+        catch (InvalidOperationException ex) { p.Children.Add(Aviso("⚠ " + Textos.Error(ex) + ".")); Api.Registro.Escribir("Tus órdenes: " + ex.Message); return; }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
         {
             p.Children.Add(Aviso("⚠ Sin conexión con la API de GW2: tus órdenes e historial no se pueden leer ahora. Vuelve a intentarlo en un rato."));
@@ -552,7 +559,7 @@ public partial class VentanaAlfa
             string estado = Bazar.Superada(x) ? (x.Compra ? $"⚠ te superaron: la mejor oferta es {M(pr!.Compra)}" + (Reventas.Evaluar(pr) is { } rv
                     ? $" · si es para revender, subir a {M(rv.Pagar)} aún deja +{M(rv.Beneficio)} c/u"
                     : " · si es para revender, subirla ya no deja beneficio") : $"⚠ hay quien vende a {M(pr!.Venta)}") : "✔ sigues siendo la mejor";
-            o.Children.Add(FilaObjeto(x.Id, $"{(x.Compra ? "Compras" : "Vendes")} {cat.Buscar(x.Id)?.Nombre} ×{x.Cantidad}", $"{estado} · desde el {x.Creada:dd/MM}", M((long)x.Precio * x.Cantidad)));
+            o.Children.Add(FilaObjeto(x.Id, $"{(x.Compra ? "Compras" : "Vendes")} {cat.Buscar(x.Id)?.Nombre ?? $"Objeto {x.Id}"} ×{x.Cantidad}", $"{estado} · desde el {x.Creada:dd/MM}", M((long)x.Precio * x.Cantidad)));
         }
         if (ordenes.Count == 0) o.Children.Add(new TextBlock { Text = "No tienes órdenes de compra ni de venta activas.", Style = (Style)FindResource("TextoTenue") });
         p.Children.Add(Tarjeta($"TUS ÓRDENES ({ordenes.Count})", o));
@@ -577,7 +584,7 @@ public partial class VentanaAlfa
         {
             var t = new StackPanel();
             foreach (var g in historial.Where(h => h.Compra == compra).GroupBy(h => h.Id).OrderByDescending(g => g.Sum(h => (long)h.Precio * h.Cantidad)).Take(10))
-                t.Children.Add(FilaObjeto(g.Key, $"{cat.Buscar(g.Key)?.Nombre} ×{g.Sum(h => h.Cantidad):N0}", $"última: {g.Max(h => h.Fecha):dd/MM}", M(g.Sum(h => (long)h.Precio * h.Cantidad))));
+                t.Children.Add(FilaObjeto(g.Key, $"{cat.Buscar(g.Key)?.Nombre ?? $"Objeto {g.Key}"} ×{g.Sum(h => h.Cantidad):N0}", $"última: {g.Max(h => h.Fecha):dd/MM}", M(g.Sum(h => (long)h.Precio * h.Cantidad))));
             if (t.Children.Count == 0) t.Children.Add(new TextBlock { Text = "Nada en los últimos 90 días.", Style = (Style)FindResource("TextoTenue") });
             dos.Children.Add(Tarjeta(compra ? "LO QUE MÁS COMPRAS" : "LO QUE MÁS VENDES", t));
         }
@@ -602,7 +609,8 @@ public partial class VentanaAlfa
             if (serie is { Count: > 1 })
             {
                 var semana = serie.Reverse().Take(7).Select(x => x.Value[1]).Where(x => x > 0).ToList();
-                tendencia = $" · media de la semana {M((long)semana.Average())}";
+                // Sin nadie vendiendo en toda la semana no hay media (antes: error y la lista de vigilados entera desaparecía)
+                if (semana.Count > 0) tendencia = $" · media de la semana {M((long)semana.Average())}";
                 var ayer = serie.Reverse().Skip(1).First().Value[1];
                 if (pr is not null && ayer > 0 && Math.Abs(pr.Venta - ayer) > ayer * 0.15)
                     tendencia += pr.Venta > ayer ? $" · 📈 sube {(pr.Venta - ayer) * 100 / ayer} % desde ayer" : $" · 📉 baja {(ayer - pr.Venta) * 100 / ayer} % desde ayer";
@@ -611,10 +619,16 @@ public partial class VentanaAlfa
                 pr is null ? "sin precio" : $"compra {M(pr.Compra)} · venta {M(pr.Venta)} · margen de reventa {M(pr.Margen)}" + (pr.HorquillaAncha ? " (casi nadie paga lo que se pide)" : "") + tendencia, "");
             var bajo = CajaPrecio(v.Bajo, "Avisar si se vende por menos de… (en plata)");
             var sobre = CajaPrecio(v.Sobre, "Avisar si te pagan más de… (en plata)");
-            bajo.LostFocus += (_, _) => { v.Bajo = LeerPlata(bajo.Text); A.Guardar(); };
-            sobre.LostFocus += (_, _) => { v.Sobre = LeerPlata(sobre.Text); A.Guardar(); };
+            // Algo que no es un número no apaga el aviso sin decir nada (antes «abc» se leía como 0): se deja como estaba y se avisa
+            bajo.LostFocus += (_, _) => { if (PlataValida(bajo, v.Bajo) is int x) { v.Bajo = x; A.Guardar(); } };
+            sobre.LostFocus += (_, _) => { if (PlataValida(sobre, v.Sobre) is int x) { v.Sobre = x; A.Guardar(); } };
             var quitar = new Button { Content = "✕", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Dejar de vigilar" };
-            quitar.Click += (_, _) => { A.Vigilados.Remove(v); A.Guardar(); _ = PintarOro(); };
+            quitar.Click += (_, _) =>
+            {
+                if ((v.Bajo > 0 || v.Sobre > 0) && MessageBox.Show(Window.GetWindow(quitar)!, $"¿Dejar de vigilar {cat.Buscar(v.Id)?.Nombre ?? "este objeto"}? Se pierden también sus avisos de precio.",
+                        "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                A.Vigilados.Remove(v); A.Guardar(); _ = PintarOro();
+            };
             foreach (var el in new FrameworkElement[] { quitar, sobre, bajo }) { DockPanel.SetDock(el, Dock.Right); f.Children.Insert(0, el); }
             lista.Children.Add(f);
         }
@@ -627,6 +641,18 @@ public partial class VentanaAlfa
     {
         Text = cobre > 0 ? (cobre / 100.0).ToString("0.##") : "", Width = 70, Margin = new Thickness(6, 0, 0, 0), ToolTip = ayuda, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right,
     };
+    /// <summary>La plata escrita en una caja (vacía = 0); si no es un número, vuelve a poner lo de antes y lo dice abajo.</summary>
+    private int? PlataValida(TextBox caja, long antes)
+    {
+        var t = caja.Text.Trim();
+        if (t.Length == 0) return 0;
+        if (double.TryParse(t.Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var x) && x >= 0)
+            return (int)Math.Round(x * 100);
+        caja.Text = antes > 0 ? (antes / 100.0).ToString("0.##", Textos.Es) : "";
+        PieEstado.Text = "⚠ Escribe un número de plata (por ejemplo 1,5). Se deja lo que había.";
+        return null;
+    }
+
     private static int LeerPlata(string t) => double.TryParse(t.Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var x) ? (int)Math.Round(x * 100) : 0;
 
     private void Vigilar_Click(object s, RoutedEventArgs e)
@@ -654,7 +680,9 @@ public partial class VentanaAlfa
         }
         foreach (var n in new[] { 400, 2000 })
             if (await Bazar.GemasAOro(n) is { } x) cifras.Children.Add(Cifra($"{n:N0} GEMAS → ORO", M(x.cobre), $"te pagan {M(x.cobrePorGema)} por gema", "#E0B04B"));
-        p.Children.Add(cifras);
+        // Sin conexión no hay cambio de gemas: se dice, en vez de dejar un hueco vacío
+        if (cifras.Children.Count == 0) p.Children.Add(Aviso("⚠ No se pudo leer el cambio de gemas ahora mismo. Vuelve a intentarlo en un rato."));
+        else p.Children.Add(cifras);
 
         var aviso = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
         var caja = CajaPrecio(A.AvisoGemas, "Avisarme si 1 gema cuesta menos de… (en plata)");
@@ -668,7 +696,7 @@ public partial class VentanaAlfa
         foreach (var (fecha, cobre) in Historial.D.Gemas.Reverse().Take(10)) serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(cobre)));
         if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras esta vista se guarda el precio de la gema.", Style = (Style)FindResource("TextoTenue") });
         p.Children.Add(Tarjeta("PRECIO DE LA GEMA DÍA A DÍA", serie));
-        if (c is null) { p.Children.Add(AvisoClave("Conecta tu API key para ver cuánto oro valen las monedas de tu cartera.")); return; }
+        if (c is null) { p.Children.Add(AvisoClave("Conecta tu clave de API para ver cuánto oro valen las monedas de tu cartera.")); return; }
         await OroMonedas(p);
     }
 

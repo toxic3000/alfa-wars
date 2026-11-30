@@ -15,6 +15,9 @@ public static class Avisos
     /// <summary>Oro al abrir la app, para saber cuánto ganas en la sesión.</summary>
     public static long? OroInicial { get; private set; }
 
+    /// <summary>Otra clave puede ser otra cuenta: el «oro de la sesión» empieza de nuevo.</summary>
+    public static void OlvidarCuenta() => OroInicial = null;
+
     public static List<Orden> OrdenesSuperadas => _ordenes.Where(Bazar.Superada).ToList();
 
     /// <summary>Devuelve los avisos nuevos (cada uno solo una vez al día).</summary>

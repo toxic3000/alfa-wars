@@ -100,6 +100,9 @@ public static class Calendario
     // tres días enteros de todos los eventos cada 5 s: ~480 KB de basura cada vez, el 85 % de lo que asignaba en reposo)
     private static readonly Dictionary<DateTime, List<Ocurrencia>> _dias = new();
     private static List<Grupo>? _diasDe;
+    // Lo de cada día, también repartido por grupo: la línea de tiempo de Eventos pide un grupo cada vez (~65) y antes
+    // se recorría el día entero comparando grupos campo a campo en cada petición (la mayor parte de los ~260 ms de la pestaña)
+    private static readonly Dictionary<DateTime, Dictionary<Grupo, List<Ocurrencia>>> _porGrupo = new();
 
     /// <summary>Todo lo de un día UTC (de los grupos indicados, o de todos), en orden.</summary>
     public static List<Ocurrencia> Dia(DateTime diaUtc, IEnumerable<Grupo>? grupos = null)
@@ -107,20 +110,26 @@ public static class Calendario
         var todos = Grupos;
         var lista = grupos as IReadOnlyCollection<Grupo> ?? grupos?.ToList();
         // Grupos sueltos que no son los del calendario (p. ej. en las pruebas): se calcula sin caché
-        if (lista is not null && !lista.All(g => todos.Contains(g))) return Calcular(diaUtc, lista);
+        var deTodos = new HashSet<Grupo>(todos, ReferenceEqualityComparer.Instance);
+        if (lista is not null && !lista.All(deTodos.Contains)) return Calcular(diaUtc, lista);
         List<Ocurrencia> dia;
         lock (_dias)
         {
-            if (!ReferenceEquals(_diasDe, todos)) { _dias.Clear(); _diasDe = todos; }
+            if (!ReferenceEquals(_diasDe, todos)) { _dias.Clear(); _porGrupo.Clear(); _diasDe = todos; }
             if (!_dias.TryGetValue(diaUtc.Date, out dia!))
             {
-                if (_dias.Count >= 4) _dias.Remove(_dias.Keys.Min());
+                if (_dias.Count >= 4) { var viejo = _dias.Keys.Min(); _dias.Remove(viejo); _porGrupo.Remove(viejo); }
                 _dias[diaUtc.Date] = dia = Calcular(diaUtc, todos);
+                var porGrupo = new Dictionary<Grupo, List<Ocurrencia>>(ReferenceEqualityComparer.Instance);
+                foreach (var o in dia) (porGrupo.TryGetValue(o.Grupo, out var l) ? l : porGrupo[o.Grupo] = new()).Add(o);
+                _porGrupo[diaUtc.Date] = porGrupo;
             }
+            if (lista is null || lista.Count == todos.Count) return dia;
+            var indice = _porGrupo[diaUtc.Date];
+            if (lista.Count == 1) return indice.TryGetValue(lista.First(), out var uno) ? uno : new();
+            var set = new HashSet<Grupo>(lista, ReferenceEqualityComparer.Instance);
+            return dia.Where(o => set.Contains(o.Grupo)).ToList();
         }
-        if (lista is null || lista.Count == todos.Count) return dia;
-        var set = new HashSet<Grupo>(lista);
-        return dia.Where(o => set.Contains(o.Grupo)).ToList();
     }
 
     private static List<Ocurrencia> Calcular(DateTime diaUtc, IEnumerable<Grupo> grupos)
@@ -154,12 +163,12 @@ public static class Calendario
         for (var d = ahoraUtc.Date.AddDays(-1); d < hasta; d = d.AddDays(1))
             foreach (var o in Dia(d, lista))
                 if (o.FinUtc > ahoraUtc && o.InicioUtc < hasta) dias.Add(o);
-        return dias.OrderBy(o => o.InicioUtc).ThenBy(o => o.Grupo.Nombre).ToList();
+        return dias.OrderBy(o => o.InicioUtc).ThenBy(o => o.Grupo.Nombre, StringComparer.Ordinal).ToList();
     }
 
     /// <summary>La próxima vez (o la actual) de una fase concreta.</summary>
-    public static Ocurrencia? Siguiente(string claveFase, DateTime ahoraUtc) =>
-        Proximos(ahoraUtc, 48).FirstOrDefault(o => o.Clave == claveFase);
+    public static Ocurrencia? Siguiente(string claveFase, DateTime ahoraUtc, IReadOnlyList<Ocurrencia>? proximas48 = null) =>
+        (proximas48 ?? Proximos(ahoraUtc, 48)).FirstOrDefault(o => o.Clave == claveFase);
 
     /// <summary>Refresca los datos desde la wiki si los guardados tienen más de 7 días (una sola consulta).</summary>
     public static async Task Actualizar(bool forzar = false)

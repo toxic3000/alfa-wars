@@ -90,9 +90,13 @@ public class PruebasTemas083
     {
         // Los estilos de Tema.xaml deben pedir sus colores con DynamicResource: con StaticResource se quedaban con el verde
         // original aunque se eligiera otro tema (pestaña activa, casillas, tarjetas).
-        var xaml = File.ReadAllText(Path.Combine(Raiz(), "src", "AlfaWars", "Interfaz", "Tema.xaml"));
-        foreach (var k in new[] { "Fondo", "Fondo2", "Tarjeta", "TarjetaHover", "Borde", "Acento", "AcentoSuave", "SobreAcento", "Texto", "Tenue", "CFondo" })
-            Assert.DoesNotContain("{StaticResource " + k + "}", xaml);
+        // Desde la 0.8.4 también las ventanas, para que el tema cambie al momento sin reiniciar.
+        foreach (var archivo in new[] { "Tema.xaml", "VentanaAlfa.xaml", "Panel.xaml" })
+        {
+            var xaml = File.ReadAllText(Path.Combine(Raiz(), "src", "AlfaWars", "Interfaz", archivo));
+            foreach (var k in new[] { "Fondo", "Fondo2", "Tarjeta", "TarjetaHover", "Borde", "Acento", "AcentoSuave", "SobreAcento", "Texto", "Tenue", "CFondo" })
+                Assert.False(xaml.Contains("{StaticResource " + k + "}"), $"{archivo}: {k}");
+        }
     }
 
     private static string Raiz()

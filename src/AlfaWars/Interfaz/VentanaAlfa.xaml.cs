@@ -62,7 +62,14 @@ public partial class VentanaAlfa : Window
         if (!double.IsNaN(A.VentanaX) && A.VentanaX > SystemParameters.VirtualScreenLeft - 50 && A.VentanaX < SystemParameters.VirtualScreenWidth - 100)
         { WindowStartupLocation = WindowStartupLocation.Manual; Left = A.VentanaX; Top = A.VentanaY; }
         if (A.VentanaMaximizada) WindowState = WindowState.Maximized;
-        StateChanged += (_, _) => BorderThickness = WindowState == WindowState.Maximized ? new Thickness(7) : new Thickness(0);
+        StateChanged += (_, _) =>
+        {
+            bool max = WindowState == WindowState.Maximized;
+            BorderThickness = max ? new Thickness(7) : new Thickness(0);
+            // El botón dice lo que hará (antes decía «Maximizar» también con la ventana ya maximizada)
+            BotonMaximizar.Content = max ? "❐" : "☐";
+            BotonMaximizar.ToolTip = max ? "Restaurar" : "Maximizar";
+        };
         Closing += (_, _) => GuardarVentana();
 
         Estado.Cambio += Refrescar;
@@ -114,7 +121,7 @@ public partial class VentanaAlfa : Window
             var valor = new TextBlock { Width = 60, TextAlignment = TextAlignment.Right, Text = formato(leer()) };
             DockPanel.SetDock(valor, Dock.Right);
             var s = new Slider { Minimum = min, Maximum = max, Value = leer(), TickFrequency = paso, IsSnapToTickEnabled = true, Margin = new Thickness(10, 0, 0, 0) };
-            s.ValueChanged += (_, e) => { poner(e.NewValue); valor.Text = formato(e.NewValue); A.Guardar(); Estado.Avisar(); };
+            s.ValueChanged += (_, e) => { poner(e.NewValue); valor.Text = formato(e.NewValue); GuardarLuego(); Estado.AvisarPanel(); };
             fila.Children.Add(valor);
             var etiqueta = new TextBlock { Text = texto, Width = 130, Foreground = (Brush)FindResource("Tenue"), VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(etiqueta, Dock.Left);
@@ -161,8 +168,8 @@ public partial class VentanaAlfa : Window
         // Al cambiar los textos puede dejar de caber (o volver a caber)
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, () => { if (CabFila.IsLoaded) CabFila_Cambio(this, null!); });
         var c = Estado.Cuenta;
-        CabCuenta.Text = c is null ? "Sin API key" : c.Cuenta;
-        CabDetalle.Text = c is null ? "Ajustes → API key para ver tu progreso"
+        CabCuenta.Text = c is null ? "Sin clave de API" : c.Cuenta;
+        CabDetalle.Text = c is null ? "Ajustes → 🔑 Clave de API para ver tu progreso"
             : $"{Textos.N(c.Personajes.Count, "personaje", "personajes")} · {Textos.N(c.LogrosHechos.Count, "logro", "logros")} · {c.Cuando(DateTime.Now)}";
         CabOro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro);
         CabReinicio.Text = $"Reinicio diario en {Estado.Duracion(Estado.Reinicios().diario)}";
@@ -225,7 +232,21 @@ public partial class VentanaAlfa : Window
         _ = Estado.Actualizar();
     }
 
-    private async void Actualizar_Click(object s, RoutedEventArgs e) { Comercio.Bazar.OlvidarCuenta(); await Estado.Actualizar(); }
+    private async void Actualizar_Click(object s, RoutedEventArgs e)
+    {
+        if (s is Button b) b.IsEnabled = false;
+        try { Comercio.Bazar.OlvidarCuenta(); await ActualizarConAviso(); }
+        finally { if (s is Button b2) b2.IsEnabled = true; }
+    }
+
+    /// <summary>Relee tu cuenta y dice cómo fue (antes F5 dejaba «Actualizando…» para siempre y el botón no decía nada).</summary>
+    private async Task ActualizarConAviso()
+    {
+        PieEstado.Text = "Actualizando tu cuenta…";
+        try { await Estado.Actualizar(); }
+        catch (Exception ex) { Registro.Escribir("Actualizar: " + ex.Message); }
+        PieEstado.Text = Estado.ErrorApi is { } err ? "⚠ No se pudo actualizar: " + err : $"✔ Cuenta actualizada a las {DateTime.Now:HH:mm}";
+    }
 
     private void CerrarAsistente_Click(object s, RoutedEventArgs e)
     {
@@ -273,7 +294,7 @@ public partial class VentanaAlfa : Window
             PieEstado.Text = "Enciclopedia descargada";
             Estado.Avisar();
         }
-        catch (Exception ex) { CatTitulo.Text = "No se pudo descargar: " + ex.Message; Registro.Escribir("Descarga: " + ex); }
+        catch (Exception ex) { CatTitulo.Text = "No se pudo descargar la enciclopedia: " + Textos.Error(ex) + ". Pulsa «Descargar» otra vez; si sigue fallando, mira Ajustes → Diagnóstico."; Registro.Escribir("Descarga: " + ex); }
         finally { BotonDescargar.IsEnabled = AsisDescargar.IsEnabled = true; CatBarra.Visibility = AsisBarra.Visibility = Visibility.Collapsed; }
     }
 
@@ -348,9 +369,9 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta;
         var (diario, semanal) = Estado.Reinicios();
         var valor = Comercio.Historial.D.ValorCuenta.LastOrDefault();
-        InicioCifras.Children.Add(Cifra("ORO", c is null ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la API key"
+        InicioCifras.Children.Add(Cifra("ORO", c is null ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la clave de API"
             : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}", "#E0B04B"));
-        InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : "", "#8BE04E"));
+        InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : c is null ? "Conecta la clave de API" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), A.Objetivos.Count == 1 ? "objeto que sigues" : "objetos que sigues", "#B57BFF"));
 
@@ -444,8 +465,7 @@ public partial class VentanaAlfa : Window
         List<Hallazgo> hallados;
         string? corregida = null;
         if (texto.Length == 0)
-            hallados = cat.Objetos.Where(o => o.Nombre.Length > 0 && Pasa(o)).OrderByDescending(o => o.Rareza == "Legendary").ThenBy(o => o.Nombre)
-                .Take(400).Select(o => new Hallazgo(o, null, 0)).ToList();
+            hallados = Ordenados(cat).Where(Pasa).Take(400).Select(o => new Hallazgo(o, null, 0)).ToList();
         else
         {
             var b = BuscadorListo();
@@ -457,7 +477,8 @@ public partial class VentanaAlfa : Window
             (favoritos.Contains(h.Objeto.Id) ? "★" : "") + (cuenta?.Cantidad(h.Objeto.Id) is > 0 and var n ? $" ×{n}" : ""))).ToList();
         Lista.ItemsSource = lista;
         Resultados.Text = (corregida is not null ? $"Nada con «{texto}»: mostrando «{corregida}». " : "")
-            + (lista.Count >= 400 ? "Más de 400 resultados: escribe más para afinar" : $"{lista.Count} resultados")
+            + (lista.Count >= 400 ? "Más de 400 resultados: escribe más para afinar" : Textos.N(lista.Count, "resultado", "resultados"))
+            + (cuenta is null && (tengo || fabricar) ? " · «Lo que tengo» y «Lo que puedo fabricar» necesitan tu clave de API (Ajustes → 🔑)" : "")
             + (texto.Length > 0 && !(_buscador?.ConIngles ?? false) ? " · los nombres en inglés se están descargando" : "");
     }
 
@@ -525,13 +546,13 @@ public partial class VentanaAlfa : Window
         }
         if (FichaUsos.Children.Count == 0) FichaUsos.Children.Add(new TextBlock { Text = "No es ingrediente de nada.", FontSize = 12, Foreground = (Brush)FindResource("Tenue") });
         FichaChips.Children.Add(cat.Buscar(f.Id) is { Ligado: true } ? Chip.Crear("Ligado a la cuenta", "#8F998F") : Chip.Crear("Comerciable", "#FFA405"));
-        if (_rutaFicha?.SinDisciplina == true) FichaChips.Children.Add(Chip.Crear("Te falta nivel de artesanía", "#E0674B"));
-        if (cuenta is null) FichaChips.Children.Add(Chip.Crear("Sin API key: no sé qué tienes", "#8F998F"));
+        if (_rutaFicha?.SinDisciplina == true) FichaChips.Children.Add(Chip.Crear("Te falta nivel de disciplina", "#E0674B"));
+        if (cuenta is null) FichaChips.Children.Add(Chip.Crear("Sin clave de API: no sé qué tienes", "#8F998F"));
         else if (_rutaFicha is not null) FichaChips.Children.Add(Chip.Crear(_rutaFicha.Hecho ? "Ya lo tienes" : $"Llevas {Estado.Avance(_rutaFicha):P0}", "#8BE04E"));
 
-        FichaDonde.Text = cuenta is null ? "Conecta la API key para verlo."
+        FichaDonde.Text = cuenta is null ? "Conecta la clave de API para verlo."
             : cuenta.Ubicaciones.TryGetValue(f.Id, out var donde) ? string.Join("\n", donde.Select(d => $"{d.lugar}: {d.n:N0}")) : "No lo tienes.";
-        BotonSeguir.Content = A.Objetivos.Contains(f.Id) ? "✔  Ya lo sigues" : "🎯  Seguir este objetivo";
+        BotonSeguir.Content = A.Objetivos.Contains(f.Id) ? "✔  Ya lo sigues" : "🎯  Seguir como objetivo";
         BotonFavorito.Content = A.Favoritos.Contains(f.Id) ? "★  Favorito" : "☆  Favorito";
         BotonVigilar.Content = A.Vigilados.Any(v => v.Id == f.Id) ? "👁  Vigilando" : "👁  Vigilar precio";
         BotonVigilar.IsEnabled = cat.Buscar(f.Id) is { Ligado: false };
@@ -605,7 +626,7 @@ public partial class VentanaAlfa : Window
     private void Chat_Click(object s, RoutedEventArgs e)
     {
         if (_seleccion is null) return;
-        Clipboard.SetText(CodigoChat(_seleccion.Id));
+        Textos.Copiar(CodigoChat(_seleccion.Id));
         PieEstado.Text = $"Código de chat copiado: {CodigoChat(_seleccion.Id)}";
     }
 
@@ -637,7 +658,7 @@ public partial class VentanaAlfa : Window
         BotonSubir.IsEnabled = BotonBajar.IsEnabled = lista.Count > 1;
         ObjEligeTexto.Text = lista.Count == 0
             ? "Aquí verás la ruta completa de lo que sigas: qué comprar, qué fabricar, qué hacer y cuánto oro falta.\n"
-              + (Estado.Cuenta is null ? "Busca en la Enciclopedia lo que quieras conseguir y pulsa «Seguir este objetivo»." : "Empieza por una de las legendarias más cercanas (abajo a la izquierda) o búscala en la Enciclopedia.")
+              + (Estado.Cuenta is null ? "Busca en la Enciclopedia lo que quieras conseguir y pulsa «Seguir como objetivo»." : "Empieza por una de las legendarias más cercanas (abajo a la izquierda) o búscala en la Enciclopedia.")
             : "Elige un objetivo de la lista.";
         ListaObjetivos.SelectedItem = lista.FirstOrDefault(o => o.Id == antes) ?? lista.FirstOrDefault(o => o.Id == activo) ?? lista.FirstOrDefault();
     }
@@ -853,7 +874,7 @@ public partial class VentanaAlfa : Window
         int desconocidos = pendientes.Count(p => p.Nodo.Fuente == Fuente.Desconocida);
         ObjResumen.Text = ruta.Hecho ? "¡Ya lo tienes!" : $"{Textos.N(pendientes.Count, "paso pendiente", "pasos pendientes")} · llevas {Estado.Avance(ruta):P0}"
             + (desconocidos > 0 ? $" · {desconocidos} sin fuente conocida" : "")
-            + (Estado.Cuenta is null ? " · conecta la API key para descontar lo que ya tienes" : "");
+            + (Estado.Cuenta is null ? " · conecta la clave de API para descontar lo que ya tienes" : "");
 
         IEnumerable<PasoRuta> filtro = _pasosObjetivo;
         if (PasosComprar.IsChecked == true) filtro = filtro.Where(p => p.Nodo.Fuente == Fuente.Bazar);
@@ -924,7 +945,7 @@ public partial class VentanaAlfa : Window
             if (p.Fase != f) { sb.Append($"\n{GeneradorRuta.NombreFase(p.Fase)}\n"); f = p.Fase; }
             sb.Append($"{++n}. {p.Texto}" + (p.Nota.Length > 0 ? $"  ({p.Nota})" : "") + "\n");
         }
-        Clipboard.SetText(sb.ToString());
+        Textos.Copiar(sb.ToString());
         PieEstado.Text = "Ruta copiada al portapapeles";
     }
 
@@ -962,8 +983,8 @@ public partial class VentanaAlfa : Window
     {
         if (PasoElegido is { } p && ListaObjetivos.SelectedItem is ObjetivoVM o) Estado.MarcarManual(o.Id, p.Nodo, !p.Nodo.Manual);
     }
-    private void MenuNombre_Click(object s, RoutedEventArgs e) { if (PasoElegido is { } p) { Clipboard.SetText(p.Nodo.Nombre); PieEstado.Text = $"Copiado: {p.Nodo.Nombre}"; } }
-    private void MenuChat_Click(object s, RoutedEventArgs e) { if (PasoElegido is { Nodo.Id: > 0 } p) { Clipboard.SetText(CodigoChat(p.Nodo.Id)); PieEstado.Text = $"Copiado: {CodigoChat(p.Nodo.Id)}"; } }
+    private void MenuNombre_Click(object s, RoutedEventArgs e) { if (PasoElegido is { } p) { Textos.Copiar(p.Nodo.Nombre); PieEstado.Text = $"Copiado: {p.Nodo.Nombre}"; } }
+    private void MenuChat_Click(object s, RoutedEventArgs e) { if (PasoElegido is { Nodo.Id: > 0 } p) { Textos.Copiar(CodigoChat(p.Nodo.Id)); PieEstado.Text = $"Copiado: {CodigoChat(p.Nodo.Id)}"; } }
     private void MenuWiki_Click(object s, RoutedEventArgs e)
     {
         if (PasoElegido is not { } p) return;
@@ -1005,7 +1026,7 @@ public partial class VentanaAlfa : Window
     {
         var cat = Estado.Catalogo; var cuenta = Estado.Cuenta;
         if (cat is null) { SugerenciasEstado.Text = "Descarga la enciclopedia primero."; return; }
-        if (cuenta is null) { SugerenciasEstado.Text = "Conecta la API key para saber qué tienes."; return; }
+        if (cuenta is null) { SugerenciasEstado.Text = "Conecta la clave de API para saber qué tienes."; return; }
         SugerenciasEstado.Text = "Calculando…";
         var precios = new Dictionary<int, int>(Estado.Precios);
         var candidatas = cat.Objetos.Where(o => o.Rareza == "Legendary" && o.Tipo is "Weapon" or "Armor" or "Back" or "Trinket"
@@ -1043,7 +1064,14 @@ public partial class VentanaAlfa : Window
 
     private void Cantidad_Cambio(object s, RoutedEventArgs e)
     {
-        if (ListaObjetivos.SelectedItem is not ObjetivoVM o || !int.TryParse(ObjCantidad.Text, out var n)) return;
+        if (ListaObjetivos.SelectedItem is not ObjetivoVM o) return;
+        if (!int.TryParse(ObjCantidad.Text.Trim(), out var n))
+        {
+            // Letras en la cantidad: se vuelve a la de antes y se dice (antes se quedaban escritas sin hacer nada)
+            ObjCantidad.Text = A.Cantidad(o.Id).ToString();
+            PieEstado.Text = "⚠ La cantidad tiene que ser un número (de 1 a 100.000).";
+            return;
+        }
         n = Math.Clamp(n, 1, 100_000);
         if (A.Cantidad(o.Id) == n) return;
         A.Cantidades[o.Id] = n;
@@ -1055,7 +1083,7 @@ public partial class VentanaAlfa : Window
     {
         if (_rutaObjetivo is null) return;
         var lineas = GeneradorRuta.ListaCompra(_rutaObjetivo).Select(c => $"{c.faltan} × {c.nodo.Nombre}" + (c.precio is int p ? $"  ({GeneradorRuta.Moneda((long)p * c.faltan)})" : ""));
-        Clipboard.SetText($"Alfa Wars · lista de compras para {_rutaObjetivo.Nombre}\n" + string.Join("\n", lineas));
+        Textos.Copiar($"Alfa Wars · lista de compras para {_rutaObjetivo.Nombre}\n" + string.Join("\n", lineas));
         PieEstado.Text = "Lista de compras copiada al portapapeles";
     }
 
@@ -1097,8 +1125,8 @@ public partial class VentanaAlfa : Window
         var (diario, semanal) = Estado.Reinicios();
 
         var reinicios = new RejillaAdaptable { Columnas = 4 };
-        reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), "00:00 UTC", "#8BE04E"));
-        reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), "lunes 07:30 UTC", "#62A4DA"));
+        reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"a las {DateTime.Now + diario:HH:mm} (tu hora)", "#8BE04E"));
+        reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), $"el {(DateTime.Now + semanal).ToString("dddd 'a las' HH:mm", Textos.Es)} (tu hora)", "#62A4DA"));
         reinicios.Children.Add(Cifra("JEFES DEL MUNDO", c is null ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} / {Diarios.Jefes.Length}", "hechos hoy", "#E0B04B"));
         reinicios.Children.Add(Cifra("COFRES DE MAPA", c is null ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", "hechos hoy", "#B57BFF"));
         reinicios.Columnas = 5;
@@ -1107,7 +1135,7 @@ public partial class VentanaAlfa : Window
 
         if (c is null)
         {
-            p.Children.Add(AvisoClave("Conecta tu API key para ver la Bóveda del Brujo y lo que ya hiciste hoy."));
+            p.Children.Add(AvisoClave("Conecta tu clave de API para ver la Bóveda del Brujo y lo que ya hiciste hoy."));
             // Sin clave no se sabe qué hiciste, pero sí qué se puede hacer cada día (antes la pestaña quedaba vacía)
             var cada = new RejillaAdaptable { Columnas = 2 };
             cada.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Length} al día", Diarios.Jefes, Array.Empty<string>(), "En la pestaña Eventos ves a qué hora sale cada uno."));
@@ -1166,9 +1194,15 @@ public partial class VentanaAlfa : Window
             fila.Children.Add(borrar); fila.Children.Add(chk);
             lista.Children.Add(fila);
         }
-        var nueva = new TextBox { Margin = new Thickness(0, 4, 8, 0) };
+        // Lo que estás escribiendo sobrevive a que Hoy se repinte (cada 20 s y al leer la cuenta): antes se borraba a medias
+        var nueva = new TextBox { Margin = new Thickness(0, 4, 8, 0), Text = _pendienteEscrito, ToolTip = "Escribe un pendiente y pulsa Intro" };
+        System.Windows.Automation.AutomationProperties.SetName(nueva, "Nuevo pendiente");
+        nueva.TextChanged += (_, _) => _pendienteEscrito = nueva.Text;
+        nueva.GotKeyboardFocus += (_, _) => _pendienteConFoco = true;
+        nueva.LostKeyboardFocus += (_, e) => { if (e.NewFocus is not null) _pendienteConFoco = false; };
+        if (_pendienteConFoco) Dispatcher.BeginInvoke(() => { nueva.Focus(); nueva.CaretIndex = nueva.Text.Length; }, DispatcherPriority.Input);
         var anadir = new Button { Content = "Añadir", Margin = new Thickness(0, 4, 0, 0) };
-        void Anadir() { if (nueva.Text.Trim().Length > 0) { A.Pendientes.Add(new Progreso.Pendiente { Texto = nueva.Text.Trim() }); A.Guardar(); PintarHoy(); } }
+        void Anadir() { if (nueva.Text.Trim().Length > 0) { A.Pendientes.Add(new Progreso.Pendiente { Texto = nueva.Text.Trim() }); _pendienteEscrito = ""; A.Guardar(); PintarHoy(); } }
         anadir.Click += (_, _) => Anadir();
         nueva.KeyDown += (_, e) => { if (e.Key == Key.Enter) Anadir(); };
         var filaNueva = new DockPanel();
@@ -1238,7 +1272,7 @@ public partial class VentanaAlfa : Window
     private Border TarjetaBoveda(string titulo, Boveda? b)
     {
         var s = new StackPanel();
-        if (b is null) { s.Children.Add(Linea("Sin datos")); return Tarjeta(titulo, s); }
+        if (b is null) { s.Children.Add(Linea("La API no devolvió la Bóveda del Brujo. Comprueba que tu clave tenga el permiso «progression» (Ajustes → Diagnóstico → Probar la conexión).")); return Tarjeta(titulo, s); }
         s.Children.Add(new TextBlock { Text = $"{b.MetaActual} de {Textos.N(b.MetaTotal, "tarea", "tareas")}" + (b.MetaReclamada ? " · premio reclamado ✔" : ""), FontSize = 14, FontWeight = FontWeights.SemiBold });
         s.Children.Add(new ProgressBar { Maximum = b.MetaTotal, Value = b.MetaActual, Margin = new Thickness(0, 6, 0, 10) });
         foreach (var t in b.Tareas)
@@ -1268,11 +1302,11 @@ public partial class VentanaAlfa : Window
         var textoDonde = _buscarDonde?.Text ?? "";
         p.Children.Clear();
         var c = Estado.Cuenta;
-        if (c is null) { p.Children.Add(AvisoClave("Conecta tu API key para ver tu cuenta: cartera, colección, personajes, maestrías y Bazar.")); return; }
+        if (c is null) { p.Children.Add(AvisoClave("Conecta tu clave de API para ver tu cuenta: cartera, colección, personajes, maestrías y Bazar.")); return; }
 
         // A la clave le faltan permisos: qué partes no funcionan
         if (c.PermisosClave.Length > 0 && Permisos.Faltan(c.PermisosClave) is { Count: > 0 } faltan)
-            p.Children.Add(Aviso("A tu API key le faltan permisos, y sin ellos no verás: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) +
+            p.Children.Add(Aviso("A tu clave de API le faltan permisos, y sin ellos no verás: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) +
                 ". Crea otra clave con todos en account.arena.net/applications y pégala con 🔑."));
         var cifras = new RejillaAdaptable { Columnas = 5 };
         cifras.Children.Add(Cifra("CUENTA", c.Cuenta, c.Creada == default ? "" : $"desde {c.Creada:dd/MM/yyyy}", "#8BE04E"));
@@ -1355,7 +1389,7 @@ public partial class VentanaAlfa : Window
         var donde = new StackPanel();
         _buscarDonde = new TextBox { Text = textoDonde };
         _resultadosDonde = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
-        _buscarDonde.TextChanged += (_, _) => BuscarDonde();
+        _buscarDonde.TextChanged += (_, _) => Luego("donde", BuscarDonde);   // 74.000 objetos: se busca al dejar de escribir
         donde.Children.Add(new TextBlock { Text = "Escribe el nombre de un objeto (en español o inglés, con erratas o pegando su código de chat) y te digo en qué personaje, banco o almacén está.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
         donde.Children.Add(_buscarDonde);
         donde.Children.Add(_resultadosDonde);
@@ -1371,7 +1405,7 @@ public partial class VentanaAlfa : Window
         try { cats = await Desbloqueos.Leer(clave); }
         catch (Exception ex) { s.Children.Clear(); s.Children.Add(Linea("No se pudo leer: " + Textos.Error(ex))); Api.Registro.Escribir("Colección: " + ex.Message); return; }
         s.Children.Clear();
-        if (cats.Count == 0) { s.Children.Add(Linea("Tu API key necesita el permiso «unlocks» para ver lo que tienes desbloqueado.")); return; }
+        if (cats.Count == 0) { s.Children.Add(Linea("Tu clave de API necesita el permiso «unlocks» para ver lo que tienes desbloqueado.")); return; }
         var rejilla = new RejillaAdaptable { Columnas = 3 };
         foreach (var k in cats)
         {
@@ -1453,12 +1487,33 @@ public partial class VentanaAlfa : Window
         }
     }
 
+    private Catalogo? _ordenadosDe;
+    private Objeto[] _ordenados = Array.Empty<Objeto>();
+
+    /// <summary>
+    /// Los objetos ya ordenados (legendarios primero, luego por nombre), una vez por enciclopedia. Antes, con el buscador vacío,
+    /// cada cambio de filtro volvía a ordenar los 74.000 objetos (~100–200 ms); ahora se filtra la lista ya ordenada y se para en 400.
+    /// </summary>
+    private Objeto[] Ordenados(Catalogo cat)
+    {
+        if (!ReferenceEquals(_ordenadosDe, cat))
+        {
+            _ordenados = cat.Objetos.Where(o => o.Nombre.Length > 0).OrderByDescending(o => o.Rareza == "Legendary").ThenBy(o => o.Nombre).ToArray();
+            _ordenadosDe = cat;
+        }
+        return _ordenados;
+    }
+
+    private string _pendienteEscrito = "";
+    private bool _pendienteConFoco;
+
     private void BuscarDonde()
     {
         if (_resultadosDonde is null || _buscarDonde is null) return;
         _resultadosDonde.Children.Clear();
         var c = Estado.Cuenta; var cat = Estado.Catalogo;
         var t = _buscarDonde.Text.Trim();
+        if (cat is null && t.Length >= 2) { _resultadosDonde.Children.Add(Linea("Descarga la enciclopedia (Inicio) para buscar entre tus objetos.")); return; }
         if (c is null || cat is null || t.Length < 2) return;
         // El mismo buscador que la Enciclopedia (erratas, palabras en cualquier orden, inglés, códigos de chat y números),
         // solo entre lo que tienes. Mientras se prepara, se busca el trozo de nombre como antes.
@@ -1511,7 +1566,7 @@ public partial class VentanaAlfa : Window
     private Border AvisoClave(string t)
     {
         var d = new DockPanel();
-        var b = new Button { Content = "🔑  Conectar mi API key", Style = (Style)FindResource("BotonPrincipal"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var b = new Button { Content = "🔑  Conectar mi clave de API", Style = (Style)FindResource("BotonPrincipal"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         b.Click += Clave_Click;
         DockPanel.SetDock(b, Dock.Right);
         d.Children.Add(b);
@@ -1530,7 +1585,7 @@ public partial class VentanaAlfa : Window
     {
         if (OpacidadTexto is not null) OpacidadTexto.Text = $"{e.NewValue:P0}";
         if (_iniciando) return;
-        A.Opacidad = e.NewValue; GuardarLuego(); Estado.Avisar();
+        A.Opacidad = e.NewValue; GuardarLuego(); Estado.AvisarPanel();
     }
 
     private void OcultarMapa_Click(object s, RoutedEventArgs e) { A.OcultarConMapa = OcultarMapa.IsChecked == true; A.Guardar(); }
@@ -1557,15 +1612,14 @@ public partial class VentanaAlfa : Window
     // ---------------- colores ----------------
 
     /// <summary>
-    /// Ajustes → Colores: temas con su muestra, acento a mano (muestras o #RRGGBB) y el botón para reiniciar y aplicarlo.
-    /// Lo que eliges se ve al momento en las muestras; en toda la app, al reiniciar (WPF fija los colores al arrancar).
+    /// Ajustes → Colores: temas con su muestra y acento a mano (muestras o #RRGGBB). Lo que eliges se aplica al momento en toda la app.
     /// </summary>
     private void PintarColores()
     {
         AjColores.Children.Clear();
         var actual = Temas.Elegido(A.Tema);
         AjColores.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
-            Text = "Elige un tema para la ventana y el panel del juego. Los colores que indican algo (verde = hecho, dorado = oro, rojo = aviso) se mantienen en todos." });
+            Text = "Elige un tema para la ventana y el panel del juego: se aplica al momento. Los colores que indican algo (verde = hecho, dorado = oro, rojo = aviso) se mantienen en todos." });
         var temas = new WrapPanel();
         foreach (var t in Temas.Todos)
         {
@@ -1584,7 +1638,7 @@ public partial class VentanaAlfa : Window
             dentro.Children.Add(barra);
             muestra.Child = dentro;
             var nombre = t.Nombre;
-            void Elegir() { if (A.Tema == nombre) return; A.Tema = nombre; A.AcentoPersonal = null; A.Guardar(); _temaCambiado = true; PintarColores(); }
+            void Elegir() { if (A.Tema == nombre) return; A.Tema = nombre; A.AcentoPersonal = null; A.Guardar(); CambiarTema(); }
             muestra.MouseLeftButtonUp += (_, _) => Elegir();
             muestra.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Elegir(); e.Handled = true; } };
             temas.Children.Add(muestra);
@@ -1595,7 +1649,7 @@ public partial class VentanaAlfa : Window
         var fila = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
         fila.Children.Add(new TextBlock { Text = "Color de acento:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
         var delTema = new Button { Content = "El del tema", Margin = new Thickness(0, 0, 8, 0), Padding = new Thickness(8, 2, 8, 2) };
-        delTema.Click += (_, _) => { if (A.AcentoPersonal is null) return; A.AcentoPersonal = null; A.Guardar(); _temaCambiado = true; PintarColores(); };
+        delTema.Click += (_, _) => { if (A.AcentoPersonal is null) return; A.AcentoPersonal = null; A.Guardar(); CambiarTema(); };
         fila.Children.Add(delTema);
         foreach (var hex in Temas.Acentos)
         {
@@ -1604,7 +1658,7 @@ public partial class VentanaAlfa : Window
                 BorderBrush = (Brush)FindResource("Texto"), BorderThickness = new Thickness(este ? 2 : 0), ToolTip = $"Acento {hex}", Focusable = true };
             System.Windows.Automation.AutomationProperties.SetName(cuadro, "Acento " + hex);
             var h = hex;
-            void Poner() { A.AcentoPersonal = h; A.Guardar(); _temaCambiado = true; PintarColores(); }
+            void Poner() { A.AcentoPersonal = h; A.Guardar(); CambiarTema(); }
             cuadro.MouseLeftButtonUp += (_, _) => Poner();
             cuadro.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Poner(); e.Handled = true; } };
             fila.Children.Add(cuadro);
@@ -1615,7 +1669,7 @@ public partial class VentanaAlfa : Window
         {
             var t = caja.Text.Trim(); if (t.Length > 0 && t[0] != '#') t = "#" + t;
             if (t.Length == 0 || !Temas.HexValido(t) || string.Equals(t, A.AcentoPersonal, StringComparison.OrdinalIgnoreCase)) return;
-            A.AcentoPersonal = t.ToUpperInvariant(); A.Guardar(); _temaCambiado = true; PintarColores();
+            A.AcentoPersonal = t.ToUpperInvariant(); A.Guardar(); CambiarTema();
         };
         fila.Children.Add(caja);
         AjColores.Children.Add(fila);
@@ -1625,26 +1679,33 @@ public partial class VentanaAlfa : Window
         double contraste = Temas.Contraste(acentoActual, Temas.ColorDe(actual.Fondo));
         if (contraste < 3)
             AjColores.Children.Add(new TextBlock { Text = $"⚠ Ese acento se distingue poco del fondo (contraste {contraste:0.0}:1). Prueba otro más claro.", Foreground = (Brush)FindResource("Oro"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap });
-
-        if (_temaCambiado)
-        {
-            var aviso = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
-            var reiniciar = new Button { Content = "⟳  Reiniciar Alfa Wars para aplicarlo", Style = (Style)FindResource("BotonPrincipal") };
-            reiniciar.Click += (_, _) => App.Reiniciar();
-            DockPanel.SetDock(reiniciar, Dock.Right);
-            aviso.Children.Add(reiniciar);
-            aviso.Children.Add(new TextBlock { Text = $"Elegido: {Temas.Elegido(A.Tema).Nombre}" + (A.AcentoPersonal is { } ac ? $" con acento {ac}" : "") + ". Se aplica en toda la app al reiniciar (tarda unos segundos; tu progreso no se pierde).",
-                TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
-            AjColores.Children.Add(aviso);
-        }
     }
 
-    private bool _temaCambiado;
+    /// <summary>Aplica el tema elegido al momento (sin reiniciar) y repinta lo que se dibuja desde el código.</summary>
+    private void CambiarTema()
+    {
+        Temas.AplicarAhora(Application.Current, Temas.Elegido(A.Tema), A.AcentoPersonal);
+        PintarColores();
+        Refrescar();
+    }
 
     private void AplicarEscala()
     {
         if (Content is FrameworkElement raiz) raiz.LayoutTransform = Math.Abs(A.EscalaTexto - 1) < 0.01 ? Transform.Identity : new ScaleTransform(A.EscalaTexto, A.EscalaTexto);
         if (EscalaTexto is not null) EscalaTexto.Text = $"{A.EscalaTexto:P0}";
+    }
+
+    private readonly Dictionary<string, DispatcherTimer> _luego = new();
+
+    /// <summary>Hace algo cuando dejas de escribir (0,25 s sin teclear), no en cada tecla.</summary>
+    private void Luego(string clave, Action accion, int ms = 250)
+    {
+        if (!_luego.TryGetValue(clave, out var t))
+        {
+            t = _luego[clave] = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+            t.Tick += (_, _) => { t.Stop(); accion(); };
+        }
+        t.Stop(); t.Start();
     }
 
     private System.Windows.Threading.DispatcherTimer? _guardarLuego;
@@ -1673,7 +1734,7 @@ public partial class VentanaAlfa : Window
     {
         var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
         // F5 o Ctrl + R: volver a leer tu cuenta
-        if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { PieEstado.Text = "Actualizando…"; _ = Estado.Actualizar(); e.Handled = true; return; }
+        if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { e.Handled = true; _ = ActualizarConAviso(); return; }
         // Esc en el buscador: lo vacía y devuelve el foco a la ventana
         if (tecla == Key.Escape && Keyboard.FocusedElement == BuscarArriba && BuscarArriba.Text.Length > 0) { BuscarArriba.Clear(); e.Handled = true; return; }
         var pestanas = Pestanas.Children.OfType<RadioButton>().ToList();
@@ -1711,7 +1772,7 @@ public partial class VentanaAlfa : Window
     {
         var d = new OpenFileDialog { Filter = "Copia de Alfa Wars|*.zip", InitialDirectory = Copias.Carpeta };
         if (d.ShowDialog(this) != true) return;
-        if (MessageBox.Show(this, "Se reemplazarán tus ajustes, objetivos e historial por los de la copia (antes se guarda una copia de lo actual). Alfa Wars se cerrará para aplicarlo. ¿Seguir?",
+        if (MessageBox.Show(this, "Se reemplazarán tus ajustes, objetivos e historial por los de la copia (antes se guarda una copia de lo actual).\n\nAlfa Wars se cerrará: vuelve a abrirlo para ver la copia restaurada. ¿Seguir?",
                 "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try { Copias.Restaurar(d.FileName); Application.Current.Shutdown(); }
         catch (Exception ex) { CopiasTexto.Text = "No se pudo restaurar: " + Textos.Error(ex); Api.Registro.Escribir("Restaurar copia: " + ex.Message); }
@@ -1722,7 +1783,7 @@ public partial class VentanaAlfa : Window
     private void PintarDiagnostico()
     {
         var copias = Copias.Lista();
-        CopiasTexto.Text = copias.Count == 0 ? "Aún no hay copias." : $"{copias.Count} copias · la última: {copias[0].LastWriteTime:dd/MM/yyyy HH:mm}";
+        CopiasTexto.Text = copias.Count == 0 ? "Aún no hay copias." : $"{Textos.N(copias.Count, "copia", "copias")} · la última: {copias[0].LastWriteTime:dd/MM/yyyy HH:mm}";
         var sb = new System.Text.StringBuilder();
         sb.AppendLine($"Versión {typeof(App).Assembly.GetName().Version?.ToString(3)} · .NET {Environment.Version} · Windows {Environment.OSVersion.Version}");
         sb.AppendLine($"Memoria: {Diagnostico.TextoMemoria()}");
@@ -1744,18 +1805,18 @@ public partial class VentanaAlfa : Window
             var build = await http.GetStringAsync("https://api.guildwars2.com/v2/build");
             lineas.Add($"✔ API de GW2 responde ({sw.ElapsedMilliseconds} ms)");
         }
-        catch (Exception ex) { lineas.Add("✖ La API de GW2 no responde: " + ex.Message); }
+        catch (Exception ex) { lineas.Add("✖ La API de GW2 no responde: " + Textos.Error(ex)); Registro.Escribir("Diagnóstico (API): " + ex.Message); }
         if (AlmacenClave.Cargar() is string clave)
         {
             try
             {
                 var (nombre, permisos) = await ClienteGw2.Validar(clave);
                 var faltan = Permisos.Faltan(permisos);
-                lineas.Add($"✔ API key «{nombre}» válida" + (faltan.Count > 0 ? " · le faltan permisos: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) : " · tiene todos los permisos que usa Alfa Wars"));
+                lineas.Add($"✔ Clave de API «{nombre}» válida" + (faltan.Count > 0 ? " · le faltan permisos: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) : " · tiene todos los permisos que usa Alfa Wars"));
             }
-            catch (Exception ex) { lineas.Add("✖ La API key no funciona: " + ex.Message); }
+            catch (Exception ex) { lineas.Add("✖ La clave de API no funciona: " + VentanaClave.Explicar(ex)); Registro.Escribir("Diagnóstico (clave): " + ex.Message); }
         }
-        else lineas.Add("○ No hay API key guardada");
+        else lineas.Add("○ No hay clave de API guardada");
         sw.Restart();
         try
         {
@@ -1764,14 +1825,14 @@ public partial class VentanaAlfa : Window
             await http.GetStringAsync("https://wiki.guildwars2.com/api.php?action=query&meta=siteinfo&format=json");
             lineas.Add($"✔ Wiki de GW2 responde ({sw.ElapsedMilliseconds} ms)");
         }
-        catch (Exception ex) { lineas.Add("✖ La wiki no responde (los vendedores se reintentarán otro día): " + ex.Message); }
+        catch (Exception ex) { lineas.Add("✖ La wiki no responde (los vendedores se reintentarán otro día)"); Registro.Escribir("Diagnóstico (wiki): " + ex.Message); }
         DiagResultado.Text = string.Join("\n", lineas);
     }
 
     private void DiagCopiar_Click(object s, RoutedEventArgs e)
     {
-        Clipboard.SetText(Diagnostico.Informe());
-        DiagResultado.Text = "Informe copiado (no incluye tu API key). Pégalo donde pidas ayuda.";
+        Textos.Copiar(Diagnostico.Informe());
+        DiagResultado.Text = "Informe copiado (no incluye tu clave de API). Pégalo donde pidas ayuda.";
     }
 
     private void DiagCarpeta_Click(object s, RoutedEventArgs e) => Abrir(Guias.Rutas.Datos);
@@ -1779,7 +1840,7 @@ public partial class VentanaAlfa : Window
     private void DiagLimpiar_Click(object s, RoutedEventArgs e)
     {
         int n = Diagnostico.LimpiarCaches();
-        DiagResultado.Text = $"Borrados {n} archivos de caché. Se volverán a pedir cuando hagan falta.";
+        DiagResultado.Text = (n == 1 ? "Borrado 1 archivo" : $"Borrados {n} archivos") + " de caché. Se volverán a pedir cuando hagan falta.";
         PintarDiagnostico();
     }
 

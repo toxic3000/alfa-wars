@@ -17,7 +17,7 @@ public sealed class VentanaClave : Window
 
     public VentanaClave()
     {
-        Title = "Alfa Wars · API key de Guild Wars 2";
+        Title = "Alfa Wars · Clave de API de Guild Wars 2";
         Width = 560; SizeToContent = SizeToContent.Height; ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.CenterScreen; Topmost = true;
         // Con el tema oscuro, como el resto de la app (antes: fondo blanco de Windows con el texto claro del tema, casi ilegible)
@@ -46,7 +46,7 @@ public sealed class VentanaClave : Window
         _caja.KeyDown += async (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; await Probar(); } };
         borrar.Click += (_, _) =>
         {
-            if (MessageBox.Show(this, "¿Olvidar la API key guardada en este equipo? Alfa Wars dejará de ver tu cuenta hasta que pegues otra.", "Alfa Wars",
+            if (MessageBox.Show(this, "¿Olvidar la clave de API guardada en este equipo? Alfa Wars dejará de ver tu cuenta hasta que pegues otra.", "Alfa Wars",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             AlmacenClave.Guardar(null); CuentaGuardada.Borrar(); Comercio.Bazar.OlvidarCuenta(); _caja.Text = ""; _resultado.Text = "Clave borrada."; DialogResult = true;
         };
@@ -62,7 +62,7 @@ public sealed class VentanaClave : Window
             {
                 new TextBlock { Text = "Conecta tu cuenta de Guild Wars 2", FontSize = 18, FontWeight = FontWeights.SemiBold },
                 new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), Text =
-                    "Pega tu API key. Alfa Wars solo la usa para leer tu cuenta (nunca cambia nada) y la guarda cifrada en este equipo." },
+                    "Pega tu clave de API. Alfa Wars solo la usa para leer tu cuenta (nunca cambia nada) y la guarda cifrada en este equipo." },
                 permisos, enlace, actual, _caja,
                 new StackPanel { Orientation = Orientation.Horizontal, Children = { _probar, pegar, borrar } },
                 _resultado,
@@ -81,10 +81,10 @@ public sealed class VentanaClave : Window
     internal static string? ProblemaDeFormato(string clave)
     {
         if (Formato.IsMatch(clave) || Subclave.IsMatch(clave)) return null;
-        if (Regex.IsMatch(clave, @"^.+\.\d{4}$")) return "Eso parece el nombre de tu cuenta (Nombre.1234). Lo que hace falta es la API key: una clave larga con guiones que creas en account.arena.net/applications.";
-        if (clave.Length < 72) return $"La clave está incompleta: tiene {clave.Length} caracteres y una API key tiene 72 (con guiones). Cópiala entera desde account.arena.net/applications.";
-        if (clave.Length > 72) return $"Sobran caracteres: tiene {clave.Length} y una API key tiene 72. ¿Pegaste dos veces o algo más junto a la clave?";
-        return "Eso no tiene la forma de una API key (letras de la A a la F, números y guiones). Cópiala entera desde account.arena.net/applications.";
+        if (Regex.IsMatch(clave, @"^.+\.\d{4}$")) return "Eso parece el nombre de tu cuenta (Nombre.1234). Lo que hace falta es la clave de API: una clave larga con guiones que creas en account.arena.net/applications.";
+        if (clave.Length < 72) return $"La clave está incompleta: tiene {clave.Length} caracteres y una clave de API tiene 72 (con guiones). Cópiala entera desde account.arena.net/applications.";
+        if (clave.Length > 72) return $"Sobran caracteres: tiene {clave.Length} y una clave de API tiene 72. ¿Pegaste dos veces o algo más junto a la clave?";
+        return "Eso no tiene la forma de una clave de API (letras de la A a la F, números y guiones). Cópiala entera desde account.arena.net/applications.";
     }
 
     /// <summary>Un error de la API o de la red, dicho para personas (antes: «API de GW2 (401): Invalid access token» o el mensaje técnico de Windows).</summary>
@@ -95,14 +95,17 @@ public sealed class VentanaClave : Window
         InvalidOperationException e when e.Message.Contains("(429)") => "La API de GW2 pide esperar un poco (demasiadas consultas). Prueba en un minuto.",
         InvalidOperationException e when Regex.IsMatch(e.Message, @"\(5\d\d\)") => "La API de GW2 no responde ahora mismo (a veces está en mantenimiento). Prueba en un rato; tu clave no se ha perdido.",
         System.Net.Http.HttpRequestException or TaskCanceledException => "Sin conexión con la API de GW2. Revisa tu conexión a internet y vuelve a probar.",
-        _ => "No se pudo comprobar la clave: " + ex.Message,
+        _ => "No se pudo comprobar la clave: " + Textos.Error(ex) + ".",
     };
+
+    private bool _cerrarAlPulsar;
 
     private async Task Probar()
     {
+        if (_cerrarAlPulsar) { DialogResult = true; return; }
         var clave = Limpiar(_caja.Text);
         if (clave.Length == 0 && AlmacenClave.Cargar() is { } guardada) clave = guardada;   // comprobar la que ya tienes
-        if (clave.Length == 0) { _resultado.Text = "Pega tu API key (puedes usar el botón «📋 Pegar»)."; return; }
+        if (clave.Length == 0) { _resultado.Text = "Pega tu clave de API (puedes usar el botón «📋 Pegar»)."; return; }
         if (ProblemaDeFormato(clave) is { } problema) { _resultado.Text = "✖ " + problema; return; }
         if (_caja.Text != clave && _caja.Text.Length > 0) _caja.Text = clave;
         _resultado.Text = "Comprobando…";
@@ -111,13 +114,17 @@ public sealed class VentanaClave : Window
         {
             var (nombre, permisos) = await ClienteGw2.Validar(clave);
             var faltan = Permisos.Faltan(permisos);
+            bool otra = AlmacenClave.Cargar() != clave;
             AlmacenClave.Guardar(clave);
             Comercio.Bazar.OlvidarCuenta();   // otra clave puede ser otra cuenta
-            _resultado.Text = $"✔ Clave \"{nombre}\" guardada." + (faltan.Count == 0 ? " Tiene todos los permisos."
+            if (otra) CuentaGuardada.BorrarCopias();
+            _resultado.Text = $"✔ Clave guardada para la cuenta «{nombre}»." + (faltan.Count == 0 ? " Tiene todos los permisos."
                 : "\nLe faltan permisos, y sin ellos no verás:\n" + string.Join("\n", faltan.Select(f => $"  • {f.permiso}: {f.para}")) +
                   "\nPuedes crear otra clave con todos y pegarla aquí.");
-            await Task.Delay(faltan.Count == 0 ? 1200 : 6000);
-            DialogResult = true;
+            // Si faltan permisos, la ventana no se cierra sola: antes se cerraba a los 6 s, antes de poder leer la lista
+            if (faltan.Count > 0) { _probar.Content = "Cerrar"; _cerrarAlPulsar = true; return; }
+            await Task.Delay(1200);
+            if (IsLoaded && IsVisible) DialogResult = true;   // si ya la cerraste, no hay nada que cerrar (antes: falso «No se pudo comprobar»)
         }
         catch (Exception ex) { _resultado.Text = "✖ " + Explicar(ex); Registro.Escribir("API key: " + ex.Message); }
         finally { _probar.IsEnabled = true; }

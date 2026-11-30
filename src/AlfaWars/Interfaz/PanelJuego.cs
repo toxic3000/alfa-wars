@@ -314,7 +314,13 @@ public partial class Panel
         }
         m.Items.Add(new Separator());
         var guardar = new MenuItem { Header = "Guardar lo actual como «Mío»" };
-        guardar.Click += (_, _) => { _ajustes.Perfiles["Mío"] = _ajustes.PerfilActual(); _ajustes.PerfilActivo = "Mío"; _ajustes.Guardar(); Avisar("✔ Perfil «Mío» guardado"); };
+        guardar.Click += (_, _) =>
+        {
+            // Si ya había uno, se pregunta antes de pisarlo (antes se reemplazaba sin decir nada)
+            if (_ajustes.Perfiles.ContainsKey("Mío") && MessageBox.Show("Ya tienes un perfil «Mío». ¿Reemplazarlo por lo que ves ahora en el panel?", "Alfa Wars",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            _ajustes.Perfiles["Mío"] = _ajustes.PerfilActual(); _ajustes.PerfilActivo = "Mío"; _ajustes.Guardar(); Avisar("✔ Perfil «Mío» guardado");
+        };
         m.Items.Add(guardar);
         var auto = new MenuItem { Header = "Perfil automático en PvP y McM" };
         foreach (var n in new string?[] { null }.Concat(_ajustes.Perfiles.Keys))
@@ -350,7 +356,7 @@ public partial class Panel
         var o = Calendario.Proximos(ahora, 6).Where(x => _ajustes.EventosFavoritos.Contains(x.Clave) && x.Fase.Chat is not null && x.FinUtc > ahora.AddMinutes(1)).FirstOrDefault()
              ?? Calendario.Tren(ahora).FirstOrDefault(x => x.Fase.Chat is not null);
         if (o?.Fase.Chat is not string chat) { Avisar("No hay un próximo evento con punto de ruta"); return; }
-        Clipboard.SetText(chat);
+        Textos.Copiar(chat);
         Avisar($"⧉ {Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)}: {chat} (pégalo en el chat)");
     }
 
