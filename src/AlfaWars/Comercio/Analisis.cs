@@ -81,16 +81,29 @@ public sealed class CosteFabricar
     public long? Coste(int id, bool conOrdenes) => Mejor(id, conOrdenes, 0).coste;
 
     /// <summary>Los intermedios que conviene fabricar para conseguir este objeto (nombres).</summary>
-    public IEnumerable<string> Fabricados(int id)
+    /// <remarks>
+    /// Con lo ya visitado: una receta en bucle que da más de lo que gasta (A → A, o A ↔ B) hacía que esto se llamara a sí mismo
+    /// sin fin y la app se cerraba de golpe (desbordamiento de pila).
+    /// </remarks>
+    public IEnumerable<string> Fabricados(int id) => Fabricados(id, new HashSet<int>());
+
+    private IEnumerable<string> Fabricados(int id, HashSet<int> vistos)
     {
-        if (Mejor(id, false, 0).receta is not { } r) yield break;
+        if (!vistos.Add(id) || Mejor(id, false, 0).receta is not { } r) yield break;
         yield return _cat.Buscar(id)?.Nombre ?? "";
-        foreach (var i in r.Ingredientes) foreach (var x in Fabricados(i.Id)) yield return x;
+        foreach (var i in r.Ingredientes) foreach (var x in Fabricados(i.Id, vistos)) yield return x;
     }
 
-    private (long? coste, Receta? receta) Mejor(int id, bool conOrdenes, int prof)
+    private (long? coste, Receta? receta) Mejor(int id, bool conOrdenes, int prof) => MejorConCorte(id, conOrdenes, prof).r;
+
+    /// <summary>
+    /// El mejor coste y si el resultado quedó «cortado» (por profundidad o por un bucle) y por tanto no es definitivo. Antes lo
+    /// cortado se guardaba como definitivo: un intermedio visto primero a 3 niveles quedaba como «no se puede» para siempre y
+    /// «Fabricar para ganar» se saltaba recetas según el orden en que las miraba.
+    /// </summary>
+    private ((long? coste, Receta? receta) r, bool cortado) MejorConCorte(int id, bool conOrdenes, int prof)
     {
-        if (_memo.TryGetValue((id, conOrdenes), out var ya)) return ya;
+        if (_memo.TryGetValue((id, conOrdenes), out var ya)) return (ya, false);
         long? mejor = null;
         if (_precios.TryGetValue(id, out var p))
         {
@@ -100,15 +113,19 @@ public sealed class CosteFabricar
         var oro = _cat.Vendedores.GetValueOrDefault(id)?.Where(v => v.Oro > 0).Select(v => (long?)v.Oro).Min();   // ya es por unidad
         if (oro is long o && (mejor is null || o < mejor)) mejor = o;
         Receta? receta = null;
+        bool tieneRecetas = _cat.RecetasDe.TryGetValue(id, out var recetas) && recetas.Count > 0;
+        bool cortado = false;
         if (prof < 3 && _enCurso.Add(id))
         {
-            foreach (var r in _cat.RecetasDe.GetValueOrDefault(id) ?? new())
+            foreach (var r in recetas ?? new())
             {
                 if (!_puede(r)) continue;
                 long suma = 0; bool ok = true;
                 foreach (var i in r.Ingredientes)
                 {
-                    if (Mejor(i.Id, conOrdenes, prof + 1).coste is not long u) { ok = false; break; }
+                    var (sub, subCortado) = MejorConCorte(i.Id, conOrdenes, prof + 1);
+                    cortado |= subCortado;
+                    if (sub.coste is not long u) { ok = false; break; }
                     suma += u * i.Cantidad;
                 }
                 if (!ok) continue;
@@ -117,9 +134,10 @@ public sealed class CosteFabricar
             }
             _enCurso.Remove(id);
         }
+        else if (tieneRecetas) cortado = true;   // tiene recetas que no se miraron (demasiado hondo, o ya se está calculando)
         var res = (mejor, receta);
-        if (prof == 0 || receta is null) _memo[(id, conOrdenes)] = res;   // lo cortado por profundidad no se guarda como definitivo
-        return res;
+        if (!cortado) _memo[(id, conOrdenes)] = res;
+        return (res, cortado);
     }
 }
 

@@ -78,15 +78,20 @@ public static class Motor
     /// <summary>Instala o actualiza. Si algo falla, deja la versión anterior como estaba.</summary>
     public static void Instalar(Opciones o, IProgress<(double, string)> avance)
     {
-        avance.Report((0.02, "Cerrando Alfa Wars si está abierto…"));
-        CerrarOtros();
-
         var destino = o.Carpeta;
-        if (CarpetaAjena(destino))
+        var respaldo = destino.TrimEnd('\\', '/') + ".anterior";
+        // Una instalación que se quedó a medias (se cerró el instalador, se fue la luz): se recupera la versión anterior apartada.
+        // Antes la carpeta a medias se tomaba por «ajena» y ya no se podía volver a instalar ahí.
+        if (Directory.Exists(respaldo) && File.Exists(Path.Combine(respaldo, "AlfaWars.exe")) && !File.Exists(Path.Combine(destino, "AlfaWars.exe")))
+        {
+            try { if (Directory.Exists(destino)) Directory.Delete(destino, true); Directory.Move(respaldo, destino); } catch { }
+        }
+        if (CarpetaAjena(destino) && !EsNuestra(destino))
             throw new InvalidOperationException($"La carpeta «{destino}» ya existe y no es de Alfa Wars. Elige otra (o una vacía) para no tocar lo que hay dentro.");
         if (FaltaEspacio(LibresMb(destino), Tamano))
             throw new IOException($"No hay sitio en el disco: hacen falta unos {Tamano / 1_048_576 + 50} MB y quedan {LibresMb(destino)} MB.");
-        var respaldo = destino.TrimEnd('\\', '/') + ".anterior";
+        avance.Report((0.02, "Cerrando Alfa Wars si está abierto…"));
+        CerrarOtros();
         if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true);
         bool habia = Directory.Exists(destino);
         if (habia) { avance.Report((0.06, "Guardando la versión anterior por si algo falla…")); Directory.Move(destino, respaldo); }
@@ -97,6 +102,9 @@ public static class Motor
             // El instalador ES la app: se copia a sí mismo y saca de dentro las guías y datos incluidos.
             avance.Report((0.15, "Copiando Alfa Wars…"));
             File.Copy(Environment.ProcessPath!, Path.Combine(destino, "AlfaWars.exe"), true);
+            // Sin la marca «descargado de internet» que trae el instalador: si no, Windows podía avisar al abrir Alfa Wars desde
+            // sus accesos directos o al iniciar con Windows, como si fuera un archivo bajado
+            try { File.Delete(Path.Combine(destino, "AlfaWars.exe") + ":Zone.Identifier"); } catch { }
             var asm = Assembly.GetExecutingAssembly();
             var recursos = asm.GetManifestResourceNames().Where(n => n.StartsWith("contenido/")).ToList();
             var carpetaContenido = Directory.CreateDirectory(Path.Combine(destino, "contenido")).FullName;
@@ -110,8 +118,9 @@ public static class Motor
             var exe = Path.Combine(destino, "AlfaWars.exe");
 
             avance.Report((0.88, "Creando accesos directos…"));
-            if (o.Menu) CrearAcceso(AccesoMenu, exe); else Borrar(AccesoMenu);
-            if (o.Escritorio) CrearAcceso(AccesoEscritorio, exe); else Borrar(AccesoEscritorio);
+            // Si Windows (o un antivirus) no deja crear un acceso directo, se instala igual (antes se deshacía toda la instalación)
+            try { if (o.Menu) CrearAcceso(AccesoMenu, exe); else Borrar(AccesoMenu); } catch (Exception ex) { avance.Report((0.9, "No se pudo crear el acceso del menú Inicio: " + ex.Message)); }
+            try { if (o.Escritorio) CrearAcceso(AccesoEscritorio, exe); else Borrar(AccesoEscritorio); } catch (Exception ex) { avance.Report((0.9, "No se pudo crear el acceso del escritorio: " + ex.Message)); }
 
             avance.Report((0.94, "Registrando en Windows…"));
             using (var k = Registry.CurrentUser.CreateSubKey(ClaveDesinstalar))
@@ -127,16 +136,41 @@ public static class Motor
             using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
                 if (o.ConWindows) run.SetValue("AlfaWars", $"\"{exe}\""); else run.DeleteValue("AlfaWars", false);
 
-            if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true);
             avance.Report((1, "Listo"));
         }
         catch
         {
             // Volver a dejarlo todo como estaba
             try { if (Directory.Exists(destino)) Directory.Delete(destino, true); } catch { }
-            if (habia && Directory.Exists(respaldo)) Directory.Move(respaldo, destino);
+            if (habia && Directory.Exists(respaldo))
+            {
+                try { Directory.Move(respaldo, destino); }
+                catch (Exception ex)
+                {
+                    // Se dice dónde quedó la versión anterior, en vez de prometer que «quedó como estaba»
+                    throw new IOException($"No se pudo instalar ni devolver la versión anterior a su sitio: está en «{respaldo}» ({ex.Message}).");
+                }
+            }
             throw;
         }
+        // Quitar la copia de la versión anterior es lo último y no puede deshacer una instalación que salió bien
+        // (antes, si un antivirus tenía abierto un archivo, se deshacía todo con el registro ya cambiado)
+        try { if (Directory.Exists(respaldo)) Directory.Delete(respaldo, true); } catch { }
+    }
+
+    /// <summary>¿Es la carpeta de una instalación nuestra aunque le falte el .exe (antivirus, instalación a medias)?</summary>
+    public static bool EsNuestra(string carpeta)
+    {
+        if (File.Exists(Path.Combine(carpeta, "contenido", "novedades.json"))) return true;
+        using var k = Registry.CurrentUser.OpenSubKey(ClaveDesinstalar);
+        return k?.GetValue("InstallLocation") is string c && string.Equals(Path.GetFullPath(c).TrimEnd('\\'), Path.GetFullPath(carpeta).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>¿Está puesto «Iniciar con Windows»? (al actualizar se respeta lo que tenías)</summary>
+    public static bool ConWindowsAhora()
+    {
+        using var run = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
+        return run?.GetValue("AlfaWars") is not null;
     }
 
     public static void Desinstalar(bool borrarDatos)
@@ -144,13 +178,27 @@ public static class Motor
         CerrarOtros();
         var carpeta = Instalada()?.carpeta ?? CarpetaPorDefecto;
         Borrar(AccesoMenu); Borrar(AccesoEscritorio);
-        Registry.CurrentUser.DeleteSubKeyTree(ClaveDesinstalar, false);
         using (var run = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true)) run?.DeleteValue("AlfaWars", false);
-        if (borrarDatos && Directory.Exists(Datos)) Directory.Delete(Datos, true);
-        // El desinstalador vive dentro de la carpeta: se borra cuando se cierra. Solo si de verdad es la de Alfa Wars
-        // (antes se borraba la carpeta que dijera el registro, sin comprobarlo)
+        // El desinstalador vive dentro de la carpeta: se borra cuando ESTE proceso termine (antes se esperaban 2 s fijos y, como la
+        // ventana seguía abierta hasta pulsar «Cerrar», el .exe y su carpeta se quedaban para siempre). Solo si de verdad es la de
+        // Alfa Wars (antes se borraba la carpeta que dijera el registro, sin comprobarlo). También la copia «.anterior» que quedara.
         if (File.Exists(Path.Combine(carpeta, "AlfaWars.exe")))
-            Process.Start(new ProcessStartInfo("cmd.exe", $"/c timeout /t 2 >nul & rmdir /s /q \"{carpeta}\"") { CreateNoWindow = true, UseShellExecute = false });
+        {
+            string Lit(string r) => "'" + r.Replace("'", "''") + "'";
+            var anterior = carpeta.TrimEnd('\\', '/') + ".anterior";
+            var orden = $"Wait-Process -Id {Environment.ProcessId} -ErrorAction SilentlyContinue; Start-Sleep -Seconds 1; " +
+                        $"Remove-Item -LiteralPath {Lit(carpeta)} -Recurse -Force -ErrorAction SilentlyContinue; " +
+                        $"Remove-Item -LiteralPath {Lit(anterior)} -Recurse -Force -ErrorAction SilentlyContinue";
+            Process.Start(new ProcessStartInfo("powershell.exe", $"-NoProfile -WindowStyle Hidden -Command \"{orden}\"") { CreateNoWindow = true, UseShellExecute = false });
+        }
+        // La entrada de «Aplicaciones» se quita cuando el programa ya está en camino de borrarse
+        Registry.CurrentUser.DeleteSubKeyTree(ClaveDesinstalar, false);
+        // Tus datos, lo último y aparte: si un archivo está en uso, lo demás ya está hecho y se dice qué quedó
+        if (borrarDatos && Directory.Exists(Datos))
+        {
+            try { Directory.Delete(Datos, true); }
+            catch (Exception ex) { throw new IOException($"Alfa Wars se desinstaló, pero no se pudieron borrar todos tus datos de «{Datos}» ({ex.Message}). Puedes borrar esa carpeta a mano."); }
+        }
     }
 
     private static void Borrar(string f) { try { File.Delete(f); } catch { } }
@@ -158,8 +206,18 @@ public static class Motor
     /// <summary>Cierra Alfa Wars si está abierto (menos este mismo proceso, que puede ser la app desinstalándose).</summary>
     private static void CerrarOtros()
     {
-        foreach (var p in Process.GetProcessesByName("AlfaWars"))
-            if (p.Id != Environment.ProcessId) { try { p.Kill(); p.WaitForExit(5000); } catch { } }
+        var otros = Process.GetProcessesByName("AlfaWars").Where(p => p.Id != Environment.ProcessId).ToList();
+        if (otros.Count == 0) return;
+        // Primero se le pide que se cierre ella misma (así guarda tus ajustes); solo si no lo hace en 5 s, se cierra a la fuerza.
+        // Antes se cerraba a la fuerza siempre, y se podía perder lo último que habías cambiado.
+        try
+        {
+            using var cerrar = System.Threading.EventWaitHandle.OpenExisting("AlfaWars-LaJauria-cerrar");
+            cerrar.Set();
+            foreach (var p in otros) p.WaitForExit(5000);
+        }
+        catch { }
+        foreach (var p in otros) { try { if (!p.HasExited) { p.Kill(); p.WaitForExit(5000); } } catch { } }
     }
 
     private static void CrearAcceso(string ruta, string objetivo)
@@ -192,7 +250,12 @@ public static class ModoInstalador
             try
             {
                 if (desinstalar) Motor.Desinstalar(false);
-                else Motor.Instalar(new Motor.Opciones(Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto, true, true, false), new Progress<(double, string)>());
+                else
+                {
+                    bool habia = Motor.Instalada() is not null;
+                    Motor.Instalar(new Motor.Opciones(Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto,
+                        !habia || File.Exists(Motor.AccesoEscritorio), !habia || File.Exists(Motor.AccesoMenu), Motor.ConWindowsAhora()), new Progress<(double, string)>());
+                }
             }
             catch (Exception ex) { Console.Error.WriteLine(ex.Message); codigo = 1; }
             Application.Current.Shutdown(codigo);
@@ -219,11 +282,14 @@ public sealed class Asistente : Window
     private readonly bool _desinstalar;
     private int _actual;
     private string _carpeta = Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto;
-    private readonly CheckBox _escritorio = Casilla("Crear un acceso directo en el escritorio", true);
-    private readonly CheckBox _menu = Casilla("Crear un acceso en el menú Inicio", true);
-    private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows", false);
+    // Al actualizar, se respeta lo que tenías (antes cada actualización apagaba «Iniciar con Windows» y volvía a poner el acceso
+    // del escritorio aunque lo hubieras quitado)
+    private static readonly bool HabiaInstalacion = Motor.Instalada() is not null;
+    private readonly CheckBox _escritorio = Casilla("Crear un acceso directo en el escritorio", !HabiaInstalacion || File.Exists(Motor.AccesoEscritorio));
+    private readonly CheckBox _menu = Casilla("Crear un acceso en el menú Inicio", !HabiaInstalacion || File.Exists(Motor.AccesoMenu));
+    private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows", Motor.ConWindowsAhora());
     private readonly CheckBox _abrir = Casilla("Abrir Alfa Wars ahora", true);
-    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis ajustes, objetivos, la clave de API guardada y la enciclopedia descargada", false);
+    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis datos: ajustes, objetivos, la clave de API, la enciclopedia descargada, tus guías hechas a mano, el historial del oro y las copias de seguridad", false);
     private readonly ProgressBar _barra = new() { Height = 6, Maximum = 1, Foreground = Pincel("#8BE04E"), Background = Pincel("#323B33"), BorderThickness = new Thickness(0) };
     private readonly TextBlock _estado = new() { Foreground = Pincel("#8F998F"), Margin = new Thickness(0, 10, 0, 0) };
     private string? _error;
@@ -232,6 +298,8 @@ public sealed class Asistente : Window
     public Asistente(bool desinstalar)
     {
         _desinstalar = desinstalar;
+        // Cerrar a mitad de instalar dejaba la instalación a medias: mientras copia, la ventana no se cierra
+        Closing += (_, e) => { if (_instalando) { e.Cancel = true; _estado.Text = "Espera a que acabe de instalar (unos segundos)…"; } };
         Title = desinstalar ? "Desinstalar Alfa Wars" : $"Instalar Alfa Wars {Motor.Version}";
         Width = 640; Height = 470; ResizeMode = ResizeMode.NoResize; WindowStartupLocation = WindowStartupLocation.CenterScreen;
         Background = Fondo; Foreground = Texto; FontFamily = new FontFamily("Segoe UI");
@@ -367,8 +435,11 @@ public sealed class Asistente : Window
         return s;
     }
 
+    private bool _instalando;
+
     private async Task InstalarAhora()
     {
+        _instalando = true;
         var o = new Motor.Opciones(_carpeta, _escritorio.IsChecked == true, _menu.IsChecked == true, _conWindows.IsChecked == true);
         var avance = new Progress<(double v, string t)>(p => { _barra.Value = p.v; _estado.Text = p.t; });
         try { await Task.Run(() => Motor.Instalar(o, avance)); }
@@ -376,6 +447,7 @@ public sealed class Asistente : Window
         catch (InvalidOperationException ex) { _error = ex.Message; }
         catch (IOException ex) { _error = "Algún archivo está en uso: " + ex.Message; }
         catch (Exception ex) { _error = ex.Message; }
+        _instalando = false;
         Ir(3);
     }
 
@@ -465,7 +537,7 @@ public sealed class Asistente : Window
     };
     private static CheckBox Casilla(string t, bool marcada) => new()
     {
-        Content = new TextBlock { Text = t, Foreground = Texto, FontSize = 13 }, IsChecked = marcada, Margin = new Thickness(0, 0, 0, 10), VerticalContentAlignment = VerticalAlignment.Center,
+        Content = new TextBlock { Text = t, Foreground = Texto, FontSize = 13, TextWrapping = TextWrapping.Wrap, MaxWidth = 540 }, IsChecked = marcada, Margin = new Thickness(0, 0, 0, 10), VerticalContentAlignment = VerticalAlignment.Top,
     };
 
     private static Button Boton(string t, bool principal)

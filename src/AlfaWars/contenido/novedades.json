@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.7",
+    "titulo": "Instalar, jugar y calcular sin sorpresas",
+    "puntos": [
+      "Actualizar ya no apaga «Iniciar con Windows» ni vuelve a poner accesos que quitaste, y desinstalar borra de verdad el programa. Si algo falla al arrancar, Alfa Wars lo dice en vez de quedarse invisible.",
+      "Las rutas ya no pagan dos veces lo que sobra de una receta que da varias unidades, y «Barato» compara lo que de verdad pagas por lo que te falta.",
+      "Panel del juego: «Anterior» funciona estando en el sitio, los atajos que usa otro programa se avisan, y una guía con un fallo pequeño ya no rompe el panel."
+    ]
+  },
+  {
     "version": "0.8.6",
     "titulo": "Tema claro",
     "puntos": [

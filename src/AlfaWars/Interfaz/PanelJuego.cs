@@ -438,7 +438,9 @@ public partial class Panel
     private void RevisarJuego()
     {
         var j = _jugador;
-        if (j is null) return;
+        // Si el juego se cierra (o carga) con el chat abierto, los atajos se vuelven a activar: antes se quedaban apagados
+        // hasta volver a jugar, y Ctrl+Alt+O no servía para recuperar el panel
+        if (j is null) { if (!_atajosActivos && _chatAntes) { _chatAntes = false; ActivarAtajos(true); } return; }
         if (_ajustes.EscalaSegunJuego && Math.Abs(j.EscalaUi - _escalaJuego) > 0.01) AplicarPanel();
 
         // Mientras escribes en el chat del juego, los atajos se sueltan: así nunca te roban una tecla
@@ -474,6 +476,7 @@ public partial class Panel
     };
 
     private readonly HashSet<int> _atajosChocan = new();
+    private readonly HashSet<int> _atajosOcupados = new();
     private bool _atajosActivos;
 
     [DllImport("user32.dll")] private static extern IntPtr GetKeyboardLayout(uint hilo);
@@ -506,11 +509,11 @@ public partial class Panel
         uint hilo = GetWindowThreadProcessId(GetForegroundWindow(), out _);
         var layout = GetKeyboardLayout(hilo);
         if (layout == IntPtr.Zero) layout = GetKeyboardLayout(0);
-        _atajosChocan.Clear();
+        _atajosChocan.Clear(); _atajosOcupados.Clear();
         foreach (var a in Atajos)
         {
             if (EscribeCaracter(a.vk, layout)) { _atajosChocan.Add(a.id); continue; }
-            RegisterHotKey(h, a.id, CtrlAlt, a.vk);
+            if (!RegisterHotKey(h, a.id, CtrlAlt, a.vk)) _atajosOcupados.Add(a.id);   // otro programa ya lo usa
         }
     }
 

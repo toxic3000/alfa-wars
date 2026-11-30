@@ -73,7 +73,17 @@ public partial class VentanaAlfa : Window
         Closing += (_, _) => GuardarVentana();
 
         Estado.Cambio += Refrescar;
-        Closed += (_, _) => { Estado.Cambio -= Refrescar; _reloj.Stop(); };
+        // La actualización semanal de la enciclopedia (que hace el panel en segundo plano) también se ve aquí, con su avance;
+        // antes solo salía «Actualizando la enciclopedia…» un momento en el panel y luego nada
+        void AvanceEnciclopedia(string fase, double avance) => Dispatcher.BeginInvoke(() =>
+        {
+            CatBarra.Visibility = Visibility.Visible; CatBarra.Value = avance;
+            if (Asistente.Visibility == Visibility.Visible) { AsisBarra.Visibility = Visibility.Visible; AsisBarra.Value = avance; }
+            if (BotonDescargar.IsEnabled) { CatTitulo.Text = $"Actualizando la enciclopedia: {fase}… {avance:P0}"; PieEstado.Text = $"Enciclopedia: {fase} {avance:P0}"; }
+        });
+        void FinEnciclopedia() => Dispatcher.BeginInvoke(() => { if (BotonDescargar.IsEnabled) { CatBarra.Visibility = Visibility.Collapsed; PintarCatalogo(); } });
+        Catalogo.Avance += AvanceEnciclopedia; Catalogo.Terminada += FinEnciclopedia;
+        Closed += (_, _) => { Estado.Cambio -= Refrescar; _reloj.Stop(); Catalogo.Avance -= AvanceEnciclopedia; Catalogo.Terminada -= FinEnciclopedia; };
         // El índice del buscador (~20 MB) solo vive con la ventana a la vista: al ocultarla se suelta y el panel sigue ligero
         IsVisibleChanged += (_, e) => { if (e.NewValue is false) { _buscador = null; _buscadorDe = null; } };
         Escala.Value = A.EscalaTexto;
@@ -303,7 +313,14 @@ public partial class VentanaAlfa : Window
             PieEstado.Text = "Enciclopedia descargada";
             Estado.Avisar();
         }
-        catch (Exception ex) { CatTitulo.Text = "No se pudo descargar la enciclopedia: " + Textos.Error(ex) + ". Pulsa «Descargar» otra vez; si sigue fallando, mira Ajustes → Diagnóstico."; Registro.Escribir("Descarga: " + ex); }
+        catch (Exception ex)
+        {
+            CatTitulo.Text = "No se pudo descargar la enciclopedia: " + Textos.Error(ex) + ". Pulsa «Descargar» otra vez; si sigue fallando, mira Ajustes → Diagnóstico.";
+            // También en el asistente del primer arranque, que tapa Inicio (antes la barra desaparecía sin decir nada)
+            AsisPaso2.Text = "2 · No se pudo descargar (" + Textos.Error(ex) + "). Pulsa «Descargar» otra vez.";
+            PieEstado.Text = "⚠ No se pudo descargar la enciclopedia";
+            Registro.Escribir("Descarga: " + ex);
+        }
         finally { BotonDescargar.IsEnabled = AsisDescargar.IsEnabled = true; CatBarra.Visibility = AsisBarra.Visibility = Visibility.Collapsed; }
     }
 
@@ -1987,6 +2004,23 @@ public static class Iconos
 public static class Arranque
 {
     private const string Clave = @"Software\Microsoft\Windows\CurrentVersion\Run";
+
+    /// <summary>Si está puesto pero apunta a otro .exe (otra carpeta, una versión vieja), se pone este.</summary>
+    public static void Reparar()
+    {
+        try
+        {
+            using var k = Registry.CurrentUser.OpenSubKey(Clave, true);
+            if (k?.GetValue("AlfaWars") is string actual && Environment.ProcessPath is { } yo
+                && !string.Equals(actual.Trim('"'), yo, StringComparison.OrdinalIgnoreCase)
+                && !Path.GetFileName(yo).StartsWith("Instalar", StringComparison.OrdinalIgnoreCase)
+                // Solo la copia instalada: una copia suelta (de pruebas, en Descargas) no cambia tu inicio con Windows
+                && Instalacion.Motor.Instalada() is { } inst
+                && string.Equals(Path.GetFullPath(inst.carpeta).TrimEnd('\\'), Path.GetDirectoryName(yo), StringComparison.OrdinalIgnoreCase))
+                k.SetValue("AlfaWars", $"\"{yo}\"");
+        }
+        catch { }
+    }
     public static bool Activo
     {
         get { using var k = Registry.CurrentUser.OpenSubKey(Clave); return k?.GetValue("AlfaWars") is not null; }

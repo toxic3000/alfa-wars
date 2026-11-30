@@ -50,7 +50,27 @@ public partial class App : Application
                 Dispatcher.BeginInvoke(() => (MainWindow as Interfaz.Panel)?.TraerVentana());
             }
         }) { IsBackground = true, Name = "Traer ventana" }.Start();
+        // El instalador, al actualizar, pide que te cierres: así se guarda lo pendiente (antes te cerraba a la fuerza)
+        var cerrar = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "AlfaWars-LaJauria-cerrar");
+        new System.Threading.Thread(() => { cerrar.WaitOne(); Dispatcher.BeginInvoke(() => Shutdown()); }) { IsBackground = true, Name = "Cerrar para actualizar" }.Start();
+        try { ArrancarApp(); }
+        catch (Exception ex)
+        {
+            // Si algo falla antes de que se vea nada, no se queda un Alfa Wars invisible que impide abrir otro (antes había que
+            // cerrarlo desde el Administrador de tareas)
+            Api.Registro.Escribir("Error al arrancar: " + ex);
+            try { _unica?.ReleaseMutex(); } catch { }
+            MessageBox.Show("Alfa Wars no pudo arrancar: " + Interfaz.Textos.Error(ex) + ".\n\nEl detalle está en %APPDATA%\\AlfaWars\\registro.txt.", "Alfa Wars",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(1);
+        }
+    }
+
+    private void ArrancarApp()
+    {
         Datos.Diagnostico.Marca("inicio");
+        // «Iniciar con Windows» apuntando a otra carpeta (moviste o reinstalaste Alfa Wars en otro sitio): se corrige a este .exe
+        Interfaz.Arranque.Reparar();
         // Colores: antes de crear ninguna ventana (los estilos cogen sus colores la primera vez que se usan)
         if (Interfaz.Temas.Diccionario(this) is { } tema)
             Interfaz.Temas.Aplicar(tema, Interfaz.Temas.Elegido(Estado.Ajustes.Tema), Estado.Ajustes.AcentoPersonal);

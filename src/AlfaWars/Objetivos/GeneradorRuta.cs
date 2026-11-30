@@ -37,6 +37,8 @@ public sealed class NodoRuta
     public bool Manual { get; set; }
     /// <summary>La misma unidad que ya sale en otra parte de la ruta (registrar en una colección y luego reciclar): no cuenta dos veces.</summary>
     public bool Reutilizado { get; init; }
+    /// <summary>Unidades que salen de lo que sobra de otro paso de la ruta (ya descontadas de <see cref="Necesitas"/>).</summary>
+    public int DeSobra { get; set; }
     /// <summary>Es la hoja de receta que hay que usar antes de fabricar el paso de arriba.</summary>
     public bool AprendeReceta { get; set; }
     public bool SinDisciplina { get; set; }
@@ -79,6 +81,8 @@ public sealed class GeneradorRuta
     private readonly Catalogo _cat;
     private readonly DatosCuenta? _cuenta;
     private readonly Dictionary<int, int> _reserva;
+    /// <summary>Unidades que sobran de una fabricación o compra por lotes de esta ruta (se usan antes de pagar otra tanda).</summary>
+    private readonly Dictionary<int, int> _sobras = new();
     private readonly HashSet<string> _manuales;
     private readonly IReadOnlyDictionary<int, int> _precios;
     private readonly ModoRuta _modo;
@@ -186,7 +190,19 @@ public sealed class GeneradorRuta
         int libres = _reserva.GetValueOrDefault(id);
         int usa = Math.Min(libres, cantidad);
         _reserva[id] = libres - usa;
-        var n = new NodoRuta { Id = id, Objeto = _cat.Buscar(id), Necesitas = cantidad, Tienes = usa, Profundidad = prof };
+        // Lo que sobra de otra fabricación o compra de esta ruta (una receta que da 5, una oferta «10 por 1») cubre lo que se pueda.
+        // Antes cada rama redondeaba por su cuenta y se pagaban tandas de más (dos lingotes donde bastaba uno).
+        int deSobra = 0;
+        if (cantidad - usa > 0 && _sobras.GetValueOrDefault(id) is var sobra and > 0)
+        {
+            deSobra = Math.Min(sobra, cantidad - usa);
+            _sobras[id] = sobra - deSobra;
+        }
+        if (deSobra > 0 && usa == 0 && deSobra == cantidad)
+            return new NodoRuta { Id = id, Objeto = _cat.Buscar(id), Necesitas = cantidad, Tienes = cantidad, Fuente = Fuente.Tienes, Reutilizado = true, Profundidad = prof,
+                Detalle = $"Sale de lo que sobra al conseguirlo en otro paso de esta ruta" };
+        var n = new NodoRuta { Id = id, Objeto = _cat.Buscar(id), Necesitas = cantidad - deSobra, Tienes = usa, Profundidad = prof };
+        if (deSobra > 0) n.DeSobra = deSobra;
         if (n.Faltan > 0 && _manuales.Contains(n.Clave)) { n.Tienes = n.Necesitas; n.Manual = true; n.Detalle = "Marcado a mano como hecho"; }
         if (n.Faltan <= 0) { n.Fuente = Fuente.Tienes; return n; }
 
@@ -195,6 +211,7 @@ public sealed class GeneradorRuta
         if (prof >= ProfundidadMax || !camino.Add(id)) { SinBajar(n); return n; }
         try { Decidir(n, camino, prof); }
         finally { camino.Remove(id); }
+        if (n.DeSobra > 0) n.Detalle += $" · {n.DeSobra:N0} más salen de lo que sobra de otro paso";
         return n;
     }
 
@@ -281,13 +298,20 @@ public sealed class GeneradorRuta
         // Si el coste exacto de fabricar no se sabe (hay partes ligadas a la cuenta), se compara con lo que sí se sabe.
         if (cFab is null && receta is not null && _modo == ModoRuta.Barato)
             cFab = receta.Ingredientes.Sum(i => CosteParcial(i.Id) * i.Cantidad) / Math.Max(1, receta.Cantidad);
-        long? cBazar = bazar;
-        long? cVend = venta?.Oro > 0 ? venta.Oro : null;
+        // Se compara lo que de verdad pagas por lo que te falta, no el precio por unidad: una receta que da 10 o una oferta
+        // «10 por 1» obligan a pagar la tanda entera aunque necesites 1 (antes, con 1 que te faltaba, ganaba la receta de 10
+        // por 1000 c frente al Bazar a 150 c)
+        int f = Math.Max(1, n.Faltan);
+        long? cBazar = bazar is int pbz ? (long)pbz * f : null;
+        long? cVend = venta?.Oro > 0 ? (long)venta.Oro * Math.Max(1, venta.Cantidad) * venta.Compras(f) : null;
+        if (cFab is long cf && receta is not null) cFab = cf * Math.Max(1, receta.Cantidad) * (long)Math.Ceiling(f / (double)Math.Max(1, receta.Cantidad));
         bool recetaSegura = receta is not null && !(receta.Forja && comerciable && !receta.Revisada);
 
         string eleccion = _modo switch
         {
-            ModoRuta.Comprar => cBazar is not null ? "bazar" : cVend is not null ? "vendedor" : receta is not null ? "receta" : venta is not null ? "vendedor" : comerciable ? "bazar" : "otro",
+            // «Comprar»: el Bazar o un vendedor en oro, el más barato de los dos (antes, el Bazar aunque el vendedor cobrara menos)
+            ModoRuta.Comprar => cBazar is long cb && cVend is long cv ? (cv < cb ? "vendedor" : "bazar")
+                : cBazar is not null ? "bazar" : cVend is not null ? "vendedor" : receta is not null ? "receta" : venta is not null ? "vendedor" : comerciable ? "bazar" : "otro",
             ModoRuta.Fabricar => recetaSegura ? "receta" : venta is not null ? "vendedor" : comerciable ? "bazar" : receta is not null ? "receta" : "otro",
             _ => Barato(cFab, cBazar, cVend, receta, recetaSegura, venta, comerciable),
         };
@@ -375,6 +399,7 @@ public sealed class GeneradorRuta
     private void Fabricar(NodoRuta n, Receta r, HashSet<int> camino, int prof)
     {
         int veces = (int)Math.Ceiling(n.Faltan / (double)Math.Max(1, r.Cantidad));
+        if (veces * Math.Max(1, r.Cantidad) - n.Faltan is var sobraF and > 0) _sobras[n.Id] = _sobras.GetValueOrDefault(n.Id) + sobraF;
         n.Receta = r;
         n.Fuente = r.Forja ? Fuente.Forja : Fuente.Receta;
         string extra = (veces > 1 ? $" · {veces} veces" : "") + (r.Cantidad > 1 ? $" · da {r.Cantidad} por vez" : "");
@@ -435,16 +460,8 @@ public sealed class GeneradorRuta
         n.Fuente = Fuente.Vendedor;
         n.Venta = v;
         int compras = v.Compras(n.Faltan);
-        var monedas = ClienteGw2.MonedasCache;
-        string Pago(Precio p) => p.Moneda switch
-        {
-            1 => Moneda((long)p.Valor * compras),
-            > 0 => $"{(long)p.Valor * compras:N0} {monedas?.GetValueOrDefault(p.Moneda)?.Nombre ?? "moneda " + p.Moneda}",
-            < 0 => $"{(long)p.Valor * compras:N0} × {_cat.Buscar(-p.Moneda)?.Nombre ?? "objeto"}",
-            _ => $"{(long)p.Valor * compras:N0} {p.MonedaTexto}",
-        };
-        n.Detalle = $"Vendedor: {(v.Vendedor.Length > 0 ? v.Vendedor : "ver la wiki")} · {string.Join(" + ", v.Coste.Select(Pago))}"
-            + (v.Cantidad > 1 ? $" · da {v.Cantidad} por compra" : "");
+        if (compras * Math.Max(1, v.Cantidad) - n.Faltan is var sobraV and > 0) _sobras[n.Id] = _sobras.GetValueOrDefault(n.Id) + sobraV;
+        n.Detalle = TextoVendedor(v, compras, id => _cat.Buscar(id)?.Nombre);
         // Si se paga con objetos, también hay que conseguirlos.
         foreach (var p in v.Coste.Where(p => p.Moneda < 0))
             n.Hijos.Add(Nodo(-p.Moneda, p.Valor * compras, camino, prof + 1));
@@ -721,10 +738,37 @@ public sealed class GeneradorRuta
             .Select(g => Paso(g.primero, g.faltan)).ToList();
     }
 
+    /// <summary>«Vendedor: X · 300 karma + 2 o» para <paramref name="compras"/> compras.</summary>
+    internal static string TextoVendedor(Venta v, int compras, Func<int, string?> nombre)
+    {
+        var monedas = ClienteGw2.MonedasCache;
+        string Pago(Precio p) => p.Moneda switch
+        {
+            1 => Moneda((long)p.Valor * compras),
+            > 0 => $"{(long)p.Valor * compras:N0} {monedas?.GetValueOrDefault(p.Moneda)?.Nombre ?? "moneda " + p.Moneda}",
+            < 0 => $"{(long)p.Valor * compras:N0} × {nombre(-p.Moneda) ?? "objeto"}",
+            _ => $"{(long)p.Valor * compras:N0} {p.MonedaTexto}",
+        };
+        return $"Vendedor: {(v.Vendedor.Length > 0 ? v.Vendedor : "ver la wiki")} · {string.Join(" + ", v.Coste.Select(Pago))}"
+            + (v.Cantidad > 1 ? $" · da {v.Cantidad} por compra" : "");
+    }
+
     private static PasoRuta Paso(NodoRuta n, int faltan)
     {
         string cant = faltan > 1 ? $" ×{faltan:N0}" : "";
         string nota = n.Detalle;
+        // Un paso que junta varias ramas: el pago y las veces, del total (antes salían los de la primera rama: «×20» pero «100 karma»)
+        if (faltan != n.Faltan)
+        {
+            if (n.Fuente == Fuente.Vendedor && n.Venta is { } v)
+                nota = TextoVendedor(v, v.Compras(faltan), id => Estado.Catalogo?.Buscar(id)?.Nombre);
+            else if (n.Receta is { } r && n.Fuente is Fuente.Receta or Fuente.Forja)
+            {
+                int veces = (int)Math.Ceiling(faltan / (double)Math.Max(1, r.Cantidad));
+                nota = System.Text.RegularExpressions.Regex.Replace(nota, @" · \d+ veces", "");
+                if (veces > 1) { int i = nota.IndexOf(" · da ", StringComparison.Ordinal); nota = i >= 0 ? nota.Insert(i, $" · {veces} veces") : nota + $" · {veces} veces"; }
+            }
+        }
         if (n.Fuente == Fuente.Bazar && n.Precio is int p) nota = TextoBazar(p, faltan);
         if (n.Artesano is not null) nota += $" · lo fabrica {n.Artesano}";
         var texto = n.Fuente switch

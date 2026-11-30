@@ -272,8 +272,24 @@ public sealed class Catalogo
         lock (_bloqueoDescarga)
         {
             if (_descargaEnCurso is { IsCompleted: false } t) return t;
-            return _descargaEnCurso = DescargarUna(progreso, ct);
+            return _descargaEnCurso = Envolver(progreso, ct);
         }
+    }
+
+    /// <summary>Cómo va cualquier descarga de la enciclopedia (también la semanal en segundo plano), para enseñarlo en la ventana.</summary>
+    public static event Action<string, double>? Avance;
+    /// <summary>Acabó una descarga (bien o mal).</summary>
+    public static event Action? Terminada;
+
+    private static async Task<Catalogo> Envolver(IProgress<(string fase, double avance)> progreso, CancellationToken ct)
+    {
+        try { return await DescargarUna(new Reenvio(progreso), ct); }
+        finally { Terminada?.Invoke(); }
+    }
+
+    private sealed class Reenvio(IProgress<(string fase, double avance)> interior) : IProgress<(string fase, double avance)>
+    {
+        public void Report((string fase, double avance) v) { interior.Report(v); Avance?.Invoke(v.fase, v.avance); }
     }
 
     private static async Task<Catalogo> DescargarUna(IProgress<(string fase, double avance)> progreso, CancellationToken ct)
@@ -392,7 +408,16 @@ public sealed class Catalogo
     {
         for (int intento = 0; ; intento++)
         {
-            using var res = await Http.GetAsync(ruta, ct);
+            HttpResponseMessage res;
+            // Un corte de la conexión o una página que tarda demasiado se reintenta (antes tiraba la descarga entera, ~3 minutos,
+            // y con una Wi-Fi inestable no se terminaba nunca)
+            try { res = await Http.GetAsync(ruta, ct); }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested && intento < 5)
+            {
+                await Task.Delay(2000 * (intento + 1), ct);
+                continue;
+            }
+            using var _res = res;
             if ((res.StatusCode == HttpStatusCode.TooManyRequests || (int)res.StatusCode >= 500) && intento < 6)
             {
                 await Task.Delay(2000 * (intento + 1), ct);

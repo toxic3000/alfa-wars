@@ -49,11 +49,35 @@ public static class CargadorGuias
                 try
                 {
                     var g = JsonSerializer.Deserialize<Guia>(File.ReadAllText(archivo), Opciones);
-                    if (g is { Pasos.Count: > 0 }) guias.Add(g);
+                    if (g is null) continue;
+                    Sanear(g, Path.GetFileNameWithoutExtension(archivo));
+                    if (g.Pasos.Count > 0) guias.Add(g);
                 }
                 catch { /* una guía rota no debe tumbar la app */ }
             }
         return guias.OrderBy(g => g.Titulo).ToList();
+    }
+
+    /// <summary>
+    /// Arregla lo que suele salir mal al escribir una guía a mano: un paso vacío (una coma de más), textos en null, «Llegar» con
+    /// mayúscula o un radio de 0. Antes un paso vacío o un título en null hacía fallar el panel 10 veces por segundo al llegar a él,
+    /// y «Llegar» con mayúscula no avanzaba nunca.
+    /// </summary>
+    internal static void Sanear(Guia g, string nombreArchivo)
+    {
+        g.Pasos ??= new();
+        g.Pasos.RemoveAll(p => p is null);
+        g.Titulo ??= ""; g.Descripcion ??= ""; g.Autor ??= "";
+        if (string.IsNullOrWhiteSpace(g.Id)) g.Id = nombreArchivo;
+        if (g.Titulo.Length == 0) g.Titulo = nombreArchivo;
+        foreach (var p in g.Pasos)
+        {
+            p.Texto ??= "";
+            p.Tipo = (p.Tipo ?? "llegar").Trim().ToLowerInvariant();
+            if (p.Radio <= 0) p.Radio = 8;
+            if (p.Tipo == "llegar" && p.Destino is not { Length: 3 })
+                Api.Registro.Escribir($"Guía «{g.Titulo}»: el paso «{p.Texto}» es de llegar pero su destino no tiene 3 números [x, y, z]; solo avanza con «Siguiente»");
+        }
     }
 }
 

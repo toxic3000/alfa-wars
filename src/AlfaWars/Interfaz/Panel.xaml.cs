@@ -622,6 +622,16 @@ public partial class Panel : Window
         ActivarAtajos(true);
         var chocan = Atajos.Where(a => _atajosChocan.Contains(a.id)).Select(a => $"Ctrl+Alt+{a.tecla}").ToList();
         if (chocan.Count > 0) Avisar($"⌨ {string.Join(", ", chocan)} escriben un carácter con tu teclado (AltGr): desactivados para no robártelo");
+        // Los que otro programa ya usa (p. ej. los de girar la pantalla de Intel o AMD): antes no hacían nada sin decir por qué
+        var ocupados = Atajos.Where(a => _atajosOcupados.Contains(a.id)).Select(a => $"Ctrl+Alt+{a.tecla}").ToList();
+        if (ocupados.Count > 0) Avisar($"⌨ {string.Join(", ", ocupados)} ya los usa otro programa: no funcionarán en Alfa Wars");
+        // Panel atravesable sin forma de quitarlo (ni Ctrl+Alt+T ni icono en la bandeja): se quita, para no dejarte sin poder usarlo
+        bool sinT = Atajos.Any(a => a.tecla == "T" && (_atajosOcupados.Contains(a.id) || _atajosChocan.Contains(a.id)));
+        if (_ajustes.PanelAtravesable && sinT && !_ajustes.IconoBandeja)
+        {
+            _ajustes.PanelAtravesable = false; _ajustes.Guardar(); AplicarPanel();
+            Avisar("✋ Panel atravesable desactivado: Ctrl+Alt+T no está disponible y no hay icono en la bandeja para volver");
+        }
         HwndSource.FromHwnd(h).AddHook((IntPtr hwnd, int msg, IntPtr wp, IntPtr lp, ref bool manejado) =>
         {
             if (msg != 0x0312) return IntPtr.Zero; // WM_HOTKEY

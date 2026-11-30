@@ -85,9 +85,21 @@ public static class Estado
     {
         var r = new Dictionary<ModoRuta, long>();
         if (Catalogo is null) return r;
+        // Con el inventario compartido, lo que ya usan los objetivos de más prioridad no cuenta como libre (antes la comparación
+        // contaba con todo tu inventario y daba menos oro que la ruta que se enseña)
+        Dictionary<int, int>? reserva = null;
+        if (Ajustes.CompartirInventario && Ajustes.Objetivos.Contains(id))
+        {
+            reserva = Cuenta is null ? new() : new Dictionary<int, int>(Cuenta.Objetos);
+            foreach (var o in Ajustes.Objetivos.TakeWhile(o => o != id).Where(o => !Ajustes.Conseguidos.Contains(o)))
+            {
+                var g0 = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), reserva);
+                _ = o < 0 ? g0.GenerarLogro(-o) : g0.Generar(o, Ajustes.Cantidad(o));
+            }
+        }
         foreach (var m in Enum.GetValues<ModoRuta>())
         {
-            var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(id), Precios, m);
+            var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(id), Precios, m, reserva is null ? null : new Dictionary<int, int>(reserva));
             r[m] = GeneradorRuta.OroRestante(id < 0 ? g.GenerarLogro(-id) : g.Generar(id, Ajustes.Cantidad(id)));
         }
         return r;
@@ -116,7 +128,8 @@ public static class Estado
                 Ajustes.Conseguidos.Add(o);
                 nuevos.Add(r.Nombre);
                 if (Ajustes.PasarAlSiguiente && Ajustes.ObjetivoActivo == o)
-                    Ajustes.ObjetivoActivo = Ajustes.Objetivos.FirstOrDefault(x => x != o && !Ajustes.Conseguidos.Contains(x)) is int sig and > 0 ? sig : o;
+                    // El siguiente pendiente, sea objeto o logro (los logros van con número negativo; antes no se pasaba a ellos)
+                    Ajustes.ObjetivoActivo = Ajustes.Objetivos.Where(x => x != o && !Ajustes.Conseguidos.Contains(x)).Select(x => (int?)x).FirstOrDefault() ?? o;
             }
         if (nuevos.Count > 0) Ajustes.Guardar();
         return nuevos;
@@ -135,7 +148,8 @@ public static class Estado
             var reserva = Cuenta is null ? new Dictionary<int, int>() : new Dictionary<int, int>(Cuenta.Objetos);
             foreach (var o in Ajustes.Objetivos)
             {
-                var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), Ajustes.CompartirInventario ? reserva : null);
+                // Un objetivo ya conseguido no se queda con materiales de los demás (antes, uno viejo seguía apartando lo suyo primero)
+                var g = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), Ajustes.CompartirInventario && !Ajustes.Conseguidos.Contains(o) ? reserva : null);
                 // Los logros se guardan como objetivos con id negativo
                 _rutas[o] = o < 0 ? g.GenerarLogro(-o) : g.Generar(o, Ajustes.Cantidad(o));
                 _faltanPrecios.UnionWith(g.PreciosQueFaltan);

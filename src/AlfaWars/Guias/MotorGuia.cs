@@ -11,9 +11,18 @@ public sealed class MotorGuia
     public Paso? Actual => Guia is null || Indice >= Guia.Pasos.Count ? null : Guia.Pasos[Indice];
     public bool Terminada => Guia is not null && Indice >= Guia.Pasos.Count;
 
-    public void Iniciar(Guia guia, int indice = 0) { Guia = guia; Indice = Math.Clamp(indice, 0, guia.Pasos.Count); }
-    public void Siguiente() { if (Guia is not null && Indice < Guia.Pasos.Count) Indice++; }
-    public void Anterior() { if (Indice > 0) Indice--; }
+    // Tras volver atrás (o empezar) en un paso de «llegar», no se da por cumplido hasta que sales de su radio; y tras avanzar
+    // solo, el siguiente espera 1,5 s. Antes «Anterior» no servía estando en el sitio (a los 100 ms volvía a avanzar, con sonido)
+    // y dos pasos en el mismo sitio pasaban uno tras otro sin poder leerlos.
+    private bool _esperarSalir;
+    private DateTime _noAntes;
+    private readonly Func<DateTime> _reloj;
+
+    public MotorGuia(Func<DateTime>? reloj = null) { _reloj = reloj ?? (() => DateTime.Now); }
+
+    public void Iniciar(Guia guia, int indice = 0) { Guia = guia; Indice = Math.Clamp(indice, 0, guia.Pasos.Count); _esperarSalir = true; }
+    public void Siguiente() { if (Guia is not null && Indice < Guia.Pasos.Count) Indice++; _esperarSalir = false; }
+    public void Anterior() { if (Indice > 0) Indice--; _esperarSalir = true; }
 
     /// <summary>Distancia horizontal (metros) y ángulo en grados (0 = de frente, positivo = a la derecha).</summary>
     public static (float distancia, double angulo)? Rumbo(EstadoJugador j, Paso p)
@@ -32,8 +41,12 @@ public sealed class MotorGuia
     public bool Actualizar(EstadoJugador? j, DatosCuenta? cuenta)
     {
         var p = Actual;
-        if (p is null || !Cumplido(p, j, cuenta)) return false;
+        if (p is null) return false;
+        bool cumplido = Cumplido(p, j, cuenta);
+        if (_esperarSalir && p.Tipo == "llegar") { if (!cumplido) _esperarSalir = false; return false; }
+        if (!cumplido || _reloj() < _noAntes) return false;
         Siguiente();
+        _noAntes = _reloj().AddSeconds(1.5);
         return true;
     }
 

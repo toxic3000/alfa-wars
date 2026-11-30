@@ -78,7 +78,14 @@ public sealed class EnlaceMumble : IDisposable
         if (tick != _ultimoTick) { _ultimoTick = tick; _ultimoCambio = ahora; }
         else if (ahora - _ultimoCambio > TimeSpan.FromSeconds(2))
         {
-            Cargando = Ultimo is { ProcesoId: > 0 } u && ProcesoVivo(u.ProcesoId);
+            if (Ultimo is { ProcesoId: > 0 } u)
+            {
+                // Se comprueba como mucho cada 2 s; si el juego ya no está, se olvida (antes se preguntaba para siempre, y si Windows
+                // daba ese número a otro programa, el panel se quedaba en «Cargando el mapa…»)
+                if (ahora - _ultimaComprobacion > TimeSpan.FromSeconds(2)) { _ultimaComprobacion = ahora; _vivo = ProcesoVivo(u.ProcesoId, _inicioJuego); }
+                if (!_vivo) Ultimo = null;
+                Cargando = _vivo;
+            }
             return null; // juego cerrado o cargando
         }
 
@@ -88,7 +95,10 @@ public sealed class EnlaceMumble : IDisposable
             _bloque.AsSpan(PosIdentidad, 512).CopyTo(_identidadVista);
             _identidad = LeerIdentidad(Texto(_bloque, PosIdentidad, 256));
         }
-        return Ultimo = Interpretar(_bloque, _identidad);
+        Ultimo = Interpretar(_bloque, _identidad);
+        // Se apunta cuándo arrancó el proceso del juego: si Windows da luego su número a otro programa, no se confunden
+        if (Ultimo is { ProcesoId: > 0 } nuevo && nuevo.ProcesoId != _pidVisto) { _pidVisto = nuevo.ProcesoId; _inicioJuego = Inicio(nuevo.ProcesoId); }
+        return Ultimo;
     }
 
     internal sealed record Identidad(string Nombre, int Profesion, int Especializacion, int TamanoUi, bool Comandante);
@@ -137,9 +147,25 @@ public sealed class EnlaceMumble : IDisposable
         return fin >= 0 ? s[..fin] : s;
     }
 
-    private static bool ProcesoVivo(uint pid)
+    private DateTime _ultimaComprobacion = DateTime.MinValue;
+    private bool _vivo;
+
+    private uint _pidVisto;
+    private DateTime? _inicioJuego;
+
+    private static DateTime? Inicio(uint pid)
     {
-        try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); return !p.HasExited; }
+        try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); return p.StartTime; }
+        catch { return null; }
+    }
+
+    private static bool ProcesoVivo(uint pid, DateTime? inicio)
+    {
+        try
+        {
+            using var p = System.Diagnostics.Process.GetProcessById((int)pid);
+            return !p.HasExited && (inicio is null || p.StartTime == inicio);
+        }
         catch { return false; }
     }
 
