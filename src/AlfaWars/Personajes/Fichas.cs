@@ -136,12 +136,16 @@ public static class Fichas
     // ---------------- referencias (nombres, iconos) con caché en el PC ----------------
 
     private static readonly Dictionary<string, Dictionary<int, JsonElement>> _ref = new();
+    private static readonly HashSet<(string, int)> _noExisten = new();
 
     /// <summary>Detalles de la API para ids de un tipo (items, itemstats, specializations, traits, skills, titles), en español.</summary>
     public static async Task<Dictionary<int, JsonElement>> Detalles(string tipo, IEnumerable<int> ids)
     {
         var tabla = _ref.TryGetValue(tipo, out var t) ? t : _ref[tipo] = CargarDisco(tipo);
-        var faltan = ids.Where(i => i > 0 && !tabla.ContainsKey(i)).Distinct().ToList();
+        // Los ids que la API no devuelve (objetos retirados) se recuerdan en la sesión: antes se volvían a pedir en cada visita
+        // a Cuenta y se reescribía en disco la tabla entera cada vez
+        var faltan = ids.Where(i => i > 0 && !tabla.ContainsKey(i) && !_noExisten.Contains((tipo, i))).Distinct().ToList();
+        int antes = tabla.Count;
         foreach (var lote in faltan.Chunk(150))
         {
             try
@@ -149,10 +153,15 @@ public static class Fichas
                 var texto = await Http.GetStringAsync($"{tipo}?lang=es&ids=" + string.Join(',', lote));
                 using var doc = JsonDocument.Parse(texto);
                 foreach (var e in doc.RootElement.EnumerateArray()) tabla[e.GetProperty("id").GetInt32()] = e.Clone();
+                foreach (var i in lote) if (!tabla.ContainsKey(i)) _noExisten.Add((tipo, i));
+            }
+            catch (System.Net.Http.HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                foreach (var i in lote) _noExisten.Add((tipo, i));   // «ninguno existe»
             }
             catch (Exception ex) { Registro.Escribir($"Detalles de {tipo}: {ex.Message}"); }
         }
-        if (faltan.Count > 0) GuardarDisco(tipo, tabla);
+        if (tabla.Count > antes) GuardarDisco(tipo, tabla);
         return tabla;
     }
 

@@ -157,8 +157,17 @@ public partial class VentanaAlfa : Window
         PintarInicio();
         PintarObjetivos();
         if (PagHoy.Visibility == Visibility.Visible) PintarHoy();
-        if (PagCuenta.Visibility == Visibility.Visible) PintarCuenta();
-        if (_seleccion is not null && PagEnciclopedia.Visibility == Visibility.Visible) _ = MostrarFicha(_seleccion, false);
+        // Cuenta se rehace solo si llegó otra lectura de la cuenta o cambió la enciclopedia (antes, en cada aviso: volvía a pedir
+        // tu colección y a buscar en «¿dónde lo tengo?» varias veces por minuto)
+        if (PagCuenta.Visibility == Visibility.Visible && !ReferenceEquals(_cuentaPintada, Estado.Cuenta) | !ReferenceEquals(_cuentaPintadaCat, Estado.Catalogo))
+            PintarCuenta();
+        // La ficha solo se rehace si cambió algo que sale en ella (tu cuenta, la enciclopedia, sus vendedores o los precios).
+        // Antes se rehacía en cada aviso: con un legendario abierto, 400–500 ms cada vez, varias veces por minuto.
+        if (_seleccion is not null && PagEnciclopedia.Visibility == Visibility.Visible)
+        {
+            if (FirmaFicha() != _firmaFicha) _ = MostrarFicha(_seleccion, false);
+            else PintarBotonesFicha(_seleccion.Id);
+        }
         _ = Estado.CompletarPrecios();
         _ = Estado.CompletarVendedores();
     }
@@ -529,7 +538,7 @@ public partial class VentanaAlfa : Window
             var l = dan.OrderByDescending(x => x.Pedidos.Length).First();
             var chip = Chip.Crear($"Premio de «{l.Nombre}» ›", "#E0B04B");
             chip.Cursor = Cursors.Hand; chip.ToolTip = "Abrir el logro";
-            chip.MouseLeftButtonUp += (_, _) => AbrirLogro(l.Id);
+            Clic.Hacer(chip, () => AbrirLogro(l.Id));
             FichaChips.Children.Add(chip);
         }
         if (cat.Vendedores.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Lo vende un vendedor", "#4BC0C0"));
@@ -552,13 +561,11 @@ public partial class VentanaAlfa : Window
 
         FichaDonde.Text = cuenta is null ? "Conecta la clave de API para verlo."
             : cuenta.Ubicaciones.TryGetValue(f.Id, out var donde) ? string.Join("\n", donde.Select(d => $"{d.lugar}: {d.n:N0}")) : "No lo tienes.";
-        BotonSeguir.Content = A.Objetivos.Contains(f.Id) ? "✔  Ya lo sigues" : "🎯  Seguir como objetivo";
-        BotonFavorito.Content = A.Favoritos.Contains(f.Id) ? "★  Favorito" : "☆  Favorito";
-        BotonVigilar.Content = A.Vigilados.Any(v => v.Id == f.Id) ? "👁  Vigilando" : "👁  Vigilar precio";
-        BotonVigilar.IsEnabled = cat.Buscar(f.Id) is { Ligado: false };
+        PintarBotonesFicha(f.Id);
+        _firmaFicha = FirmaFicha();
+        if (!nueva) return;
         FichaMercado.Text = "";
 
-        if (!nueva) return;
         FichaDescripcion.Text = ""; FichaPrecio.Text = "Consultando…"; FichaCoste.Text = "";
         var id = f.Id;
         var ruta = _rutaFicha;
@@ -566,10 +573,12 @@ public partial class VentanaAlfa : Window
         var precio = Catalogo.Precio(id);
         long coste = ruta is null ? 0 : await GeneradorRuta.PonerPrecios(ruta);
         var d = await desc;
-        var p = await precio;
+        (int compra, int venta)? p = null; bool sinPrecio = false;
+        try { p = await precio; } catch (Exception ex) { sinPrecio = true; Registro.Escribir("Precio de la ficha: " + ex.Message); }
         if (_seleccion?.Id != id) return;
         FichaDescripcion.Text = d;
-        FichaPrecio.Text = p is { } pr ? $"Venta más barata: {GeneradorRuta.Moneda(pr.venta)}\nMejor oferta de compra: {GeneradorRuta.Moneda(pr.compra)}" : "No se vende en el Bazar.";
+        FichaPrecio.Text = p is { } pr ? $"Venta más barata: {GeneradorRuta.Moneda(pr.venta)}\nMejor oferta de compra: {GeneradorRuta.Moneda(pr.compra)}"
+            : sinPrecio ? "No se pudo consultar el Bazar ahora mismo (sin conexión o la API no responde)." : "No se vende en el Bazar.";
         if (p is not null && (await Comercio.Bazar.Precios(new[] { id })).GetValueOrDefault(id) is { } bz && _seleccion?.Id == id)
         {
             var (ordenesCompra, ordenesVenta) = await Comercio.Bazar.Profundidad(id);
@@ -587,6 +596,20 @@ public partial class VentanaAlfa : Window
         Arbol.ItemsSource = null; Arbol.ItemsSource = new[] { ruta };
     }
 
+    private (object?, object?, int, int) _firmaFicha;
+
+    /// <summary>Lo que hace cambiar la ficha de un objeto: tu cuenta, la enciclopedia, cuántos vendedores se conocen y cuántos precios.</summary>
+    private static (object?, object?, int, int) FirmaFicha() =>
+        (Estado.Cuenta, Estado.Catalogo, Estado.Catalogo?.Vendedores.Count ?? 0, Estado.Precios.Count);
+
+    private void PintarBotonesFicha(int id)
+    {
+        BotonSeguir.Content = A.Objetivos.Contains(id) ? "✔  Ya lo sigues" : "🎯  Seguir como objetivo";
+        BotonFavorito.Content = A.Favoritos.Contains(id) ? "★  Favorito" : "☆  Favorito";
+        BotonVigilar.Content = A.Vigilados.Any(v => v.Id == id) ? "👁  Vigilando" : "👁  Vigilar precio";
+        BotonVigilar.IsEnabled = Estado.Catalogo?.Buscar(id) is { Ligado: false };
+    }
+
     private void Arbol_DobleClic(object s, MouseButtonEventArgs e)
     {
         if (Arbol.SelectedItem is NodoRuta n && n.Id != 0 && n.Id != _seleccion?.Id) AbrirFicha(n.Id);
@@ -595,7 +618,7 @@ public partial class VentanaAlfa : Window
     private void Seguir_Click(object s, RoutedEventArgs e)
     {
         if (_seleccion is null) return;
-        if (!A.Objetivos.Contains(_seleccion.Id)) { A.Objetivos.Add(_seleccion.Id); A.Añadidos[_seleccion.Id] = DateTime.Now; }
+        Estado.Seguir(_seleccion.Id);
         A.ObjetivoActivo = _seleccion.Id;
         A.Guardar();
         Estado.Avisar();
@@ -765,10 +788,21 @@ public partial class VentanaAlfa : Window
         PintarMonedas(ruta);
         var cmp = Estado.CompararModos(o.Id);
         ObjModos.Text = cmp.Count == 3 && cmp.Values.Any(v => v > 0)
-            ? $"Oro con cada modo · más barato: {GeneradorRuta.Moneda(cmp[ModoRuta.Barato])} · fabricar todo: {GeneradorRuta.Moneda(cmp[ModoRuta.Fabricar])} · comprar todo: {GeneradorRuta.Moneda(cmp[ModoRuta.Comprar])}"
+            ? $"Oro según cómo lo consigas · lo más barato: {GeneradorRuta.Moneda(cmp[ModoRuta.Barato])} · fabricar todo: {GeneradorRuta.Moneda(cmp[ModoRuta.Fabricar])} · comprar todo: {GeneradorRuta.Moneda(cmp[ModoRuta.Comprar])}"
             : "";
 
         ObjCoste.Text = "Consultando el Bazar…";
+        try { await CostesObjetivo(o, ruta); }
+        catch (Exception ex)
+        {
+            // Antes, un fallo de red dejaba «Consultando el Bazar…» para siempre
+            if (_rutaObjetivo == ruta) ObjCoste.Text = "No se pudo consultar el Bazar: " + Textos.Error(ex) + ". Se reintenta al volver a elegir el objetivo.";
+            Registro.Escribir("Coste del objetivo: " + ex.Message);
+        }
+    }
+
+    private async Task CostesObjetivo(ObjetivoVM o, NodoRuta ruta)
+    {
         long total = await GeneradorRuta.PonerPrecios(ruta);
         if (_rutaObjetivo != ruta) return;
         var compra = GeneradorRuta.ListaCompra(ruta);
@@ -777,6 +811,7 @@ public partial class VentanaAlfa : Window
             c.precio is int u ? $"{GeneradorRuta.Moneda(u)} cada uno" : "Sin precio en el Bazar", c.nodo)).ToList();
         long vendOro = GeneradorRuta.CosteVendedores(ruta).GetValueOrDefault(1);
         var bz = await Comercio.Bazar.Precios(compra.Select(c => c.nodo.Id));
+        if (_rutaObjetivo != ruta) return;
         long conOrdenes = compra.Sum(c => bz.TryGetValue(c.nodo.Id, out var x) && x.Compra > 0 ? (long)x.Compra * c.faltan : (long)(c.precio ?? 0) * c.faltan);
         ObjCoste.Text = total + vendOro > 0
             ? $"Bazar: ~{GeneradorRuta.Moneda(total)}" + (vendOro > 0 ? $" · vendedores: {GeneradorRuta.Moneda(vendOro)}" : "")
@@ -873,7 +908,7 @@ public partial class VentanaAlfa : Window
         _pasosObjetivo = pendientes.Concat(manuales).ToList();
         int desconocidos = pendientes.Count(p => p.Nodo.Fuente == Fuente.Desconocida);
         ObjResumen.Text = ruta.Hecho ? "¡Ya lo tienes!" : $"{Textos.N(pendientes.Count, "paso pendiente", "pasos pendientes")} · llevas {Estado.Avance(ruta):P0}"
-            + (desconocidos > 0 ? $" · {desconocidos} sin fuente conocida" : "")
+            + (desconocidos > 0 ? $" · {Textos.N(desconocidos, "paso", "pasos")} sin saber de dónde sale (mira la wiki)" : "")
             + (Estado.Cuenta is null ? " · conecta la clave de API para descontar lo que ya tienes" : "");
 
         IEnumerable<PasoRuta> filtro = _pasosObjetivo;
@@ -1027,21 +1062,30 @@ public partial class VentanaAlfa : Window
         var cat = Estado.Catalogo; var cuenta = Estado.Cuenta;
         if (cat is null) { SugerenciasEstado.Text = "Descarga la enciclopedia primero."; return; }
         if (cuenta is null) { SugerenciasEstado.Text = "Conecta la clave de API para saber qué tienes."; return; }
-        SugerenciasEstado.Text = "Calculando…";
-        var precios = new Dictionary<int, int>(Estado.Precios);
-        var candidatas = cat.Objetos.Where(o => o.Rareza == "Legendary" && o.Tipo is "Weapon" or "Armor" or "Back" or "Trinket"
-                                                && cat.RecetasDe.ContainsKey(o.Id) && !A.Objetivos.Contains(o.Id)).ToList();
-        var top = await Task.Run(() => candidatas
-            .Select(o => (o, r: new GeneradorRuta(cat, cuenta, null, precios).Generar(o.Id)))
-            .Where(x => !x.r.Hecho)
-            .Select(x => (x.o, av: Estado.Avance(x.r)))
-            .OrderByDescending(x => x.av).Take(6).ToList());
+        // Se recalculan solo si cambió tu cuenta, la enciclopedia o tus objetivos: son las rutas de ~100 legendarios y antes se
+        // rehacían en cada visita a «Mis objetivos» (segundos de procesador cada vez)
+        var firma = (cuenta, cat, string.Join(",", A.Objetivos));
+        List<(Objeto o, double av)> top;
+        if (_sugerencias is { } ya && ya.firma.Equals(firma)) top = ya.top;
+        else
+        {
+            SugerenciasEstado.Text = "Calculando…";
+            var precios = new Dictionary<int, int>(Estado.Precios);
+            var candidatas = cat.Objetos.Where(o => o.Rareza == "Legendary" && o.Tipo is "Weapon" or "Armor" or "Back" or "Trinket"
+                                                    && cat.RecetasDe.ContainsKey(o.Id) && !A.Objetivos.Contains(o.Id)).ToList();
+            top = await Task.Run(() => candidatas
+                .Select(o => (o, r: new GeneradorRuta(cat, cuenta, null, precios).Generar(o.Id)))
+                .Where(x => !x.r.Hecho)
+                .Select(x => (x.o, av: Estado.Avance(x.r)))
+                .OrderByDescending(x => x.av).Take(6).ToList());
+            _sugerencias = (firma, top);
+        }
         Sugerencias.Children.Clear();
         SugerenciasEstado.Text = top.Count == 0 ? "No hay sugerencias." : "Según lo que ya tienes:";
         foreach (var (o, av) in top)
         {
             var f = new DockPanel { Margin = new Thickness(0, 6, 0, 0), Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Abrir su ficha" };
-            f.MouseLeftButtonUp += (_, _) => AbrirFicha(o.Id);
+            Clic.Hacer(f, () => AbrirFicha(o.Id));
             var img = new Image { Source = Imagen(o.Icono), Width = 26, Height = 26, Margin = new Thickness(0, 0, 8, 0) };
             DockPanel.SetDock(img, Dock.Left);
             var pct = new TextBlock { Text = $"{av:P0}", Foreground = (Brush)FindResource("Acento"), VerticalAlignment = VerticalAlignment.Center };
@@ -1051,6 +1095,8 @@ public partial class VentanaAlfa : Window
             Sugerencias.Children.Add(f);
         }
     }
+
+    private ((DatosCuenta?, Catalogo?, string) firma, List<(Objeto o, double av)> top)? _sugerencias;
 
     private void FiltroPasos_Cambio(object s, RoutedEventArgs e) { if (!_iniciando) PintarPasos(); }
 
@@ -1210,7 +1256,13 @@ public partial class VentanaAlfa : Window
         filaNueva.Children.Add(anadir); filaNueva.Children.Add(nueva);
         lista.Children.Add(filaNueva);
         var limpiar = new Button { Content = "Quitar los hechos", Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
-        limpiar.Click += (_, _) => { A.Pendientes.RemoveAll(x => x.Hecho); A.Guardar(); PintarHoy(); };
+        limpiar.Click += (_, _) =>
+        {
+            int hechos = A.Pendientes.Count(x => x.Hecho);
+            if (hechos == 0) { PieEstado.Text = "No hay pendientes marcados como hechos."; return; }
+            if (MessageBox.Show(this, $"¿Quitar {Textos.N(hechos, "pendiente hecho", "pendientes hechos")} de la lista?", "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            A.Pendientes.RemoveAll(x => x.Hecho); A.Guardar(); PintarHoy();
+        };
         lista.Children.Add(limpiar);
         p.Children.Add(Tarjeta("MIS PENDIENTES", lista));
     }
@@ -1298,6 +1350,7 @@ public partial class VentanaAlfa : Window
 
     private void PintarCuenta()
     {
+        _cuentaPintada = Estado.Cuenta; _cuentaPintadaCat = Estado.Catalogo;
         var p = CuentaContenido;
         var textoDonde = _buscarDonde?.Text ?? "";
         p.Children.Clear();
@@ -1345,7 +1398,7 @@ public partial class VentanaAlfa : Window
             var tarjetaPj = new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(col), BorderThickness = new Thickness(0, 3, 0, 0), Child = s,
                 Cursor = Cursors.Hand, ToolTip = "Ver su equipo y su build" };
             var nombrePj = pj.Nombre;
-            tarjetaPj.MouseLeftButtonUp += (_, _) => AbrirPersonaje(nombrePj);
+            Clic.Hacer(tarjetaPj, () => AbrirPersonaje(nombrePj));
             pjs.Children.Add(tarjetaPj);
         }
         p.Children.Add(Titulo("PERSONAJES"));
@@ -1367,8 +1420,10 @@ public partial class VentanaAlfa : Window
         var baz = new StackPanel();
         baz.Children.Add(Linea(c.BazarOroPorRecoger > 0 ? $"Oro por recoger: {GeneradorRuta.Moneda(c.BazarOroPorRecoger)}" : "Oro por recoger: nada"));
         baz.Children.Add(Linea($"Objetos por recoger: {c.BazarObjetosPorRecoger}"));
-        baz.Children.Add(Linea($"Órdenes de compra activas: {c.BazarCompras}"));
-        baz.Children.Add(Linea($"Objetos a la venta: {c.BazarVentas}"));
+        // La lectura rápida de la cuenta pide una sola página (200): con 200 justas puede haber más (antes decía «200» a secas)
+        static string Hasta200(int n) => n >= 200 ? "200 o más (el detalle completo, en Oro → Tus órdenes)" : n.ToString();
+        baz.Children.Add(Linea($"Órdenes de compra activas: {Hasta200(c.BazarCompras)}"));
+        baz.Children.Add(Linea($"Objetos a la venta: {Hasta200(c.BazarVentas)}"));
         var valor = new TextBlock { Foreground = (Brush)FindResource("Oro"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
         var calc = new Button { Content = "◉ Calcular el valor de tus objetos", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
         calc.Click += async (_, _) =>
@@ -1504,6 +1559,9 @@ public partial class VentanaAlfa : Window
         return _ordenados;
     }
 
+    private DatosCuenta? _cuentaPintada;
+    private Catalogo? _cuentaPintadaCat;
+
     private string _pendienteEscrito = "";
     private bool _pendienteConFoco;
 
@@ -1525,7 +1583,7 @@ public partial class VentanaAlfa : Window
         foreach (var (id, lugares, o) in encontrados)
         {
             var f = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Cursor = Cursors.Hand, Background = Brushes.Transparent };
-            f.MouseLeftButtonUp += (_, _) => AbrirFicha(id);
+            Clic.Hacer(f, () => AbrirFicha(id));
             var img = new Image { Source = Imagen(o!.Icono), Width = 24, Height = 24, Margin = new Thickness(0, 0, 8, 0) };
             DockPanel.SetDock(img, Dock.Left);
             f.Children.Add(img);

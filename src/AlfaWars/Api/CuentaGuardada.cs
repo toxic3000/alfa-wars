@@ -44,7 +44,9 @@ public static class CuentaGuardada
     /// <summary>Guarda la lectura (solo si salió entera, y como mucho cada 5 minutos para no escribir de más).</summary>
     public static void Guardar(DatosCuenta c, string clave, bool forzar = false)
     {
-        if (c.Errores.Count > 0 || c.Guardada) return;
+        // Con partes que fallaron solo se guarda si se completaron con la lectura anterior: antes, una parte que fallaba siempre
+        // (un servicio de la API apagado semanas) impedía guardar nunca y, sin conexión, salían datos de hacía semanas
+        if ((c.Errores.Count > 0 && !c.Completada) || c.Guardada) return;
         if (!forzar && DateTime.UtcNow - _ultimaEscritura < TimeSpan.FromMinutes(5)) return;
         _ultimaEscritura = DateTime.UtcNow;
         try { ArchivoSeguro.Escribir(Ruta, Serializar(c, clave)); }

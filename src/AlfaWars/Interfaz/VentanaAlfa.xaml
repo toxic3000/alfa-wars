@@ -11,6 +11,7 @@
     </WindowChrome.WindowChrome>
     <Window.Resources>
         <i:ColorRareza x:Key="ColorRareza"/>
+        <i:Icono x:Key="Icono"/>
         <i:NombreRareza x:Key="NombreRareza"/>
         <i:TextoNivel x:Key="TextoNivel"/>
         <i:ColorFuente x:Key="ColorFuente"/>
@@ -20,7 +21,7 @@
                 <TextBlock DockPanel.Dock="Right" Text="{Binding Marca}" Foreground="{StaticResource Oro}" VerticalAlignment="Center" Margin="6,0,0,0"/>
                 <Border DockPanel.Dock="Left" Width="34" Height="34" BorderThickness="1" Margin="0,0,10,0"
                         BorderBrush="{Binding Rareza, Converter={StaticResource ColorRareza}}">
-                    <Image Source="{Binding Icono, TargetNullValue={x:Null}}"/>
+                    <Image Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding Nombre}" FontSize="13" Foreground="{Binding Rareza, Converter={StaticResource ColorRareza}}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
@@ -33,7 +34,7 @@
 
         <HierarchicalDataTemplate x:Key="NodoArbol" ItemsSource="{Binding Hijos}">
             <DockPanel Margin="0,3" Background="Transparent" ToolTip="Doble clic: abrir su ficha">
-                <Image DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
+                <Image DockPanel.Dock="Left" Width="24" Height="24" Margin="0,0,8,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}"/>
                 <Border DockPanel.Dock="Right" CornerRadius="2" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center"
                         BorderThickness="1" BorderBrush="{Binding Fuente, Converter={StaticResource ColorFuente}}">
                     <TextBlock Text="{Binding Etiqueta}" FontSize="11" Foreground="{Binding Fuente, Converter={StaticResource ColorFuente}}"/>
@@ -239,7 +240,7 @@
                                     <StackPanel>
                                         <TextBlock Text="{Binding Grupo}" Visibility="{Binding VisGrupo}" Style="{StaticResource Etiqueta}" Margin="0,8,0,4"/>
                                         <DockPanel>
-                                            <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
+                                            <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}"/>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Cuenta}" Foreground="{Binding ColorCuenta}" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0"/>
                                             <TextBlock Text="{Binding Nombre}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Nombre}"/>
                                         </DockPanel>
@@ -266,7 +267,7 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <DockPanel>
-                                            <Image DockPanel.Dock="Left" Width="30" Height="30" Margin="0,0,10,0" Source="{Binding Icono, TargetNullValue={x:Null}}" VerticalAlignment="Top"/>
+                                            <Image DockPanel.Dock="Left" Width="30" Height="30" Margin="0,0,10,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}" VerticalAlignment="Top"/>
                                             <TextBlock DockPanel.Dock="Right" Text="{Binding Marca}" Foreground="{Binding ColorMarca}" FontSize="12" VerticalAlignment="Top" Margin="6,0,0,0"/>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Nombre}" TextWrapping="Wrap"/>
@@ -403,7 +404,9 @@
                                 </StackPanel>
                             </Grid>
                             <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,14,0,6" Text="▍ Cómo se consigue   (doble clic en un paso para abrirlo)"/>
-                            <TreeView x:Name="Arbol" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource NodoArbol}" MouseDoubleClick="Arbol_DobleClic">
+                            <!-- Virtualizado: la ruta de un legendario tiene cientos o miles de pasos y antes se creaban todos aunque no se vieran -->
+                            <TreeView x:Name="Arbol" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource NodoArbol}" MouseDoubleClick="Arbol_DobleClic"
+                                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
                                 <TreeView.ItemContainerStyle>
                                     <Style TargetType="TreeViewItem">
                                         <Setter Property="IsExpanded" Value="True"/>
@@ -445,7 +448,7 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel>
-                                    <Image DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,10,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
+                                    <Image DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,10,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}"/>
                                     <StackPanel>
                                         <TextBlock>
                                             <Run Text="{Binding Activo, Mode=OneWay}" Foreground="{DynamicResource Acento}"/><Run Text="{Binding Nombre, Mode=OneWay}" FontWeight="SemiBold"/>
@@ -486,7 +489,7 @@
                                 <TextBlock x:Name="ObjPatitas" FontSize="15" Margin="0,6,0,0"/>
                                 <TextBlock x:Name="ObjHistorial" Style="{StaticResource TextoTenue}" Margin="0,2,0,0"/>
                                 <WrapPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                    <TextBlock Text="Ruta:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <TextBlock Text="Cómo conseguirlo:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                     <RadioButton x:Name="ModoBarato" GroupName="Modo" Style="{StaticResource Pestana}" Content="Lo más barato" Checked="Modo_Cambio" FontSize="12"
                                                  ToolTip="Compara fabricar, Bazar y vendedores y elige lo que menos oro cuesta"/>
                                     <RadioButton x:Name="ModoFabricar" GroupName="Modo" Style="{StaticResource Pestana}" Content="Fabricar todo" Checked="Modo_Cambio" FontSize="12"
@@ -547,7 +550,7 @@
                                             <DockPanel>
                                                 <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Hecho, Mode=OneWay}" Click="PasoManual_Click" Tag="{Binding}" AutomationProperties.Name="Marcar el paso como hecho" Margin="0,2,8,0" VerticalAlignment="Top" ToolTip="Marcar como hecho"/>
                                                 <TextBlock DockPanel.Dock="Left" Text="{Binding Numero}" Foreground="{DynamicResource Acento}" FontWeight="Bold" Width="34"/>
-                                                <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}" VerticalAlignment="Top"/>
+                                                <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}" VerticalAlignment="Top"/>
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Texto}" TextWrapping="Wrap"/>
                                                     <TextBlock Text="{Binding Nota}" FontSize="11" Foreground="{Binding ColorNota}" TextWrapping="Wrap"/>
@@ -576,7 +579,7 @@
                                             <DockPanel ToolTip="{Binding Unidad}">
                                                 <CheckBox DockPanel.Dock="Left" Margin="0,0,6,0" Click="Comprado_Click" Tag="{Binding}" ToolTip="Ya lo compré (darlo por hecho)" AutomationProperties.Name="Ya lo compré"/>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding Precio}" Foreground="{StaticResource Oro}" FontSize="12"/>
-                                                <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, TargetNullValue={x:Null}}"/>
+                                                <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}"/>
                                                 <TextBlock Text="{Binding Texto}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Texto}"/>
                                             </DockPanel>
                                         </DataTemplate>
@@ -698,14 +701,17 @@
                     <CheckBox x:Name="ChkCompartir" Content="Repartir mi inventario entre objetivos por prioridad (no contar dos veces el mismo material)" Click="AjRutas_Click" Margin="0,0,0,8"/>
                     <CheckBox x:Name="ChkSiguiente" Content="Al conseguir el objetivo del panel, pasar solo al siguiente" Click="AjRutas_Click" Margin="0,0,0,8"/>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Modo para objetivos nuevos:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Cómo conseguir los objetivos nuevos:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ComboBox x:Name="ModoDefecto" Width="200" SelectionChanged="ModoDefecto_Cambio"/>
                     </StackPanel>
                     <TextBlock x:Name="AjWiki" Style="{StaticResource TextoTenue}" Margin="0,8,0,0"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Exploración"/>
-                    <CheckBox x:Name="ChkOfrecer" Content="Al entrar en un mapa, ofrecer guiarme para explorarlo" Click="AjExplorar_Click" Margin="0,0,0,8"/>
-                    <CheckBox x:Name="ChkExplorarSolo" Content="… o empezar la guía del mapa sin preguntar" Click="AjExplorar_Click" Margin="0,0,0,8"/>
+                    <!-- Tres opciones que se excluyen (antes, dos casillas que se contradecían: con las dos, ganaba una sin decirlo) -->
+                    <TextBlock Text="Al entrar en un mapa nuevo:" Style="{StaticResource TextoTenue}" Margin="0,0,0,6"/>
+                    <RadioButton x:Name="ExpNada" GroupName="Explorar" Foreground="{DynamicResource Texto}" Content="No hacer nada" Click="AjExplorar_Click" Margin="0,0,0,6"/>
+                    <RadioButton x:Name="ChkOfrecer" GroupName="Explorar" Foreground="{DynamicResource Texto}" Content="Preguntarme si quiero que me guíe para explorarlo" Click="AjExplorar_Click" Margin="0,0,0,6"/>
+                    <RadioButton x:Name="ChkExplorarSolo" GroupName="Explorar" Foreground="{DynamicResource Texto}" Content="Empezar la guía del mapa sin preguntar" Click="AjExplorar_Click" Margin="0,0,0,8"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Colores"/>
                     <StackPanel x:Name="AjColores"/>

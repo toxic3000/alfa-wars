@@ -108,7 +108,8 @@ public static class VendedoresWiki
         try { _monedasEn ??= await MonedasEnIngles(); }
         catch (Exception ex) { Registro.Escribir("Monedas en inglés: " + ex.Message); return 0; }
         // Los pagos con objetos («4 × Engranaje…») vienen por su nombre en inglés: solo durante la consulta, para no ocupar memoria
-        var objetosEn = ObjetosPorNombre(cat);
+        // Fuera del hilo de la ventana: descomprimir y leer ~75.000 nombres en inglés la congelaba un momento en cada consulta
+        var objetosEn = await Task.Run(() => ObjetosPorNombre(cat));
 
         int nuevos = 0;
         await Task.WhenAll(pendientes.Select(async id =>
@@ -123,12 +124,12 @@ public static class VendedoresWiki
                 if (ventas.Count > 0)
                 {
                     var lista = ventas.Select(v => v.AVenta()).ToList();
-                    lock (cat.Vendedores) cat.Vendedores[id] = lista;
+                    cat.PonerVendedores(id, lista);
                     Interlocked.Increment(ref nuevos);
                 }
                 if (cajas.Count > 0)
                 {
-                    lock (cat.ContenidoEn) cat.ContenidoEn[id] = cajas;
+                    cat.PonerContenido(id, cajas);
                     Interlocked.Increment(ref nuevos);
                 }
             }

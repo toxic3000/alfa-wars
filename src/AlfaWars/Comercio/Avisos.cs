@@ -57,9 +57,12 @@ public static class Avisos
                     foreach (var o in OrdenesSuperadas)
                         Nuevo($"orden{o.Id}{o.Compra}{o.Precio}", TextoSuperada(o, Nombre(o.Id), Bazar.Precio(o.Id)));
                     // Órdenes que se llenaron y ventas hechas desde la última vez (con el historial del Bazar)
-                    var desde = _historialDesde ?? DateTime.Now;
-                    _historialDesde = DateTime.Now;
+                    // «Desde» es la última operación que ya se vio (con la misma hora que da la API), no la hora del PC: el historial
+                    // puede venir guardado de hace unos minutos y la API publica con retraso, y así se perdían avisos de ventas
                     var historial = await Bazar.Historial();
+                    var ultima = historial.Count > 0 ? historial.Max(h => h.Fecha) : (DateTime?)null;
+                    var desde = _historialDesde ?? ultima ?? DateTime.MinValue;
+                    if (ultima is { } u && u > desde) _historialDesde = u; else _historialDesde ??= desde;
                     await Bazar.Precios(historial.Where(h => h.Fecha > desde).Select(h => h.Id));
                     foreach (var (clave, texto) in Llenadas(historial, desde, Nombre, Bazar.Precio)) Nuevo(clave, texto);
                 }

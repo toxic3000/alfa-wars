@@ -10,7 +10,10 @@ namespace AlfaWars.Datos;
 /// </summary>
 public static class ArchivoSeguro
 {
-    private static readonly object Bloqueo = new();
+    // Un cerrojo por archivo: guardar tus ajustes ya no espera a que acabe de escribirse otro archivo grande
+    // (los precios del Bazar, ~1 MB, o la cuenta) en segundo plano
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, object> Bloqueos = new(StringComparer.OrdinalIgnoreCase);
+    private static object Bloqueo(string ruta) => Bloqueos.GetOrAdd(Path.GetFullPath(ruta), _ => new object());
 
     /// <summary>Archivos que hubo que recuperar desde su copia en esta sesión (para avisar).</summary>
     public static List<string> Recuperados { get; } = new();
@@ -24,7 +27,7 @@ public static class ArchivoSeguro
     public static void Escribir(string ruta, string texto)
     {
         if (Congelado) return;
-        lock (Bloqueo)
+        lock (Bloqueo(ruta))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
             var tmp = ruta + ".tmp";

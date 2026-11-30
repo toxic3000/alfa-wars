@@ -8,6 +8,24 @@ using AlfaWars.Objetivos;
 
 namespace AlfaWars.Interfaz;
 
+/// <summary>
+/// Filas, tarjetas y etiquetas que se pulsan: con el ratón y también con el teclado (Tab y luego Intro o Espacio), con el foco
+/// visible. Antes muchas solo respondían al ratón (sugerencias, «¿dónde lo tengo?», personajes, equipo, pasos de logros…).
+/// </summary>
+public static class Clic
+{
+    public static T Hacer<T>(T el, Action accion) where T : FrameworkElement
+    {
+        el.Focusable = true;
+        el.Cursor ??= System.Windows.Input.Cursors.Hand;
+        if (Application.Current?.TryFindResource("FocoVisible") is Style foco) el.FocusVisualStyle = foco;
+        el.MouseLeftButtonUp += (_, _) => accion();
+        el.KeyDown += (_, e) => { if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space) { accion(); e.Handled = true; } };
+        if (el.ToolTip is string ayuda) System.Windows.Automation.AutomationProperties.SetName(el, ayuda);
+        return el;
+    }
+}
+
 public static class Textos
 {
     /// <summary>Español, para nombres de días y meses («lunes»), aunque Windows esté en otro idioma.</summary>
@@ -164,6 +182,16 @@ public class RejillaAdaptable : System.Windows.Controls.Primitives.UniformGrid
     }
 }
 
+/// <summary>
+/// El icono de una dirección, desde la copia guardada en el PC (y con su tamaño reducido). Antes las listas enlazaban la dirección
+/// tal cual: cada fila descargaba y decodificaba el icono a tamaño completo, sin usar la copia del disco (y sin conexión, sin iconos).
+/// </summary>
+public sealed class Icono : IValueConverter
+{
+    public object? Convert(object v, Type t, object p, CultureInfo c) => v is string url && url.Length > 0 ? VentanaAlfa.Imagen(url) : null;
+    public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
+}
+
 public sealed class ColorRareza : IValueConverter
 {
     public object Convert(object v, Type t, object p, CultureInfo c) =>
@@ -178,10 +206,10 @@ public sealed class NombreRareza : IValueConverter
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 
-/// <summary>« · Nv 80»; nada si el objeto no tiene nivel (antes salía «Nv 0»).</summary>
+/// <summary>« · nivel 80»; nada si el objeto no tiene nivel (antes salía «Nv 0»).</summary>
 public sealed class TextoNivel : IValueConverter
 {
-    public object Convert(object v, Type t, object p, CultureInfo c) => v is int n && n > 0 ? $" · Nv {n}" : "";
+    public object Convert(object v, Type t, object p, CultureInfo c) => v is int n && n > 0 ? $" · nivel {n}" : "";
     public object ConvertBack(object v, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 

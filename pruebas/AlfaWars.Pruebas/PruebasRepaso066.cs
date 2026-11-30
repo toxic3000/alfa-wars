@@ -13,7 +13,7 @@ public class PruebasRepaso066
     {
         var c = new TextoNivel();
         Assert.Equal("", c.Convert(0, typeof(string), null!, CultureInfo.InvariantCulture));
-        Assert.Equal(" · Nv 80", c.Convert(80, typeof(string), null!, CultureInfo.InvariantCulture));
+        Assert.Equal(" · nivel 80", c.Convert(80, typeof(string), null!, CultureInfo.InvariantCulture));
     }
 
     [Theory]

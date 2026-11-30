@@ -157,7 +157,7 @@ public static class Bazar
     {
         var lista = ids.Where(i => i > 0).Distinct().ToList();
         var pedir = lista.Where(i => !_precios.TryGetValue(i, out var p) || DateTime.Now - p.Fecha > Validez).ToList();
-        int hechos = 0;
+        int hechos = 0, bien = 0;
         var lotes = pedir.Chunk(200).ToList();
         await Task.WhenAll(lotes.Select(async lote =>
         {
@@ -188,11 +188,13 @@ public static class Bazar
                     foreach (var i in lote) _precios[i] = new PrecioBazar(i, 0, 0, 0, 0, ahora);   // lo que no viene no se vende
                     foreach (var p in leidos) _precios[p.Id] = p;
                 }
-                SinConexion = false;
+                Interlocked.Increment(ref bien);
             }
             catch (Exception ex) { bool ya = EnPausa; Fallo(); if (!ya) Registro.Escribir("Bazar (precios): " + ex.Message); }
             finally { Turno.Release(); avance?.Report(Interlocked.Increment(ref hechos) / (double)Math.Max(1, lotes.Count)); }
         }));
+        // «Sin conexión» se decide al final con todos los lotes (antes lo decidía el último que acabara, aunque otros fallaran)
+        if (lotes.Count > 0) SinConexion = bien < lotes.Count;
         if (pedir.Count > 0) Guardar();
         // También alimentan la caché que usan las rutas
         lock (_precios)
@@ -251,7 +253,9 @@ public static class Bazar
             using var doc = await PedirCuenta($"{ruta}?page_size=200&page={i}");
             return doc.RootElement.EnumerateArray().Select(leer).ToList();
         }
-        catch (HttpRequestException) when (i > 0) { return new List<T>(); }   // la API responde con error al pasarse de la última página
+        // Pasarse de la última página da 400/404: eso es el final. Otro error (429, 503, sin red) ya no se toma por «no hay más»:
+        // antes cortaba tus órdenes e historial sin avisar y la lista corta se guardaba
+        catch (HttpRequestException e) when (i > 0 && e.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.NotFound) { return new List<T>(); }
     });
 
     // Órdenes (1 minuto) e historial (5 minutos): volver a la sección no repite las consultas (antes ~1 s cada vez)

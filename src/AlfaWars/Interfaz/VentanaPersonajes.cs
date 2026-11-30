@@ -113,9 +113,9 @@ public partial class VentanaAlfa
         int leg = importantes.Count(r => rarezas.GetValueOrDefault(r) == "Legendary");
         var cifras = new RejillaAdaptable { Columnas = 5 };
         cifras.Children.Add(Cifra("RESISTENCIA A LA AGONÍA", atrib.GetValueOrDefault("AgonyResistance").ToString(), "para fractales altos hace falta 150+", "#B57BFF"));
-        cifras.Children.Add(Cifra("ASCENDIDO O MEJOR", $"{asc} / {importantes.Length}", leg > 0 ? $"{leg} legendarias" : "armadura, abalorios y arma", "#FB3E8D"));
+        cifras.Children.Add(Cifra("ASCENDIDO O MEJOR", $"{asc} / {importantes.Length}", leg > 0 ? Textos.N(leg, "legendaria", "legendarias") : "armadura, abalorios y arma", "#FB3E8D"));
         cifras.Children.Add(Cifra("HORAS", f.Horas.ToString("N0"), $"{f.Muertes:N0} muertes", "#62A4DA"));
-        cifras.Children.Add(Cifra("BOLSAS", $"{f.HuecosTotales - f.HuecosUsados} libres", $"{f.HuecosUsados} de {f.HuecosTotales} ocupados", f.HuecosTotales - f.HuecosUsados < 10 ? "#E0674B" : "#8BE04E"));
+        cifras.Children.Add(Cifra("BOLSAS", (f.HuecosTotales - f.HuecosUsados == 1 ? "1 libre" : $"{f.HuecosTotales - f.HuecosUsados} libres"), $"{f.HuecosUsados} de {f.HuecosTotales} ocupados", f.HuecosTotales - f.HuecosUsados < 10 ? "#E0674B" : "#8BE04E"));
         cifras.Children.Add(Cifra("DISCIPLINAS", f.Disciplinas.Count(d => d.Activa).ToString(), string.Join(", ", f.Disciplinas.Where(d => d.Activa).Select(d => $"{Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}")), "#E0B04B"));
         p.Children.Add(cifras);
 
@@ -157,7 +157,7 @@ public partial class VentanaAlfa
             if (pz.Ubicacion.Contains("Legendary")) partes.Add("armería legendaria");
             var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
             var id = pz.Id;
-            fila.MouseLeftButtonUp += (_, _) => AbrirFicha(id);
+            Clic.Hacer(fila, () => AbrirFicha(id));
             var img = new Image { Source = Imagen(o.ValueKind == JsonValueKind.Object && o.TryGetProperty("icon", out var ic) ? ic.GetString() ?? "" : ""), Width = 30, Height = 30, Margin = new Thickness(0, 0, 10, 0) };
             DockPanel.SetDock(img, Dock.Left);
             fila.Children.Add(img);
@@ -296,7 +296,12 @@ public partial class VentanaAlfa
     private UIElement PanelComparar(Ficha f, Dictionary<string, int> atrib)
     {
         var s = new StackPanel();
-        var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = _fichas.Where(x => x.Nombre != f.Nombre).Select(x => x.Nombre).ToList() };
+        var otros = _fichas.Where(x => x.Nombre != f.Nombre).Select(x => x.Nombre).ToList();
+        // Antes era un desplegable vacío y sin título (y con un solo personaje no decía nada)
+        if (otros.Count == 0) { s.Children.Add(new TextBlock { Text = "Solo tienes un personaje: no hay con quién comparar.", Style = (Style)FindResource("TextoTenue") }); return s; }
+        s.Children.Add(new TextBlock { Text = "Elige otro personaje para comparar sus atributos con los de " + f.Nombre + ":", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
+        var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = otros };
+        System.Windows.Automation.AutomationProperties.SetName(combo, "Personaje con el que comparar");
         combo.SelectedItem = _compararCon;
         var resultado = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         void Pintar()

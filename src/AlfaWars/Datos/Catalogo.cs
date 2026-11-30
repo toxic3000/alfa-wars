@@ -74,6 +74,16 @@ public sealed class Catalogo
     [JsonIgnore] public Dictionary<int, List<int>> ContenidoEn { get; private set; } = new();
     /// <summary>Id de objeto → lo que cuesta en vendedores (de la wiki).</summary>
     [JsonIgnore] public Dictionary<int, List<Venta>> Vendedores { get; private set; } = new();
+
+    private readonly object _escritura = new();
+
+    /// <summary>
+    /// Añade lo que se averigua con la app abierta (vendedores y cajas de la wiki) haciendo una copia y cambiándola entera.
+    /// Las rutas se calculan en otros hilos leyendo estos diccionarios: antes se escribía en el mismo diccionario mientras se leía
+    /// y «Termínalas comprando» o las sugerencias podían fallar o quedarse en «Calculando…».
+    /// </summary>
+    internal void PonerVendedores(int id, List<Venta> ventas) { lock (_escritura) Vendedores = new Dictionary<int, List<Venta>>(Vendedores) { [id] = ventas }; }
+    internal void PonerContenido(int id, List<int> cajas) { lock (_escritura) ContenidoEn = new Dictionary<int, List<int>>(ContenidoEn) { [id] = cajas }; }
     [JsonIgnore] public string FechaWiki { get; private set; } = "";
     [JsonIgnore] public int RecetasForja => Recetas.Count(r => r.Forja);
     /// <summary>Id de ingrediente → objetos que se fabrican con él (para «¿para qué sirve?»).</summary>
@@ -404,7 +414,8 @@ public sealed class Catalogo
                 return (doc.RootElement.GetProperty("buys").GetProperty("unit_price").GetInt32(),
                         doc.RootElement.GetProperty("sells").GetProperty("unit_price").GetInt32());
         }
-        catch { return null; }
+        // Solo «no existe» (404) quiere decir que no se vende; un fallo de red se lanza para no decir «No se vende» sin saberlo
+        catch (System.Net.Http.HttpRequestException e) when (e.StatusCode == HttpStatusCode.NotFound) { return null; }
     }
 
     /// <summary>Descripción del objeto en español, pedida a la API al abrir su ficha.</summary>

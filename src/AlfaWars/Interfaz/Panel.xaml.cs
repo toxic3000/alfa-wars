@@ -26,7 +26,7 @@ public partial class Panel : Window
     private readonly List<Guia> _guias = CargadorGuias.CargarTodas(Guias.Rutas.GuiasIncluidas, Guias.Rutas.GuiasUsuario);
     private VentanaAlfa? _ventana;
     private EstadoJugador? _jugador;
-    private bool _leyendoApi, _ocultoPorUsuario;
+    private bool _leyendoApi, _ocultoPorUsuario, _completando;
 
     public Panel()
     {
@@ -241,6 +241,9 @@ public partial class Panel : Window
     private async Task LeerApi()
     {
         _ultimaLectura = DateTime.Now;
+        // Pasado el reinicio diario o semanal, lo de «hoy» deja de darse por hecho aunque la API no responda
+        if (AlfaWars.Estado.Cuenta is { } vieja && CuentaGuardada.Caducar(vieja, DateTime.UtcNow) is var caducada && !ReferenceEquals(caducada, vieja))
+            AlfaWars.Estado.Cuenta = caducada;
         var clave = AlmacenClave.Cargar();
         if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "🔑 API: sin clave · pulsa aquí para conectarla"; EstadoApi.Cursor = Cursors.Hand; AlfaWars.Estado.Avisar(); return; }
         EstadoApi.Cursor = null;
@@ -262,10 +265,18 @@ public partial class Panel : Window
             EstadoApi.Text = $"API: {AlfaWars.Estado.Cuenta.Cuenta} · {AlfaWars.Estado.Cuenta.Cuando(DateTime.Now)}";
             try { await ClienteGw2.Monedas(); } catch { /* sin nombres de monedas se muestran los ids */ }
             var c = AlfaWars.Estado.Cuenta;
-            EstadoApi.Text = $"API: {c.Cuenta} · {c.Cuando(DateTime.Now)}" + (c.Errores.Count > 0 ? $" · {c.Errores.Count} partes sin leer" : "");
+            EstadoApi.Text = $"API: {c.Cuenta} · {c.Cuando(DateTime.Now)}" + (c.Errores.Count > 0 ? $" · {Textos.N(c.Errores.Count, "dato", "datos")} sin leer (se usan los de antes)" : "");
+            EstadoApi.ToolTip = c.Errores.Count > 0 ? "Algunas partes de la API no respondieron; se reintenta cada minuto. Detalle en Ajustes → Diagnóstico." : null;
             if (_motor.Actualizar(_jugador, c)) PasoCumplido();
             AlfaWars.Estado.Avisar();
             if (_primeraLectura) Diagnostico.Marca("api: monedas y avisos");
+            // La cuenta ya está leída: precios, vendedores de la wiki y avisos del Bazar van aparte y no bloquean la siguiente
+            // lectura ni F5 (antes, con la wiki lenta, la cuenta podía quedarse minutos sin releer)
+            _leyendoApi = false;
+            if (_completando) return;
+            _completando = true;
+            try
+            {
             await AlfaWars.Estado.CompletarPrecios();
             if (_primeraLectura) Diagnostico.Marca("api: precios");
             await AlfaWars.Estado.CompletarVendedores();
@@ -278,6 +289,8 @@ public partial class Panel : Window
             var despues = ObjetivoPasosPendientes();
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: " + (d == 1 ? "queda 1 paso" : $"quedan {d} pasos"));
             Pintar();
+            }
+            finally { _completando = false; }
         }
         catch (Exception ex)
         {
@@ -334,7 +347,7 @@ public partial class Panel : Window
         if (_ajustes.ExplorarAlEntrar) { _ = Explorador.Iniciar(m); return; }
         if (!_ajustes.OfrecerExploracion) return;
         _ofrecido = m;
-        OfertaTexto.Text = $"{m.Nombre} (nv. {m.NivelMin}–{m.NivelMax}). ¿Te guío para explorarlo?";
+        OfertaTexto.Text = $"{m.Nombre} (niveles {m.NivelMin}–{m.NivelMax}). ¿Te guío para explorarlo?";
         CajaOferta.Visibility = Visibility.Visible;
     }
 

@@ -170,7 +170,7 @@ public partial class VentanaAlfa
             f.Children.Add(copiar);
         }
         var t = new StackPanel { Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Ver su horario de hoy" };
-        t.MouseLeftButtonUp += (_, _) => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); };
+        Clic.Hacer(t, () => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); });
         t.Children.Add(new TextBlock { Text = (hecho ? "✔ " : "") + Traducir(o.Fase.Nombre), ToolTip = $"{o.Fase.Nombre} · {o.Grupo.Nombre}", FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource(hecho ? "Tenue" : "Texto"), TextTrimming = TextTrimming.CharacterEllipsis });
         var lugar = Calendario.Lugar(o.Fase.Chat);
         string donde = TextoDonde(Traducir(o.Fase.Nombre), lugar, Calendario.Nombre(o.Grupo.Nombre, A.NombresEnIngles));

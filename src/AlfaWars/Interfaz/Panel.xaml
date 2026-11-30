@@ -93,7 +93,7 @@
                 <UniformGrid x:Name="Botones" Columns="3" Margin="0,8,0,0">
                     <Button Content="◀ Anterior" Click="Anterior_Click" Margin="0,0,4,0" Padding="4,5"/>
                     <Button Content="Siguiente ▶" Click="Siguiente_Click" Margin="2,0" Padding="4,5"/>
-                    <Button x:Name="BotonGrabar" Content="📍 Grabar" Click="Grabar_Click" Margin="4,0,0,0" Padding="4,5" ToolTip="Copia tu posición como paso de guía (con el juego abierto)" ToolTipService.ShowOnDisabled="True"/>
+                    <Button x:Name="BotonGrabar" Content="📍 Copiar posición" Click="Grabar_Click" Margin="4,0,0,0" Padding="4,5" ToolTip="Para crear guías: copia tu posición en el juego como un paso de guía (con el juego abierto)" ToolTipService.ShowOnDisabled="True"/>
                 </UniformGrid>
                 <UniformGrid x:Name="BotonesExplorar" Columns="4" Margin="0,8,0,0" Visibility="Collapsed">
                     <Button Content="✔ Hecho" Click="ExpHecho_Click" Margin="0,0,3,0" Padding="2,5" ToolTip="Corazón, desafío o maestría completado (Ctrl+Alt+J)"/>

@@ -136,7 +136,7 @@ public partial class VentanaAlfa
         var lugares = new StackPanel();
         foreach (var (lugar, valor) in v.PorLugar)
             lugares.Children.Add(FilaDoble(lugar, M(valor)));
-        lugares.Children.Add(new TextBlock { Text = $"{v.Ligados} objetos ligados o sin precio no cuentan.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        lugares.Children.Add(new TextBlock { Text = v.Ligados == 1 ? "1 objeto ligado o sin precio no cuenta." : $"{v.Ligados} objetos ligados o sin precio no cuentan.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
         dos.Children.Add(Tarjeta("VALOR POR LUGAR (SI VENDES YA)", lugares));
 
         var serie = new StackPanel();
@@ -294,8 +294,19 @@ public partial class VentanaAlfa
         }
         filas.Children.Add(orden);
         string? lugarAnterior = null;
-        var ordenados = _venderPorValor ? lista.Take(150) : lista.Take(150).OrderBy(x => x.Valor.Lugares.Split(" ×")[0]).ThenByDescending(x => x.Valor.Rapido);
-        foreach (var x in ordenados)
+        var ordenados = (_venderPorValor ? lista.Take(150) : lista.Take(150).OrderBy(x => x.Valor.Lugares.Split(" ×")[0]).ThenByDescending(x => x.Valor.Rapido)).ToList();
+        // Se pintan 40 y el resto con «Ver más»: antes salían las 150 de golpe (~6.800 elementos, casi medio segundo)
+        int pintadas = 0;
+        var verMas = new Button { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        void PintarMas(int cuantas)
+        {
+            filas.Children.Remove(verMas);
+            foreach (var x in ordenados.Skip(pintadas).Take(cuantas)) Fila(x);
+            pintadas = Math.Min(ordenados.Count, pintadas + cuantas);
+            if (pintadas < ordenados.Count) { verMas.Content = $"Ver {Math.Min(40, ordenados.Count - pintadas)} más (quedan {ordenados.Count - pintadas})"; filas.Children.Add(verMas); }
+        }
+        verMas.Click += (_, _) => PintarMas(40);
+        void Fila(VentaSugerida x)
         {
             var lugar = x.Valor.Lugares.Split(" ×")[0];
             if (!_venderPorValor && lugar != lugarAnterior)
@@ -314,6 +325,7 @@ public partial class VentanaAlfa
             f.Children.Insert(0, no); f.Children.Insert(0, copiar);
             filas.Children.Add(f);
         }
+        PintarMas(40);
         p.Children.Add(Tarjeta($"QUÉ VENDER ({lista.Count})", filas));
         if (A.NoVender.Count > 0)
         {
@@ -394,7 +406,7 @@ public partial class VentanaAlfa
             var id = r.Salida.Id;
             seguir.Click += (_, _) =>
             {
-                if (!A.Objetivos.Contains(id)) { A.Objetivos.Add(id); A.Añadidos[id] = DateTime.Now; A.Modos[id] = ModoRuta.Comprar.ToString(); }
+                if (!A.Objetivos.Contains(id)) { A.Modos[id] = ModoRuta.Comprar.ToString(); Estado.Seguir(id); }
                 A.Guardar(); Estado.Avisar(); PieEstado.Text = $"Sigues «{r.Salida.Nombre}» en Mis objetivos";
             };
             DockPanel.SetDock(seguir, Dock.Right);
@@ -756,7 +768,7 @@ public partial class VentanaAlfa
         DockPanel.SetDock(der, Dock.Right);
         f.Children.Add(der);
         var img = new Image { Source = Imagen(o?.Icono ?? ""), Width = 28, Height = 28, Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
-        img.MouseLeftButtonUp += (_, _) => AbrirFicha(id);
+        Clic.Hacer(img, () => AbrirFicha(id));
         DockPanel.SetDock(img, Dock.Left);
         f.Children.Add(img);
         var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };

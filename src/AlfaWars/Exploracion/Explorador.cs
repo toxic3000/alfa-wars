@@ -33,14 +33,23 @@ public static class Explorador
 
     public static bool Incluido(TipoPunto t) => !A.TiposOcultos.Contains(t.ToString());
 
-    public static Punto? Actual => Ruta.FirstOrDefault(p => !Hechos(Mapa!.Id).Contains(p.Clave) && !_saltados.Contains(p.Clave));
-    public static Punto? Despues => Ruta.Where(p => !Hechos(Mapa!.Id).Contains(p.Clave) && !_saltados.Contains(p.Clave)).Skip(1).FirstOrDefault();
+    // El panel pregunta esto 10 veces por segundo mientras exploras: los hechos se buscan una vez por pregunta, no una por punto
+    // (antes se montaba el texto «personaje|mapa» y se buscaba para cada uno de los 100–200 puntos, miles de veces por segundo)
+    public static Punto? Actual { get { if (Mapa is not { } m) return null; var h = Hechos(m.Id); return Ruta.FirstOrDefault(p => !h.Contains(p.Clave) && !_saltados.Contains(p.Clave)); } }
+    public static Punto? Despues { get { if (Mapa is not { } m) return null; var h = Hechos(m.Id); return Ruta.Where(p => !h.Contains(p.Clave) && !_saltados.Contains(p.Clave)).Skip(1).FirstOrDefault(); } }
 
     public static (int hechos, int total) Cuenta(int mapa, IEnumerable<Punto> puntos)
     {
         var h = Hechos(mapa);
-        var lista = puntos.Where(p => Incluido(p.Tipo)).ToList();
-        return (lista.Count(p => h.Contains(p.Clave)), lista.Count);
+        var ocultos = A.TiposOcultos;
+        int hechos = 0, total = 0;
+        foreach (var p in puntos)
+        {
+            if (ocultos.Count > 0 && ocultos.Contains(p.Tipo.ToString())) continue;
+            total++;
+            if (h.Contains(p.Clave)) hechos++;
+        }
+        return (hechos, total);
     }
 
     public static event Action? Cambio;

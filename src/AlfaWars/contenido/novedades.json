@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.8.5",
+    "titulo": "Más ligera y más fiable",
+    "puntos": [
+      "La ficha de un legendario ya no se recalcula cada pocos segundos (de ~450 ms a ~20 ms) y «Qué vender» enseña 40 y luego «Ver más» (de ~460 ms a ~100 ms).",
+      "Si la API de GW2 está saturada o en mantenimiento, Alfa Wars reintenta solo. Tus órdenes del Bazar ya no se cortan por un fallo, y lo diario no se da por hecho tras el reinicio.",
+      "Todo lo que se pulsa funciona también con el teclado, y la exploración al entrar en un mapa es ahora una sola opción clara."
+    ]
+  },
+  {
     "version": "0.8.4",
     "titulo": "Más seguro y más claro, camino de la 1.0",
     "puntos": [

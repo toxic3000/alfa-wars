@@ -282,7 +282,14 @@ public static class Calendario
             _mapasEs = mapas;
             _mapasPorId = porIdEs;
         }
-        catch (Exception ex) { Registro.Escribir("Nombres de puntos de ruta: " + ex.Message); _puntos = new(); _mapasEs = new(); _mapasPorId = new(); }
+        catch (Exception ex)
+        {
+            Registro.Escribir("Nombres de puntos de ruta: " + ex.Message);
+            // Sin conexión: los nombres guardados, aunque tengan más de 30 días; y si no hay, no se dan por cargados (se reintenta
+            // la próxima vez). Antes, sin conexión al abrir, los nombres de los eventos se quedaban sin traducir toda la sesión.
+            if (File.Exists(ruta) && ArchivoSeguro.Leer(ruta, t => JsonSerializer.Deserialize<NombresGuardados>(t)) is { } viejo)
+            { _puntos = viejo.Puntos.ToDictionary(k => k.Key, k => (k.Value[0], k.Value[1])); _mapasEs = viejo.Mapas; _mapasPorId = viejo.PorId; }
+        }
     }
 
     private sealed class NombresGuardados

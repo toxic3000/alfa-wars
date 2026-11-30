@@ -20,6 +20,21 @@ public static class Estado
     public static event Action? Cambio;
     public static void Avisar() { _rutas.Clear(); Cambio?.Invoke(); }
 
+    private static bool _avisoPendiente;
+
+    /// <summary>
+    /// Para lo que llega en segundo plano (precios, vendedores, la cuenta): los avisos seguidos se juntan en uno. Antes, al leer
+    /// la cuenta, llegaban hasta 6 avisos en unos segundos y cada uno repintaba la ventana y recalculaba las rutas.
+    /// </summary>
+    public static void AvisarLuego()
+    {
+        _rutas.Clear();
+        if (System.Windows.Application.Current?.Dispatcher is not { } d || !d.CheckAccess()) { Cambio?.Invoke(); return; }
+        if (_avisoPendiente) return;
+        _avisoPendiente = true;
+        d.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => { _avisoPendiente = false; Avisar(); });
+    }
+
     /// <summary>
     /// Solo cambió el aspecto del panel del juego (tamaño, ancho, opacidad): el panel se recoloca sin recalcular rutas ni repintar
     /// la ventana. Antes cada paso de un deslizador recalculaba todas las rutas y congelaba la ventana al arrastrar.
@@ -79,6 +94,19 @@ public static class Estado
     }
 
     /// <summary>Marca como conseguidos los objetivos terminados; devuelve sus nombres para avisar.</summary>
+    /// <summary>
+    /// Empieza a seguir un objetivo. Si ya lo tienes, se apunta como conseguido sin avisar: antes, al seguir algo que ya tenías,
+    /// salía «¡Conseguiste…!» con sonido, como si lo acabaras de lograr.
+    /// </summary>
+    public static void Seguir(int id)
+    {
+        if (Ajustes.Objetivos.Contains(id)) return;
+        Ajustes.Objetivos.Add(id);
+        Ajustes.Añadidos[id] = DateTime.Now;
+        _rutas.Clear();
+        if (Ruta(id) is { Hecho: true }) Ajustes.Conseguidos.Add(id);
+    }
+
     public static List<string> RevisarConseguidos()
     {
         var nuevos = new List<string>();
@@ -128,7 +156,7 @@ public static class Estado
             var ids = _faltanPrecios.ToList();
             _faltanPrecios.Clear();
             if (!await PedirPrecios(ids)) break;
-            Avisar();
+            AvisarLuego();
         }
     }
 
@@ -147,7 +175,7 @@ public static class Estado
             var ids = Ajustes.Objetivos.Select(Ruta).OfType<NodoRuta>()
                 .SelectMany(GeneradorRuta.Recorrer).Where(n => n.Faltan > 0 && n.Id > 0).Select(n => n.Id);
             if (extra is not null) ids = extra.Concat(ids);
-            if (await VendedoresWiki.Consultar(Catalogo, ids.ToList()) > 0) Avisar();
+            if (await VendedoresWiki.Consultar(Catalogo, ids.ToList()) > 0) AvisarLuego();
         }
         finally { _consultandoVendedores = false; }
     }

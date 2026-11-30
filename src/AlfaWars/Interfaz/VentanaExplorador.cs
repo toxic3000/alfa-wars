@@ -26,8 +26,9 @@ public partial class VentanaAlfa
 
     private async Task PintarMapas()
     {
-        ChkOfrecer.IsChecked = A.OfrecerExploracion;
         ChkExplorarSolo.IsChecked = A.ExplorarAlEntrar;
+        ChkOfrecer.IsChecked = !A.ExplorarAlEntrar && A.OfrecerExploracion;
+        ExpNada.IsChecked = !A.ExplorarAlEntrar && !A.OfrecerExploracion;
         if (_mapas.Count == 0)
         {
             MapasResumen.Text = "Cargando mapas…";
@@ -61,7 +62,7 @@ public partial class VentanaAlfa
                 var puntos = Mapas.PuntosEnCache(m.Id);
                 var (h, total) = puntos is null ? (0, 0) : Explorador.Cuenta(m.Id, puntos);
                 double av = total == 0 ? 0 : h / (double)total;
-                string niveles = m.NivelMin == m.NivelMax ? $"nv. {m.NivelMax}" : $"nv. {m.NivelMin}–{m.NivelMax}";
+                string niveles = m.NivelMin == m.NivelMax ? $"nivel {m.NivelMax}" : $"niveles {m.NivelMin}–{m.NivelMax}";
                 return new MapaVM(m, (enJuego == m.Id ? "📍 " : "") + (Explorador.Mapa?.Id == m.Id ? "▶ " : "") + m.Nombre,
                     $"{m.Region} · {niveles}" + (total > 0 ? $" · {h}/{total}" : ""), av, total == 0 ? "" : av >= 1 ? "✔" : $"{av:P0}");
             }).ToList();

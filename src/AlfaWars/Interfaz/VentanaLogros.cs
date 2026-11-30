@@ -274,7 +274,7 @@ public partial class VentanaAlfa
             var previo = cat.LogroPorId.GetValueOrDefault(pid);
             var t = new TextBlock { Text = (previo is not null && Hecho(previo) ? "✔ " : "○ ") + (previo?.Nombre ?? $"Logro {pid}"), Margin = new Thickness(0, 0, 0, 4),
                 Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline, Foreground = (Brush)FindResource("Texto") };
-            t.MouseLeftButtonUp += (_, _) => AbrirLogro(pid);
+            Clic.Hacer(t, () => AbrirLogro(pid));
             LogroPrevios.Children.Add(t);
         }
         LogroTituloPrevios.Visibility = LogroPrevios.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -307,7 +307,7 @@ public partial class VentanaAlfa
                 DockPanel.SetDock(img, Dock.Left);
                 f.Children.Add(img);
                 f.Cursor = Cursors.Hand; f.Background = Brushes.Transparent; f.ToolTip = "Abrir su ficha";
-                f.MouseLeftButtonUp += (_, _) => AbrirFicha(o.Id);
+                Clic.Hacer(f, () => AbrirFicha(o.Id));
             }
             var textos = new StackPanel();
             textos.Children.Add(new TextBlock { Text = nombrePaso ?? o?.Nombre ?? (p.Texto.Length > 0 ? p.Texto : $"Paso {i + 1}"), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource(ok ? "Tenue" : "Texto") });
@@ -324,7 +324,7 @@ public partial class VentanaAlfa
     {
         if (_logroFicha is null) return;
         int clave = -_logroFicha.Id;
-        if (!A.Objetivos.Contains(clave)) { A.Objetivos.Add(clave); A.Añadidos[clave] = DateTime.Now; }
+        Estado.Seguir(clave);
         A.ObjetivoActivo = clave;
         A.Guardar();
         Estado.Avisar();

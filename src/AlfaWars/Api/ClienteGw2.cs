@@ -43,6 +43,8 @@ public sealed record DatosCuenta
 {
     /// <summary>True si son los datos guardados de la última vez (todavía no se ha leído la API en esta sesión).</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool Guardada { get; init; }
+    /// <summary>Lo que falló en esta lectura se completó con la anterior (la cuenta está entera, aunque una parte sea de hace un rato).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool Completada { get; init; }
 
     /// <summary>Texto de cuándo son estos datos: «act. 14:52» o «datos guardados de ayer 22:10».</summary>
     public string Cuando(DateTime ahora) => !Guardada ? $"act. {Fecha:HH:mm}"
@@ -115,8 +117,23 @@ public sealed record DatosCuenta
     [System.Text.Json.Serialization.JsonIgnore] public int Oro => Cartera.FirstOrDefault(c => c.id == 1).valor;
 
     /// <summary>Nivel más alto de una disciplina entre todos los personajes.</summary>
-    public int MejorNivel(string disciplina) =>
-        Personajes.SelectMany(p => p.Disciplinas).Where(d => d.Nombre == disciplina).Select(d => d.Nivel).DefaultIfEmpty(0).Max();
+    /// <remarks>
+    /// Se calcula una vez por lectura de personajes: «Fabricar para ganar» lo pregunta por cada una de ~12.000 recetas, y antes
+    /// cada pregunta recorría todas las disciplinas de todos los personajes.
+    /// </remarks>
+    public int MejorNivel(string disciplina)
+    {
+        var cache = _niveles;
+        if (cache is null || !ReferenceEquals(cache.Value.de, Personajes))
+        {
+            var d = new Dictionary<string, int>();
+            foreach (var x in Personajes.SelectMany(p => p.Disciplinas)) d[x.Nombre] = Math.Max(d.GetValueOrDefault(x.Nombre), x.Nivel);
+            _niveles = cache = (Personajes, d);
+        }
+        return cache.Value.niveles.GetValueOrDefault(disciplina);
+    }
+
+    private (List<Personaje> de, Dictionary<string, int> niveles)? _niveles;
 }
 
 /// <summary>Cliente propio de https://api.guildwars2.com/v2. Solo lectura.</summary>
@@ -186,6 +203,9 @@ public sealed class ClienteGw2
     }
 
     /// <summary>Pide los personajes en segundo plano (una sola vez a la vez), los guarda y avisa.</summary>
+    /// <summary>Por qué falló la última renovación de personajes (null si fue bien).</summary>
+    private static string? _falloPersonajes;
+
     private static void Renovar(string clave)
     {
         lock (_guardadas)
@@ -198,9 +218,10 @@ public sealed class ClienteGw2
                     var bytes = await PedirBytes(RutaPersonajes, clave);
                     GuardarRespuesta(RutaPersonajes, clave, bytes, DateTime.UtcNow);
                     GuardarCopiaPersonajes(clave, bytes);
+                    _falloPersonajes = null;
                     PersonajesRenovados?.Invoke();
                 }
-                catch (Exception ex) { Registro.Escribir("Personajes (en segundo plano): " + ex.Message); }
+                catch (Exception ex) { _falloPersonajes = ex.Message; Registro.Escribir("Personajes (en segundo plano): " + ex.Message); }
             });
         }
     }
@@ -287,11 +308,24 @@ public sealed class ClienteGw2
     public static async Task<DatosCuenta> Leer(string clave, DatosCuenta? anterior = null)
     {
         if (clave.GetHashCode() != _ultimaClave) anterior = null;   // otra clave: nada de la cuenta anterior
+        // Lo diario o semanal de la lectura anterior no vale si hubo un reinicio en medio (no se dan por hechos los jefes de ayer)
+        if (anterior is not null) anterior = CuentaGuardada.Caducar(anterior, DateTime.UtcNow);
         var fallidas = new HashSet<string>();
         Exception? errorCuenta = null;
         string[] permisos;
         if (PermisosVigentes(clave, DateTime.UtcNow)) permisos = _permisos!.Value.permisos;
-        else { (_, permisos) = await Validar(clave); _permisos = (clave.GetHashCode(), permisos, DateTime.UtcNow); }
+        else
+        {
+            try { (_, permisos) = await Validar(clave); _permisos = (clave.GetHashCode(), permisos, DateTime.UtcNow); }
+            // Si al renovar los permisos la API falla un momento (429, 503, sin red), se siguen usando los de antes de esta clave:
+            // antes ese fallo tiraba la lectura entera de la cuenta. Una clave rechazada (401/403) sí se dice.
+            catch (Exception ex) when (_permisos is { } viejos && viejos.clave == clave.GetHashCode()
+                                       && !(ex is InvalidOperationException ie && (ie.Message.Contains("(401)") || ie.Message.Contains("(403)"))))
+            {
+                permisos = viejos.permisos;
+                Registro.Escribir("Permisos de la clave (se usan los de antes): " + ex.Message);
+            }
+        }
         bool P(string p) => permisos.Contains(p);
         var errores = new List<string>();
 
@@ -303,7 +337,13 @@ public sealed class ClienteGw2
                 if (!Reutilizar.ContainsKey(ruta)) return await Pedir(ruta, clave);
                 if (SirveLaGuardada(ruta, clave, DateTime.UtcNow, out var guardada)) return JsonDocument.Parse(guardada);
                 // Personajes (lo que más tarda: hasta 11 s en frío): si hay una copia, aunque sea vieja, se usa ya y la nueva se pide aparte
-                if (ruta == RutaPersonajes && CopiaVieja(clave, out var vieja)) { Renovar(clave); return JsonDocument.Parse(vieja); }
+                if (ruta == RutaPersonajes && CopiaVieja(clave, out var vieja))
+                {
+                    // Si renovarlos viene fallando, se dice: antes los personajes de hace días salían como si fueran de ahora
+                    if (_falloPersonajes is not null) lock (errores) errores.Add($"{ruta}: se enseñan los de la última vez (no se pudieron renovar)");
+                    Renovar(clave);
+                    return JsonDocument.Parse(vieja);
+                }
                 var bytes = await PedirBytes(ruta, clave);
                 GuardarRespuesta(ruta, clave, bytes, DateTime.UtcNow);
                 if (ruta == RutaPersonajes) GuardarCopiaPersonajes(clave, bytes);
@@ -491,7 +531,8 @@ public sealed class ClienteGw2
         using (var d = tVentas.Result) ventas = Leido("commerce/transactions/current/sells", () => d?.RootElement.GetArrayLength() ?? 0, 0);
 
         // Lo que falló esta vez, de la lectura anterior: objetos de ese lugar, logros, personajes, cartera…
-        if (anterior is not null && fallidas.Count > 0) Completar(anterior);
+        bool completada = anterior is not null && fallidas.Count > 0;
+        if (completada) Completar(anterior!);
         void Completar(DatosCuenta a)
         {
             bool F(string r) => fallidas.Any(f => f.Split('?')[0] == r.Split('?')[0]);
@@ -560,6 +601,7 @@ public sealed class ClienteGw2
             BazarCompras = compras,
             BazarVentas = ventas,
             Errores = errores,
+            Completada = completada,
         };
         cuenta?.Dispose();
         foreach (var e in errores) Registro.Escribir("API " + e);
