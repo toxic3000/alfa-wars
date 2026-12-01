@@ -97,10 +97,10 @@
         {"t": "h", "texto": "API 키"},
         {"t": "pasos", "items": [
           "Guild Wars 2 계정으로 https://account.arena.net/applications 에 접속해 새 키(*New Key*)를 만드세요.",
-          "이름을 붙이고 (예: «Alfa Wars») 아래 여덟 가지 권한을 체크하세요.",
+          "이름을 붙이고 (예: «Alfa Wars») 아래 여덟 가지 권한을 체크하세요. PvP 카드를 보려면 `pvp`도 체크하세요.",
           "키를 복사해 도우미나 **Ajustes → Clave de API de Guild Wars 2**(API 키)에 붙여 넣으세요."
         ]},
-        {"t": "tarjetas", "cols": 4, "titulo": "여덟 가지 권한", "items": [
+        {"t": "tarjetas", "cols": 3, "titulo": "여덟 가지 권한과 선택 권한 하나", "items": [
           {"titulo": "`account`", "texto": "내 계정 (필수)."},
           {"titulo": "`progression`", "texto": "업적, 마법사의 금고, 오늘 한 일."},
           {"titulo": "`inventories`", "texto": "은행, 재료, 가방."},
@@ -108,7 +108,8 @@
           {"titulo": "`builds`", "texto": "장비와 빌드."},
           {"titulo": "`wallet`", "texto": "골드와 지갑."},
           {"titulo": "`unlocks`", "texto": "컬렉션과 아는 레시피."},
-          {"titulo": "`tradingpost`", "texto": "거래소 주문."}
+          {"titulo": "`tradingpost`", "texto": "거래소 주문."},
+          {"titulo": "`pvp`", "texto": "선택: Cuenta의 PvP."}
         ]},
         {"t": "nota", "texto": "키는 **읽기**에만 쓰여요. 계정에 로그인하거나 무언가를 바꿀 수 없어요. 권한이 빠져 있어도 Alfa Wars는 계속 동작하고 무엇을 볼 수 없는지 알려 줘요 (Cuenta 탭에서 안내해요). 키가 아닌 것을 붙여 넣으면 API에 묻기 전에 알려 줘요."}
       ]
@@ -206,7 +207,14 @@
         {"t": "h", "texto": "Temporada de la Bóveda (금고 시즌)"},
         {"t": "img", "img": "hoy-temporada", "pie": "Hoy의 «Temporada de la Bóveda»(금고 시즌) 카드."},
         {"t": "lista", "titulo": "**Temporada de la Bóveda**(금고 시즌) 카드가 알려 줘요:", "items": ["시즌이 끝나는 때, 내 현지 시간으로 (날짜는 공식 API에서 가져와요);", "아직 얻을 수 있는 아스트랄 찬사: 오늘과 이번 주에 받지 않은 과제, 남은 일일·주간 과제, 특별 과제;", "이번 시즌에 아직 살 게 남은 것(구매 제한이 있는 상품)의 가격과 찬사가 충분한지, 부족하면 얼마나 모자란지;", "상한 1,300에 가까우면 경고: 그 위로는 찬사가 쌓이지 않아요;", "상점이 바뀌기 전에 사 두면 좋은 것 목록, 추천 상품(★)이 먼저."]},
-        {"t": "nota", "texto": "아직 얻을 수 있는 찬사는 추정치예요: 오늘과 이번 주 과제가 주는 양을 기준으로 계산해요. 시즌이 바뀌면 추천 상품은 사라지고(일부는 나중에 **레거시**(Legacy)로 돌아와요) 구매 제한도 초기화돼요."}
+        {"t": "nota", "texto": "아직 얻을 수 있는 찬사는 추정치예요: 오늘과 이번 주 과제가 주는 양을 기준으로 계산해요. 시즌이 바뀌면 추천 상품은 사라지고(일부는 나중에 **레거시**(Legacy)로 돌아와요) 구매 제한도 초기화돼요."},
+        {"t": "h", "texto": "Rutina diaria (일일 루틴)"},
+        {"t": "img", "img": "hoy-rutina", "pie": "Hoy의 «Rutina diaria»(일일 루틴) 카드."},
+        {"t": "lista", "titulo": "**Hoy**의 **Rutina diaria**(일일 루틴) 카드가 알려 줘요:", "items": ["6명의 **협약 보급망 요원**(Pact Supply Network Agent)이 오늘 있는 곳: 각자의 지역과 장소;", "요원마다 지점을 복사해 게임 채팅에 붙여 넣는 버튼, 또는 한 번에 복사하는 **Copiar los 6**(6개 모두 복사);", "자리를 옮기는 시간: 08:00 UTC, 내 현지 시간으로 표시;", "숙련 **보급선 관리**(Supply Line Management, 화면에는 «Gestión de la línea de suministro»)가 있으면 요원마다 하루 1개씩 카르마로 파는 물건;", "내 홈 인스턴스의 채집 노드 수: API는 어떤 노드가 있는지만 알려 주고, 오늘 채집했는지는 알려 주지 않아요;", "**Tu rutina**(내 루틴): 매일 하는 일을 적는 나만의 목록(세워 둔 부캐, 노드, 무엇이든). 입력하고 **Añadir**(추가)를 누르세요. 일일 초기화(00:00 UTC) 때 체크가 저절로 풀려요."]},
+        {"t": "h", "texto": "Mundo contra Mundo (WvW)"},
+        {"t": "img", "img": "hoy-mcm", "pie": "Hoy의 «Mundo contra Mundo»(WvW) 카드."},
+        {"t": "lista", "titulo": "**Mundo contra Mundo**(WvW) 카드가 알려 줘요:", "items": ["내 WvW 팀과 이번 주 승점(화면에는 PV) 기준 순위;", "진행 중인 스커미시(2시간)와 끝나는 시간;", "세 팀의 스커미시 점수, 처치 수, 사망 수;", "매치가 끝나는 때와 팀이 다시 짜이는 때."]},
+        {"t": "nota", "texto": "팀은 API에서 가져와요. 계정에 아직 팀이 배정되지 않았다면(WvW에 들어가기 전까지는 그래요) 직접 고르세요. 팀이 다시 짜일 때까지 기억해요. **Cambiar de equipo**(팀 바꾸기)로 바꿀 수 있어요."}
       ]
     },
     {
@@ -223,6 +231,7 @@
           {"icono": "flecha", "titulo": "웨이포인트 복사", "texto": "각 이벤트의 복사 버튼으로 웨이포인트를 게임 채팅에 바로 붙여 넣을 수 있어요. [[Ctrl]]+[[Alt]]+[[C]]는 게임을 떠나지 않고 다음 즐겨찾기(또는 남은 다음 보스)의 것을 복사해요."},
           {"icono": "buscar", "titulo": "필터와 캘린더", "texto": "확장팩별, 즐겨찾기만, 오늘 한 것 숨기기, 영어 이름, 검색창. **Exportar favoritos (.ics)**(즐겨찾기 내보내기)로 캘린더에 넣어요."}
         ]},
+        {"t": "p", "texto": "각 이벤트의 **LFG** 버튼은 파티를 구하는 짧은 문구를 복사해요: 이벤트, 시작 시간, 웨이포인트. 게임 채팅에 붙여 넣으세요."},
         {"t": "consejo", "texto": "게임 중 [[Ctrl]]+[[Alt]]+[[E]]로 이 탭을 열어요. 이벤트를 클릭하면 오늘의 모든 시간이 보여요."}
       ]
     },
@@ -241,6 +250,14 @@
           "**지갑**, 숙련, 직업과 제작 기술이 포함된 캐릭터 목록.",
           "**어디 있지?**: 아이템을 검색하면 누가 들고 있는지, 어디 있는지 알려 줘요: 은행, 재료, 공유 인벤토리, 착용 중, 거래소 수령함."
         ]},
+        {"t": "h", "texto": "Pilas repartidas (흩어진 묶음)"},
+        {"t": "img", "img": "cuenta-pilas", "pie": "Cuenta의 «Pilas repartidas»(흩어진 묶음) 카드."},
+        {"t": "lista", "titulo": "**Cuenta**의 **Pilas repartidas**(흩어진 묶음) 카드는 두 가지를 보여 줘요:", "items": ["재료 보관함에 들어가는 재료: 게임에서 **모든 재료 보관**(Deposit All Materials)을 누르면 들어가요;", "은행과 캐릭터에 흩어진 겹쳐지는 아이템: 한 묶음으로 합치면 칸이 비고, 몇 칸인지 알려 줘요."]},
+        {"t": "nota", "texto": "착용 중인 것, 전설 무기고에 있는 것, 거래소 수령함에서 기다리는 것은 세지 않아요."},
+        {"t": "h", "texto": "JcJ (PvP)"},
+        {"t": "img", "img": "cuenta-jcj", "pie": "Cuenta의 «JcJ»(PvP) 카드."},
+        {"t": "lista", "titulo": "API 키에 **pvp** 권한이 있으면 **JcJ**(PvP) 카드가 알려 줘요:", "items": ["내 랭크, 승리와 패배;", "내 리그와 디비전;", "최근 10경기."]},
+        {"t": "nota", "texto": "그 권한이 없으면 카드가 그렇다고 알려 줘요. 보려면 **pvp**를 체크한 새 키를 만들어 **Ajustes**에 붙여 넣으세요."},
         {"t": "h", "texto": "Personajes (캐릭터)"},
         {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "장비, 능력치, 빌드를 갖춘 캐릭터.", "bloques": [
           {"t": "lista", "titulo": "왼쪽에서 캐릭터를 고르면 보여요:", "items": [
@@ -368,6 +385,8 @@
         ]},
         {"t": "h", "texto": "Modo para retransmitir (방송 모드)"},
         {"t": "p", "texto": "방송을 하거나 화면을 공유한다면 **Modo para retransmitir**(Ajustes → Cuenta)를 켜세요. 계정, 캐릭터(«Personaje 1», «Personaje 2»…), 길드가 창과 패널 어디에도 나오지 않고, 키도 가려진 채로 붙여 넣어져요. 이 설명서의 스크린샷도 이렇게 찍었어요."},
+        {"t": "h", "texto": "OBS용 텍스트"},
+        {"t": "p", "texto": "**Ajustes → Panel del juego**의 **Escribir obs.txt para OBS o Discord**(OBS나 Discord용 obs.txt 쓰기) 옵션을 켜면 5초마다 Alfa Wars 데이터 폴더(`%APPDATA%\\AlfaWars`)에 `obs.txt` 파일을 써요. 내 세션, 다음 이벤트, 지금 있는 맵이 들어가요. OBS에서 **텍스트** 소스를 추가하고 **파일에서 읽기**를 체크하세요. 방송 모드도 지켜요. 옵션을 끄면 파일이 지워져요."},
         {"t": "h", "texto": "Copias de seguridad (백업)"},
         {"t": "p", "texto": "매일 설정, 목표, 기록, 가이드의 백업이 자동으로 저장돼요 (최근 7개). **Guardar una copia…**(백업 저장)로 직접 백업(.zip)을 만들고, **Restaurar una copia…**(백업 복원)로 되살려요. 예를 들어 다른 컴퓨터에서요. API 키는 절대 백업되지 않아요. 또한 파일은 정전에도 안전하게 저장돼요: 하나가 손상되면 백업에서 복구해요."},
         {"t": "h", "texto": "개인정보"},

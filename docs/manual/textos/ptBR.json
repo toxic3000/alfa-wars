@@ -97,10 +97,10 @@
         {"t": "h", "texto": "Sua chave de API"},
         {"t": "pasos", "items": [
           "Entre em https://account.arena.net/applications com sua conta do Guild Wars 2 e crie uma chave nova (*New Key*).",
-          "Dê um nome (por exemplo «Alfa Wars») e marque as oito permissões abaixo.",
+          "Dê um nome (por exemplo «Alfa Wars») e marque as oito permissões abaixo. Para o cartão de PvP, marque também `pvp`.",
           "Copie a chave e cole no assistente ou em **Ajustes → Clave de API de Guild Wars 2**."
         ]},
-        {"t": "tarjetas", "cols": 4, "titulo": "As oito permissões", "items": [
+        {"t": "tarjetas", "cols": 3, "titulo": "As oito permissões e uma opcional", "items": [
           {"titulo": "`account`", "texto": "Sua conta (obrigatória)."},
           {"titulo": "`progression`", "texto": "Conquistas, Wizard's Vault e o que fez hoje."},
           {"titulo": "`inventories`", "texto": "Banco, materiais e bolsas."},
@@ -108,7 +108,8 @@
           {"titulo": "`builds`", "texto": "Equipamento e builds."},
           {"titulo": "`wallet`", "texto": "Seu ouro e sua wallet."},
           {"titulo": "`unlocks`", "texto": "Sua coleção e as receitas que você conhece."},
-          {"titulo": "`tradingpost`", "texto": "Suas ordens no Trading Post."}
+          {"titulo": "`tradingpost`", "texto": "Suas ordens no Trading Post."},
+          {"titulo": "`pvp`", "texto": "Opcional: seu PvP em Cuenta."}
         ]},
         {"t": "nota", "texto": "A chave só serve para **ler**: não permite entrar na sua conta nem mudar nada. Se faltar uma permissão, o Alfa Wars continua funcionando e diz o que não consegue ver (a aba Cuenta avisa). Se você colar algo que não é uma chave, ele avisa antes de consultar a API."}
       ]
@@ -206,7 +207,14 @@
         {"t": "h", "texto": "Temporada de la Bóveda (Temporada da Vault)"},
         {"t": "img", "img": "hoy-temporada", "pie": "O cartão «Temporada de la Bóveda» (Temporada da Vault), em Hoy."},
         {"t": "lista", "titulo": "O cartão **Temporada de la Bóveda** (Temporada da Vault) mostra:", "items": ["quando a temporada acaba, na sua hora local (a data vem da API oficial);", "quanto Astral Acclaim você ainda pode ganhar: as tarefas de hoje e desta semana não resgatadas, as diárias e semanais que faltam e as especiais;", "quanto custa o que você ainda tem para comprar nesta temporada (as ofertas com limite de compra) e se dá; se não, quanto faltaria;", "um aviso quando você está perto do teto de 1.300: acima dele, o Acclaim não acumula;", "o que vale comprar antes que a loja mude, com os destaques (★) primeiro."]},
-        {"t": "nota", "texto": "O Acclaim que você ainda pode ganhar é uma estimativa: conta com o que as tarefas de hoje e desta semana dão. Quando a temporada muda, os destaques saem (alguns voltam depois em **Legacy**) e os limites de compra são reiniciados."}
+        {"t": "nota", "texto": "O Acclaim que você ainda pode ganhar é uma estimativa: conta com o que as tarefas de hoje e desta semana dão. Quando a temporada muda, os destaques saem (alguns voltam depois em **Legacy**) e os limites de compra são reiniciados."},
+        {"t": "h", "texto": "Rutina diaria (Rotina diária)"},
+        {"t": "img", "img": "hoy-rutina", "pie": "O cartão «Rutina diaria» (Rotina diária), em Hoy."},
+        {"t": "lista", "titulo": "O cartão **Rutina diaria** (Rotina diária) de **Hoy** mostra:", "items": ["onde estão hoje os 6 **Pact Supply Network Agents**: a zona e o lugar de cada um;", "um botão para copiar o ponto de cada um e colar no chat do jogo, ou **Copiar los 6** (Copiar os 6) de uma vez;", "quando eles mudam de lugar: às 08:00 UTC, mostrado na sua hora local;", "que cada um vende 1 item por dia por karma, se você tiver a mastery **Supply Line Management** («Gestión de la línea de suministro» na tela);", "quantos gathering nodes a sua home instance tem: a API diz quais você tem, não se você já coletou hoje;", "**Tu rutina** (Sua rotina): sua própria lista do dia a dia (alts estacionados, nodes, o que quiser). Escreva algo e clique em **Añadir** (Adicionar); ela se desmarca sozinha no reset diário (00:00 UTC)."]},
+        {"t": "h", "texto": "Mundo contra Mundo (World vs. World)"},
+        {"t": "img", "img": "hoy-mcm", "pie": "O cartão «Mundo contra Mundo» (WvW), em Hoy."},
+        {"t": "lista", "titulo": "O cartão **Mundo contra Mundo** (WvW) mostra:", "items": ["seu time de WvW e sua posição nesta semana por victory points (PV na tela);", "a skirmish atual (2 horas) e quando ela acaba;", "os três times, com pontos de skirmish, kills e deaths;", "quando a partida acaba e quando os times são refeitos."]},
+        {"t": "nota", "texto": "Seu time vem da API. Se a sua conta ainda não tem time (isso acontece até você entrar no WvW), você escolhe um e ele fica salvo até os times serem refeitos. **Cambiar de equipo** (Trocar de time) permite trocar."}
       ]
     },
     {
@@ -223,6 +231,7 @@
           {"icono": "flecha", "titulo": "Copiar o waypoint", "texto": "O botão de copiar de cada evento deixa o waypoint pronto para colar no chat do jogo. [[Ctrl]]+[[Alt]]+[[C]] copia o do próximo favorito (ou do próximo boss que falta) sem sair do jogo."},
           {"icono": "buscar", "titulo": "Filtros e calendário", "texto": "Por expansão, só favoritos, ocultar o que já fez hoje, nomes em inglês e uma busca. **Exportar favoritos (.ics)** leva tudo para sua agenda."}
         ]},
+        {"t": "p", "texto": "O botão **LFG** de cada evento copia um texto curto para procurar grupo: o evento, quando começa e o waypoint. Cole no chat do jogo."},
         {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[E]] abre esta aba a partir do jogo. Clique num evento para ver todos os horários dele hoje."}
       ]
     },
@@ -241,6 +250,14 @@
           "**Sua wallet**, suas masteries e seus personagens com profissão e disciplinas de crafting.",
           "**¿Dónde lo tengo?** (Onde está?): busque um item e ele diz quem o carrega ou onde está: banco, materiais, inventário compartilhado, o que você está usando ou a entrega do Trading Post."
         ]},
+        {"t": "h", "texto": "Pilas repartidas (Pilhas espalhadas)"},
+        {"t": "img", "img": "cuenta-pilas", "pie": "O cartão «Pilas repartidas» (Pilhas espalhadas), em Cuenta."},
+        {"t": "lista", "titulo": "Em **Cuenta**, o cartão **Pilas repartidas** (Pilhas espalhadas) mostra duas coisas:", "items": ["materiais que cabem no seu material storage: **Deposit All Materials**, no jogo, guarda tudo lá;", "itens empilháveis espalhados entre o banco e os personagens: juntar libera espaços, e ele diz quantos."]},
+        {"t": "nota", "texto": "Não conta o que você está usando, o que está na Legendary Armory nem o que espera na entrega do Trading Post."},
+        {"t": "h", "texto": "JcJ (PvP)"},
+        {"t": "img", "img": "cuenta-jcj", "pie": "O cartão «JcJ» (PvP), em Cuenta."},
+        {"t": "lista", "titulo": "Com a permissão **pvp** na sua chave de API, o cartão **JcJ** (PvP) mostra:", "items": ["seu rank, vitórias e derrotas;", "sua liga e divisão;", "suas 10 últimas partidas."]},
+        {"t": "nota", "texto": "Sem essa permissão, o cartão avisa. Para vê-lo, crie uma nova chave com **pvp** marcado e cole em **Ajustes**."},
         {"t": "h", "texto": "Personajes (Personagens)"},
         {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "Um personagem com equipamento, atributos e build.", "bloques": [
           {"t": "lista", "titulo": "Escolha um personagem à esquerda e veja:", "items": [
@@ -368,6 +385,8 @@
         ]},
         {"t": "h", "texto": "Modo para transmissão"},
         {"t": "p", "texto": "Se você joga ao vivo ou compartilha a tela, ative o **Modo para retransmitir** (Ajustes → Cuenta): sua conta, seus personagens («Personaje 1», «Personaje 2»…) e sua guilda não aparecem nem na janela nem no painel, e a chave é colada oculta. As capturas deste manual foram feitas assim."},
+        {"t": "h", "texto": "Texto para o OBS"},
+        {"t": "p", "texto": "Em **Ajustes → Panel del juego**, a opção **Escribir obs.txt para OBS o Discord** (Gravar obs.txt para OBS ou Discord) grava a cada 5 segundos um arquivo `obs.txt` na pasta de dados do Alfa Wars (`%APPDATA%\\AlfaWars`), com sua sessão, o próximo evento e o mapa onde você está. No OBS, adicione uma fonte **Texto** e marque **Ler do arquivo**. Respeita o modo para transmissão. Se você desligar a opção, o arquivo é apagado."},
         {"t": "h", "texto": "Cópias de segurança"},
         {"t": "p", "texto": "Todo dia é salva sozinha uma cópia dos seus ajustes, objetivos, histórico e guias (as 7 últimas). Com **Guardar una copia…** (salvar uma cópia) você faz a sua (um .zip) e com **Restaurar una copia…** você a recupera, por exemplo em outro computador. A chave de API nunca é copiada. Além disso, seus arquivos são salvos à prova de quedas: se um se corromper, é recuperado da cópia."},
         {"t": "h", "texto": "Privacidade"},

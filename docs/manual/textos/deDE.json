@@ -97,10 +97,10 @@
         {"t": "h", "texto": "Dein API-Schlüssel"},
         {"t": "pasos", "items": [
           "Melde dich auf https://account.arena.net/applications mit deinem Guild-Wars-2-Account an und erstelle einen neuen Schlüssel (*New Key*).",
-          "Gib ihm einen Namen (zum Beispiel „Alfa Wars“) und aktiviere die acht Berechtigungen unten.",
+          "Gib ihm einen Namen (zum Beispiel „Alfa Wars“) und aktiviere die acht Berechtigungen unten. Für die PvP-Karte aktiviere zusätzlich `pvp`.",
           "Kopiere den Schlüssel und füge ihn im Assistenten oder unter **Ajustes → Clave de API de Guild Wars 2** ein."
         ]},
-        {"t": "tarjetas", "cols": 4, "titulo": "Die acht Berechtigungen", "items": [
+        {"t": "tarjetas", "cols": 3, "titulo": "Die acht Berechtigungen und eine optionale", "items": [
           {"titulo": "`account`", "texto": "Dein Account (Pflicht)."},
           {"titulo": "`progression`", "texto": "Erfolge, Hexenmeistergewölbe, heute Erledigtes."},
           {"titulo": "`inventories`", "texto": "Bank, Materialien und Taschen."},
@@ -108,7 +108,8 @@
           {"titulo": "`builds`", "texto": "Ausrüstung und Builds."},
           {"titulo": "`wallet`", "texto": "Dein Gold und deine Geldbörse."},
           {"titulo": "`unlocks`", "texto": "Deine Sammlung und bekannten Rezepte."},
-          {"titulo": "`tradingpost`", "texto": "Deine Aufträge im Handelsposten."}
+          {"titulo": "`tradingpost`", "texto": "Deine Aufträge im Handelsposten."},
+          {"titulo": "`pvp`", "texto": "Optional: dein PvP in Cuenta."}
         ]},
         {"t": "nota", "texto": "Der Schlüssel erlaubt nur das **Lesen**: Man kann sich damit nicht einloggen und nichts ändern. Fehlt eine Berechtigung, läuft Alfa Wars weiter und sagt dir, was es nicht sehen kann (der Reiter Cuenta warnt dich). Fügst du etwas ein, das kein Schlüssel ist, merkt es das, bevor es die API fragt."}
       ]
@@ -206,7 +207,14 @@
         {"t": "h", "texto": "Temporada de la Bóveda (Saison des Gewölbes)"},
         {"t": "img", "img": "hoy-temporada", "pie": "Die Karte «Temporada de la Bóveda» (Saison des Gewölbes) in Hoy."},
         {"t": "lista", "titulo": "Die Karte **Temporada de la Bóveda** (Saison des Gewölbes) zeigt dir:", "items": ["wann die Saison endet, in deiner Ortszeit (das Datum kommt aus der offiziellen API);", "wie viel Astrale Anerkennung du noch bekommen kannst: nicht abgeholte Aufgaben von heute und dieser Woche, die restlichen täglichen und wöchentlichen und die Spezialaufgaben;", "was das kostet, was du in dieser Saison noch kaufen kannst (Angebote mit Kauflimit), und ob es reicht; wenn nicht, wie viel dir fehlt;", "eine Warnung, wenn du nah an der Obergrenze von 1.300 bist: Darüber sammelt sich keine Anerkennung mehr an;", "was du kaufen solltest, bevor der Laden wechselt, die hervorgehobenen (★) zuerst."]},
-        {"t": "nota", "texto": "Die Anerkennung, die du noch bekommen kannst, ist eine Schätzung: Sie rechnet mit dem, was die Aufgaben von heute und dieser Woche geben. Wenn die Saison wechselt, verschwinden die hervorgehobenen Angebote (manche kommen später unter **Vermächtnis** zurück), und die Kauflimits werden zurückgesetzt."}
+        {"t": "nota", "texto": "Die Anerkennung, die du noch bekommen kannst, ist eine Schätzung: Sie rechnet mit dem, was die Aufgaben von heute und dieser Woche geben. Wenn die Saison wechselt, verschwinden die hervorgehobenen Angebote (manche kommen später unter **Vermächtnis** zurück), und die Kauflimits werden zurückgesetzt."},
+        {"t": "h", "texto": "Rutina diaria (Tägliche Routine)"},
+        {"t": "img", "img": "hoy-rutina", "pie": "Die Karte «Rutina diaria» (Tägliche Routine) in Hoy."},
+        {"t": "lista", "titulo": "Die Karte **Rutina diaria** (Tägliche Routine) in **Hoy** zeigt dir:", "items": ["wo die 6 **Agenten des Pakt-Versorgungsnetzes** heute stehen: Gebiet und Ort von jedem;", "einen Knopf, um den Punkt von jedem zu kopieren und in den Spielchat einzufügen, oder **Copiar los 6** (Alle 6 kopieren) auf einmal;", "wann sie umziehen: um 08:00 UTC, angezeigt in deiner Ortszeit;", "dass jeder 1 Gegenstand am Tag für Karma verkauft, wenn du die Beherrschung «Gestión de la línea de suministro» (Supply Line Management) hast;", "wie viele Sammelknoten deine Heimatinstanz hat: Die API sagt, welche du hast, nicht ob du sie heute schon abgebaut hast;", "**Tu rutina** (Deine Routine): deine eigene Liste für jeden Tag (geparkte Twinks, Knoten, was du willst). Schreib etwas und drück **Añadir** (Hinzufügen); beim täglichen Reset (00:00 UTC) verschwinden die Haken von selbst."]},
+        {"t": "h", "texto": "Mundo contra Mundo (Welt gegen Welt)"},
+        {"t": "img", "img": "hoy-mcm", "pie": "Die Karte «Mundo contra Mundo» (Welt gegen Welt) in Hoy."},
+        {"t": "lista", "titulo": "Die Karte **Mundo contra Mundo** (Welt gegen Welt) zeigt dir:", "items": ["dein WvW-Team und deinen Platz diese Woche nach Siegpunkten (in der App: PV);", "das laufende Gefecht (2 Stunden) und wann es endet;", "die drei Teams mit Gefechtspunkten, Kills und Toden;", "wann das Match endet und wann die Teams neu gemischt werden."]},
+        {"t": "nota", "texto": "Dein Team kommt aus der API. Hat dein Account noch kein Team (so ist es, bis du WvW betrittst), wählst du eins, und es bleibt gespeichert, bis die Teams neu gemischt werden. Mit **Cambiar de equipo** (Team wechseln) änderst du es."}
       ]
     },
     {
@@ -223,6 +231,7 @@
           {"icono": "flecha", "titulo": "Wegmarke kopieren", "texto": "Der Kopierknopf jedes Events legt seine Wegmarke bereit zum Einfügen in den Spielchat. [[Ctrl]]+[[Alt]]+[[C]] kopiert die des nächsten Favoriten (oder des nächsten fehlenden Bosses), ohne das Spiel zu verlassen."},
           {"icono": "buscar", "titulo": "Filter und Kalender", "texto": "Nach Erweiterung, nur Favoriten, heute Erledigtes ausblenden, englische Namen und eine Suche. **Exportar favoritos (.ics)** bringt sie in deinen Kalender."}
         ]},
+        {"t": "p", "texto": "Der Knopf **LFG** an jedem Event kopiert einen kurzen Text für die Gruppensuche: das Event, wann es beginnt, und seine Wegmarke. Füg ihn in den Spielchat ein."},
         {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[E]] öffnet diesen Reiter aus dem Spiel. Klick auf ein Event, um all seine Zeiten von heute zu sehen."}
       ]
     },
@@ -241,6 +250,14 @@
           "**Deine Geldbörse**, deine Beherrschungen und deine Charaktere mit Beruf und Handwerksdisziplinen.",
           "**¿Dónde lo tengo?** (Wo habe ich es?): Such einen Gegenstand und erfahre, wer ihn trägt oder wo er liegt: Bank, Materialien, geteiltes Inventar, Ausgerüstetes oder Abholung im Handelsposten."
         ]},
+        {"t": "h", "texto": "Pilas repartidas (Verteilte Stapel)"},
+        {"t": "img", "img": "cuenta-pilas", "pie": "Die Karte «Pilas repartidas» (Verteilte Stapel) in Cuenta."},
+        {"t": "lista", "titulo": "In **Cuenta** zeigt dir die Karte **Pilas repartidas** (Verteilte Stapel) zwei Dinge:", "items": ["Materialien, die in dein Materiallager passen: **Alle Materialien einlagern** im Spiel legt sie dort ab;", "stapelbare Gegenstände, verteilt auf Bank und Charaktere: Legst du sie zusammen, werden Plätze frei, und die Karte sagt dir, wie viele."]},
+        {"t": "nota", "texto": "Nicht gezählt wird, was du trägst, was in der Legendären Waffenkammer liegt und was im Handelsposten zur Abholung wartet."},
+        {"t": "h", "texto": "JcJ (PvP)"},
+        {"t": "img", "img": "cuenta-jcj", "pie": "Die Karte «JcJ» (PvP) in Cuenta."},
+        {"t": "lista", "titulo": "Mit der Berechtigung **pvp** in deinem API-Schlüssel zeigt dir die Karte **JcJ** (PvP):", "items": ["deinen Rang, deine Siege und Niederlagen;", "deine Liga und Division;", "deine letzten 10 Matches."]},
+        {"t": "nota", "texto": "Ohne diese Berechtigung sagt dir die Karte das. Um sie zu sehen, erstell einen neuen Schlüssel mit **pvp** und füg ihn in **Ajustes** ein."},
         {"t": "h", "texto": "Personajes (Charaktere)"},
         {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "Ein Charakter mit Ausrüstung, Werten und Build.", "bloques": [
           {"t": "lista", "titulo": "Wähle links einen Charakter und du siehst:", "items": [
@@ -368,6 +385,8 @@
         ]},
         {"t": "h", "texto": "Streaming-Modus"},
         {"t": "p", "texto": "Streamst du oder teilst den Bildschirm, aktiviere den **Modo para retransmitir** (Streaming-Modus, Ajustes → Cuenta): Account, Charaktere («Personaje 1», «Personaje 2»…) und Gilde werden weder im Fenster noch im Panel gezeigt, und der Schlüssel wird verdeckt eingefügt. Die Screenshots dieses Handbuchs sind so entstanden."},
+        {"t": "h", "texto": "Text für OBS"},
+        {"t": "p", "texto": "In **Ajustes → Panel del juego** schreibt die Option **Escribir obs.txt para OBS o Discord** (obs.txt für OBS oder Discord schreiben) alle 5 Sekunden eine Datei `obs.txt` in den Datenordner von Alfa Wars (`%APPDATA%\\AlfaWars`): mit deiner Sitzung, dem nächsten Event und der Karte, auf der du bist. In OBS fügst du eine Quelle **Text** hinzu und aktivierst **Aus Datei lesen**. Der Streaming-Modus gilt auch hier. Schaltest du die Option aus, wird die Datei gelöscht."},
         {"t": "h", "texto": "Sicherungen"},
         {"t": "p", "texto": "Täglich wird automatisch eine Kopie deiner Einstellungen, Ziele, Historie und Führer gespeichert (die letzten 7). Mit **Guardar una copia…** (Kopie speichern) machst du eine eigene (eine .zip), mit **Restaurar una copia…** (Kopie wiederherstellen) holst du sie zurück, etwa auf einem anderen PC. Der API-Schlüssel wird nie kopiert. Zudem speichert es deine Dateien absturzsicher: Ist eine beschädigt, wird sie aus ihrer Kopie geholt."},
         {"t": "h", "texto": "Datenschutz"},

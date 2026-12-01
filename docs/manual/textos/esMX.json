@@ -97,10 +97,10 @@
         {"t": "h", "texto": "Tu clave de API"},
         {"t": "pasos", "items": [
           "Entra en https://account.arena.net/applications con tu cuenta de Guild Wars 2 y crea una clave nueva (*New Key*).",
-          "Ponle un nombre (por ejemplo «Alfa Wars») y marca los ocho permisos de abajo.",
+          "Ponle un nombre (por ejemplo «Alfa Wars») y marca los ocho permisos de abajo. Si quieres la tarjeta JcJ, marca también `pvp`.",
           "Copia la clave y pégala en el asistente o en **Ajustes → Clave de API de Guild Wars 2**."
         ]},
-        {"t": "tarjetas", "cols": 4, "titulo": "Los ocho permisos", "items": [
+        {"t": "tarjetas", "cols": 3, "titulo": "Los ocho permisos, y uno opcional", "items": [
           {"titulo": "`account`", "texto": "Tu cuenta (obligatorio)."},
           {"titulo": "`progression`", "texto": "Logros, Bóveda del Brujo y lo hecho hoy."},
           {"titulo": "`inventories`", "texto": "Banco, materiales y bolsas."},
@@ -108,7 +108,8 @@
           {"titulo": "`builds`", "texto": "Equipo y builds."},
           {"titulo": "`wallet`", "texto": "Tu oro y tu cartera."},
           {"titulo": "`unlocks`", "texto": "Tu colección y las recetas que conoces."},
-          {"titulo": "`tradingpost`", "texto": "Tus órdenes del Bazar."}
+          {"titulo": "`tradingpost`", "texto": "Tus órdenes del Bazar."},
+          {"titulo": "`pvp`", "texto": "Opcional: tu JcJ, en Cuenta."}
         ]},
         {"t": "nota", "texto": "La clave solo sirve para **leer**: no permite entrar en tu cuenta ni cambiar nada. Si le falta un permiso, Alfa Wars sigue funcionando y te dice qué no puede ver (la pestaña Cuenta te avisa). Si pegas algo que no es una clave, te lo dice antes de preguntar a la API."}
       ]
@@ -206,7 +207,14 @@
         {"t": "h", "texto": "Temporada de la Bóveda"},
         {"t": "img", "img": "hoy-temporada", "pie": "La tarjeta «Temporada de la Bóveda», en Hoy."},
         {"t": "lista", "titulo": "La tarjeta **Temporada de la Bóveda** te dice:", "items": ["cuándo acaba la temporada, en tu hora local (la fecha sale de la API oficial);", "cuánta aclamación astral puedes ganar aún: lo de hoy y de esta semana sin reclamar, las diarias y semanales que quedan y las especiales;", "cuánto cuesta lo que te queda por comprar de esta temporada (las ofertas con límite de compras) y si te alcanza; si no, cuánto te faltaría;", "un aviso si estás cerca del tope de 1.300: por encima, la aclamación no se acumula;", "lo que conviene comprar antes de que cambie la tienda, con las destacadas (★) primero."]},
-        {"t": "nota", "texto": "La aclamación que puedes ganar es una estimación: cuenta con lo que dan las tareas de hoy y de esta semana. Al cambiar de temporada, las destacadas se van (algunas vuelven más tarde en **Legado**) y los límites de compra se reinician."}
+        {"t": "nota", "texto": "La aclamación que puedes ganar es una estimación: cuenta con lo que dan las tareas de hoy y de esta semana. Al cambiar de temporada, las destacadas se van (algunas vuelven más tarde en **Legado**) y los límites de compra se reinician."},
+        {"t": "h", "texto": "Rutina diaria"},
+        {"t": "img", "img": "hoy-rutina", "pie": "La tarjeta «Rutina diaria», en Hoy."},
+        {"t": "lista", "titulo": "La tarjeta **Rutina diaria** de **Hoy** te dice:", "items": ["dónde están hoy los 6 **Agentes de suministros del Pacto**: la zona y el sitio de cada uno;", "un botón para copiar el punto de cada uno y pegarlo en el chat del juego, o **Copiar los 6** de una vez;", "a qué hora cambian de sitio: a las 08:00 UTC, que te dice en tu hora local;", "que cada uno vende 1 cosa al día por karma, si tienes la maestría **Gestión de la línea de suministro**;", "cuántos nodos de recolección tiene tu residencia: la API dice cuáles tienes, no si ya los recogiste hoy;", "**Tu rutina**: tu propia lista de lo diario (alts aparcados, nodos, lo que quieras). Escribe algo y pulsa **Añadir**; se desmarca sola con el reinicio diario (00:00 UTC)."]},
+        {"t": "h", "texto": "Mundo contra Mundo"},
+        {"t": "img", "img": "hoy-mcm", "pie": "La tarjeta «Mundo contra Mundo», en Hoy."},
+        {"t": "lista", "titulo": "La tarjeta **Mundo contra Mundo** te dice:", "items": ["tu equipo de McM y en qué puesto vas esta semana por puntos de victoria (PV);", "la escaramuza en curso (dura 2 horas) y cuándo acaba;", "los tres equipos, con sus puntos de escaramuza, bajas y muertes;", "cuándo acaba la partida y cuándo se rehacen los equipos."]},
+        {"t": "nota", "texto": "Tu equipo sale de la API. Si tu cuenta aún no tiene equipo asignado (pasa hasta que entras en McM), lo eliges tú y se recuerda hasta que se rehagan los equipos. **Cambiar de equipo** te deja cambiarlo."}
       ]
     },
     {
@@ -223,6 +231,7 @@
           {"icono": "flecha", "titulo": "Copiar el punto de ruta", "texto": "El botón de copiar de cada evento deja su punto de ruta listo para pegar en el chat del juego. [[Ctrl]]+[[Alt]]+[[C]] copia el del próximo favorito (o del próximo jefe que te falta) sin salir del juego."},
           {"icono": "buscar", "titulo": "Filtros y calendario", "texto": "Por expansión, solo favoritos, ocultar lo ya hecho hoy, nombres en inglés y un buscador. **Exportar favoritos (.ics)** los lleva a tu calendario."}
         ]},
+        {"t": "p", "texto": "El botón **LFG** de cada evento copia un texto corto para buscar grupo: el evento, cuándo empieza y su punto de ruta. Pégalo en el chat del juego."},
         {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[E]] abre esta pestaña desde el juego. Haz clic en un evento para ver todas sus horas de hoy."}
       ]
     },
@@ -241,6 +250,14 @@
           "**Tu cartera**, tus maestrías y tus personajes con su profesión y disciplinas.",
           "**¿Dónde lo tengo?**: busca un objeto y te dice quién lo lleva o dónde está: banco, materiales, inventario compartido, lo que llevas puesto o la entrega del Bazar."
         ]},
+        {"t": "h", "texto": "Pilas repartidas"},
+        {"t": "img", "img": "cuenta-pilas", "pie": "La tarjeta «Pilas repartidas», en Cuenta."},
+        {"t": "lista", "titulo": "En **Cuenta**, la tarjeta **Pilas repartidas** te enseña dos cosas:", "items": ["los materiales que caben en tu almacén de materiales: **Depositar todos los materiales**, en el juego, los guarda;", "los objetos apilables repartidos entre el banco y tus personajes: si los juntas, liberas huecos, y te dice cuántos."]},
+        {"t": "nota", "texto": "No cuenta lo que llevas puesto, lo que está en la armería legendaria ni lo que espera en la entrega del Bazar."},
+        {"t": "h", "texto": "JcJ"},
+        {"t": "img", "img": "cuenta-jcj", "pie": "La tarjeta «JcJ», en Cuenta."},
+        {"t": "lista", "titulo": "Con el permiso **pvp** en tu clave de API, la tarjeta **JcJ** te dice:", "items": ["tu rango, tus victorias y tus derrotas;", "tu liga y tu división;", "tus 10 últimas partidas."]},
+        {"t": "nota", "texto": "Sin ese permiso, la tarjeta te lo dice. Para verla, crea otra clave con **pvp** marcado y pégala en **Ajustes**."},
         {"t": "h", "texto": "Personajes"},
         {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "Un personaje con su equipo, atributos y build.", "bloques": [
           {"t": "lista", "titulo": "Elige un personaje a la izquierda y ves:", "items": [
@@ -368,6 +385,8 @@
         ]},
         {"t": "h", "texto": "Modo para retransmitir"},
         {"t": "p", "texto": "Si juegas en directo o compartes pantalla, activa el **Modo para retransmitir** (Ajustes → Cuenta): tu cuenta, tus personajes («Personaje 1», «Personaje 2»…) y tu gremio no se enseñan ni en la ventana ni en el panel, y la clave se pega oculta. Las capturas de este manual están hechas así."},
+        {"t": "h", "texto": "Texto para OBS"},
+        {"t": "p", "texto": "En **Ajustes → Panel del juego**, la opción **Escribir obs.txt para OBS o Discord** escribe cada 5 segundos un archivo `obs.txt` en la carpeta de datos de Alfa Wars (`%APPDATA%\\AlfaWars`) con tu sesión, el próximo evento y el mapa donde estás. En OBS, agrega una fuente **Texto** y marca **Leer desde archivo**. Respeta el modo para retransmitir. Si quitas la opción, el archivo se borra."},
         {"t": "h", "texto": "Copias de seguridad"},
         {"t": "p", "texto": "Cada día se guarda sola una copia de tus ajustes, objetivos, historial y guías (las 7 últimas). Con **Guardar una copia…** haces una tuya (un .zip) y con **Restaurar una copia…** la recuperas, por ejemplo en otra computadora. La clave de API nunca se copia. Además, tus archivos se guardan a prueba de cortes: si uno se daña, se recupera de su copia."},
         {"t": "h", "texto": "Privacidad"},

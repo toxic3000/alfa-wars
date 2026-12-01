@@ -311,6 +311,7 @@ public partial class Panel
         else
         LineaSesion.Text = (DateTime.UtcNow - InicioSesion < TimeSpan.FromMinutes(1) ? "⏱ Sesión recién empezada" : $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.UtcNow - InicioSesion)}")
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
+        if (_ajustes.ArchivoObs) EscribirObs();
         LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal, AlfaWars.Estado.Reinicios().semanal);
         LineaBoveda.Visibility = _ajustes.PanelVerBoveda && !compacto && LineaBoveda.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         var pendientes = _ajustes.PanelVerPendientes && !compacto ? _ajustes.Pendientes.Where(p => !p.Hecho).Take(3).ToList() : new();
@@ -328,6 +329,19 @@ public partial class Panel
     }
 
     private string? _firmaPendientes;
+
+    /// <summary>1.3: obs.txt con la sesión, el próximo favorito (o meta) y «en este mapa», para una fuente de texto de OBS.</summary>
+    private void EscribirObs()
+    {
+        var ahora = DateTime.UtcNow;
+        var lineas = new List<string> { LineaSesion.Text };
+        var o = Calendario.Proximos(ahora, 3).Where(x => _ajustes.EventosFavoritos.Contains(x.Clave) && x.FinUtc > ahora).FirstOrDefault()
+             ?? Calendario.Proximos(ahora, 3).FirstOrDefault(x => !Calendario.EsRelleno(x.Fase) && x.InicioUtc > ahora);
+        if (o is not null)
+            lineas.Add($"⏰ {Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} · " + (o.EnCurso(ahora) ? "ahora" : $"en {Math.Max(1, (int)Math.Round((o.InicioUtc - ahora).TotalMinutes))} min"));
+        if (CajaMapa.Visibility == Visibility.Visible) lineas.Add(TituloMapa.Text);
+        Datos.Obs.Escribir(Datos.Privacidad.Texto(string.Join(Environment.NewLine, lineas)));
+    }
 
     internal static string TextoBoveda(Api.Boveda? diaria, Api.Boveda? semanal, TimeSpan? faltaSemanal = null)
     {

@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.2-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.3-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.2](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.3](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,30 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.2
+## 🆕 Nuevo en la 1.3
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ☀ Rutina diaria
+Dónde están hoy los 6 agentes de suministros del Pacto (con su punto para copiar), los nodos de tu residencia y tu propia lista de lo aburrido que da oro, que se desmarca sola con el reinicio.
+
+<img src="docs/capturas/hoy-rutina.png" width="420" alt="Hoy: rutina diaria">
+
+</td>
+<td width="50%" valign="top">
+
+### ⚔ Mundo contra Mundo y JcJ
+Tu equipo, cómo vais esta semana, la escaramuza en curso y cuándo se rehacen los equipos. En Cuenta, tu JcJ y las **pilas repartidas** que juntar para liberar huecos. Y en Eventos, el botón **LFG** para buscar grupo.
+
+<img src="docs/capturas/hoy-mcm.png" width="420" alt="Hoy: Mundo contra Mundo">
+
+</td>
+</tr>
+</table>
+
+## Nuevo en la 1.2
 
 <table>
 <tr>

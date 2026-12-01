@@ -241,14 +241,14 @@
           "t": "pasos",
           "items": [
             "Va sur https://account.arena.net/applications avec ton compte Guild Wars 2 et crée une clé (*New Key*).",
-            "Donne-lui un nom (par ex. « Alfa Wars ») et coche les huit autorisations ci-dessous.",
+            "Donne-lui un nom (par ex. « Alfa Wars ») et coche les huit autorisations ci-dessous. Pour la carte JcJ, coche aussi `pvp`.",
             "Copie la clé et colle-la dans l'assistant ou dans **Ajustes → Clave de API de Guild Wars 2**."
           ]
         },
         {
           "t": "tarjetas",
-          "cols": 4,
-          "titulo": "Les huit autorisations",
+          "cols": 3,
+          "titulo": "Les huit autorisations, plus une facultative",
           "items": [
             {
               "titulo": "`account`",
@@ -281,6 +281,10 @@
             {
               "titulo": "`tradingpost`",
               "texto": "Tes ordres au Comptoir."
+            },
+            {
+              "titulo": "`pvp`",
+              "texto": "Facultatif : ton JcJ, dans Cuenta."
             }
           ]
         },
@@ -628,6 +632,50 @@
         {
           "t": "nota",
           "texto": "L'acclamation que tu peux encore gagner est une estimation : elle se base sur ce que donnent les tâches du jour et de la semaine. Au changement de saison, les vedettes s'en vont (certaines reviennent plus tard dans **Héritage**) et les limites d'achat sont remises à zéro."
+        },
+        {
+          "t": "h",
+          "texto": "Rutina diaria (Routine quotidienne)"
+        },
+        {
+          "t": "img",
+          "img": "hoy-rutina",
+          "pie": "La carte « Rutina diaria » (Routine quotidienne), dans Hoy."
+        },
+        {
+          "t": "lista",
+          "titulo": "La carte **Rutina diaria** (Routine quotidienne) de **Hoy** t'indique :",
+          "items": [
+            "où sont aujourd'hui les 6 **agents du Réseau d'approvisionnement du Pacte** : la zone et l'endroit de chacun ;",
+            "un bouton pour copier le point de chacun et le coller dans le chat du jeu, ou **Copiar los 6** (Copier les 6) d'un coup ;",
+            "quand ils changent de place : à 08:00 UTC, affiché à ton heure locale ;",
+            "que chacun vend 1 objet par jour contre du karma, si tu as la maîtrise « Gestión de la línea de suministro » (Supply Line Management) ;",
+            "combien de nœuds de récolte compte ton instance personnelle : l'API dit lesquels tu as, pas si tu les as récoltés aujourd'hui ;",
+            "**Tu rutina** (Ta routine) : ta propre liste du quotidien (rerolls garés, nœuds, ce que tu veux). Écris quelque chose et clique sur **Añadir** (Ajouter) ; tout se décoche seul à la réinitialisation quotidienne (00:00 UTC)."
+          ]
+        },
+        {
+          "t": "h",
+          "texto": "Mundo contra Mundo (Monde contre Monde)"
+        },
+        {
+          "t": "img",
+          "img": "hoy-mcm",
+          "pie": "La carte « Mundo contra Mundo » (Monde contre Monde), dans Hoy."
+        },
+        {
+          "t": "lista",
+          "titulo": "La carte **Mundo contra Mundo** (Monde contre Monde) t'indique :",
+          "items": [
+            "ton équipe McM et ta place cette semaine aux points de victoire (PV) ;",
+            "l'escarmouche en cours (2 heures) et quand elle se termine ;",
+            "les trois équipes, avec leurs points d'escarmouche, leurs éliminations et leurs morts ;",
+            "quand le match se termine et quand les équipes sont refaites."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Ton équipe vient de l'API. Si ton compte n'a pas encore d'équipe (c'est le cas tant que tu n'es pas entré en McM), tu en choisis une, et elle est retenue jusqu'à ce que les équipes soient refaites. **Cambiar de equipo** (Changer d'équipe) permet d'en changer."
         }
       ]
     },
@@ -673,6 +721,10 @@
           ]
         },
         {
+          "t": "p",
+          "texto": "Le bouton **LFG** de chaque événement copie un court texte pour chercher un groupe : l'événement, quand il commence et son point de passage. Colle-le dans le chat du jeu."
+        },
+        {
           "t": "consejo",
           "texto": "[[Ctrl]]+[[Alt]]+[[E]] ouvre cet onglet depuis le jeu. Clique sur un événement pour voir toutes ses heures du jour."
         }
@@ -705,6 +757,49 @@
             "**Ton portefeuille**, tes maîtrises et tes personnages avec leur profession et leurs disciplines.",
             "**¿Dónde lo tengo?** (Où est-il ?) : cherche un objet et il te dit qui le porte ou où il est : banque, matériaux, inventaire partagé, équipement porté ou livraison du Comptoir."
           ]
+        },
+        {
+          "t": "h",
+          "texto": "Pilas repartidas (Piles éparpillées)"
+        },
+        {
+          "t": "img",
+          "img": "cuenta-pilas",
+          "pie": "La carte « Pilas repartidas » (Piles éparpillées), dans Cuenta."
+        },
+        {
+          "t": "lista",
+          "titulo": "Dans **Cuenta**, la carte **Pilas repartidas** (Piles éparpillées) te montre deux choses :",
+          "items": [
+            "les matériaux qui tiennent dans ton stockage de matériaux : **Déposer tous les matériaux**, en jeu, les y range ;",
+            "les objets empilables éparpillés entre la banque et tes personnages : les regrouper libère des emplacements, et elle te dit combien."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Ne sont pas comptés : ce que tu portes, l'Arsenal légendaire et ce qui attend à la livraison du Comptoir."
+        },
+        {
+          "t": "h",
+          "texto": "JcJ"
+        },
+        {
+          "t": "img",
+          "img": "cuenta-jcj",
+          "pie": "La carte « JcJ », dans Cuenta."
+        },
+        {
+          "t": "lista",
+          "titulo": "Avec l'autorisation **pvp** sur ta clé d'API, la carte **JcJ** t'indique :",
+          "items": [
+            "ton rang, tes victoires et tes défaites ;",
+            "ta ligue et ta division ;",
+            "tes 10 derniers matchs."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Sans cette autorisation, la carte te le dit. Pour la voir, crée une nouvelle clé avec **pvp** coché et colle-la dans **Ajustes**."
         },
         {
           "t": "h",
@@ -1042,6 +1137,14 @@
         {
           "t": "p",
           "texto": "En direct ou en partage d'écran, active le **Modo para retransmitir** (Ajustes → Cuenta) : ton compte, tes personnages (« Personaje 1 », « Personaje 2 »…) et ta guilde sont masqués dans la fenêtre et le panneau, et la clé se colle masquée. Les captures de ce manuel sont faites ainsi."
+        },
+        {
+          "t": "h",
+          "texto": "Texte pour OBS"
+        },
+        {
+          "t": "p",
+          "texto": "Dans **Ajustes → Panel del juego**, l'option **Escribir obs.txt para OBS o Discord** (Écrire obs.txt pour OBS ou Discord) écrit toutes les 5 secondes un fichier `obs.txt` dans le dossier de données d'Alfa Wars (`%APPDATA%\\AlfaWars`) : ta session, le prochain événement et la carte où tu es. Dans OBS, ajoute une source **Texte** et coche **Lire à partir d'un fichier**. Le mode streaming est respecté. Si tu désactives l'option, le fichier est supprimé."
         },
         {
           "t": "h",

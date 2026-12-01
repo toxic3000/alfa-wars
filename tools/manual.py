@@ -4,7 +4,7 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt120/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt130/
                                                 e inst110/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "1.2.0"
+PUBLICACION = "1.3.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,18 +68,20 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt120/00-panel.png", "inicio": "capt120/01-inicio.png", "hoy": "capt120/02-hoy.png",
-    "hoy-fractales": "capt120/02b-hoy-fractales.png",
-    "hoy-temporada": "capt120/02c-hoy-temporada.png", "hoy-incursiones": "capt120/02d-hoy-incursiones.png",
-    "eventos": "capt120/03-eventos.png", "cuenta": "capt120/04-cuenta.png",
-    "personajes": "capt120/05-personajes.png", "logros": "capt120/06-logros.png",
-    "objetivos": "capt120/07-objetivos.png", "guias": "capt120/08-guias.png", "ajustes": "capt120/09-ajustes.png",
-    "oro-resumen": "capt120/10-oro-resumen.png", "oro-vender": "capt120/11-oro-vender.png",
-    "oro-fabricar": "capt120/12-oro-fabricar.png", "oro-reventa": "capt120/13-oro-reventa.png",
-    "oro-bazar": "capt120/14-oro-bazar.png", "oro-seguimiento": "capt120/15-oro-seguimiento.png",
-    "oro-gemas": "capt120/16-oro-gemas.png", "oro-sesion": "capt120/17-oro-sesion.png",
-    "ficha-ecto": "capt120/18-ficha-ecto.png", "ficha-legendaria": "capt120/19-ficha-legendaria.png",
-    "paleta": "capt120/20-paleta.png",
+    "panel": "capt130/00-panel.png", "inicio": "capt130/01-inicio.png", "hoy": "capt130/02-hoy.png",
+    "hoy-fractales": "capt130/02b-hoy-fractales.png",
+    "hoy-temporada": "capt130/02c-hoy-temporada.png", "hoy-incursiones": "capt130/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt130/02e-hoy-rutina.png", "hoy-mcm": "capt130/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt130/04b-cuenta-pilas.png", "cuenta-jcj": "capt130/04c-cuenta-jcj.png",
+    "eventos": "capt130/03-eventos.png", "cuenta": "capt130/04-cuenta.png",
+    "personajes": "capt130/05-personajes.png", "logros": "capt130/06-logros.png",
+    "objetivos": "capt130/07-objetivos.png", "guias": "capt130/08-guias.png", "ajustes": "capt130/09-ajustes.png",
+    "oro-resumen": "capt130/10-oro-resumen.png", "oro-vender": "capt130/11-oro-vender.png",
+    "oro-fabricar": "capt130/12-oro-fabricar.png", "oro-reventa": "capt130/13-oro-reventa.png",
+    "oro-bazar": "capt130/14-oro-bazar.png", "oro-seguimiento": "capt130/15-oro-seguimiento.png",
+    "oro-gemas": "capt130/16-oro-gemas.png", "oro-sesion": "capt130/17-oro-sesion.png",
+    "ficha-ecto": "capt130/18-ficha-ecto.png", "ficha-legendaria": "capt130/19-ficha-legendaria.png",
+    "paleta": "capt130/20-paleta.png",
     "instalador-1": "inst110/instalador-1.png", "instalador-2": "inst110/instalador-2.png",
     "instalador-3": "inst110/instalador-3.png", "instalador-4": "inst110/instalador-4.png",
     "asistente": "capt110b/asistente-1220x780.png",
@@ -93,6 +95,10 @@ RECORTES = {
     "hoy-fractales": (0, 135, 1360, 410),
     "hoy-temporada": (20, 120, 1320, 537),
     "hoy-incursiones": (672, 372, 1320, 662),
+    "hoy-rutina": (20, 120, 1320, 490),
+    "hoy-mcm": (20, 120, 1320, 356),
+    "cuenta-pilas": (20, 120, 1320, 526),
+    "cuenta-jcj": (20, 481, 1320, 806),
     "eventos": (0, 90, 1360, 600),
     "cuenta": (0, 320, 1360, 830),
     "personajes": (0, 90, 1360, 820),

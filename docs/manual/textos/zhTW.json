@@ -97,10 +97,10 @@
         {"t": "h", "texto": "你的 API 金鑰"},
         {"t": "pasos", "items": [
           "用你的 Guild Wars 2 帳號登入 https://account.arena.net/applications，建立一把新金鑰（*New Key*）。",
-          "幫它取個名字（例如「Alfa Wars」），並勾選下面八個權限。",
+          "幫它取個名字（例如「Alfa Wars」），並勾選下面八個權限。如需 PvP 卡片，再勾選 `pvp`。",
           "複製金鑰，貼到設定精靈或 **Ajustes → Clave de API de Guild Wars 2**（API 金鑰）。"
         ]},
-        {"t": "tarjetas", "cols": 4, "titulo": "八個權限", "items": [
+        {"t": "tarjetas", "cols": 3, "titulo": "八個權限，再加一個選用", "items": [
           {"titulo": "`account`", "texto": "你的帳號（必要）。"},
           {"titulo": "`progression`", "texto": "成就、巫師寶庫和今日進度。"},
           {"titulo": "`inventories`", "texto": "銀行、材料和背包。"},
@@ -108,7 +108,8 @@
           {"titulo": "`builds`", "texto": "裝備和配置。"},
           {"titulo": "`wallet`", "texto": "你的金幣和錢包。"},
           {"titulo": "`unlocks`", "texto": "你的收藏和已學會的配方。"},
-          {"titulo": "`tradingpost`", "texto": "你在交易所的訂單。"}
+          {"titulo": "`tradingpost`", "texto": "你在交易所的訂單。"},
+          {"titulo": "`pvp`", "texto": "選用：Cuenta 中的 PvP。"}
         ]},
         {"t": "nota", "texto": "金鑰只能用來**讀取**：無法登入你的帳號，也無法更改任何東西。如果缺少某個權限，Alfa Wars 照樣能用，並會告訴你哪些資訊看不到（Cuenta 分頁會提醒你）。如果你貼上的不是金鑰，它會在查詢 API 之前就告訴你。"}
       ]
@@ -206,7 +207,14 @@
         {"t": "h", "texto": "Temporada de la Bóveda（寶庫季節）"},
         {"t": "img", "img": "hoy-temporada", "pie": "Hoy 中的「Temporada de la Bóveda」（寶庫季節）卡片。"},
         {"t": "lista", "titulo": "**Temporada de la Bóveda**（寶庫季節）卡片會告訴你：", "items": ["季節何時結束，以你的當地時間顯示（日期來自官方 API）；", "你還能獲得多少星界讚譽：今天和本週尚未領取的任務、剩下的每日和每週任務，以及特別任務；", "本季你還沒買完的東西（有購買次數限制的商品）要花多少，讚譽夠不夠；不夠的話還差多少；", "接近 1,300 上限時的提醒：超過上限後，讚譽不會再累積；", "商店更換前值得買的東西，精選商品（★）排在前面。"]},
-        {"t": "nota", "texto": "你還能獲得的讚譽是估計值：依今天和本週任務給的數量計算。季節更換時，精選商品會下架（有些之後會在**傳承**（Legacy）中回歸），購買次數限制也會重置。"}
+        {"t": "nota", "texto": "你還能獲得的讚譽是估計值：依今天和本週任務給的數量計算。季節更換時，精選商品會下架（有些之後會在**傳承**（Legacy）中回歸），購買次數限制也會重置。"},
+        {"t": "h", "texto": "Rutina diaria（每日例行）"},
+        {"t": "img", "img": "hoy-rutina", "pie": "Hoy 中的「Rutina diaria」（每日例行）卡片。"},
+        {"t": "lista", "titulo": "**Hoy** 中的 **Rutina diaria**（每日例行）卡片會告訴你：", "items": ["6 位**協約補給網路代理人**（Pact Supply Network Agent）今天在哪裡：每位所在的區域和地點；", "每位旁邊都有按鈕，可複製其位置並貼到遊戲聊天室；也可以用 **Copiar los 6**（複製全部 6 個）一次複製；", "他們何時換位置：UTC 08:00，以你的當地時間顯示；", "如果你有專精 **補給線管理**（Supply Line Management，畫面上顯示為「Gestión de la línea de suministro」），每位代理人每天可用業力賣你 1 件物品；", "你的家園有多少個採集節點：API 只說明你擁有哪些，不說明你今天是否已經採集；", "**Tu rutina**（你的例行）：你自己的每日清單（停在寶箱或節點旁的分身、節點，什麼都行）。輸入內容並按 **Añadir**（新增）；每日重置（UTC 00:00）時會自動取消勾選。"]},
+        {"t": "h", "texto": "Mundo contra Mundo（WvW）"},
+        {"t": "img", "img": "hoy-mcm", "pie": "Hoy 中的「Mundo contra Mundo」（WvW）卡片。"},
+        {"t": "lista", "titulo": "**Mundo contra Mundo**（WvW）卡片會告訴你：", "items": ["你的 WvW 隊伍，以及本週依勝利點數（畫面上顯示為 PV）排第幾；", "目前這一輪小規模戰鬥（skirmish，2 小時）及其結束時間；", "三支隊伍各自的小規模戰鬥分數、擊殺數和死亡數；", "本場對戰何時結束，以及隊伍何時重新分配。"]},
+        {"t": "nota", "texto": "你的隊伍來自 API。如果你的帳號還沒有分配隊伍（進入 WvW 之前都是這樣），可以自己選一個，它會被記住，直到隊伍重新分配。按 **Cambiar de equipo**（更換隊伍）就能更換。"}
       ]
     },
     {
@@ -223,6 +231,7 @@
           {"icono": "flecha", "titulo": "複製傳送點", "texto": "每個活動的複製按鈕會把它的傳送點準備好，可直接貼到遊戲聊天室。[[Ctrl]]+[[Alt]]+[[C]] 不用離開遊戲，就能複製下一個最愛活動（或下一個你還沒打的世界王）的傳送點。"},
           {"icono": "buscar", "titulo": "篩選與行事曆", "texto": "可依資料片篩選、只看最愛、隱藏今天已完成的、顯示英文名稱，還有搜尋框。**Exportar favoritos (.ics)**（匯出最愛）可匯入你的行事曆。"}
         ]},
+        {"t": "p", "texto": "每個活動的 **LFG** 按鈕會複製一段找隊伍用的短文字：活動名稱、開始時間和傳送點。貼到遊戲聊天室就行。"},
         {"t": "consejo", "texto": "在遊戲中按 [[Ctrl]]+[[Alt]]+[[E]] 就能開啟這個分頁。點一下活動，可查看它今天的所有時段。"}
       ]
     },
@@ -241,6 +250,14 @@
           "**你的錢包**、你的專精，以及你的角色與職業和製作專業。",
           "**東西放在哪？**：搜尋一個物品，它會告訴你哪個角色帶著它或放在哪裡：銀行、材料庫、共享背包、身上穿的，或交易所的領取處。"
         ]},
+        {"t": "h", "texto": "Pilas repartidas（分散的堆疊）"},
+        {"t": "img", "img": "cuenta-pilas", "pie": "Cuenta 中的「Pilas repartidas」（分散的堆疊）卡片。"},
+        {"t": "lista", "titulo": "**Cuenta** 中的 **Pilas repartidas**（分散的堆疊）卡片會顯示兩類東西：", "items": ["能放進材料庫的材料：在遊戲裡按 **存放所有材料**（Deposit All Materials）就會收進去；", "分散在銀行和各角色身上的可堆疊物品：合併成一疊可以空出格子，卡片會告訴你能空出幾格。"]},
+        {"t": "nota", "texto": "身上穿的、傳奇軍械庫裡的，以及交易所領取處等著領的物品都不計算在內。"},
+        {"t": "h", "texto": "JcJ（PvP）"},
+        {"t": "img", "img": "cuenta-jcj", "pie": "Cuenta 中的「JcJ」（PvP）卡片。"},
+        {"t": "lista", "titulo": "如果你的 API 金鑰有 **pvp** 權限，**JcJ**（PvP）卡片會告訴你：", "items": ["你的 PvP 等級、勝場和敗場；", "你的聯賽和段位；", "你最近的 10 場比賽。"]},
+        {"t": "nota", "texto": "沒有這項權限時，卡片會提示你。想看的話，建立一把勾選了 **pvp** 的新金鑰，貼到 **Ajustes** 中。"},
         {"t": "h", "texto": "Personajes（角色）"},
         {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "一個角色的裝備、屬性和配置。", "bloques": [
           {"t": "lista", "titulo": "在左側選擇一個角色，就能看到：", "items": [
@@ -368,6 +385,8 @@
         ]},
         {"t": "h", "texto": "直播模式"},
         {"t": "p", "texto": "如果你在直播或分享螢幕，請開啟 **Modo para retransmitir**（直播模式，位於 Ajustes → Cuenta）：你的帳號、角色（顯示為「Personaje 1」、「Personaje 2」……）和公會都不會出現在主視窗或面板上，貼上的金鑰也會被隱藏。本手冊的截圖就是這樣拍的。"},
+        {"t": "h", "texto": "給 OBS 用的文字"},
+        {"t": "p", "texto": "在 **Ajustes → Panel del juego** 中，選項 **Escribir obs.txt para OBS o Discord**（為 OBS 或 Discord 寫入 obs.txt）會每 5 秒在 Alfa Wars 的資料夾（`%APPDATA%\\AlfaWars`）中寫入 `obs.txt`，內容是你的刷金紀錄、下一個活動和你所在的地圖。在 OBS 中新增一個**文字**來源，並勾選**從檔案讀取**。它會遵守直播模式。關閉這個選項時，檔案會被刪除。"},
         {"t": "h", "texto": "備份"},
         {"t": "p", "texto": "每天會自動備份你的設定、目標、紀錄和指南（保留最近 7 份）。用 **Guardar una copia…**（儲存備份）可自己做一份備份（.zip 檔），用 **Restaurar una copia…**（還原備份）可以還原，例如在另一台電腦上。API 金鑰永遠不會被備份。此外，你的檔案存檔時能防止斷電損毀：如果某個檔案壞了，會從它的備份還原。"},
         {"t": "h", "texto": "隱私"},

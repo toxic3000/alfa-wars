@@ -63,7 +63,7 @@ public sealed class VentanaClave : Window
         };
 
         var permisos = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0), LineHeight = 19,
-            Text = "Al crearla, marca todos estos permisos:\n" + string.Join("\n", Permisos.Todos.Select(p => $"  • {p.permiso}: {p.para}")) };
+            Text = "Al crearla, marca todos estos permisos:\n" + string.Join("\n", Permisos.Todos.Select(p => $"  • {p.permiso}: {p.para}")) + "\n  • pvp (si quieres): tu JcJ en la pestaña Cuenta" };
         permisos.SetResourceReference(TextBlock.ForegroundProperty, "Tenue");
 
         Content = new StackPanel

@@ -166,7 +166,7 @@ public sealed record DatosCuenta
 }
 
 /// <summary>Cliente propio de https://api.guildwars2.com/v2. Solo lectura.</summary>
-public sealed class ClienteGw2
+public sealed partial class ClienteGw2
 {
     // Respuestas comprimidas (gzip/brotli): los personajes con todo su equipo pesan varias veces menos
     private static readonly HttpClient Http = HttpApi.Crear(30);
@@ -742,11 +742,11 @@ public sealed class ClienteGw2
         catch (Exception ex) { Registro.Escribir("Desafíos de héroe: " + ex.Message); return null; }
     }
 
-    private static async Task<JsonDocument> Pedir(string ruta, string? clave)
+    private static async Task<JsonDocument> Pedir(string ruta, string? clave, string esquema = "2022-03-23T19:00:00.000Z")
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, ruta);
         if (clave is not null) req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", clave);
-        req.Headers.Add("X-Schema-Version", "2022-03-23T19:00:00.000Z");
+        req.Headers.Add("X-Schema-Version", esquema);
         using var limite = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         using var res = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, limite.Token);
         if (res.IsSuccessStatusCode)

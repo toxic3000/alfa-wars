@@ -152,6 +152,8 @@ public partial class VentanaAlfa : Window
         Opcion("Mostrar «en este mapa» y los fractales del día", () => A.PanelVerMapa, v => A.PanelVerMapa = v);
         Opcion("Mostrar 3 de mis pendientes (se marcan desde el panel)", () => A.PanelVerPendientes, v => A.PanelVerPendientes = v);
         Opcion("Mostrar el tiempo de sesión y el oro ganado", () => A.PanelVerSesion, v => A.PanelVerSesion = v);
+        Opcion("Escribir obs.txt para OBS o Discord (sesión, próximo evento y mapa)", () => A.ArchivoObs, v => { A.ArchivoObs = v; if (!v) Datos.Obs.Borrar(); },
+            $"Se actualiza cada 5 s en {Datos.Obs.Ruta}. En OBS: fuente «Texto», «Leer desde archivo». Respeta el modo para retransmitir.");
         Opcion("Eventos arriba del todo", () => A.EventosArriba, v => A.EventosArriba = v);
         Opcion("Más transparente si el ratón no está encima", () => A.PanelDesvanecer, v => A.PanelDesvanecer = v);
         Opcion("Sonidos de aviso", () => A.Sonidos, v => A.Sonidos = v);
@@ -1463,6 +1465,7 @@ public partial class VentanaAlfa : Window
             cada.Children.Add(TarjetaLista($"COFRES DE MAPA · {Diarios.Cofres.Length} al día", Diarios.Cofres, Array.Empty<string>(), "El cofre «A elección del héroe» de cada mapa, una vez al día."));
             p.Children.Add(cada);
             if (TarjetaFractales(c) is { } fractales) p.Children.Add(fractales);   // 1.1: también sin clave
+            p.Children.Add(TarjetaRutina(c));   // 1.3
         }
         else
         {
@@ -1471,6 +1474,8 @@ public partial class VentanaAlfa : Window
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · SEMANAL", c.BovedaSemanal));
             p.Children.Add(dos);
             if (TarjetaFractales(c) is { } fractales) p.Children.Add(fractales);   // 1.1: los fractales del día, a la vista
+            p.Children.Add(TarjetaRutina(c));   // 1.3
+            p.Children.Add(TarjetaMcM(c));
             if (c.BovedaEspecial is { Tareas.Count: > 0 } esp) p.Children.Add(TarjetaEspecial(esp));
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTienda(c));
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTemporada(c));   // 1.2
@@ -1832,6 +1837,8 @@ public partial class VentanaAlfa : Window
         donde.Children.Add(_buscarDonde);
         donde.Children.Add(_resultadosDonde);
         p.Children.Add(Tarjeta("¿DÓNDE LO TENGO?", donde));
+        if (TarjetaPilas(c) is { } pilas) p.Children.Add(pilas);   // 1.3
+        p.Children.Add(TarjetaJcJ(c));
         BuscarDonde();
     }
 

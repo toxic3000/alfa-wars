@@ -184,6 +184,15 @@ public partial class VentanaAlfa
             copiar.Click += (_, _) => { Textos.Copiar(chat); PieEstado.Text = $"Copiado {chat}: pégalo en el chat del juego"; };
             DockPanel.SetDock(copiar, Dock.Right);
             f.Children.Add(copiar);
+            // 1.3: un texto para el buscador de grupos (o el chat de mapa/escuadrón): evento, cuándo y punto de ruta
+            var lfg = new Button { Content = "LFG", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Copiar un texto para buscar grupo: evento, cuándo empieza y punto de ruta", VerticalAlignment = VerticalAlignment.Center };
+            lfg.Click += (_, _) =>
+            {
+                var texto = TextoLfg(Traducir(o.Fase.Nombre), o.InicioUtc, o.FinUtc, DateTime.UtcNow, chat);
+                PieEstado.Text = Textos.Copiar(texto) ? $"Copiado: {texto}" : "No se pudo copiar: el portapapeles está ocupado";
+            };
+            DockPanel.SetDock(lfg, Dock.Right);
+            f.Children.Add(lfg);
         }
         var t = new StackPanel { Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Ver su horario de hoy" };
 
@@ -193,6 +202,15 @@ public partial class VentanaAlfa
         t.Children.Add(new TextBlock { Text = (donde.Length > 0 ? donde + " · " : "") + Calendario.Categoria(o.Grupo.Categoria) + (hecho ? " · ya lo hiciste hoy" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
         f.Children.Add(Clic.Boton(t, () => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); }, $"{Traducir(o.Fase.Nombre)}: ver su horario de hoy"));
         return f;
+    }
+
+    /// <summary>1.3: el texto para buscar grupo («LFG Tequatl · empieza en 12 min · [&B…]»), corto para el chat (199 caracteres).</summary>
+    internal static string TextoLfg(string evento, DateTime inicioUtc, DateTime finUtc, DateTime ahoraUtc, string chat)
+    {
+        string cuando = ahoraUtc >= inicioUtc && ahoraUtc < finUtc ? "ya empezó"
+            : $"empieza en {Math.Max(1, (int)Math.Round((inicioUtc - ahoraUtc).TotalMinutes))} min";
+        var t = $"LFG {evento} · {cuando} · {chat}";
+        return t.Length <= 199 ? t : $"LFG {evento[..Math.Max(1, evento.Length - (t.Length - 199))]} · {cuando} · {chat}";
     }
 
     /// <summary>Mapa y punto de ruta, sin repetir el mapa si el evento se llama igual («Selvas Brisbanas · Selvas Brisbanas · …»).</summary>
