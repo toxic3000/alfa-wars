@@ -278,6 +278,10 @@ public partial class Panel
         var centrar = new MenuItem { Header = "Volver a la posición inicial" };
         centrar.Click += (_, _) => { PosicionInicial(); GuardarPosicion(); };   // en el monitor principal, siempre visible
         m.Items.Add(centrar);
+        m.Items.Add(new Separator());
+        var salir = new MenuItem { Header = "Salir de Alfa Wars" };   // 0.9.15: antes solo desde la bandeja o con Mayús + ✕
+        salir.Click += (_, _) => Application.Current.Shutdown();
+        m.Items.Add(salir);
         Cabecera.ContextMenu = m;
         m.IsOpen = true;
     }
@@ -455,7 +459,7 @@ public partial class Panel
             Abierto = this;
             var menu = new System.Windows.Forms.ContextMenuStrip();
             menu.Items.Add("Abrir Alfa Wars (Ctrl+Alt+A)", null, (_, _) => Dispatcher.Invoke(TraerVentana));
-            _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Mostrar el panel", null, (_, _) => Dispatcher.Invoke(() => { _ocultoPorUsuario = !_ocultoPorUsuario; ActualizarBandeja(); })) { CheckOnClick = false };
+            _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Mostrar el panel (Ctrl+Alt+O)", null, (_, _) => Dispatcher.Invoke(AlternarPanelAqui)) { CheckOnClick = false };
             menu.Items.Add(_bandejaPanel);
             _bandejaAtravesable = new System.Windows.Forms.ToolStripMenuItem("Panel atravesable (Ctrl+Alt+T)", null, (_, _) => Dispatcher.Invoke(CambiarAtravesable));
             menu.Items.Add(_bandejaAtravesable);
@@ -489,6 +493,34 @@ public partial class Panel
         partes.Add("reinicio en " + AlfaWars.Estado.Duracion(reinicio));
         var t = string.Join(" · ", partes);
         return t.Length <= 63 ? t : t[..63];
+    }
+
+    /// <summary>
+    /// 0.9.15: Ctrl+Alt+O. Si el panel no se ve porque se oculta solo (mapa abierto, carga, el juego detrás), no se esconde del todo:
+    /// se dice por qué no se ve. Antes, pulsarlo para «traerlo» lo dejaba oculto para siempre sin decir nada.
+    /// </summary>
+    private void AlternarPanelAqui()
+    {
+        if (!_ocultoPorUsuario && Visibility != Visibility.Visible)
+        {
+            Notificar("Alfa Wars", "El panel se oculta solo con el mapa abierto, en las pantallas de carga o si GW2 no está delante. Vuelve al juego y aparece.");
+            return;
+        }
+        _ocultoPorUsuario = !_ocultoPorUsuario;
+        ActualizarBandeja();
+        if (!_ocultoPorUsuario) Avisar("Panel visible");
+        else Notificar("Alfa Wars", "Panel oculto. Ctrl+Alt+O lo vuelve a mostrar.");
+    }
+
+    public static void AlternarPanel() => _instancia?.AlternarPanelAqui();
+
+    private static bool _avisadoCierre;
+    /// <summary>0.9.15: la primera vez que cierras la ventana, se dice que Alfa Wars sigue abierto y cómo salir.</summary>
+    public static void AlCerrarVentana()
+    {
+        if (_avisadoCierre || _instancia is null || Application.Current is null || Application.Current.Dispatcher.HasShutdownStarted) return;
+        _avisadoCierre = true;
+        _instancia.Notificar("Alfa Wars sigue abierto", "Ctrl+Alt+A vuelve a abrir la ventana. Para salir: icono junto al reloj (en ^) → Salir.");
     }
 
     private void ActualizarBandeja()

@@ -62,7 +62,7 @@ public partial class VentanaAlfa : Window
         OcultarMapa.IsChecked = A.OcultarConMapa;
         Compacto.IsChecked = A.PanelCompacto;
         PintarAjustesPanel();
-        ChkWindows.IsChecked = Arranque.Activo;
+        ChkWindows.IsChecked = AsisWindows.IsChecked = Arranque.Activo;
         ChkCompartir.IsChecked = A.CompartirInventario;
         ChkSiguiente.IsChecked = A.PasarAlSiguiente;
         ModoDefecto.ItemsSource = new[] { "Lo más barato", "Fabricar todo", "Comprar todo" };
@@ -82,7 +82,7 @@ public partial class VentanaAlfa : Window
             BotonMaximizar.Content = max ? "❐" : "☐";
             BotonMaximizar.ToolTip = max ? "Restaurar" : "Maximizar";
         };
-        Closing += (_, _) => { GuardarVentana(); if (_guardarLuego?.IsEnabled == true) { _guardarLuego.Stop(); A.Guardar(); } };   // 0.9.14: el último deslizador también
+        Closing += (_, _) => { GuardarVentana(); if (_guardarLuego?.IsEnabled == true) { _guardarLuego.Stop(); A.Guardar(); } Panel.AlCerrarVentana(); };   // 0.9.14: el último deslizador también. 0.9.15: y se dice que sigue abierto
 
         // 0.9.14: si no se pueden guardar tus ajustes, se dice abajo (antes solo iba al registro)
         Progreso.AlGuardarMal += m => Dispatcher.BeginInvoke(() => PieEstado.Text = m);
@@ -1052,10 +1052,14 @@ public partial class VentanaAlfa : Window
         var bz = await Comercio.Bazar.Precios(compra.Select(c => c.nodo.Id));
         if (_rutaObjetivo != ruta) return;
         long conOrdenes = compra.Sum(c => bz.TryGetValue(c.nodo.Id, out var x) && x.Compra > 0 ? (long)x.Compra * c.faltan : (long)(c.precio ?? 0) * c.faltan);
+        // 0.9.15: lo que se compra en el Bazar pero ahora nadie vende no suma: se dice cuántos son, y sin ellos no hay «✔ te alcanza»
+        int sinPrecio = compra.Count(c => c.precio is null);
+        string faltaPrecio = sinPrecio > 0 ? $"\n+ {Textos.N(sinPrecio, "objeto", "objetos")} sin nadie que lo venda ahora en el Bazar (no se cuentan)" : "";
         ObjCoste.Text = total + vendOro > 0
             ? $"Bazar: ~{GeneradorRuta.Moneda(total)}" + (vendOro > 0 ? $" · vendedores: {GeneradorRuta.Moneda(vendOro)}" : "")
-              + $"\nTotal en oro: ~{GeneradorRuta.Moneda(total + vendOro)}" + (Estado.Cuenta is { } cu ? $" · tienes {GeneradorRuta.Moneda(cu.Oro)}" + (cu.Oro >= total + vendOro ? " ✔" : $" (faltan {GeneradorRuta.Moneda(total + vendOro - cu.Oro)})") : "")
-            : "Nada que pagar en oro.";
+              + $"\nTotal en oro: ~{GeneradorRuta.Moneda(total + vendOro)}" + (Estado.Cuenta is { } cu ? $" · tienes {GeneradorRuta.Moneda(cu.Oro)}" + (cu.Oro >= total + vendOro ? (sinPrecio == 0 ? " ✔" : "") : $" (faltan {GeneradorRuta.Moneda(total + vendOro - cu.Oro)})") : "")
+              + faltaPrecio
+            : sinPrecio > 0 ? faltaPrecio.TrimStart('\n') : "Nada que pagar en oro.";
         if (_valoracion is { } val && total + vendOro > 0)
         {
             long sobra = Comercio.Analisis.QueVender(val).Sum(x => x.Valor.Rapido);
@@ -1408,7 +1412,7 @@ public partial class VentanaAlfa : Window
     private static readonly (string id, string nombre)[] ArtesaniaDiaria =
     {
         ("charged_quartz_crystal", "Cristal de cuarzo cargado"), ("glob_of_elder_spirit_residue", "Pegote de residuo de espíritu anciano"),
-        ("lump_of_mithrillium", "Trozo de mitrilio"), ("spool_of_silk_weaving_thread", "Carrete de hilo de seda para tejer"),
+        ("lump_of_mithrilium", "Trozo de mitrilio"), ("spool_of_silk_weaving_thread", "Carrete de hilo de seda para tejer"),
         ("spool_of_thick_elonian_cord", "Carrete de cordel elonio grueso"),
     };
 
@@ -1953,7 +1957,9 @@ public partial class VentanaAlfa : Window
 
     private void OcultarMapa_Click(object s, RoutedEventArgs e) { A.OcultarConMapa = OcultarMapa.IsChecked == true; A.Guardar(); }
     private void Compacto_Click(object s, RoutedEventArgs e) { A.PanelCompacto = Compacto.IsChecked == true; A.Guardar(); Estado.Avisar(); }
-    private void IniciarWindows_Click(object s, RoutedEventArgs e) => Arranque.Activo = ChkWindows.IsChecked == true;
+    private void IniciarWindows_Click(object s, RoutedEventArgs e) { Arranque.Activo = ChkWindows.IsChecked == true; AsisWindows.IsChecked = ChkWindows.IsChecked; }
+    // 0.9.15: también desde el asistente (antes solo al instalar o al final de Ajustes, y sin decir para qué)
+    private void AsisWindows_Click(object s, RoutedEventArgs e) { Arranque.Activo = AsisWindows.IsChecked == true; ChkWindows.IsChecked = AsisWindows.IsChecked; }
 
     // ---------------- calidad: escala, atajos, copias, diagnóstico ----------------
 
@@ -2339,6 +2345,11 @@ public partial class VentanaAlfa : Window
                     case "restaurar": TabAjustes.IsChecked = true; CopiaRestaurar_Click(this, new RoutedEventArgs()); break;
                     case "novedades": VerNovedades_Click(this, new RoutedEventArgs()); break;
                     case "registro": Registro_Click(this, new RoutedEventArgs()); break;
+                    case "panel": Panel.AlternarPanel(); break;
+                    case "atajos": TabAjustes.IsChecked = true; Dispatcher.BeginInvoke(() => AjAtajos.BringIntoView(), DispatcherPriority.Loaded); break;
+                    case "windows": ChkWindows.IsChecked = !(ChkWindows.IsChecked == true); IniciarWindows_Click(this, new RoutedEventArgs());
+                        PieEstado.Text = ChkWindows.IsChecked == true ? "✔ Alfa Wars se abrirá con Windows" : "Alfa Wars ya no se abrirá con Windows"; break;
+                    case "salir": Application.Current.Shutdown(); break;
                     case "asistente":
                         PintarCatalogo();
                         (A.Experiencia == Ayuda.Veterano ? AsisVeterano : AsisNovato).IsChecked = true;   // lo que elegiste la otra vez
@@ -2539,6 +2550,14 @@ public static class Arranque
 {
     private const string Clave = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
+    /// <summary>
+    /// 0.9.15: al arrancar con Windows lleva «/arranque»: así, abriéndolo tú a mano se abre la ventana (antes solo salía el panelito y
+    /// parecía que no se había abierto nada) y al encender el PC no.
+    /// </summary>
+    public const string Argumento = "/arranque";
+    public static string Valor(string exe) => $"\"{exe}\" {Argumento}";
+    public static bool ConWindows => Environment.GetCommandLineArgs().Any(a => a.Equals(Argumento, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Si está puesto pero apunta a otro .exe (otra carpeta, una versión vieja), se pone este.</summary>
     public static void Reparar()
     {
@@ -2546,12 +2565,12 @@ public static class Arranque
         {
             using var k = Registry.CurrentUser.OpenSubKey(Clave, true);
             if (k?.GetValue("AlfaWars") is string actual && Environment.ProcessPath is { } yo
-                && !string.Equals(actual.Trim('"'), yo, StringComparison.OrdinalIgnoreCase)
+                && actual != Valor(yo)   // 0.9.15: también si le falta «/arranque» (de versiones anteriores)
                 && !Path.GetFileName(yo).StartsWith("Instalar", StringComparison.OrdinalIgnoreCase)
                 // Solo la copia instalada: una copia suelta (de pruebas, en Descargas) no cambia tu inicio con Windows
                 && Instalacion.Motor.Instalada() is { } inst
                 && string.Equals(Path.GetFullPath(inst.carpeta).TrimEnd('\\'), Path.GetDirectoryName(yo), StringComparison.OrdinalIgnoreCase))
-                k.SetValue("AlfaWars", $"\"{yo}\"");
+                k.SetValue("AlfaWars", Valor(yo));
         }
         catch { }
     }
@@ -2561,7 +2580,7 @@ public static class Arranque
         set
         {
             using var k = Registry.CurrentUser.CreateSubKey(Clave);
-            if (value) k.SetValue("AlfaWars", $"\"{Environment.ProcessPath}\"");
+            if (value) k.SetValue("AlfaWars", Valor(Environment.ProcessPath!));
             else k.DeleteValue("AlfaWars", false);
         }
     }

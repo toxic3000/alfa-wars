@@ -150,7 +150,7 @@ public static class Motor
                 k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
             }
             using (var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
-                if (o.ConWindows) run.SetValue("AlfaWars", $"\"{exe}\""); else run.DeleteValue("AlfaWars", false);
+                if (o.ConWindows) run.SetValue("AlfaWars", $"\"{exe}\" /arranque"); else run.DeleteValue("AlfaWars", false);   // 0.9.15: con «/arranque» (ver Arranque)
 
             avance.Report((1, "Listo"));
         }
@@ -330,7 +330,8 @@ public sealed class Asistente : Window
     private static readonly bool HabiaInstalacion = Motor.Instalada() is not null;
     private readonly CheckBox _escritorio = Casilla("Crear un acceso directo en el escritorio", !HabiaInstalacion || File.Exists(Motor.AccesoEscritorio));
     private readonly CheckBox _menu = Casilla("Crear un acceso en el menú Inicio", !HabiaInstalacion || File.Exists(Motor.AccesoMenu));
-    private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows", Motor.ConWindowsAhora());
+    // 0.9.15: marcado en una instalación nueva: GW2 no abre Alfa Wars, y así está listo cuando juegues
+    private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows (así estará listo cuando abras GW2)", !HabiaInstalacion || Motor.ConWindowsAhora());
     private readonly CheckBox _abrir = Casilla("Abrir Alfa Wars ahora", true);
     private readonly CheckBox _borrarDatos = Casilla("Borrar también mis datos: ajustes, objetivos, la clave de API, la enciclopedia descargada, tus guías hechas a mano, el historial del oro y las copias de seguridad", false);
     private readonly ProgressBar _barra = new() { Height = 6, Maximum = 1, Foreground = Pincel("#8BE04E"), Background = Pincel("#323B33"), BorderThickness = new Thickness(0) };
@@ -419,7 +420,7 @@ public sealed class Asistente : Window
         else
             s.Children.Add(Aviso(ya is null ? "Instalación nueva." : $"Ya tienes Alfa Wars {ya.Value.version}. Se actualizará a la {Motor.Version} y conservarás tus ajustes, objetivos y enciclopedia.", Acento));
         if (!Motor.HayGuildWars2())
-            s.Children.Add(Aviso("No encontré Guild Wars 2 en este equipo. Alfa Wars se instala igual; el panel del juego se activa cuando abras GW2.", Pincel("#E0B04B")));
+            s.Children.Add(Aviso("No encontré Guild Wars 2 en este equipo. Alfa Wars se instala igual; su panel aparecerá encima del juego cuando abras GW2 con Alfa Wars abierto.", Pincel("#E0B04B")));
         s.Children.Add(Parrafo("Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial. No toca el juego ni automatiza nada."));
         return s;
     }
@@ -478,8 +479,7 @@ public sealed class Asistente : Window
         s.Children.Add(Titulo("¡Listo! 🐺"));
         s.Children.Add(Parrafo($"Alfa Wars {Motor.Version} quedó instalado."));
         s.Children.Add(Aviso("Para empezar: abre Alfa Wars, conecta tu clave de API y descarga la enciclopedia (el asistente te guía).", Acento));
-        s.Children.Add(Parrafo("· Pon Guild Wars 2 en «ventana sin bordes» para ver el panel encima del juego.\n· Ctrl + Alt + A abre la ventana de Alfa Wars en cualquier momento."));
-        s.Children.Add(new Border { Height = 8 });
+        s.Children.Add(Parrafo("· GW2 no abre Alfa Wars: ábrelo antes de jugar (o deja «Iniciar con Windows»).\n· GW2 en «ventana sin bordes» para ver el panel encima.\n· Ctrl+Alt+A abre la ventana; Ctrl+Alt+O muestra u oculta el panel."));
         s.Children.Add(Suelto(_abrir));
         return s;
     }

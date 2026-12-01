@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.15",
+    "titulo": "Claro desde el primer minuto: cómo funciona con el juego",
+    "puntos": [
+      "El asistente explica que Alfa Wars es un programa aparte que GW2 no abre, y te deja marcar «Iniciar con Windows» para que esté listo cuando juegues. Al instalar viene marcado.",
+      "Si abres Alfa Wars a mano, se abre su ventana (antes solo el panelito). El panel dice qué hacer con el juego cerrado, Ctrl+Alt+O explica por qué no lo ves y puedes salir desde su menú. Ctrl+K encuentra los atajos, el panel y «Salir».",
+      "En Hoy, el trozo de mitrilio ya se marca hecho, y tus objetivos avisan de lo que nadie vende ahora en el Bazar en vez de darte un «te alcanza» que no era verdad."
+    ]
+  },
+  {
     "version": "0.9.14",
     "titulo": "Tus datos, a salvo; y rutas que usan lo que ya tienes",
     "puntos": [

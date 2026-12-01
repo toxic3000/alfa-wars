@@ -95,11 +95,13 @@ En el Bazar, la venta más barata a veces casi dobla la mejor oferta de compra: 
 
 > GW2 debe estar en **modo ventana** o **ventana sin bordes** para que el panel se vea encima.
 
+**Cómo funciona con el juego:** Alfa Wars es un programa aparte. No se instala dentro de GW2 y el juego no lo abre: ábrelo antes de jugar, o deja marcado **Iniciar con Windows** (viene marcado al instalar). Cuando abres GW2, su panel se pone encima del juego solo, y se oculta con el mapa abierto, en las pantallas de carga o si el juego no está delante. **Ctrl+Alt+A** abre la ventana y **Ctrl+Alt+O** muestra u oculta el panel. Para salir: clic derecho en su icono junto al reloj → Salir (o «Salir de Alfa Wars» en el menú del panel).
+
 ## Crear guías
 
 Las guías son archivos `.json`. Pon las tuyas en `%APPDATA%\AlfaWars\guias`.
 
-1. Dentro del juego, camina hasta el punto y pulsa **📍 Grabar punto**: se copia un paso al portapapeles.
+1. Dentro del juego, camina hasta el punto y pulsa **📍 Copiar posición**: se copia un paso al portapapeles.
 2. Pégalo en tu guía y escribe el texto.
 
 ```json
@@ -116,7 +118,7 @@ Las guías son archivos `.json`. Pon las tuyas en `%APPDATA%\AlfaWars\guias`.
 | Campo | Qué hace |
 |---|---|
 | `mapa` | Id del mapa de GW2. Si no estás en ese mapa, el panel te lo dice. |
-| `destino` | Posición `[x, y, z]` en metros (la da *Grabar punto*). |
+| `destino` | Posición `[x, y, z]` en metros (la da *Copiar posición*). |
 | `radio` | A cuántos metros el paso se da por cumplido (8 por defecto). |
 | `tipo` | `llegar` (avanza al llegar), `manual` (botón Siguiente), `logro` o `objeto` (avanzan según la API). |
 | `logro` | Id del logro; el paso se cumple cuando la API lo marca como hecho. |
@@ -124,7 +126,7 @@ Las guías son archivos `.json`. Pon las tuyas en `%APPDATA%\AlfaWars\guias`.
 
 ### Pasos con la API de GW2
 
-Pulsa **🔑** en el panel y pega una API key creada en [account.arena.net/applications](https://account.arena.net/applications) con todos estos permisos: `account`, `progression`, `inventories`, `characters`, `builds`, `wallet`, `unlocks` y `tradingpost`. Sin `wallet` no verás tu cartera ni si te alcanzan las monedas; sin `unlocks`, tu colección ni las recetas que conoces; sin `tradingpost`, tus órdenes del Bazar; sin `builds`, el equipo y las builds de tus personajes. La pestaña Cuenta te avisa si a tu clave le falta alguno. Si pegas algo que no es una clave (el nombre de la cuenta, una clave a medias), Alfa Wars te lo dice antes de preguntar a la API. La clave se guarda cifrada con tu usuario de Windows. Alfa Wars lee la API una vez por minuto (la API oficial se actualiza cada pocos minutos). Sin clave también funcionan la Enciclopedia, Eventos, las guías, la lista diaria de jefes y cofres, y en Oro: Revender, Fabricar para ganar, Precios que vigilas y el cambio de gemas.
+En **Ajustes → 🔑 Clave de API** (o en el asistente) pega una API key creada en [account.arena.net/applications](https://account.arena.net/applications) con todos estos permisos: `account`, `progression`, `inventories`, `characters`, `builds`, `wallet`, `unlocks` y `tradingpost`. Sin `wallet` no verás tu cartera ni si te alcanzan las monedas; sin `unlocks`, tu colección ni las recetas que conoces; sin `tradingpost`, tus órdenes del Bazar; sin `builds`, el equipo y las builds de tus personajes. La pestaña Cuenta te avisa si a tu clave le falta alguno. Si pegas algo que no es una clave (el nombre de la cuenta, una clave a medias), Alfa Wars te lo dice antes de preguntar a la API. La clave se guarda cifrada con tu usuario de Windows. Alfa Wars lee la API una vez por minuto (la API oficial se actualiza cada pocos minutos). Sin clave también funcionan la Enciclopedia, Eventos, las guías, la lista diaria de jefes y cofres, y en Oro: Revender, Fabricar para ganar, Precios que vigilas y el cambio de gemas.
 
 ```json
 { "texto": "Junta 250 lingotes de hierro.", "tipo": "objeto", "objeto": 19683, "cantidad": 250 },

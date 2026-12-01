@@ -39,6 +39,11 @@ public static class Paleta
         new("✨", "Ver las novedades de esta versión", "Hacer", "accion:novedades", "changelog cambios version"),
         new("📄", "Ver el registro de lo que pasó", "Hacer", "accion:registro", "log errores"),
         new("🎓", "Volver a ver el asistente de bienvenida", "Hacer", "accion:asistente", "tutorial ayuda empezar novato"),
+        // 0.9.15: lo de cómo funciona con el juego también se encuentra aquí
+        new("⌨", "Atajos de teclado del juego (Ctrl+Alt+…)", "Ir a", "accion:atajos", "hotkeys teclas atajos ctrl alt"),
+        new("▣", "Mostrar u ocultar el panel del juego (Ctrl+Alt+O)", "Hacer", "accion:panel", "overlay panel ocultar mostrar"),
+        new("🖥", "Iniciar Alfa Wars con Windows (sí / no)", "Hacer", "accion:windows", "startup arranque inicio automatico abrir solo"),
+        new("⏻", "Salir de Alfa Wars", "Hacer", "accion:salir", "quit exit cerrar"),
     };
 
     /// <summary>Palabras del juego explicadas en una frase (escritas para Alfa Wars), para quien empieza.</summary>

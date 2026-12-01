@@ -328,6 +328,10 @@ public sealed class GeneradorRuta
         }
         // 0.9.14: lo que solo se puede fabricar 1 vez al día: si te faltan varios y se vende, mejor comprarlo (antes «fabrica 30» de golpe)
         if (UnaVezAlDia.Contains(id) && f > 1 && cBazar is not null) cFab = null;
+        // 0.9.15: ni algo cuya disciplina (o nivel) no tiene ningún personaje, si se puede comprar (antes salía un paso en rojo
+        // «⚠ ningún personaje tiene esta disciplina» en vez de «Compra en el Bazar»)
+        if (receta is { Forja: false } && (cBazar is not null || cVend is not null) && _cuenta is { Personajes.Count: > 0 }
+            && !_cuenta.Personajes.Any(p => p.Disciplinas.Any(d => receta.Disciplinas.Contains(d.Nombre) && d.Nivel >= receta.Nivel))) cFab = null;
         bool recetaSegura = receta is not null && !(receta.Forja && comerciable && !receta.Revisada);
 
         string eleccion = _modo switch
@@ -353,9 +357,9 @@ public sealed class GeneradorRuta
 
     /// <summary>
     /// 0.9.14: lo que el juego deja fabricar solo una vez al día por cuenta (comprobado con la API): cristal de cuarzo cargado,
-    /// pegote de residuo de espíritu anciano, trozo de mitrilio y carrete de hilo de seda.
+    /// pegote de residuo de espíritu anciano, trozo de mitrilio, carrete de hilo de seda y carrete de cordel elonio grueso.
     /// </summary>
-    public static readonly HashSet<int> UnaVezAlDia = new() { 43772, 46744, 46742, 46740 };
+    public static readonly HashSet<int> UnaVezAlDia = new() { 43772, 46744, 46742, 46740, 46745 };
 
     private static string Barato(long? cFab, long? cBazar, long? cVend, Receta? receta, bool recetaSegura, Venta? venta, bool comerciable)
     {
@@ -655,6 +659,16 @@ public sealed class GeneradorRuta
                 if (p.Texto.Length > 0 && h.Faltan > 0 && h.Fuente == Fuente.Desconocida) { h.Fuente = Fuente.Nota; h.Detalle = p.Texto; }
                 else if (p.Texto.Length > 0 && h.Faltan > 0 && h.Detalle.StartsWith(p.Texto, StringComparison.Ordinal)) h.Detalle = p.Texto;   // ya venía de esta colección
                 else if (p.Texto.Length > 0 && h.Faltan > 0) h.Detalle = p.Texto + (h.Detalle.Length > 0 ? " · " + h.Detalle : "");
+                // 0.9.15: tenerlo no basta: el paso sigue sin hacer hasta que lo usas o lo equipas (antes salía «Ya lo tienes» y la ruta
+                // no decía qué faltaba). Se queda apartado (dentro) y el paso es registrarlo
+                if (h.Faltan <= 0 && !h.Reutilizado)
+                {
+                    var registrar = new NodoRuta { Id = 0, NombreAlt = $"Registra «{h.Nombre}» en «{l.Nombre}»", IconoAlt = h.Icono, Necesitas = 1, Fuente = Fuente.Nota, Profundidad = prof + 1,
+                        Detalle = $"Ya lo tienes: úsalo o equípalo un momento para que cuente (paso {i + 1} de «{l.Nombre}»)" };
+                    if (_manuales.Contains(registrar.Clave)) { registrar.Tienes = 1; registrar.Manual = true; registrar.Fuente = Fuente.Tienes; registrar.Detalle = "Marcado a mano como hecho"; }
+                    registrar.Hijos.Add(h);
+                    h = registrar;
+                }
             }
             return h;
         }

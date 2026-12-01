@@ -742,7 +742,7 @@
                     <CheckBox x:Name="ChkExplicaciones" Content="Explicar cada pestaña al abrirla (para quien empieza)" Click="Explicaciones_Click" Margin="0,0,0,8"/>
                     <WrapPanel>
                         <Button Content="Volver a enseñar todas las explicaciones" Padding="10,3" Margin="0,0,8,0" Click="AyudaOtraVez_Click"/>
-                        <Button Content="✦ Glosario y atajos (Ctrl+K)" Padding="10,3" Click="AyudaGlosario_Click"/>
+                        <Button Content="✦ Glosario (Ctrl+K)" Padding="10,3" Click="AyudaGlosario_Click"/>
                     </WrapPanel>
                     <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,8,0,0"
                                Text="Atajos: Ctrl+K qué quieres hacer · Ctrl+F buscar un objeto · Ctrl+1…0 cambiar de pestaña · Ctrl+Tab la siguiente · F5 actualizar tu cuenta · Ctrl+, ajustes"/>
@@ -758,6 +758,8 @@
                     <StackPanel x:Name="AjColores"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Panel del juego"/>
+                    <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,0,0,8"
+                               Text="Para verlo encima del juego, pon GW2 en «Ventana sin bordes» (Opciones → Gráficos). Se oculta solo con el mapa abierto, en las pantallas de carga o si el juego no está delante."/>
                     <TextBlock Text="Opacidad" Foreground="{DynamicResource Tenue}"/>
                     <DockPanel Margin="0,4,0,10">
                         <TextBlock DockPanel.Dock="Right" x:Name="OpacidadTexto" Width="50" TextAlignment="Right"/>
@@ -769,12 +771,14 @@
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Windows"/>
                     <CheckBox x:Name="ChkWindows" Content="Iniciar Alfa Wars con Windows" Click="IniciarWindows_Click"/>
+                    <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Así estará listo cuando abras GW2 (el juego no lo abre). Si no, ábrelo tú antes de jugar. Se queda junto al reloj; para salir: clic derecho en su icono → Salir."/>
 
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Atajos de teclado"/>
+                    <TextBlock x:Name="AjAtajos" Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Atajos de teclado"/>
                     <TextBlock Foreground="{DynamicResource Tenue}" LineHeight="22" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left">
                         Ctrl + Alt + A   abrir o cerrar esta ventana<LineBreak/>
                         Ctrl + Alt + O   mostrar u ocultar el panel del juego<LineBreak/>
-                        Ctrl + Alt + →   siguiente paso de la guía<LineBreak/>
+                        Ctrl + Alt + →   siguiente paso de la guía (explorando: saltar este punto)<LineBreak/>
                         Ctrl + Alt + ←   paso anterior<LineBreak/>
                         Ctrl + Alt + H   marcar como hecho el paso de tu objetivo<LineBreak/>
                         Ctrl + Alt + J   marcar como hecho el corazón o desafío que exploras<LineBreak/>
@@ -784,6 +788,7 @@
                         Ctrl + Alt + C   copiar el punto de ruta del próximo evento<LineBreak/>
                         Ctrl + Alt + T   panel atravesable (los clics van al juego)<LineBreak/>
                         (Con teclado español, Ctrl + Alt + E es AltGr + E, el «€»: si ese atajo choca, Alfa Wars no lo usa)<LineBreak/>
+                        Mientras escribes en el chat del juego, estos atajos no se usan. Si alguno no funciona, mira el aviso del panel al arrancar.<LineBreak/>
                         En esta ventana: Ctrl + F buscar (Esc la vacía) · Ctrl + 1…9 y Ctrl + 0 cambiar de pestaña · Ctrl + , ajustes<LineBreak/>
                         Ctrl + Tab / Ctrl + Mayús + Tab pestaña siguiente o anterior · Ctrl + AvPág / RePág sección siguiente o anterior (Oro) · F5 o Ctrl + R actualizar
                     </TextBlock>
@@ -831,17 +836,19 @@
     <Grid x:Name="Asistente" Background="#D0101310" Visibility="Collapsed" Margin="0,56,0,0">
         <Border Width="560" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Acento}" BorderThickness="1" Padding="32" HorizontalAlignment="Center" VerticalAlignment="Center"
                 KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="Asistente_Tecla">
+            <!-- 0.9.15: con el cuarto paso ya no cabe en ventanas bajas: se desplaza -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel>
-                <Image Source="{StaticResource Logo}" Width="84" Height="84" HorizontalAlignment="Left"/>
-                <TextBlock Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,14,0,4"/>
-                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Tres pasos y listo. Puedes cambiarlos cuando quieras en Ajustes."/>
+                <Image Source="{StaticResource Logo}" Width="56" Height="56" HorizontalAlignment="Left"/>
+                <TextBlock Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,8,0,4"/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Cuatro pasos y listo. Puedes cambiarlos cuando quieras en Ajustes."/>
 
                 <Border Style="{StaticResource TarjetaAlfa}" Margin="0,18,0,8">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" x:Name="AsisClave" Content="🔑  Conectar" Click="Clave_Click" VerticalAlignment="Center"/>
                         <StackPanel>
                             <TextBlock x:Name="AsisPaso1" Text="1 · Conecta tu cuenta" FontWeight="SemiBold"/>
-                            <TextBlock Style="{StaticResource TextoTenue}" Text="Con una clave de API, Alfa Wars sabe lo que tienes y descuenta lo que ya hiciste."/>
+                            <TextBlock Style="{StaticResource TextoTenue}" Text="Opcional. Con una clave de API, Alfa Wars sabe lo que tienes y descuenta lo que ya hiciste."/>
                         </StackPanel>
                     </DockPanel>
                 </Border>
@@ -864,10 +871,19 @@
                                      Content="Ya juego bastante: sin explicaciones, al grano"/>
                     </StackPanel>
                 </Border>
+                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="4 · Cómo funciona con el juego" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,2,0,6"
+                                   Text="Alfa Wars es un programa aparte: no se mete dentro de GW2 y el juego no lo abre. Ábrelo antes de jugar (o marca la casilla) y su panel se pondrá encima del juego. Pon GW2 en «Ventana sin bordes» (Opciones → Gráficos) para verlo. Ctrl+Alt+A abre esta ventana; Ctrl+Alt+O muestra u oculta el panel."/>
+                        <CheckBox x:Name="AsisWindows" Content="Iniciar Alfa Wars con Windows (recomendado)" Foreground="{DynamicResource Texto}" Click="AsisWindows_Click"/>
+                    </StackPanel>
+                </Border>
                 <TextBlock x:Name="AsisSinClave" Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,4,0,0"
                            Text="Sin clave de API también puedes usar la Enciclopedia, Eventos, las guías de mapas y Oro (Revender, Fabricar para ganar y el cambio de gemas)."/>
                 <Button x:Name="AsisEmpezar" Style="{StaticResource BotonPrincipal}" Content="Empezar" HorizontalAlignment="Right" Margin="0,10,0,0" Click="CerrarAsistente_Click" IsDefault="True"/>
             </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
 

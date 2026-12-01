@@ -208,7 +208,7 @@ public static class Analisis
         var v = new Valoracion(c.Oro, objetos.Sum(x => x.Rapido), objetos.Sum(x => x.Venta), ligados,
             porLugar.OrderByDescending(x => x.Value).ToDictionary(x => x.Key, x => x.Value), objetos.OrderByDescending(x => x.Rapido).ToList(), enBazar);
         // Si faltó algún precio o tus órdenes (sin conexión), no se apunta en tu historial: antes bajaba el valor del día y «ESTA SEMANA» salía en negativo
-        if (!Bazar.SinConexion && bazarLeido) Historial.AnotarValor(v.Total);
+        if (!Bazar.SinConexion && bazarLeido) { if (c.Cuenta.Length > 0) Historial.DeLaCuenta(c.Cuenta); Historial.AnotarValor(v.Total); }
         return v;
     }
 

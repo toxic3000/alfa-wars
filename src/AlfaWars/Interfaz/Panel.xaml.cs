@@ -101,6 +101,8 @@ public partial class Panel : Window
                 if (Catalogo.HayCache) _ = ActualizarCatalogo(Catalogo.Danada ? "⚠ La enciclopedia guardada estaba dañada: descargándola de nuevo…" : "⟳ Esta versión trae datos nuevos: actualizando la enciclopedia…");
                 else AbrirVentana(); // primera vez: que vea la bienvenida
             }
+            // 0.9.15: abierto a mano (no al encender el PC), la ventana: antes solo salía el panelito y parecía que no se había abierto nada
+            else if (!Arranque.ConWindows) AbrirVentana();
             AplicarCompacto();
             PintarObjetivo();
             PintarCuenta();
@@ -205,7 +207,14 @@ public partial class Panel : Window
         PintarEventos();
         RevisarJuego();
 
-        if (_jugador is null) { Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
+        if (_jugador is null)
+        {
+            // 0.9.15: qué va a pasar (antes solo «Esperando a Guild Wars 2…»); y se ve también en modo compacto
+            Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2: ábrelo y este panel se pondrá encima. Ctrl+Alt+O lo oculta.";
+            if (Estado.Visibility != Visibility.Visible) Estado.Visibility = Visibility.Visible;
+            Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return;
+        }
+        if (!_ajustes.PanelVerEstado || _ajustes.PanelCompacto) { if (Estado.Visibility == Visibility.Visible) AplicarCompacto(); }
         if (IsVisible)   // 0.9.10: oculto no se monta (cada 100 ms, y con el modo para retransmitir, buscando entre tus personajes)
         {
             var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
@@ -715,7 +724,7 @@ public partial class Panel : Window
             switch (wp.ToInt32())
             {
                 case 1: AbrirVentana(); break;
-                case 2: _ocultoPorUsuario = !_ocultoPorUsuario; break;
+                case 2: AlternarPanelAqui(); break;
                 case 3: if (Explorador.Activo) Explorador.Saltar(); else Siguiente_Click(this, new RoutedEventArgs()); break;
                 case 4: Anterior_Click(this, new RoutedEventArgs()); break;
                 case 5: Hecho_Click(this, new RoutedEventArgs()); break;

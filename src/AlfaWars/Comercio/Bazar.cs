@@ -345,6 +345,8 @@ public static class Historial
         /// </summary>
         public Dictionary<string, int> MetodoValor { get; set; } = new();
         public SortedDictionary<string, int> Gemas { get; set; } = new();            // fecha → cobre por gema (comprando)
+        /// <summary>0.9.15: de qué cuenta son los valores (una huella del nombre, no el nombre). Null en archivos de antes.</summary>
+        public string? Cuenta { get; set; }
         public Dictionary<int, SortedDictionary<string, int[]>> Precios { get; set; } = new(); // id → fecha → [compra, venta]
     }
 
@@ -375,6 +377,18 @@ public static class Historial
 
     /// <summary>La forma de contar el valor de ahora. Súbelo si cambia qué cuenta (así no se compara con días contados de otra forma).</summary>
     public const int MetodoActual = 3;   // 3 (0.9.11): con lo que tienes en el Bazar y «vender ya» como mucho lo que piden
+
+    /// <summary>
+    /// 0.9.15: si cambiaste de clave a otra cuenta, los días de la otra no se comparan con esta («desde ayer», «esta semana»): antes
+    /// salía una subida o bajada enorme que no era tuya. No se borran: se marcan como contados de otra forma.
+    /// </summary>
+    public static void DeLaCuenta(string nombre)
+    {
+        var h = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("alfa:" + nombre)))[..16];
+        if (D.Cuenta == h) return;
+        if (D.Cuenta is not null) foreach (var k in D.MetodoValor.Keys.ToList()) D.MetodoValor[k] = 0;
+        D.Cuenta = h;
+    }
 
     public static void AnotarValor(long cobre) { D.ValorCuenta[Hoy] = cobre; D.MetodoValor[Hoy] = MetodoActual; Guardar(); }
 
