@@ -73,7 +73,9 @@ public partial class VentanaAlfa
             string elite = Elite(f) is string el ? $" · {el}" : "";
             return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + Nombre(f), $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
                 $"{f.Horas:N0} h" + (Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance") is var ag and > 0 ? $" · agonía {ag}" : "")
-                    + (SinInventario ? "" : $" · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres"),
+                    + (SinInventario ? "" : $" · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres")
+                    + (Revisar(f) is { Count: > 0 } rv ? $" · ⚠ {RevisionEquipo.Piezas(rv)} por revisar" : "")
+                    + (f.Creado != default && Cumpleanos.EsHoy(f.Creado, DateTime.UtcNow) ? " · 🎂" : ""),
                 Textos.Pincel(Textos.ColorProfesion(f.Profesion)));
         }).ToList();
         var antes = (PjLista.SelectedItem as PersonajeVM)?.Ficha.Nombre ?? _pjPendiente;
@@ -112,7 +114,8 @@ public partial class VentanaAlfa
         cab.Children.Add(new TextBlock { Text = $"{Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " · " + el : "")} · {Textos.Razas.GetValueOrDefault(f.Raza, f.Raza)} · nivel {f.Nivel}", Foreground = Textos.Pincel(color), FontSize = 14 });
         var linea = new List<string>();
         if (f.Titulo is int t && Fichas.Nombre(_titulosPj, t) is { Length: > 0 } tn) linea.Add($"«{tn}»");
-        linea.Add($"creado el {f.Creado:dd/MM/yyyy} ({(DateTime.Now - f.Creado).TotalDays / 365:0.#} años)");
+        linea.Add($"creado el {f.Creado:dd/MM/yyyy}");
+        if (f.Creado != default) linea.Add(Cumpleanos.Texto(f.Creado, DateTime.Today));   // 2.4: cada cumpleaños trae un regalo al entrar con él
         cab.Children.Add(new TextBlock { Text = string.Join(" · ", linea), Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
         var gremio = new TextBlock { Style = (Style)FindResource("TextoTenue") };
         cab.Children.Add(gremio);
@@ -145,7 +148,7 @@ public partial class VentanaAlfa
 
         var tres = new RejillaAdaptable { Columnas = 2 };
         tres.Children.Add(Tarjeta("PLANTILLAS", PanelPlantillas(f)));
-        if (!SinBuilds) tres.Children.Add(Tarjeta("MEJORAR A ASCENDIDO", PanelMejorar(f, rarezas)));
+        if (!SinBuilds) tres.Children.Add(Tarjeta("REVISAR EL EQUIPO", PanelRevisar(f)));   // 2.4: antes «Mejorar a ascendido» (solo la rareza)
         p.Children.Add(tres);
         p.Children.Add(Tarjeta("COMPARAR CON OTRO PERSONAJE", PanelComparar(f, atrib)));
     }
@@ -296,15 +299,26 @@ public partial class VentanaAlfa
         return s;
     }
 
-    private UIElement PanelMejorar(Ficha f, Dictionary<string, string> rarezas)
+    /// <summary>2.4: lo que mejorar en lo que lleva puesto (a nivel 80; antes no tiene sentido ascender ni infusionar).</summary>
+    private List<AvisoEquipo>? Revisar(Ficha f) => SinBuilds || f.Nivel < 80 || !f.Puesto.Any() ? null : RevisionEquipo.Revisar(f.Puesto, _objPj);   // sin equipo leído, nada (antes, 13 «no llevas nada»)
+
+    private UIElement PanelRevisar(Ficha f)
     {
         var s = new StackPanel();
-        var faltan = Fichas.Armadura.Concat(Fichas.Abalorios).Append("WeaponA1").Concat(rarezas.ContainsKey("WeaponA2") ? new[] { "WeaponA2" } : Array.Empty<string>())
-            .Where(r => rarezas.GetValueOrDefault(r) is not ("Ascended" or "Legendary")).ToList();
-        if (faltan.Count == 0) { s.Children.Add(new TextBlock { Text = "Todo ascendido o legendario. ✔", Foreground = (Brush)FindResource("Acento") }); return s; }
-        foreach (var r in faltan)
-            s.Children.Add(new TextBlock { Text = $"○ {Fichas.NombreRanura(r)} · ahora {Textos.Rarezas.GetValueOrDefault(rarezas.GetValueOrDefault(r, "")).nombre ?? "vacío"}", Margin = new Thickness(0, 0, 0, 3) });
-        s.Children.Add(new TextBlock { Text = "Busca la pieza ascendida en la Enciclopedia y síguela como objetivo para tener su ruta.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0) });
+        if (f.Nivel < 80) { s.Children.Add(new TextBlock { Text = "Cuando llegue a nivel 80 te digo qué mejorar de su equipo.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap }); return s; }
+        var avisos = Revisar(f) ?? new();
+        if (avisos.Count == 0) { s.Children.Add(new TextBlock { Text = "Todo en orden: ascendido o legendario, con runas, sellos e infusiones. ✔", Foreground = (Brush)FindResource("Acento"), TextWrapping = TextWrapping.Wrap }); return s; }
+        s.Children.Add(new TextBlock { Text = RevisionEquipo.Resumen(avisos) + ".", FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+        var iconos = new Dictionary<string, string> { [RevisionEquipo.Vacio] = "○", [RevisionEquipo.Ascender] = "▲", [RevisionEquipo.Runa] = "◆", [RevisionEquipo.Sello] = "◆", [RevisionEquipo.Infusion] = "◇" };
+        foreach (var (tipo, titulo, detalle) in RevisionEquipo.Agrupar(avisos))
+        {
+            var tb = new TextBlock { Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap };
+            tb.Inlines.Add(new System.Windows.Documents.Run($"{iconos.GetValueOrDefault(tipo, "·")} {titulo}: ") { FontWeight = FontWeights.SemiBold });
+            tb.Inlines.Add(new System.Windows.Documents.Run(detalle));
+            s.Children.Add(tb);
+        }
+        s.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap,
+            Text = "Solo lo que lleva puesto en esta plantilla. Para una pieza ascendida, búscala en la Enciclopedia y síguela como objetivo: tendrás su ruta." });
         return s;
     }
 

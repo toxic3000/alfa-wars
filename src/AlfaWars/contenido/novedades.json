@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.4.0",
+    "titulo": "Tus personajes, a punto",
+    "puntos": [
+      "En Personajes, la tarjeta «Revisar el equipo» dice qué mejorar en lo que lleva puesto cada personaje de nivel 80: huecos sin pieza, armadura sin runa, armas sin sello (dos en las de dos manos), huecos de infusión vacíos y piezas sin ascender.",
+      "La lista de personajes dice cuántas piezas tiene cada uno por mejorar, y la cabecera de cada personaje, cuándo cumple años.",
+      "El día del cumpleaños de un personaje, tu plan de hoy te recuerda que entres con él para recibir su regalo."
+    ]
+  },
+  {
     "version": "2.3.0",
     "titulo": "Consigue tus puntos de maestría",
     "puntos": [

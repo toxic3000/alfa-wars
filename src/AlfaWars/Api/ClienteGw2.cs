@@ -6,7 +6,8 @@ using System.Text.Json;
 namespace AlfaWars.Api;
 
 public sealed record Disciplina(string Nombre, int Nivel, bool Activa);
-public sealed record Personaje(string Nombre, string Profesion, string Raza, int Nivel, int Horas, List<Disciplina> Disciplinas);
+/// <summary>Creado (2.4): el día que lo creaste, para su cumpleaños (default en lo guardado por versiones anteriores).</summary>
+public sealed record Personaje(string Nombre, string Profesion, string Raza, int Nivel, int Horas, List<Disciplina> Disciplinas, DateTime Creado = default);
 public sealed record TareaBoveda(string Titulo, string Pista, int Actual, int Total, int Aclamacion, bool Reclamada);
 /// <summary>MetaAclamacion (1.2): la aclamación astral del premio final (0 si no tiene o se guardó con una versión anterior).</summary>
 public sealed record Boveda(int MetaActual, int MetaTotal, bool MetaReclamada, List<TareaBoveda> Tareas, int MetaAclamacion = 0);
@@ -539,7 +540,8 @@ public sealed partial class ClienteGw2
                         ? cr.EnumerateArray().Select(x => new Disciplina(x.GetProperty("discipline").GetString() ?? "", x.GetProperty("rating").GetInt32(), x.GetProperty("active").GetBoolean())).ToList()
                         : new();
                     personajes.Add(new Personaje(nombre, pj.GetProperty("profession").GetString() ?? "", pj.GetProperty("race").GetString() ?? "",
-                        pj.GetProperty("level").GetInt32(), pj.GetProperty("age").GetInt32() / 3600, disc));
+                        pj.GetProperty("level").GetInt32(), pj.GetProperty("age").GetInt32() / 3600, disc,
+                        pj.TryGetProperty("created", out var creado) && creado.ValueKind == JsonValueKind.String && creado.TryGetDateTime(out var cd) ? cd : default));
                 });
 
         var cartera = new List<(int, int)>();

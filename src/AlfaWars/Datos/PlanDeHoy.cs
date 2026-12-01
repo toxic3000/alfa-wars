@@ -47,6 +47,8 @@ public sealed record DatosPlan(
     public (int id, string nombre, long oro)? Legendaria { get; init; }
     /// <summary>2.3: el logro que da un punto de maestría y tienes más cerca: su id, nombre, lo que llevas y la región (con su nombre).</summary>
     public (int id, string nombre, int hechos, int total, string region)? LogroMaestria { get; init; }
+    /// <summary>2.4: los personajes que cumplen años hoy (nombre tal como se enseña, y los años).</summary>
+    public List<(string nombre, int anos, string real)> Cumpleanos { get; init; } = new();
     public string? PorQueDias { get; init; }
 }
 
@@ -170,6 +172,13 @@ public static class PlanDeHoy
             r.Add(new("🎓", $"Tienes {(mae.sinGastar == 1 ? "1 punto" : $"{mae.sinGastar} puntos")} de maestría sin gastar en {mae.region}",
                 $"Te llegan para «{mae.pista}: {mae.nivel}» ({(mae.puntos == 1 ? "1 punto" : $"{mae.puntos} puntos")}), si tienes la experiencia. En el juego: panel de héroe (H) → Maestrías.",
                 Destino.Hoy, 9) { Accion = "cuenta:MAESTRÍAS", Minutos = 2, Clave = "maestria:" + mae.region });
+
+        // 2.4: cumpleaños: el regalo llega al entrar con ese personaje
+        // (la clave, con el nombre de verdad, que no se enseña: así no vuelve al cambiar el modo retransmitir)
+        foreach (var (nombre, anos, real) in d.Cumpleanos.Take(3))
+            r.Add(new("🎂", $"Hoy es el cumpleaños de {nombre} ({(anos == 1 ? "1 año" : $"{anos} años")})",
+                "Entra con ese personaje para recibir su regalo de cumpleaños (si hoy no puedes, le espera la próxima vez que entres con él).",
+                Destino.Hoy, 5) { Accion = "personaje:" + real, Minutos = 2, Clave = "cumple:" + real });
 
         // 2.3: te falta poco para un logro que da un punto de maestría (si es el mismo que «Te falta poco», ya sale allí)
         if (d.LogroMaestria is { } lm && lm.id != d.LogroCasi)

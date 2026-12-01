@@ -24,6 +24,12 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
+## 🛡 Nuevo en la 2.4: tus personajes, a punto
+
+En **Personajes**, la tarjeta **Revisar el equipo** dice qué mejorar en lo que lleva puesto cada personaje de nivel 80: huecos sin pieza, armadura sin runa, armas sin sello, huecos de infusión vacíos y piezas sin ascender. La lista dice cuántas piezas tiene cada uno por mejorar y, el día de su cumpleaños, tu plan de hoy te recuerda entrar con él para recibir su regalo.
+
+<img src="docs/capturas/personajes-revisar.png" width="720" alt="La tarjeta Revisar el equipo en Personajes">
+
 ## 🏆 Nuevo en la 2.3: consigue tus puntos de maestría
 
 En la tarjeta de **Maestrías** (Cuenta), cada expansión dice cuántos logros que dan punto de maestría te quedan y **cuál tienes más cerca**. Al abrirla salen los cinco más cercanos, con un clic para ir a cada uno. Tu plan de hoy te avisa cuando te falta poco para uno.

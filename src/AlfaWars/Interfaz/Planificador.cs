@@ -78,6 +78,10 @@ internal static class Planificador
                 maestria = (VentanaAlfa.NombreRegion(mp.region.Region), mp.region.SinGastar, mp.siguiente.Pista.Nombre, mp.siguiente.Nivel.Nombre, mp.siguiente.Nivel.Puntos);
             _ = Api.ClienteGw2.ResumenMaestrias(c);   // siempre (va guardado): si gastaste los puntos, el plan se entera en la próxima vuelta
         }
+        // 2.4: los personajes que cumplen años hoy
+        // (con el día UTC, como el resto del plan y su «hoy no»)
+        var cumples = c is null ? new List<(string, int, string)>() : c.Personajes.Where(p => AlfaWars.Personajes.Cumpleanos.EsHoy(p.Creado, DateTime.UtcNow))
+            .Select(p => (AlfaWars.Datos.Privacidad.Texto(p.Nombre), AlfaWars.Personajes.Cumpleanos.Proximo(p.Creado.ToUniversalTime(), DateTime.UtcNow.Date).anos, p.Nombre)).ToList();
         // 2.3: el logro que da un punto de maestría y tienes más cerca (en una región que aún no terminaste)
         (int, string, int, int, string)? logroMaestria = null;
         if (c is not null && cat is not null && c.PermisosClave.Contains("progression")
@@ -95,7 +99,7 @@ internal static class Planificador
             c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial)
         {
             ObjetivoId = objetivoId, LogroCasi = casi?.Item1, Favorito = favorito, Rutina = rutina, Pendientes = pendientes,
-            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria, Legendaria = legendaria, LogroMaestria = logroMaestria,
+            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria, Legendaria = legendaria, LogroMaestria = logroMaestria, Cumpleanos = cumples,
         }, faltan);
     }
 

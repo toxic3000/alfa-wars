@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.3.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension."
+          "texto": "**Les nouveautés jusqu'à la 2.4.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires."
         },
         {
           "t": "h",
@@ -647,6 +647,7 @@
             "tes points de maîtrise non dépensés, s'ils suffisent déjà pour un niveau ;",
             "la légendaire que tu peux déjà terminer rien qu'en achetant, si ton or et ton portefeuille suffisent ;",
             "le succès qui donne un point de maîtrise que tu as presque fini, dans une extension que tu n'as pas terminée ;",
+            "l'anniversaire d'un personnage : connecte-toi avec lui pour recevoir son cadeau ;",
             "l'or que représentent les objets dont tu n'as pas besoin."
           ]
         },
@@ -1127,6 +1128,43 @@
                 "et comparer deux personnages."
               ]
             }
+          ]
+        },
+        {
+          "t": "h",
+          "texto": "Revisar el equipo (Vérifier l'équipement)"
+        },
+        {
+          "t": "dos",
+          "img": "personajes-revisar",
+          "lado": "der",
+          "prop": "50",
+          "pie": "La carte « Revisar el equipo » (Vérifier l'équipement), dans Personajes : une ligne par type.",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "Pour un personnage de niveau 80, la carte **Revisar el equipo** (Vérifier l'équipement) te dit quoi améliorer dans ce qu'il porte dans son modèle d'équipement actif, une ligne par type, dans l'ordre où ça vaut la peine de le corriger :",
+              "items": [
+                "**Sin pieza** (Pas de pièce) : les emplacements où il ne porte rien ;",
+                "**Sin runa** (Pas de rune) : les pièces d'armure sans rune ;",
+                "**Sin sello** (Pas de cachet) : les armes auxquelles il manque un cachet (celles à deux mains en ont deux) ;",
+                "**Huecos de infusión vacíos** (Emplacements d'infusion vides) : sans compter l'emplacement d'enrichissement de l'amulette ;",
+                "**Sin ascender** (Pas élevé) : les pièces en dessous d'élevé, avec leur rareté (par exemple « Botas (exótico) », bottes exotiques)."
+              ]
+            }
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Les pièces de l'arsenal légendaire ne sont pas signalées. Pour obtenir une pièce élevée, cherche-la dans l'**Enciclopedia** et suis-la comme objectif : tu auras sa route."
+        },
+        {
+          "t": "lista",
+          "titulo": "En plus :",
+          "items": [
+            "dans la liste des personnages, chacun indique combien de pièces sont à vérifier (« N por revisar », N à vérifier) ;",
+            "l'en-tête du personnage indique quand tu l'as créé et quand c'est son anniversaire, par exemple « cumple 1 año en 188 días » (il aura 1 an dans 188 jours) ;",
+            "le jour J, la liste affiche un gâteau et **Tu plan de hoy** (Ton plan du jour), dans **Inicio**, te rappelle de te connecter avec ce personnage pour recevoir son cadeau d'anniversaire ; **Ir →** (Y aller) ouvre le personnage."
           ]
         },
         {
