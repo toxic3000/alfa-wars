@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.1.0",
+    "titulo": "Tus maestrías: qué llevas y para qué te llegan los puntos",
+    "puntos": [
+      "En Cuenta, una tarjeta nueva de Maestrías: por expansión, cuántos niveles llevas, tus puntos sin gastar y para qué te llegan ya. Un clic en una expansión enseña sus pistas, con el siguiente nivel y lo que cuesta.",
+      "Tu plan de hoy te recuerda los puntos de maestría que tienes sin gastar cuando ya te llegan para algo, y «Ir →» te lleva a la tarjeta.",
+      "Busca cualquier pista de maestría con Ctrl+K (por ejemplo «garrabélica» o «pesca»), y sigue tus puntos de maestría en «Tu progreso»."
+    ]
+  },
+{
     "version": "2.0.0",
     "titulo": "Alfa Wars 2.0 🐺",
     "puntos": [

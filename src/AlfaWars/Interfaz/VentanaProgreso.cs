@@ -20,7 +20,8 @@ public partial class VentanaAlfa
         ("Puntos", "Puntos de logro", i => i.Puntos, false), ("Logros", "Logros hechos", i => i.Logros, false),
         ("Oro", "Oro", i => i.Oro, true), ("Karma", "Karma", i => i.Karma, false), ("Laureles", "Laureles", i => i.Laureles, false),
         ("Aclamacion", "Aclamación astral", i => i.Aclamacion, false), ("RangoMcM", "Rango de McM", i => i.RangoMcM, false),
-        ("Fractales", "Nivel de fractales", i => i.Fractales, false), ("Horas", "Horas jugadas", i => i.Horas, false),
+        ("Fractales", "Nivel de fractales", i => i.Fractales, false), ("Maestria", "Puntos de maestría", i => i.Maestria, false),
+        ("Horas", "Horas jugadas", i => i.Horas, false),
     };
 
     private Border? _bordeProgreso;

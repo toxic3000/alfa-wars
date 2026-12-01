@@ -227,6 +227,23 @@ public static class Fichas
 
     private static DateTime _datosBuildFallo;
 
+    private static (DateTime cuando, Task<List<Datos.PistaMaestria>?> t)? _pistas;
+
+    /// <summary>2.1: las pistas de maestría y lo que cuesta cada nivel (públicas, en español; guardadas en el PC 14 días).</summary>
+    public static Task<List<Datos.PistaMaestria>?> PistasMaestria()
+    {
+        if (_pistas is { } p && (!p.t.IsCompleted || (p.t.IsCompletedSuccessfully && p.t.Result is { Count: > 0 }) || DateTime.UtcNow - p.cuando < TimeSpan.FromMinutes(2))) return p.t;
+        var t = Leer();
+        _pistas = (DateTime.UtcNow, t);
+        return t;
+
+        static async Task<List<Datos.PistaMaestria>?> Leer()
+        {
+            using var doc = await Publico("masteries?ids=all&lang=es", "maestrias");
+            return doc is null ? null : Datos.Maestrias.LeerPistas(doc.RootElement) is { Count: > 0 } l ? l : null;
+        }
+    }
+
     /// <summary>Una consulta pública entera guardada en el PC (14 días; si la API no responde, la guardada aunque sea vieja).</summary>
     private static async Task<JsonDocument?> Publico(string ruta, string archivo, bool renovar = false)
     {

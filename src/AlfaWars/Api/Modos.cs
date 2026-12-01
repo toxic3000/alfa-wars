@@ -149,6 +149,35 @@ public sealed partial class ClienteGw2
         catch (Exception ex) { Registro.Escribir("Residencia: " + ex.Message); return null; }
     }
 
+    private static (string cuenta, int gastados, DateTime cuando, Task<Dictionary<int, int>?> t)? _niveles;
+
+    /// <summary>
+    /// 2.1: tus maestrías por región: los puntos (de la lectura de la cuenta), los niveles de cada pista (account/masteries, guardados
+    /// 10 minutos) y lo que cuesta cada uno. Con el permiso «progression»; sin él, null sin preguntar. También queda como el último leído.
+    /// </summary>
+    public static async Task<List<Datos.RegionMaestrias>?> ResumenMaestrias(DatosCuenta c)
+    {
+        if (!c.PermisosClave.Contains("progression")) return null;
+        Task<Dictionary<int, int>?> tNiveles;
+        // Si gastaste puntos (lo dice la lectura de la cuenta), los niveles guardados ya no valen: se vuelven a pedir
+        int gastados = c.Maestrias.Sum(m => m.Gastados);
+        if (_niveles is { } n && n.cuenta == c.Cuenta && n.gastados == gastados && (!n.t.IsCompleted || Fresca(n.cuando, n.t, TimeSpan.FromMinutes(10)))) tNiveles = n.t;
+        else { tNiveles = LeerNiveles(); _niveles = (c.Cuenta, gastados, DateTime.UtcNow, tNiveles); }
+        var tPistas = Personajes.Fichas.PistasMaestria();
+        try { await Task.WhenAll(tNiveles, tPistas); } catch { }
+        if (!tNiveles.IsCompletedSuccessfully || tNiveles.Result is not { } niveles || !tPistas.IsCompletedSuccessfully || tPistas.Result is not { } pistas) return null;
+        var r = Datos.Maestrias.Resumen(pistas, niveles, c.Maestrias);
+        Datos.Maestrias.Recordar(c.Cuenta, r);
+        return r;
+
+        static async Task<Dictionary<int, int>?> LeerNiveles()
+        {
+            if (AlmacenClave.Cargar() is not { } clave) return null;
+            try { using var doc = await Pedir("account/masteries", clave); return Datos.Maestrias.LeerCuenta(doc.RootElement); }
+            catch (Exception ex) { Registro.Escribir("Maestrías: " + ex.Message); return null; }
+        }
+    }
+
     /// <summary>Tu JcJ (con el permiso «pvp»; sin él, null sin preguntar a la API, que daría 403 y olvidaría los permisos).</summary>
     public static Task<ResumenJcJ?> JcJ(DatosCuenta c)
     {

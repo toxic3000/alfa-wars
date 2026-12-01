@@ -53,6 +53,7 @@ public partial class VentanaAlfa : Window
         AsisTitulo.Text = $"Bienvenido a Alfa Wars {Instalacion.Asistente.VersionCorta(typeof(App).Assembly.GetName().Version?.ToString(3) ?? "")}";   // 1.0
         _esperaBusqueda.Tick += (_, _) => { _esperaBusqueda.Stop(); Filtrar(); };
         A.TarjetasPlegadas = A.TarjetasPlegadas.Select(ClaveTarjeta).ToHashSet();   // 1.9: las claves guardadas por la 1.8, como las de ahora
+        if (A.TarjetasPlegadas.Remove("PUNTOS DE MAESTRÍA")) A.TarjetasPlegadas.Add("MAESTRÍAS");   // 2.1: la tarjeta cambió de nombre
         TabEnciclopedia.Unchecked += (_, _) => { if (BuscarArriba.Text.Length == 0) return; _vaciandoArriba = true; BuscarArriba.Clear(); _vaciandoArriba = false; };   // 1.5
         _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible) { if (FirmaHoy() != _firmaHoy) PintarHoy(); else ActualizarCuentasAtrasHoy(); } if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
         _reloj.Start();
@@ -1989,18 +1990,7 @@ public partial class VentanaAlfa : Window
         p.Children.Add(Titulo("PERSONAJES"));
         p.Children.Add(pjs);
 
-        var dos = new RejillaAdaptable { Columnas = 2 };
-        var mae = new StackPanel();
-        foreach (var m in c.Maestrias)
-        {
-            var f = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-            var der = new TextBlock { Text = $"{m.Gastados} / {m.Ganados}", Foreground = (Brush)FindResource("Tenue") };
-            DockPanel.SetDock(der, Dock.Right);
-            f.Children.Add(der);
-            f.Children.Add(new TextBlock { Text = Textos.Regiones.GetValueOrDefault(m.Region, m.Region) + (m.Ganados > m.Gastados ? $" · {m.Ganados - m.Gastados} sin gastar" : "") });
-            mae.Children.Add(f);
-        }
-        dos.Children.Add(Tarjeta("PUNTOS DE MAESTRÍA (GASTADOS / GANADOS)", mae));
+        p.Children.Add(TarjetaMaestrias(c));   // 2.1: lo que llevas de cada expansión y para qué te llegan los puntos
 
         var baz = new StackPanel();
         baz.Children.Add(Linea(c.BazarOroPorRecoger > 0 ? $"Oro por recoger: {GeneradorRuta.Moneda(c.BazarOroPorRecoger)}" : "Oro por recoger: nada"));
@@ -2024,8 +2014,7 @@ public partial class VentanaAlfa : Window
             calc.IsEnabled = true;
         };
         baz.Children.Add(calc); baz.Children.Add(valor);
-        dos.Children.Add(Tarjeta("BAZAR", baz));
-        p.Children.Add(dos);
+        p.Children.Add(Tarjeta("BAZAR", baz));
 
         var donde = new StackPanel();
         _buscarDonde = new TextBox { Text = textoDonde };
@@ -2045,6 +2034,7 @@ public partial class VentanaAlfa : Window
         if (TarjetaPilas(c) is { } pilas) p.Children.Add(pilas);   // 1.3
         p.Children.Add(TarjetaJcJ(c));
         BuscarDonde();
+        IrATarjetaCuenta();   // 2.1: si el plan o Ctrl+K pidieron una tarjeta de Cuenta
     }
 
     /// <summary>Lo que tienes desbloqueado (aspectos, minis, tintes…) y lo que puedes desbloquear ya con objetos que tienes.</summary>
@@ -2537,6 +2527,12 @@ public partial class VentanaAlfa : Window
         if (Estado.Catalogo is not null)
             foreach (var id in A.Objetivos)
                 if (Estado.Ruta(id) is { } ruta) r.Add(new("🎯", ruta.Nombre, "Tu objetivo", "objetivo:" + id, "objetivo ruta"));
+        // 2.1: cada pista de maestría, con lo que llevas (si ya se leyeron)
+        if (Estado.Cuenta is { } c && Datos.Maestrias.Ultimo(c.Cuenta) is { } maes)
+            foreach (var reg in maes)
+                foreach (var (pista, hechos) in reg.Pistas)
+                    r.Add(new("🎓", $"{pista.Nombre} · {Datos.Maestrias.Avance(hechos, pista.Niveles.Count)}", "Tus maestrías", "cuenta:MAESTRÍAS",
+                        "maestria mastery " + NombreRegion(reg.Region)));
         r.AddRange(Datos.Paleta.Glosario);
         return r;
     }
@@ -2713,6 +2709,11 @@ public partial class VentanaAlfa : Window
                 break;
             case "moneda":
                 TabCuenta.IsChecked = true;
+                break;
+            case "cuenta":   // 2.1: una tarjeta de Cuenta («cuenta:MAESTRÍAS»)
+                _tarjetaCuentaPedida = valor;
+                TabCuenta.IsChecked = true;
+                IrATarjetaCuenta();
                 break;
             case "mapa" when int.TryParse(valor, out var mid):
                 AbrirMapa(mid);

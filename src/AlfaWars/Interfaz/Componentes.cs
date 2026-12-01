@@ -195,10 +195,10 @@ public static class Textos
     {
         ["Central Tyria"] = "Tyria central", ["Heart of Thorns"] = "Heart of Thorns", ["Path of Fire"] = "Path of Fire",
         ["Icebrood Saga"] = "Sangre y Hielo", ["End of Dragons"] = "End of Dragons",
-        ["Secrets of the Obscure"] = "Secrets of the Obscure", ["Janthir Wilds"] = "Janthir Wilds",
+        ["Secrets of the Obscure"] = "Secrets of the Obscure", ["Janthir Wilds"] = "Janthir Wilds", ["Visions of Eternity"] = "Visions of Eternity",
         // Los códigos que de verdad da la API (antes salían «Maguuma», «Desert», «Jade»… sin traducir)
         ["Tyria"] = "Tyria central", ["Maguuma"] = "Heart of Thorns", ["Desert"] = "Path of Fire", ["Tundra"] = "Sangre y Hielo",
-        ["Jade"] = "End of Dragons", ["Sky"] = "Secrets of the Obscure", ["Wild"] = "Janthir Wilds",
+        ["Jade"] = "End of Dragons", ["Sky"] = "Secrets of the Obscure", ["Wild"] = "Janthir Wilds", ["Magic"] = "Visions of Eternity",
     };
 
     public static string Tipo(string t) => Tipos.GetValueOrDefault(t, t);

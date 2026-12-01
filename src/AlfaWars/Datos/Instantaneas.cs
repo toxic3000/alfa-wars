@@ -13,6 +13,8 @@ namespace AlfaWars.Datos;
 public sealed record Instantanea(int Puntos, long? Oro, int? Karma, int? Laureles, int? Aclamacion, int Logros, int RangoMcM, int Fractales, int Horas)
 {
     public string Cuenta { get; init; } = "";
+    /// <summary>2.1: puntos de maestría ganados (todas las regiones). Null en las fotos de antes de la 2.1 o sin el permiso «progression».</summary>
+    public int? Maestria { get; init; }
 }
 
 /// <summary>Fechas de los historiales («yyyy-MM-dd»), siempre con el calendario gregoriano, sea cual sea el idioma de Windows.</summary>
@@ -60,7 +62,7 @@ public static class Instantaneas
         if (c.Cuenta.Length == 0 || cat is null) return null;
         int? Moneda(int id) => c.SinCartera ? null : (int)Math.Min(int.MaxValue, c.Cartera.FirstOrDefault(w => w.id == id).valor);
         return new Instantanea(PuntosLogro.Total(cat, c), c.SinCartera ? null : c.Oro, Moneda(2), Moneda(3), Moneda(63), c.LogrosHechos.Count, c.RangoWvw, c.NivelFractales, c.HorasJugadas)
-            { Cuenta = c.Cuenta };
+            { Cuenta = c.Cuenta, Maestria = c.Maestrias.Count > 0 ? c.Maestrias.Sum(m => m.Ganados) : null };
     }
 
     /// <summary>Apunta la foto de hoy (una lectura completa y nueva de la cuenta).</summary>

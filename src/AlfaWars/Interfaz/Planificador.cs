@@ -70,11 +70,19 @@ internal static class Planificador
         var rutina = A.Rutina.Where(r => otroDia || !r.Hecho).Select(r => r.Texto).ToList();
         var pendientes = A.Pendientes.Where(p => !p.Hecho).Select(p => p.Texto).ToList();
         var (faltaDia, faltaSemana) = Estado.Reinicios();
+        // 2.1: maestrías: con lo último leído (el plan no espera a la API); si aún no, se pide para la próxima vez
+        (string, int, string, string, int)? maestria = null;
+        if (c is not null && c.PermisosClave.Contains("progression"))
+        {
+            if (AlfaWars.Datos.Maestrias.Ultimo(c.Cuenta) is { } maes && AlfaWars.Datos.Maestrias.ParaElPlan(maes) is { } mp)
+                maestria = (VentanaAlfa.NombreRegion(mp.region.Region), mp.region.SinGastar, mp.siguiente.Pista.Nombre, mp.siguiente.Nivel.Nombre, mp.siguiente.Nivel.Puntos);
+            _ = Api.ClienteGw2.ResumenMaestrias(c);   // siempre (va guardado): si gastaste los puntos, el plan se entera en la próxima vuelta
+        }
         return (new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi is { } k ? (k.Item2, k.Item3, k.Item4) : null, vender,
             c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial)
         {
             ObjetivoId = objetivoId, LogroCasi = casi?.Item1, Favorito = favorito, Rutina = rutina, Pendientes = pendientes,
-            DiasObjetivos = diasObjetivos, PorQueDias = porQue,
+            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria,
         }, faltan);
     }
 

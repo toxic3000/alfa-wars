@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.0.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**."
+          "texto": "**Les nouveautés jusqu'à la 2.1.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner."
         },
         {
           "t": "h",
@@ -644,6 +644,7 @@
             "la collection ou le succès presque terminé ;",
             "ta routine quotidienne et tes tâches ;",
             "l'artisanat quotidien, si un personnage a une discipline au niveau 400 ou plus ; il remonte dans le plan si tes objectifs demandent un objet qu'on ne fabrique qu'une fois par jour, et t'indique combien de jours il reste ;",
+            "tes points de maîtrise non dépensés, s'ils suffisent déjà pour un niveau ;",
             "l'or que représentent les objets dont tu n'as pas besoin."
           ]
         },
@@ -902,6 +903,51 @@
         },
         {
           "t": "h",
+          "texto": "Maestrías (Maîtrises)"
+        },
+        {
+          "t": "lista",
+          "titulo": "La carte **Maestrías** (Maîtrises) de **Cuenta** te montre, pour chaque extension :",
+          "items": [
+            "combien de niveaux tu as entraînés sur le total, avec sa barre, et tes points de maîtrise non dépensés ;",
+            "pour quel niveau suivant ces points suffisent déjà (**Te llega para « Ligne : Niveau »**, Tu peux te payer « Ligne : Niveau ») ;",
+            "s'ils ne suffisent pour aucun, le niveau suivant le moins cher et combien de points il te manque pour finir l'extension ;",
+            "clique sur une extension pour voir ses lignes de maîtrise : niveaux faits, niveau suivant et son coût en points et en expérience."
+          ]
+        },
+        {
+          "t": "img",
+          "img": "cuenta-maestrias",
+          "pie": "La carte « Maestrías » (Maîtrises), dans Cuenta : une barre par extension."
+        },
+        {
+          "t": "img",
+          "img": "cuenta-maestrias-pistas",
+          "pie": "Une extension dépliée : chaque ligne avec son niveau suivant."
+        },
+        {
+          "t": "nota",
+          "texto": "L'API ne donne pas l'expérience de la ligne que tu entraînes : « te llega » veut dire que tu as les points, pas que tu peux l'entraîner tout de suite. En jeu, les maîtrises sont dans le panneau du héros ([[H]]) → **Maîtrises**."
+        },
+        {
+          "t": "dos",
+          "img": "paleta-maestria",
+          "lado": "der",
+          "prop": "50",
+          "pie": "¿Qué quieres hacer? (Que veux-tu faire ?) avec « garrabélica » : la ligne et où tu en es.",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "En plus :",
+              "items": [
+                "[[Ctrl]]+[[K]] trouve « maestrías » et chaque ligne de maîtrise par son nom (par exemple « garrabélica », la griffe de guerre), avec où tu en es ;",
+                "**Tu plan de hoy** (Ton plan du jour), dans **Inicio**, te rappelle tes points de maîtrise non dépensés quand ils suffisent pour quelque chose ; **Ir →** (Y aller) t'emmène à la carte."
+              ]
+            }
+          ]
+        },
+        {
+          "t": "h",
           "texto": "Tu progreso (Ta progression)"
         },
         {
@@ -915,7 +961,7 @@
           "items": [
             "points de succès et succès terminés ;",
             "or, karma, lauriers et acclamation astrale ;",
-            "rang McM, niveau de fractales et heures de jeu ;",
+            "rang McM, niveau de fractales, points de maîtrise et heures de jeu ;",
             "clique sur un chiffre pour voir son graphique."
           ]
         },

@@ -30,6 +30,7 @@ public static class Paleta
         new("📖", "Enciclopedia: buscar un objeto", "Ir a", "tab:Enciclopedia", "items objetos recetas wiki"),
         new("🎯", "Mis objetivos", "Ir a", "tab:Objetivos", "goals ruta legendaria"),
         new("🧭", "Guías de mapas y exploración", "Ir a", "tab:Guias", "guides map completion exploracion mapa vistas"),
+        new("🎓", "Tus maestrías: lo que llevas y para qué te llegan los puntos", "Ir a", "cuenta:MAESTRÍAS", "mastery masteries maestria puntos de maestria entrenar montura planeo"),
         new("⚙", "Ajustes", "Ir a", "tab:Ajustes", "settings opciones configuracion"),
 
         new("⟳", "Actualizar tu cuenta ahora", "Hacer", "accion:actualizar", "refresh f5 recargar leer"),
