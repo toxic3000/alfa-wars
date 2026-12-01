@@ -26,7 +26,8 @@ public static class Avisos
         var nuevos = new List<string>();
         var cat = Estado.Catalogo;
         var a = Estado.Ajustes;
-        if (Estado.Cuenta is { } c) OroInicial ??= c.Oro;
+        // 0.9.11: no desde una lectura en la que falló la cartera (el oro sería 0 o el de otro día)
+        if (Estado.Cuenta is { } c && !c.Errores.Any(e => e.StartsWith("account/wallet"))) OroInicial ??= c.Oro;
         string Nombre(int id) => cat?.Buscar(id)?.Nombre ?? $"objeto {id}";
         void Nuevo(string clave, string texto) { if (_yaAvisados.Add(DateTime.Now.ToString("yyyy-MM-dd") + clave)) nuevos.Add(texto); }
 
@@ -36,9 +37,10 @@ public static class Avisos
             if (a.Vigilados.Count > 0)
             {
                 var p = await Bazar.Precios(a.Vigilados.Select(v => v.Id));
-                foreach (var v in a.Vigilados)
+                // 0.9.11: sin conexión son precios guardados (de hasta una semana): ni avisos ni historial con ellos
+                foreach (var v in a.Vigilados.Where(_ => !Bazar.SinConexion))
                 {
-                    if (!p.TryGetValue(v.Id, out var x)) continue;
+                    if (!p.TryGetValue(v.Id, out var x) || DateTime.Now - x.Fecha > Bazar.Validez) continue;
                     Historial.AnotarPrecio(x);
                     if (v.Bajo > 0 && x.Venta > 0 && x.Venta <= v.Bajo) Nuevo($"bajo{v.Id}", $"📉 {Nombre(v.Id)} se vende a {GeneradorRuta.Moneda(x.Venta)} (tu aviso: {GeneradorRuta.Moneda(v.Bajo)})");
                     if (v.Sobre > 0 && x.Compra >= v.Sobre) Nuevo($"sobre{v.Id}", $"📈 Te pagan {GeneradorRuta.Moneda(x.Compra)} por {Nombre(v.Id)} (tu aviso: {GeneradorRuta.Moneda(v.Sobre)})");

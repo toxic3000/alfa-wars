@@ -87,6 +87,9 @@ public sealed record DatosCuenta
     public Boveda? BovedaEspecial { get; init; }
     /// <summary>Permisos de la clave con la que se leyó (para avisar de lo que falta).</summary>
     public string[] PermisosClave { get; init; } = Array.Empty<string>();
+    /// <summary>0.9.11: la clave no deja ver tu oro / dónde tienes las cosas (no es «0 de oro» ni «no tienes nada»).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool SinCartera => PermisosClave.Length > 0 && !PermisosClave.Contains("wallet");
+    [System.Text.Json.Serialization.JsonIgnore] public bool SinInventario => PermisosClave.Length > 0 && !PermisosClave.Contains("inventories");
     /// <summary>Recetas aprendidas por la cuenta (con hoja o descubiertas). Null si la clave no tiene el permiso «unlocks».</summary>
     public HashSet<int>? RecetasConocidas { get; init; }
     /// <summary>La tienda de la Bóveda del Brujo de ahora, con lo que ya compraste.</summary>
@@ -298,6 +301,8 @@ public sealed class ClienteGw2
                     foreach (var a in doc.RootElement.EnumerateArray())
                         _topes[a.GetProperty("id").GetInt32()] = a.TryGetProperty("point_cap", out var pc) && pc.ValueKind == JsonValueKind.Number ? pc.GetInt32() : int.MaxValue;
             }
+            // 0.9.11: un lote de logros que ya no existen da 404 siempre: se apuntan sin puntos y no se vuelven a pedir
+            catch (InvalidOperationException ex) when (ex.Message.Contains("(404)")) { lock (_topes) foreach (var i in lote) _topes.TryAdd(i, 0); }
             catch (Exception ex) { lock (errores) errores.Add("achievements (topes): " + ex.Message); }
         }
         lock (_topes) return ids.Where(_topes.ContainsKey).ToDictionary(i => i, i => _topes[i]);
@@ -545,6 +550,9 @@ public sealed class ClienteGw2
         // Lo que falló esta vez, de la lectura anterior: objetos de ese lugar, logros, personajes, cartera…
         bool completada = anterior is not null && fallidas.Count > 0;
         if (completada) Completar(anterior!);
+        // 0.9.11: si fallaron los logros, los repetibles vienen de la lectura anterior: sus topes se piden ahora (antes se pedían antes
+        // de rellenarlos y tus puntos de logro bajaban miles, y así se guardaban)
+        if (completada && fallidas.Contains("account/achievements")) topes = await TopesDe(repeticiones.Keys, errores);
         void Completar(DatosCuenta a)
         {
             static string SinLigado(string l) => l.EndsWith(DatosCuenta.Ligado) ? l[..^DatosCuenta.Ligado.Length] : l;
@@ -615,7 +623,10 @@ public sealed class ClienteGw2
             BazarCompras = compras,
             BazarVentas = ventas,
             Errores = errores,
-            Completada = completada,
+            // 0.9.11: se puede guardar si no falló nada de verdad, o si lo que falló se rellenó con la lectura anterior. Antes un aviso
+            // («personajes de la última vez», topes de logros) impedía guardar cuenta.json durante horas. Los topes, sí: sin ellos
+            // los puntos de logro salen más bajos
+            Completada = (fallidas.Count == 0 || completada) && !errores.Any(e => e.StartsWith("achievements (topes)")),
         };
         cuenta?.Dispose();
         foreach (var e in errores) Registro.Escribir("API " + e);

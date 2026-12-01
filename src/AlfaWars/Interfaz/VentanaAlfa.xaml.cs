@@ -218,7 +218,7 @@ public partial class VentanaAlfa : Window
         CabCuenta.Text = c is null ? "Sin clave de API" : Textos.Cuenta(c.Cuenta);
         CabDetalle.Text = c is null ? "Ajustes → 🔑 Clave de API para ver tu progreso"
             : $"{Textos.N(c.Personajes.Count, "personaje", "personajes")} · {Textos.N(c.LogrosHechos.Count, "logro", "logros")} · {c.Cuando(DateTime.Now)}";
-        CabOro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro);
+        CabOro.Text = c is null ? "" : c.SinCartera ? "◉ —" : "◉ " + GeneradorRuta.Moneda(c.Oro);
         CabReinicio.Text = $"Reinicio diario en {Estado.Duracion(Estado.Reinicios().diario)}";
     }
 
@@ -510,7 +510,7 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta;
         var (diario, semanal) = Estado.Reinicios();
         var valor = Comercio.Historial.D.ValorCuenta.LastOrDefault();
-        InicioCifras.Children.Add(Cifra("ORO", c is null ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la clave de API"
+        InicioCifras.Children.Add(Cifra("ORO", c is null || c.SinCartera ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la clave de API" : c.SinCartera ? "tu clave no tiene el permiso «wallet»"
             : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}" + TextoCambio(Comercio.Historial.Cambio(Comercio.Historial.D.ValorCuenta, Comercio.Historial.D.MetodoValor, DateTime.Now)), "#E0B04B"));
         InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : c is null ? "Conecta la clave de API" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
@@ -808,8 +808,11 @@ public partial class VentanaAlfa : Window
         {
             var (ordenesCompra, ordenesVenta) = await Comercio.Bazar.Profundidad(id);
             FichaMercado.Text = $"Piden {bz.Demanda:N0} · ofrecen {bz.Oferta:N0}" + (bz.PocaDemanda ? " · ⚠ poca demanda" : "")
-                + (bz.Margen > 0 ? $"\nReventa (comprar con orden y vender): +{GeneradorRuta.Moneda(bz.Margen)} por unidad"
-                                 : $"\nReventa: no compensa (perderías {GeneradorRuta.Moneda(Math.Abs(bz.Margen))} por unidad tras el 15 %)")
+                // 0.9.11: la misma cuenta que «Reventa» en Oro (subir 1 c la orden, vender 1 c por debajo). Antes podía decir «+1 c» aquí
+                // y no salir allí, o «perderías 0 c»
+                + (Comercio.Reventas.Evaluar(bz) is { } rv
+                    ? $"\nReventa: orden de compra a {GeneradorRuta.Moneda(rv.Pagar)} → véndelo a {GeneradorRuta.Moneda(rv.Poner)}: +{GeneradorRuta.Moneda(rv.Beneficio)} por unidad (ya sin el 15 %)"
+                    : bz.Compra > 0 && bz.Venta > 0 ? "\nReventa: no compensa (tras el 15 % no queda beneficio)" : "")
                 + $"\nSi lo vendes ya te llevas {GeneradorRuta.Moneda(bz.NetoRapido(1))}; a la venta, ~{GeneradorRuta.Moneda((long)Math.Floor(Comercio.Analisis.PrecioPoner(bz) * 0.85))} poniéndolo a {GeneradorRuta.Moneda(Comercio.Analisis.PrecioPoner(bz))} (ya sin el 15 %)"
                 + (bz.HorquillaAncha ? $"\n⚠ Hay quien pide {GeneradorRuta.Moneda(bz.Venta)}, pero casi nadie paga más de un 25 % sobre la mejor compra: se cuenta {GeneradorRuta.Moneda(bz.VentaRealista)}" : "")
                 + (ordenesCompra.Count > 0 ? "\nÓrdenes de compra: " + string.Join(" · ", ordenesCompra.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "")
@@ -1860,7 +1863,9 @@ public partial class VentanaAlfa : Window
             f.Children.Add(new TextBlock { Text = $"{o.Nombre}  —  " + Datos.Privacidad.Texto(string.Join(" · ", lugares.Select(l => $"{l.lugar} ×{l.n:N0}"))), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
             _resultadosDonde.Children.Add(Clic.Boton(f, () => AbrirFicha(id), Datos.Privacidad.Texto($"{o.Nombre}: " + string.Join(", ", lugares.Select(l => $"{l.lugar} {l.n:N0}"))) + ". Abrir su ficha"));
         }
-        if (_resultadosDonde.Children.Count == 0) _resultadosDonde.Children.Add(Linea("No tienes nada con ese nombre."));
+        if (_resultadosDonde.Children.Count == 0) _resultadosDonde.Children.Add(Linea(Estado.Cuenta is { SinInventario: true }
+            ? "Tu clave no tiene el permiso «inventories»: no se puede saber dónde tienes las cosas (Ajustes → 🔑 Clave de API)."
+            : "No tienes nada con ese nombre."));
     }
 
     // ---------------- piezas visuales ----------------
@@ -2353,7 +2358,13 @@ public partial class VentanaAlfa : Window
                 var faltan = Permisos.Faltan(permisos);
                 lineas.Add($"✔ Clave de API «{nombre}» válida" + (faltan.Count > 0 ? " · le faltan permisos: " + string.Join("; ", faltan.Select(f => $"{f.permiso} ({f.para})")) : " · tiene todos los permisos que usa Alfa Wars"));
             }
-            catch (Exception ex) { lineas.Add("✖ La clave de API no funciona: " + VentanaClave.Explicar(ex)); Registro.Escribir("Diagnóstico (clave): " + ex.Message); }
+            catch (Exception ex)
+            {
+                // 0.9.11: sin conexión, 429 o mantenimiento no es la clave (antes siempre «La clave de API no funciona»)
+                bool deLaClave = ex is InvalidOperationException ie && (ie.Message.Contains("(401)") || ie.Message.Contains("(403)") || ie.Message.Contains("(400)"));
+                lineas.Add((deLaClave ? "✖ La clave de API no funciona: " : "✖ No se pudo comprobar la clave ahora: ") + VentanaClave.Explicar(ex));
+                Registro.Escribir("Diagnóstico (clave): " + ex.Message);
+            }
         }
         else lineas.Add("○ No hay clave de API guardada");
         sw.Restart();

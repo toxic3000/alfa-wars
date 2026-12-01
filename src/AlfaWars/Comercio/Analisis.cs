@@ -11,10 +11,13 @@ public sealed record ValorObjeto(Objeto Objeto, int Cantidad, PrecioBazar Precio
     public long Venta => Precio.NetoRealista(Cantidad);
 }
 
-public sealed record Valoracion(long Oro, long Rapido, long Venta, int Ligados, Dictionary<string, long> PorLugar, List<ValorObjeto> Objetos)
+public sealed record Valoracion(long Oro, long Rapido, long Venta, int Ligados, Dictionary<string, long> PorLugar, List<ValorObjeto> Objetos, long EnBazar = 0)
 {
-    /// <summary>Oro + lo que te darían si vendieras todo ya (después de la comisión).</summary>
-    public long Total => Oro + Rapido;
+    /// <summary>
+    /// Oro + lo que te darían si vendieras todo ya (después de la comisión) + lo que tienes en el Bazar (0.9.11: antes no contaba,
+    /// y poner 500 o en órdenes de compra bajaba el valor 500 o; recoger lo vendido lo subía como si fuera nuevo).
+    /// </summary>
+    public long Total => Oro + Rapido + EnBazar;
 }
 
 public sealed record VentaSugerida(ValorObjeto Valor, int Sobran, string Motivo);
@@ -201,12 +204,30 @@ public static class Analisis
             objetos.Add(new ValorObjeto(o, n, p, string.Join(" · ", lugares.Select(l => $"{l.lugar} ×{l.n}"))));
             foreach (var (lugar, k) in lugares) porLugar[lugar] = porLugar.GetValueOrDefault(lugar) + p.NetoRapido(k);
         }
+        var (enBazar, bazarLeido) = await EnElBazar(c);
         var v = new Valoracion(c.Oro, objetos.Sum(x => x.Rapido), objetos.Sum(x => x.Venta), ligados,
-            porLugar.OrderByDescending(x => x.Value).ToDictionary(x => x.Key, x => x.Value), objetos.OrderByDescending(x => x.Rapido).ToList());
-        // Si faltó algún precio (sin conexión), no se apunta en tu historial: antes bajaba el valor del día y «ESTA SEMANA» salía en negativo
-        if (!Bazar.SinConexion) Historial.AnotarValor(v.Total);
+            porLugar.OrderByDescending(x => x.Value).ToDictionary(x => x.Key, x => x.Value), objetos.OrderByDescending(x => x.Rapido).ToList(), enBazar);
+        // Si faltó algún precio o tus órdenes (sin conexión), no se apunta en tu historial: antes bajaba el valor del día y «ESTA SEMANA» salía en negativo
+        if (!Bazar.SinConexion && bazarLeido) Historial.AnotarValor(v.Total);
         return v;
     }
+
+    /// <summary>
+    /// 0.9.11: lo que tienes en el Bazar: el oro de tus órdenes de compra, lo que te darán tus ventas (ya pagaste el 5 % al ponerlas:
+    /// queda el 10 %) y el oro por recoger. <c>leido</c> es false si no se pudo consultar (sin conexión): así no se apunta un valor a medias.
+    /// Sin permiso «tradingpost» cuenta 0 y sí se apunta (siempre será 0).
+    /// </summary>
+    internal static async Task<(long valor, bool leido)> EnElBazar(DatosCuenta c)
+    {
+        long r = c.BazarOroPorRecoger;
+        try { return (r + EnOrdenes(await Bazar.Ordenes()), true); }
+        catch (InvalidOperationException) { return (r, true); }
+        catch (System.Net.Http.HttpRequestException e) when (e.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden) { return (r, true); }
+        catch (Exception ex) { Registro.Escribir("Valor (órdenes del Bazar): " + ex.Message); return (r, false); }
+    }
+
+    internal static long EnOrdenes(IEnumerable<Orden> ordenes) =>
+        ordenes.Sum(o => o.Compra ? (long)o.Precio * o.Cantidad : (long)Math.Floor((long)o.Precio * o.Cantidad * 0.90));
 
     /// <summary>Valor del almacén de materiales por categoría (Materiales comunes, de cocina, ascendidos…).</summary>
     public static async Task<List<(string categoria, long valor, int objetos)>> PorCategoriaDeMaterial(Valoracion v)

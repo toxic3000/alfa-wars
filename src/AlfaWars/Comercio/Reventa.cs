@@ -28,7 +28,7 @@ public sealed record Reventa(PrecioBazar Precio, int Pagar, int Poner, int Benef
     public bool Floja => Profundidad < 250;
     /// <summary>Rendimiento contando el mercado: con menos de 1.000 unidades pedidas y ofrecidas, se llena más despacio.</summary>
     public double Puntos => Roi * Math.Min(1.0, Profundidad / 1000.0) * (Vendidos is int v ? Math.Min(1.0, 0.5 + v / (2.0 * Cantidad)) : 1.0);
-    /// <summary>Unidades vendidas como mínimo desde la lectura anterior (la oferta que bajó); null si aún no hay con qué comparar.</summary>
+    /// <summary>Unidades vendidas, aproximadas, desde la lectura anterior (la oferta que bajó; 0 si no cambió); null si no hay con qué comparar o subió.</summary>
     public int? Vendidos { get; init; }
 }
 
@@ -154,7 +154,7 @@ public static class Reventas
         foreach (var p in precios)
         {
             if (Evaluar(p) is not { } r) continue;
-            if (comparar && p.Fecha > foto!.Fecha.AddMinutes(1) && foto.Oferta.TryGetValue(p.Id, out int antes)) r = r with { Vendidos = antes > p.Oferta ? antes - p.Oferta : null };
+            if (comparar && p.Fecha > foto!.Fecha.AddMinutes(1) && foto.Oferta.TryGetValue(p.Id, out int antes)) r = r with { Vendidos = antes > p.Oferta ? antes - p.Oferta : antes == p.Oferta ? 0 : null };   // 0.9.11: igual = ninguno (antes null, y salía el primero)
             lista.Add(r);
         }
         return lista;

@@ -113,7 +113,7 @@ public partial class VentanaAlfa
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or IOException)
         {
             // Sin conexión: un aviso claro en vez del mensaje técnico de Windows (que va al registro)
-            OroEstado.Text = "⚠ Sin conexión con la API de GW2: se enseña lo que hay guardado en tu PC. Vuelve a intentarlo en un rato.";
+            OroEstado.Text = $"⚠ No se pudo leer el Bazar ({Textos.Error(ex)}): se enseña lo que hay guardado en tu PC.";   // 0.9.11: el motivo de verdad
             Api.Registro.Escribir("Oro (sin conexión): " + ex.Message);
         }
         catch (Exception ex) { OroEstado.Text = "No se pudo consultar el Bazar: " + Textos.Error(ex) + "."; Api.Registro.Escribir("Oro: " + ex); }
@@ -128,10 +128,10 @@ public partial class VentanaAlfa
         var c = Estado.Cuenta!;
         var semana = Historial.Diferencia(Historial.D.ValorCuenta, 7, Historial.D.MetodoValor);
         var cifras = new RejillaAdaptable { Columnas = 4 };
-        cifras.Children.Add(Cifra("VALOR DE TU CUENTA", M(v.Total), "oro + objetos si vendes ya", "#E0B04B"));
-        cifras.Children.Add(Cifra("ORO", M(v.Oro), Avisos.OroSesion is long s && s != 0 ? $"{(s > 0 ? "+" : "")}{M(Math.Abs(s))} en esta sesión" : "en la cartera", "#E0B04B"));
+        cifras.Children.Add(Cifra("VALOR DE TU CUENTA", M(v.Total), v.EnBazar > 0 ? $"oro + objetos si vendes ya + {M(v.EnBazar)} en el Bazar" : "oro + objetos si vendes ya", "#E0B04B"));
+        cifras.Children.Add(Cifra("ORO", M(v.Oro), Avisos.OroSesion is long s && s != 0 ? $"{(s > 0 ? "+" : "−")}{M(Math.Abs(s))} en esta sesión" : "en la cartera", "#E0B04B"));
         cifras.Children.Add(Cifra("SI VENDES YA", M(v.Rapido), $"a la venta: {M(v.Venta)} (ya sin el 15 %)", "#8BE04E"));
-        cifras.Children.Add(Cifra("ESTA SEMANA", semana is long d ? (d >= 0 ? "+" : "−") + M(Math.Abs(d)) : "—", semana is null ? "se calcula a partir de mañana" : "cambio del valor total", "#62A4DA"));
+        cifras.Children.Add(Cifra("ESTA SEMANA", semana is long d ? (d >= 0 ? "+" : "−") + M(Math.Abs(d)) : "—", semana is null ? "se ve cuando haya 7 días apuntados" : "cambio del valor total", "#62A4DA"));
         p.Children.Add(cifras);
 
         // «Cómo ganar oro hoy» se rellena cuando esté: el resto del resumen se ve ya (antes esperaba ~2,5 s a todo)
@@ -415,7 +415,7 @@ public partial class VentanaAlfa
                 t.Children.Add(FilaObjeto(r.Salida.Id, $"{r.Salida.Nombre}",
                     $"{r.Disciplina} · puedes hacer {r.Puedes} con lo que tienes · " + (r.FrenteAVender > 0
                         ? $"te da {M(r.FrenteAVender)} más que vender los materiales"
-                        : $"⚠ vender los materiales te da {M(-r.FrenteAVender)} más"), $"+{M(r.Beneficio)} c/u"));
+                        : $"⚠ vender los materiales te da {M(-r.FrenteAVender)} más"), r.Receta.Cantidad > 1 ? $"+{M(r.Beneficio)} por cada {r.Receta.Cantidad}" : $"+{M(r.Beneficio)} c/u"));   // 0.9.11: era por fabricación, no «c/u»
             p.Children.Add(Tarjeta("CON LO QUE YA TIENES", t));
         }
         var filas = new StackPanel();
@@ -450,7 +450,7 @@ public partial class VentanaAlfa
         var principal = $"orden de compra a {M(r.Pagar)} → véndelo a {M(r.Poner)} · +{M(r.Beneficio)} c/u ({r.Roi:P1}) · inviertes {M(r.Inversion)}";
         var mercado = $"mercado {r.Liquidez} (piden {r.Precio.Demanda:N0}, ofrecen {r.Precio.Oferta:N0})" + (r.Vendidos is int v && v > 0 ? $" · 📦 {v:N0} " + (v == 1 ? "vendido" : "vendidos") : "");
         var avisos = new List<string>();
-        if (mia is { } m) avisos.Add($"✔ ya tienes una orden de compra de {m.n:N0} a {M(m.precio)}" + (m.precio < r.Precio.Compra ? " (te superaron)" : ""));
+        if (mia is { } m) avisos.Add($"✔ ya tienes una orden de compra de {m.n:N0} a {M(m.precio)}" + (m.precio < r.Precio.Compra ? " (te superaron)" : " (es la mejor: no la subas)"));
         if (r.Vendidos is 0) avisos.Add("⚠ no se vendió ninguno");
         // Solo si el precio de venta se recortó por el tope (si ya es la venta más barata − 1 c, el aviso confundía)
         if (r.Poner < r.Precio.Venta - 1) avisos.Add($"se pide {M(r.Precio.Venta)}, pero casi nadie lo paga");
@@ -495,7 +495,7 @@ public partial class VentanaAlfa
         p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8), Text = Bazar.SinConexion
             ? "⚠ El Bazar no responde: son los precios guardados en tu PC y no se puede medir lo que se vende ahora. Vuelve a mirar cuando haya conexión."
             : desde is DateTime d
-            ? $"📦 Vendidos: lo que bajó la oferta desde la lectura de las {d:HH:mm} del {d:dd/MM} (como mínimo; la API no da las ventas). Los que no vendieron ninguno no entran en el plan."
+            ? $"📦 Vendidos: lo que bajó la oferta desde la lectura de las {d:HH:mm} del {d:dd/MM} (aproximado: también baja si alguien retira lo suyo; la API no da las ventas). Los que no vendieron ninguno no entran en el plan."
             : "📦 La API oficial no dice cuánto se vende. Alfa Wars lo mide comparando dos lecturas: vuelve en 10 minutos o más y verás cuántos se vendieron de cada uno." });
 
         // Tus órdenes de compra actuales: si ya tienes una de ese objeto, se dice (para no duplicarla sin querer)
@@ -563,7 +563,7 @@ public partial class VentanaAlfa
             catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
             {
                 // Sin conexión: el resto de la sección sigue valiendo (con los precios guardados)
-                p.Children.Add(Tarjeta("TUS REVENTAS (90 DÍAS)", new TextBlock { Text = "⚠ Sin conexión: tu historial del Bazar no se puede leer ahora.", Style = (Style)FindResource("TextoTenue") }));
+                p.Children.Add(Tarjeta("TUS REVENTAS (90 DÍAS)", new TextBlock { Text = $"⚠ Tu historial del Bazar no se puede leer ahora: {Textos.Error(ex)}.", Style = (Style)FindResource("TextoTenue") }));
             }
         }
     }
@@ -577,7 +577,7 @@ public partial class VentanaAlfa
         catch (InvalidOperationException ex) { p.Children.Add(Aviso("⚠ " + Textos.Error(ex) + ".")); Api.Registro.Escribir("Tus órdenes: " + ex.Message); return; }
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException)
         {
-            p.Children.Add(Aviso("⚠ Sin conexión con la API de GW2: tus órdenes e historial no se pueden leer ahora. Vuelve a intentarlo en un rato."));
+            p.Children.Add(Aviso($"⚠ Tus órdenes e historial no se pueden leer ahora: {Textos.Error(ex)}."));
             Api.Registro.Escribir("Tus órdenes (sin conexión): " + ex.Message);
             return;
         }
@@ -630,8 +630,8 @@ public partial class VentanaAlfa
     {
         p.Children.Add(Aviso("Añade objetos desde su ficha (Enciclopedia → «👁 Vigilar precio»). El panel del juego te avisa cuando lleguen al precio que pongas."));
         var precios = await Bazar.Precios(A.Vigilados.Select(v => v.Id));
-        foreach (var x in precios.Values) Historial.AnotarPrecio(x);
-        Historial.Guardar();
+        // 0.9.11: sin conexión son precios guardados (de hasta una semana): no se apuntan como de hoy
+        if (!Bazar.SinConexion) { foreach (var x in precios.Values.Where(x => DateTime.Now - x.Fecha <= Bazar.Validez)) Historial.AnotarPrecio(x); Historial.Guardar(); }
         var cat = Estado.Catalogo!;
         var lista = new StackPanel();
         foreach (var v in A.Vigilados.ToList())
@@ -641,11 +641,14 @@ public partial class VentanaAlfa
             string tendencia = "";
             if (serie is { Count: > 1 })
             {
-                var semana = serie.Reverse().Take(7).Select(x => x.Value[1]).Where(x => x > 0).ToList();
+                // 0.9.11: por fechas (antes, los 7 últimos días apuntados, aunque fueran de hace un mes)
+                var haceSemana = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+                var semana = serie.Where(x => string.CompareOrdinal(x.Key, haceSemana) > 0).Select(x => x.Value[1]).Where(x => x > 0).ToList();
                 // Sin nadie vendiendo en toda la semana no hay media (antes: error y la lista de vigilados entera desaparecía)
                 if (semana.Count > 0) tendencia = $" · media de la semana {M((long)semana.Average())}";
-                var ayer = serie.Reverse().Skip(1).First().Value[1];
-                if (pr is not null && ayer > 0 && Math.Abs(pr.Venta - ayer) > ayer * 0.15)
+                // «Desde ayer» solo con el precio de ayer (antes, el último día apuntado, aunque fuera de hace semanas); en long: no se desborda
+                long ayer = serie.TryGetValue(DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"), out var dAyer) ? dAyer[1] : 0;
+                if (pr is not null && pr.Venta > 0 && ayer > 0 && Math.Abs(pr.Venta - ayer) > ayer * 0.15)
                     tendencia += pr.Venta > ayer ? $" · 📈 sube {(pr.Venta - ayer) * 100 / ayer} % desde ayer" : $" · 📉 baja {(ayer - pr.Venta) * 100 / ayer} % desde ayer";
             }
             var f = FilaObjeto(v.Id, cat.Buscar(v.Id)?.Nombre ?? $"Objeto {v.Id}",
@@ -703,14 +706,17 @@ public partial class VentanaAlfa
     {
         // Sin clave también sirve: el cambio de gemas es público (lo de tu oro y tu cartera, no)
         var c = Estado.Cuenta;
-        var conTuOro = await Bazar.OroAGemas(c is { Oro: > 0 } ? c.Oro : 1_000_000);
+        // 0.9.11: el precio de una gema se mira siempre cambiando 100 o (como el aviso y el historial). Antes se miraba con todo tu oro:
+        // el cambio empeora cuanto más cambias, y con mucho oro salía otro precio que el del aviso; con poco, ninguno
+        var g = await Bazar.OroAGemas(1_000_000);
+        var conTuOro = c is { Oro: > 0 } ? await Bazar.OroAGemas(c.Oro) : null;
         var cifras = new RejillaAdaptable { Columnas = 4 };
-        if (conTuOro is { } g)
+        if (g is { } x1)
         {
-            Historial.AnotarGemas(g.cobrePorGema);
-            cifras.Children.Add(Cifra("COMPRAR 1 GEMA", M(g.cobrePorGema), "con oro, ahora mismo", "#62A4DA"));
-            if (c is { Oro: > 0 }) cifras.Children.Add(Cifra("CON TU ORO", $"{g.gemas:N0} gemas", $"cambiando tus {M(c.Oro)}", "#62A4DA"));
+            Historial.AnotarGemas(x1.cobrePorGema);
+            cifras.Children.Add(Cifra("COMPRAR 1 GEMA", M(x1.cobrePorGema), "con oro, ahora mismo (cambiando 100 o)", "#62A4DA"));
         }
+        if (conTuOro is { } t && c is not null) cifras.Children.Add(Cifra("CON TU ORO", $"{t.gemas:N0} gemas", $"cambiando tus {M(c.Oro)}", "#62A4DA"));
         foreach (var n in new[] { 400, 2000 })
             if (await Bazar.GemasAOro(n) is { } x) cifras.Children.Add(Cifra($"{n:N0} GEMAS → ORO", M(x.cobre), $"te pagan {M(x.cobrePorGema)} por gema", "#E0B04B"));
         // Sin conexión no hay cambio de gemas: se dice, en vez de dejar un hueco vacío

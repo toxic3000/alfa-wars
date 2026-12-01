@@ -80,7 +80,8 @@ public static class Desbloqueos
             }
         _tuyos = tuyos; _ultimas = r;
         // Si no se pudo leer nada, no se guarda 10 minutos: se reintenta la próxima vez (antes quedaba vacío 10 minutos)
-        _fecha = r.Count > 0 ? DateTime.Now : DateTime.MinValue;
+        // 0.9.11: si no se leyó nada, se reintenta a los 2 minutos (antes en cada actualización: 17 peticiones fallidas por minuto sin el permiso «unlocks»)
+        _fecha = r.Count > 0 ? DateTime.Now : DateTime.Now - TimeSpan.FromMinutes(8);
         if (r.Count > 0)
         {
             var copia = new Copia(DateTime.Now, r, tuyos.ToDictionary(k => k.Key, k => k.Value.ToList()));

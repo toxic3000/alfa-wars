@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.11",
+    "titulo": "Tu oro, bien contado; y sin sustos si la API falla",
+    "puntos": [
+      "El valor de tu cuenta cuenta lo que tienes en el Bazar (órdenes de compra, cosas a la venta y oro por recoger): poner una orden ya no parece que pierdes oro. «Si vendes ya» cuenta como mucho lo que piden, y las pérdidas se ven con su signo.",
+      "Reventa: los objetos que no vendieron nada ya no salen los primeros del plan, y la ficha de un objeto da la misma cuenta que el buscador. Los avisos de precio no saltan con precios guardados de hace días.",
+      "Si una parte de la API falla al abrir Alfa Wars, se usan tus datos guardados (antes podías ver 0 de oro), F5 durante una lectura ya no se pierde y una clave revocada se dice como tal, no como «sin conexión»."
+    ]
+  },
+  {
     "version": "0.9.10",
     "titulo": "El panel del juego, revisado a fondo",
     "puntos": [

@@ -56,7 +56,8 @@ public static class Fichas
                 bytes = await res.Content.ReadAsByteArrayAsync();
                 ClienteGw2.GuardarRespuesta("characters?ids=all", clave, bytes, DateTime.UtcNow);
             }
-            catch when (File.Exists(RutaCopia))
+            // 0.9.11: con la clave revocada o sin permiso se dice (antes salía la copia con «la API no responde»)
+            catch (Exception ex) when (File.Exists(RutaCopia) && ex is not HttpRequestException { StatusCode: System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.BadRequest })
             {
                 // Plan B: la API no responde — los personajes de la última vez que se leyeron
                 bytes = File.ReadAllBytes(RutaCopia);

@@ -78,8 +78,10 @@ public partial class Panel : Window
             var claveGuardada = AlmacenClave.Cargar();
             // La primera lectura de la cuenta empieza en cuanto se ve el panel, mientras se cargan la enciclopedia y los mapas
             // (antes esperaba a todo eso). No antes: al arrancar le quitaba tiempo al panel.
-            if (claveGuardada is { } cl) LecturaTemprana = Task.Run(async () => ((string, DatosCuenta)?)(cl, await ClienteGw2.Leer(cl)));
             var tGuardada = claveGuardada is null ? Task.FromResult<DatosCuenta?>(null) : Task.Run(() => CuentaGuardada.Cargar(claveGuardada));
+            // 0.9.11: con tus datos guardados como «anterior»: si una parte falla al arrancar (429, 503), se rellena con lo guardado.
+            // Antes se leía sin ellos: un fallo de la cartera dejaba 0 de oro (y «+todo tu oro esta sesión» toda la sesión)
+            if (claveGuardada is { } cl) LecturaTemprana = Task.Run(async () => ((string, DatosCuenta)?)(cl, await ClienteGw2.Leer(cl, await tGuardada)));
             var tCatalogo = Task.Run(Catalogo.CargarCache);
             // Oro, reinicio y Bóveda se ven en cuanto se leen tus datos guardados, sin esperar a la enciclopedia
             if (AlfaWars.Estado.Cuenta is null && await tGuardada is { } guardada)
@@ -160,7 +162,7 @@ public partial class Panel : Window
     private void PintarCuenta()
     {
         var c = AlfaWars.Estado.Cuenta;
-        Oro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro)
+        Oro.Text = c is null ? "" : c.SinCartera ? "◉ — (sin permiso «wallet»)" : "◉ " + GeneradorRuta.Moneda(c.Oro)
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $"  ({(s > 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(s))} esta sesión)" : "");   // no «hoy»: cuenta desde que abriste Alfa Wars
         Reinicio.Text = "⟳ " + AlfaWars.Estado.Duracion(AlfaWars.Estado.Reinicios().diario);
     }
@@ -268,7 +270,7 @@ public partial class Panel : Window
         var clave = AlmacenClave.Cargar();
         if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "🔑 API: sin clave · pulsa aquí para conectarla"; EstadoApi.Cursor = Cursors.Hand; AlfaWars.Estado.Avisar(); return; }
         EstadoApi.Cursor = null;
-        if (_leyendoApi) return;
+        if (_leyendoApi) { _releer = true; return; }   // 0.9.11: antes se perdía (F5, o la clave nueva pegada mientras se leía)
         _leyendoApi = true;
         try
         {
@@ -279,7 +281,10 @@ public partial class Panel : Window
             if (temprana is not null) try { yaLeida = await temprana; } catch { /* sin conexión al arrancar: se lee ahora */ }
             // Fuera del hilo de la ventana: interpretar logros, banco y personajes (cientos de KB) congelaba el panel un momento cada minuto
             var anterior = AlfaWars.Estado.Cuenta;
-            AlfaWars.Estado.Cuenta = yaLeida is { } y && y.clave == clave ? y.datos : await Task.Run(() => ClienteGw2.Leer(clave, anterior));
+            var nueva = yaLeida is { } y && y.clave == clave ? y.datos : await Task.Run(() => ClienteGw2.Leer(clave, anterior));
+            // 0.9.11: si cambiaste de clave mientras se leía, esta lectura es de la cuenta de antes: se tira y se lee la nueva
+            if (AlmacenClave.Cargar() != clave) { _releer = true; return; }
+            AlfaWars.Estado.Cuenta = nueva;
             if (_primeraLectura) Diagnostico.Marca("api: cuenta");
             AlfaWars.Estado.ErrorApi = null;
             { var leida = AlfaWars.Estado.Cuenta; _ = Task.Run(() => CuentaGuardada.Guardar(leida, clave)); }

@@ -12,7 +12,8 @@ namespace AlfaWars.Comercio;
 public sealed record PrecioBazar(int Id, int Compra, int Venta, int Demanda, int Oferta, DateTime Fecha)
 {
     /// <summary>Lo que te llevas si vendes ya a la mejor oferta (menos el 15 % de comisión).</summary>
-    public long NetoRapido(int n) => (long)Math.Floor((long)Compra * n * 0.85);
+    // 0.9.11: como mucho lo que piden (antes 1.000 trofeos con 120 pedidos se contaban como si se vendieran los 1.000 a la mejor oferta)
+    public long NetoRapido(int n) => (long)Math.Floor((long)Compra * Math.Min(n, Math.Max(0, Demanda)) * 0.85);
     /// <summary>Lo que te llevas si pones a la venta al precio más barato (menos el 15 %).</summary>
     public long NetoVenta(int n) => (long)Math.Floor((long)Venta * n * 0.85);
     /// <summary>
@@ -373,7 +374,7 @@ public static class Historial
     }
 
     /// <summary>La forma de contar el valor de ahora. Súbelo si cambia qué cuenta (así no se compara con días contados de otra forma).</summary>
-    public const int MetodoActual = 2;
+    public const int MetodoActual = 3;   // 3 (0.9.11): con lo que tienes en el Bazar y «vender ya» como mucho lo que piden
 
     public static void AnotarValor(long cobre) { D.ValorCuenta[Hoy] = cobre; D.MetodoValor[Hoy] = MetodoActual; Guardar(); }
 
@@ -407,7 +408,7 @@ public static class Historial
             serie = new SortedDictionary<string, long>(serie.Where(x => metodos.GetValueOrDefault(x.Key) == MetodoActual).ToDictionary(x => x.Key, x => x.Value));
         if (serie.Count < 2) return null;
         var limite = DateTime.Now.AddDays(-dias).ToString("yyyy-MM-dd");
-        var antes = serie.Where(x => string.CompareOrdinal(x.Key, limite) <= 0).Select(x => (long?)x.Value).LastOrDefault() ?? serie.First().Value;
-        return serie.Last().Value - antes;
+        var antes = serie.Where(x => string.CompareOrdinal(x.Key, limite) <= 0).Select(x => (long?)x.Value).LastOrDefault();
+        return antes is long a ? serie.Last().Value - a : null;
     }
 }
