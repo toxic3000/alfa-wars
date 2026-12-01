@@ -268,6 +268,11 @@
             "and compare two characters."
           ]}
         ]},
+        {"t": "h", "texto": "Comparar con la build de una guía (Compare with a guide's build)"},
+        {"t": "img", "img": "personajes-guia", "pie": "The «Comparar con la build de una guía» (Compare with a guide's build) card in Personajes."},
+        {"t": "lista", "titulo": "Paste a guide's build template code (Snow Crows, MetaBattle, Hardstuck…; it starts with `[&D`) and press **Comparar** (Compare). In short sentences, it tells you what to change in the character's active build:", "items": ["which specialization to slot, and instead of which;", "which trait to pick in each tier (Adept, Master and Grandmaster);", "the healing skill, the utility skills (order doesn't matter) and the elite skill;", "Revenant legends and Ranger pets;", "and a ✓ if it's already the same as the guide's."]},
+        {"t": "lista", "titulo": "Also:", "items": ["the code is remembered for each character: when you come back, the comparison shows up by itself;", "if the code includes weapons, it lists the guide's weapons;", "**Copiar el código de tu build** (Copy your build's code) copies your active build's code, to paste in game or share with someone."]},
+        {"t": "nota", "texto": "The game's build code doesn't include gear (stats, runes, sigils). So the card shows the stats you have equipped (for example «de berserker ×13», 13 Berserker pieces) for you to compare with the guide by hand. If it can't read the game data (offline) or doesn't recognize something in the guide, it says so instead of calling them equal."},
         {"t": "h", "texto": "Logros (Achievements)"},
         {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros: the ones you've almost done, with progress.", "bloques": [
           {"t": "lista", "items": [

@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.4.0",
+    "titulo": "Tu build frente a la de una guía",
+    "puntos": [
+      "Personajes → Comparar con la build de una guía: pega el código de build de Snow Crows, MetaBattle o Hardstuck y te digo qué especialización, rasgo, habilidad, leyenda o mascota cambiar. Se recuerda para cada personaje.",
+      "Copia el código de tu build para pegarlo en el juego o pasárselo a alguien.",
+      "Como el código del juego no lleva el equipo, te enseña los atributos que llevas puestos para compararlos con la guía."
+    ]
+  },
+  {
     "version": "1.3.0",
     "titulo": "Rutina diaria, Mundo contra Mundo y JcJ",
     "puntos": [

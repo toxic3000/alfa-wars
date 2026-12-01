@@ -12,7 +12,9 @@ public sealed record Pieza(string Ranura, int Id, int[] Mejoras, int[] Infusione
     string Ubicacion, int[] Plantillas);
 
 public sealed record Especializacion(int Id, int[] Rasgos);
-public sealed record Build(int Plantilla, string Nombre, bool Activa, List<Especializacion> Especializaciones, int?[] Habilidades);
+/// <summary>Leyendas (1.4: código del juego, 1-8, solo retornado) y mascotas terrestres (solo guardabosques).</summary>
+public sealed record Build(int Plantilla, string Nombre, bool Activa, List<Especializacion> Especializaciones, int?[] Habilidades, int[]? Leyendas = null, int[]? Mascotas = null,
+    int?[]? HabilidadesAgua = null, int[]? LeyendasAgua = null, int[]? MascotasAgua = null);
 
 /// <summary>Todo lo que se sabe de un personaje (API oficial, permisos characters + builds + inventories).</summary>
 public sealed record Ficha(
@@ -122,7 +124,15 @@ public static class Fichas
                 var sk = b.GetProperty("skills");
                 int? N(JsonElement x) => x.ValueKind == JsonValueKind.Number ? x.GetInt32() : null;
                 var hab = new[] { N(sk.GetProperty("heal")) }.Concat(sk.GetProperty("utilities").EnumerateArray().Select(N)).Append(N(sk.GetProperty("elite"))).ToArray();
-                builds.Add(new Build(t.GetProperty("tab").GetInt32(), b.GetProperty("name").GetString() ?? "", t.GetProperty("is_active").GetBoolean(), specs, hab));
+                // 1.4: leyendas («Legend3» → 3, el código del juego; un hueco vacío cuenta como 0 para no mover la otra), mascotas y lo de bajo el agua
+                static int[]? Leyendas(JsonElement b, string campo) => b.TryGetProperty(campo, out var lg) && lg.ValueKind == JsonValueKind.Array
+                    ? lg.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.String && int.TryParse((x.GetString() ?? "").Replace("Legend", ""), out var n) ? n : 0).ToArray() : null;
+                static int[]? Mascotas(JsonElement b, string campo) => b.TryGetProperty("pets", out var pe) && pe.ValueKind == JsonValueKind.Object && pe.TryGetProperty(campo, out var pt) && pt.ValueKind == JsonValueKind.Array
+                    ? pt.EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Number ? x.GetInt32() : 0).ToArray() : null;
+                int?[]? agua = b.TryGetProperty("aquatic_skills", out var aq) && aq.ValueKind == JsonValueKind.Object
+                    ? new[] { N(aq.GetProperty("heal")) }.Concat(aq.GetProperty("utilities").EnumerateArray().Select(N)).Append(N(aq.GetProperty("elite"))).ToArray() : null;
+                builds.Add(new Build(t.GetProperty("tab").GetInt32(), b.GetProperty("name").GetString() ?? "", t.GetProperty("is_active").GetBoolean(), specs, hab,
+                    Leyendas(b, "legends"), Mascotas(b, "terrestrial"), agua, Leyendas(b, "aquatic_legends"), Mascotas(b, "aquatic")));
             }
         var tabsEquipo = c.TryGetProperty("equipment_tabs", out var et)
             ? et.EnumerateArray().Select(t => (t.GetProperty("tab").GetInt32(), t.GetProperty("name").GetString() ?? "")).ToList() : new();
@@ -194,6 +204,51 @@ public static class Fichas
     {
         try { Datos.ArchivoSeguro.Escribir(RutaDisco(tipo), JsonSerializer.Serialize(t)); } catch { }
     }
+
+    private static DatosBuild? _datosBuild;
+
+    /// <summary>
+    /// 1.4: lo que hace falta para leer códigos de build: las profesiones (código y paleta de habilidades, con el esquema de 2019 que
+    /// la trae) y los rasgos mayores de cada especialización. Públicos; se guardan en el PC 14 días.
+    /// </summary>
+    /// <summary>Null si no están completos (sin conexión y sin copia): nunca se compara ni se copia con datos a medias.</summary>
+    public static async Task<DatosBuild?> DatosBuild(bool renovar = false)
+    {
+        if (!renovar && _datosBuild is { } ya) return ya;
+        if (!renovar && DateTime.UtcNow - _datosBuildFallo < TimeSpan.FromMinutes(2)) return null;   // sin conexión: no reintentar a cada clic
+        var d = new DatosBuild();
+        using (var prof = await Publico("professions?ids=all&lang=es&v=2019-12-19T00:00:00.000Z", "profesiones-paleta", renovar))
+            if (prof is not null) foreach (var e in prof.RootElement.EnumerateArray()) d.CargarProfesion(e);
+        using (var specs = await Publico("specializations?ids=all&lang=es", "especializaciones-todas", renovar))
+            if (specs is not null) foreach (var e in specs.RootElement.EnumerateArray()) d.CargarEspecializacion(e);
+        if (d.Profesiones.Count < 9 || d.Rasgos.Count == 0) { _datosBuildFallo = DateTime.UtcNow; return null; }
+        return _datosBuild = d;
+    }
+
+    private static DateTime _datosBuildFallo;
+
+    /// <summary>Una consulta pública entera guardada en el PC (14 días; si la API no responde, la guardada aunque sea vieja).</summary>
+    private static async Task<JsonDocument?> Publico(string ruta, string archivo, bool renovar = false)
+    {
+        var f = RutaDisco(archivo);
+        try { if (!renovar && File.Exists(f) && DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromDays(14)) return JsonDocument.Parse(File.ReadAllText(f)); } catch { }
+        try
+        {
+            var texto = await Http.GetStringAsync(ruta);
+            var doc = JsonDocument.Parse(texto);
+            try { Datos.ArchivoSeguro.Escribir(f, texto); } catch { }
+            return doc;
+        }
+        catch (Exception ex)
+        {
+            Registro.Escribir($"{archivo}: {ex.Message}");
+            try { return File.Exists(f) ? JsonDocument.Parse(File.ReadAllText(f)) : null; } catch { return null; }
+        }
+    }
+
+    /// <summary>La habilidad de cambio de cada leyenda (por su código del juego), para su nombre e icono (de /v2/legends, 1-12-2026).</summary>
+    public static readonly IReadOnlyDictionary<int, int> LeyendaHabilidad = new Dictionary<int, int>
+        { [1] = 28085, [2] = 28134, [3] = 28419, [4] = 28494, [5] = 41858, [6] = 28195, [7] = 62749, [8] = 76610 };
 
     public static string Nombre(Dictionary<int, JsonElement> t, int id) =>
         t.TryGetValue(id, out var e) && e.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";

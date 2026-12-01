@@ -268,6 +268,11 @@
             "還能比較兩個角色。"
           ]}
         ]},
+        {"t": "h", "texto": "Comparar con la build de una guía（與攻略配置比較）"},
+        {"t": "img", "img": "personajes-guia", "pie": "Personajes 中的「Comparar con la build de una guía」（與攻略配置比較）卡片。"},
+        {"t": "lista", "titulo": "貼上攻略（Snow Crows、MetaBattle、Hardstuck……）裡的配置模板代碼（以 `[&D` 開頭），然後按 **Comparar**（比較）。卡片會用簡短的句子告訴你，角色目前的配置要改什麼：", "items": ["該換上哪條專精（特性線）、換掉哪條；", "每一層該選哪個特性；", "治療技能、輔助技能（順序沒關係）和精英技能；", "魂武者的傳奇和遊俠的寵物；", "如果已經和攻略一樣，就顯示 ✓。"]},
+        {"t": "lista", "titulo": "此外：", "items": ["代碼依角色記住：再回來時，比較結果會自動顯示；", "如果代碼裡有武器，會列出攻略用的武器；", "**Copiar el código de tu build**（複製你的配置代碼）會複製你目前配置的代碼，可以貼到遊戲裡或分享給別人。"]},
+        {"t": "nota", "texto": "遊戲的配置代碼不包含裝備（屬性組合、符文、印記）。所以卡片會列出你身上裝備的屬性組合（例如「de berserker ×13」，即 13 件狂戰士），方便你自己和攻略對照。如果讀不到遊戲資料（離線）或認不出攻略裡的某項內容，它會直接告訴你，而不會說兩者相同。"},
         {"t": "h", "texto": "Logros（成就）"},
         {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros：快要完成的成就及其進度。", "bloques": [
           {"t": "lista", "items": [

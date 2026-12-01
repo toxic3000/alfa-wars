@@ -124,6 +124,7 @@ public sealed class Progreso
     public string RutinaDia { get; set; } = "";
     public int EquipoMcM { get; set; }                                   // 1.3: tu equipo de McM si la API no lo da
     public DateTime EquipoMcMFecha { get; set; }                         // cuándo lo elegiste (caduca al rehacerse los equipos)
+    public Dictionary<string, string> BuildsGuia { get; set; } = new();  // 1.4: personaje → código de build de su guía
     public bool ArchivoObs { get; set; }                                 // 1.3: escribir obs.txt para OBS o Discord
     public bool PanelVerMapa { get; set; } = true;                 // 1.1: «en este mapa» (y los fractales del día en su vestíbulo)
     public string? PerfilActivo { get; set; }

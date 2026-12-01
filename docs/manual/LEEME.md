@@ -77,7 +77,7 @@ Si cambias la forma del español (un bloque nuevo, una imagen, un elemento más 
 
 ## Capturas
 
-Son capturas reales de la app en español, con el modo para retransmitir (cuenta y personajes ocultos). Para renovarlas, deja en una carpeta `capt130/` (00-panel … 20-paleta, con 02b-hoy-fractales, 02c-hoy-temporada, 02d-hoy-incursiones, 02e-hoy-rutina, 02f-hoy-mcm, 04b-cuenta-pilas, 04c-cuenta-jcj y 17-oro-sesion), `capt110b/` (asistente-1220x780.png) e `inst110/` (instalador-1 … 4), y corre:
+Son capturas reales de la app en español, con el modo para retransmitir (cuenta y personajes ocultos). Para renovarlas, deja en una carpeta `capt140/` (00-panel … 20-paleta, con 02b-hoy-fractales, 02c-hoy-temporada, 02d-hoy-incursiones, 02e-hoy-rutina, 02f-hoy-mcm, 04b-cuenta-pilas, 04c-cuenta-jcj, 05b-personajes-guia y 17-oro-sesion), `capt110b/` (asistente-1220x780.png) e `inst110/` (instalador-1 … 4), y corre:
 
 ```bash
 python -I tools/manual.py --capturas CARPETA

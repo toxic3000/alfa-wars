@@ -268,6 +268,11 @@
             "e compare dois personagens."
           ]}
         ]},
+        {"t": "h", "texto": "Comparar con la build de una guía (Comparar com a build de um guia)"},
+        {"t": "img", "img": "personajes-guia", "pie": "O cartão «Comparar con la build de una guía» (Comparar com a build de um guia), em Personajes."},
+        {"t": "lista", "titulo": "Cole o código de build template de um guia (Snow Crows, MetaBattle, Hardstuck…; ele começa com `[&D`) e clique em **Comparar**. Em frases curtas, ele diz o que mudar na build ativa do personagem:", "items": ["qual specialization colocar e no lugar de qual;", "qual trait escolher em cada tier (Adept, Master e Grandmaster);", "a heal skill, as utility skills (a ordem não importa) e a elite;", "as legends do Revenant e os pets do Ranger;", "e um ✓ se já está igual à do guia."]},
+        {"t": "lista", "titulo": "Além disso:", "items": ["o código fica salvo para cada personagem: quando você volta, a comparação aparece sozinha;", "se o código traz as armas, ele mostra as armas do guia;", "**Copiar el código de tu build** (Copiar o código da sua build) copia o código da sua build ativa, para colar no jogo ou passar para alguém."]},
+        {"t": "nota", "texto": "O código de build do jogo não inclui o equipamento (atributos, runas, sigilos). Por isso o cartão mostra os atributos que você está usando (por exemplo «de berserker ×13», 13 peças Berserker) para você comparar com o guia por conta própria. Se não conseguir ler os dados do jogo (offline) ou não reconhecer algo do guia, ele avisa em vez de dizer que são iguais."},
         {"t": "h", "texto": "Logros (Conquistas)"},
         {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros: os que você quase tem, com o progresso.", "bloques": [
           {"t": "lista", "items": [

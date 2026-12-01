@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.3-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.4-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.3](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.4](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,14 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.3
+## 🆕 Nuevo en la 1.4
+
+### 🧬 Tu build frente a la de una guía
+En **Personajes**, pega el código de build de Snow Crows, MetaBattle o Hardstuck y te dice qué especialización, rasgo, habilidad, leyenda o mascota cambiar. Se recuerda para cada personaje, y también copia el código de tu build para pegarlo en el juego.
+
+<img src="docs/capturas/personajes-guia.png" width="720" alt="Personajes: comparar con la build de una guía">
+
+## Nuevo en la 1.3
 
 <table>
 <tr>

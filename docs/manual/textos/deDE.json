@@ -268,6 +268,11 @@
             "und den Vergleich zweier Charaktere."
           ]}
         ]},
+        {"t": "h", "texto": "Comparar con la build de una guía (Mit dem Build eines Guides vergleichen)"},
+        {"t": "img", "img": "personajes-guia", "pie": "Die Karte «Comparar con la build de una guía» (Mit dem Build eines Guides vergleichen) in Personajes."},
+        {"t": "lista", "titulo": "Füg den Build-Vorlagen-Code eines Guides ein (Snow Crows, MetaBattle, Hardstuck…; er beginnt mit `[&D`) und drück **Comparar** (Vergleichen). In kurzen Sätzen sagt dir die Karte, was du am aktiven Build des Charakters ändern musst:", "items": ["welche Spezialisierung du einsetzt und statt welcher;", "welche Eigenschaft du auf jeder Stufe wählst (Adept, Meister und Großmeister);", "die Heilfertigkeit, die Hilfsfertigkeiten (die Reihenfolge ist egal) und die Elitefertigkeit;", "die Legenden des Widergängers und die Tiergefährten des Waldläufers;", "und ein ✓, wenn er schon dem des Guides entspricht."]},
+        {"t": "lista", "titulo": "Außerdem:", "items": ["Der Code wird für jeden Charakter gespeichert: Kommst du zurück, erscheint der Vergleich von selbst;", "enthält der Code Waffen, nennt sie dir die Waffen des Guides;", "**Copiar el código de tu build** (Code deines Builds kopieren) kopiert den Code deines aktiven Builds, zum Einfügen im Spiel oder zum Weitergeben."]},
+        {"t": "nota", "texto": "Der Build-Code des Spiels enthält keine Ausrüstung (Werte, Runen, Sigillen). Deshalb zeigt dir die Karte die Werte, die du trägst (zum Beispiel «de berserker ×13», 13 Teile Berserker), damit du sie selbst mit dem Guide vergleichst. Kann sie die Spieldaten nicht lesen (offline) oder erkennt sie etwas im Guide nicht, sagt sie dir das, statt beide für gleich zu erklären."},
         {"t": "h", "texto": "Logros (Erfolge)"},
         {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros: die fast fertigen, mit Fortschritt.", "bloques": [
           {"t": "lista", "items": [

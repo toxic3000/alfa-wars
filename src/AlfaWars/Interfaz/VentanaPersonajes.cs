@@ -141,6 +141,7 @@ public partial class VentanaAlfa
         der.Children.Add(Tarjeta("BUILD ACTIVA", PanelBuild(f)));
         dos.Children.Add(der);
         p.Children.Add(dos);
+        p.Children.Add(Tarjeta("COMPARAR CON LA BUILD DE UNA GUÍA", PanelBuildGuia(f)));   // 1.4
 
         var tres = new RejillaAdaptable { Columnas = 2 };
         tres.Children.Add(Tarjeta("PLANTILLAS", PanelPlantillas(f)));

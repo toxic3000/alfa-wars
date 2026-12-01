@@ -827,6 +827,39 @@
         },
         {
           "t": "h",
+          "texto": "Comparar con la build de una guía (Comparer avec la build d'un guide)"
+        },
+        {
+          "t": "img",
+          "img": "personajes-guia",
+          "pie": "La carte « Comparar con la build de una guía » (Comparer avec la build d'un guide), dans Personajes."
+        },
+        {
+          "t": "lista",
+          "titulo": "Colle le code de modèle de build d'un guide (Snow Crows, MetaBattle, Hardstuck… ; il commence par `[&D`) et clique sur **Comparar** (Comparer). En phrases courtes, la carte t'indique quoi changer dans la build active du personnage :",
+          "items": [
+            "quelle spécialisation mettre, et à la place de laquelle ;",
+            "quelle aptitude choisir à chaque palier (adepte, maître et grand maître) ;",
+            "la compétence de soins, les compétences utilitaires (l'ordre ne compte pas) et la compétence d'élite ;",
+            "les légendes du revenant et les familiers du rôdeur ;",
+            "et un ✓ si c'est déjà pareil que dans le guide."
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "En plus :",
+          "items": [
+            "le code est retenu pour chaque personnage : quand tu reviens, la comparaison s'affiche toute seule ;",
+            "si le code contient les armes, elle te donne celles du guide ;",
+            "**Copiar el código de tu build** (Copier le code de ta build) copie le code de ta build active, pour le coller en jeu ou le partager."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Le code de build du jeu ne contient pas l'équipement (attributs, runes, cachets). La carte t'indique donc les attributs que tu portes (par exemple « de berserker ×13 », 13 pièces Berserker) pour que tu les compares toi-même avec le guide. Si elle ne peut pas lire les données du jeu (hors ligne) ou ne reconnaît pas quelque chose dans le guide, elle te le dit au lieu de les déclarer identiques."
+        },
+        {
+          "t": "h",
           "texto": "Logros (Succès)"
         },
         {
