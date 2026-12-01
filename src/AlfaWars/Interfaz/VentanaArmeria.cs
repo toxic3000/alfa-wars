@@ -1,0 +1,279 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using AlfaWars.Api;
+using AlfaWars.Datos;
+using AlfaWars.Objetivos;
+
+namespace AlfaWars.Interfaz;
+
+/// <summary>
+/// 2.2: tu armería legendaria (Cuenta): qué huecos cubren tus legendarias (armadura de cada peso, abalorios, mejoras y armas),
+/// cuáles te faltan y qué legendarias tienes más cerca según lo que ya guardas (con sus rutas).
+/// </summary>
+public partial class VentanaAlfa
+{
+    /// <summary>Las secciones de la armería que abriste para ver cada hueco (mientras la app esté abierta).</summary>
+    private readonly HashSet<string> _armeriaAbierta = new();
+
+    /// <summary>Lo calculado de las más cercanas, por cuenta y por lo que tienes (se recalcula cuando cambia lo tuyo, y cada 30 minutos por los precios).</summary>
+    private static (string firma, Task<List<Armeria.Cercania>?> t)? _cercanas;
+
+    internal const string TituloArmeria = "ARMERÍA LEGENDARIA";
+
+    private Border TarjetaArmeria(DatosCuenta c)
+    {
+        var s = new StackPanel();
+        if (!(c.PermisosClave.Contains("inventories") && c.PermisosClave.Contains("unlocks")))
+        {
+            s.Children.Add(Linea("Tu clave no tiene los permisos «inventories» y «unlocks». Con ellos verás aquí tus legendarias, los huecos que te faltan y cuál tienes más cerca (🔑)."));
+            return Tarjeta(TituloArmeria, s);
+        }
+        int cuantas = Armeria.Cuantas(c);   // revisión 2.2: sin el aviso viejo que la API guarda como legendaria
+        s.Children.Add(new TextBlock { Text = cuantas == 0 ? "Aún no tienes legendarias en la armería." : $"Tienes {Textos.N(cuantas, "legendaria", "legendarias")} en la armería.",
+            FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
+        s.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
+            Text = "Cada legendaria de la armería sirve a todos tus personajes y cambia de estadísticas gratis: con una de cada hueco ya no necesitas más equipo para ese hueco." });
+        var huecos = new StackPanel();
+        var cerca = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
+        s.Children.Add(huecos);
+        s.Children.Add(cerca);
+        huecos.Children.Add(Linea("Leyendo las legendarias que hay…"));
+        _ = Personajes.Fichas.PiezasLegendarias().ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                if (!t.IsCompletedSuccessfully || t.Result is not { Count: > 0 } piezas)
+                {
+                    huecos.Children.Clear();
+                    huecos.Children.Add(Linea("No se pudo leer la lista de legendarias ahora mismo (¿sin conexión?). Prueba otra vez en un rato."));
+                    return;
+                }
+                var tuyas = Armeria.Tuyas(c);
+                var grupos = Armeria.Grupos(piezas, tuyas);
+                PintarHuecos(huecos, grupos, tuyas);
+                PintarCercanas(cerca, c, grupos, tuyas);
+            }
+            catch (Exception ex) { Registro.Escribir("Armería (tarjeta): " + ex.Message); }
+        }));
+        return Tarjeta(TituloArmeria, s);
+    }
+
+    private void PintarHuecos(StackPanel huecos, List<GrupoArmeria> grupos, Dictionary<int, int> tuyas)
+    {
+        huecos.Children.Clear();
+        // Una fila por bloque: cada peso de armadura, los abalorios, las mejoras y las armas (y lo de bajo el agua, si tienes algo)
+        var bloques = new List<(string clave, string nombre, string avance, bool completo, List<GrupoArmeria> grupos)>();
+        foreach (var (peso, nombre) in Armeria.Pesos)
+        {
+            var g = grupos.Where(x => x.Seccion == Armeria.Armadura && x.Grupo.StartsWith($"Armor:{peso}:")).ToList();
+            var (t, total) = Armeria.Peso(grupos, peso);
+            if (total > 0) bloques.Add(("peso:" + peso, "Armadura " + nombre, $"{t}/{total} piezas", t >= total, g));
+        }
+        foreach (var sec in new[] { Armeria.Abalorios, Armeria.Mejoras })
+        {
+            var g = grupos.Where(x => x.Seccion == sec).ToList();
+            var (cub, tot) = Armeria.Seccion(grupos, sec);
+            if (g.Count > 0) bloques.Add((sec, sec == Armeria.Mejoras ? "Runas, sellos y reliquia" : sec, $"{cub}/{tot}", cub >= tot, g));
+        }
+        var armas = grupos.Where(x => x.Seccion == Armeria.Armas).ToList();
+        if (armas.Count > 0) bloques.Add((Armeria.Armas, "Armas", $"{armas.Count(x => x.Tienes > 0)} de {armas.Count} tipos", armas.All(x => x.Tienes > 0), armas));
+        var agua = grupos.Where(x => x.Seccion == Armeria.Acuatico).ToList();
+        if (agua.Any(x => x.Tienes > 0)) bloques.Add((Armeria.Acuatico, "Bajo el agua", $"{agua.Count(x => x.Tienes > 0)} de {agua.Count}", agua.All(x => x.Tienes > 0), agua));
+
+        foreach (var b in bloques)
+        {
+            var abierta = _armeriaAbierta.Contains(b.clave);
+            var cab = FilaDoble((abierta ? "▾ " : "▸ ") + b.nombre, b.completo ? "✓ " + b.avance : b.avance);
+            var clave = b.clave;
+            huecos.Children.Add(Clic.Boton(cab, () => { if (!_armeriaAbierta.Remove(clave)) _armeriaAbierta.Add(clave); PintarHuecos(huecos, grupos, tuyas); },
+                $"{b.nombre}: {(abierta ? "ocultar" : "ver")} cada hueco"));
+            if (!abierta) continue;
+            foreach (var g in b.grupos)
+            {
+                var mias = g.Piezas.Where(p => tuyas.ContainsKey(p.Id)).Select(p => p.Nombre).ToList();
+                var der = g.Lleno ? "✓" + (g.Huecos > 1 ? $" {g.Cubiertos}/{g.Huecos}" : "") : g.Huecos > 1 ? $"{g.Cubiertos}/{g.Huecos}" : "falta";
+                var nombreHueco = g.Seccion == Armeria.Armadura ? g.Nombre.Split(" (")[0] : g.Nombre;   // dentro de «Armadura ligera», «Cabeza» a secas
+                var fila = FilaDoble(nombreHueco + (mias.Count > 0 ? " · " + string.Join(", ", mias) : ""), der);
+                fila.Margin = new Thickness(14, 2, 0, 0);
+                if (!g.Lleno) fila.ToolTip = "Legendarias de este hueco: " + string.Join(", ", g.Piezas.Select(p => p.Nombre));
+                huecos.Children.Add(fila);
+            }
+        }
+    }
+
+    private void PintarCercanas(StackPanel cerca, DatosCuenta c, List<GrupoArmeria> grupos, Dictionary<int, int> tuyas)
+    {
+        cerca.Children.Clear();
+        cerca.Children.Add(new TextBlock { Text = "LAS QUE TIENES MÁS CERCA", Style = (Style)FindResource("TextoTenue"), FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
+        if (Estado.Catalogo is not { } cat)
+        {
+            cerca.Children.Add(Linea("Para saber qué legendaria tienes más cerca hace falta la enciclopedia: descárgala en Inicio."));
+            return;
+        }
+        var candidatas = Armeria.Candidatas(grupos, tuyas);
+        if (candidatas.Count == 0) { cerca.Children.Add(Linea("Tienes todos los huecos llenos. 🐺")); return; }
+        var cargando = Linea("Mirando las rutas de cada legendaria con lo que ya guardas…");
+        cerca.Children.Add(cargando);
+        _ = Cercanas(cat, c, candidatas).ContinueWith(t => Dispatcher.BeginInvoke(() =>
+        {
+            try
+            {
+                cerca.Children.Remove(cargando);
+                if (!t.IsCompletedSuccessfully || t.Result is not { Count: > 0 } todas)
+                {
+                    cerca.Children.Add(Linea("No se pudieron calcular las rutas ahora mismo."));
+                    return;
+                }
+                foreach (var x in Armeria.MasCerca(todas))
+                {
+                    var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+                    var botones = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                    DockPanel.SetDock(botones, Dock.Right);
+                    var id = x.Pieza.Id;
+                    var ver = new Button { Content = "Ver ruta", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Abrir su ficha con la ruta completa" };
+                    ver.Click += (_, _) => IrAComando("objeto:" + id);
+                    botones.Children.Add(ver);
+                    bool sigues = A.Objetivos.Contains(id);
+                    var seguir = new Button { Content = sigues ? "★ La sigues" : "☆ Seguir", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(6, 0, 0, 0),
+                        ToolTip = sigues ? "Ya es uno de tus objetivos: ir a ella" : "Añadirla a tus objetivos" };
+                    seguir.Click += (_, _) =>
+                    {
+                        if (!A.Objetivos.Contains(id)) { Estado.Seguir(id); A.ObjetivoActivo = id; A.Guardar(); Estado.Avisar(); }
+                        IrAComando("objetivo:" + id);
+                    };
+                    botones.Children.Add(seguir);
+                    fila.Children.Add(botones);
+                    fila.Children.Add(new Image { Source = Imagen(x.Pieza.Icono), Width = 26, Height = 26, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Top });
+                    var texto = new StackPanel();
+                    var (seccion, hueco) = Armeria.Nombre(x.Pieza.Grupo);
+                    texto.Children.Add(new TextBlock { Text = $"{x.Pieza.Nombre} · {hueco}", FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
+                        ToolTip = $"La más cercana de {seccion.ToLowerInvariant()}" });
+                    texto.Children.Add(new TextBlock { Text = TextoCercania(x), Style = (Style)FindResource("TextoTenue"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                    if (x.Bloqueos.Count > 0)
+                        texto.Children.Add(new TextBlock { Text = "Se consigue jugando: " + string.Join("; ", x.Bloqueos.Take(3)) + (x.Bloqueos.Count > 3 ? $"; y {x.Bloqueos.Count - 3} más (en su ruta)" : "") + ".",
+                            Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
+                    fila.Children.Add(texto);
+                    cerca.Children.Add(fila);
+                }
+                cerca.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap,
+                    Text = $"Se compararon {Textos.N(todas.Count, "legendaria", "legendarias")} de los huecos que te faltan, con lo que tienes y los precios del Bazar de ahora. Sale la más cercana de cada tipo: armadura, abalorios, mejoras y armas." });
+            }
+            catch (Exception ex) { Registro.Escribir("Armería (cercanas): " + ex.Message); }
+        }));
+    }
+
+    public static string TextoCercania(Armeria.Cercania x)
+    {
+        var partes = new List<string> { $"tienes el {x.Porcentaje} % de lo que pide" };
+        if (x.Oro > 0) partes.Add($"faltan ~{GeneradorRuta.Moneda(x.Oro)} en compras");
+        if (x.Dias > 1) partes.Add($"al menos {x.Dias} días");
+        if (x.Bloqueos.Count > 0) partes.Add(x.Bloqueos.Count == 1 ? "1 cosa que se consigue jugando" : $"{x.Bloqueos.Count} cosas que se consiguen jugando");
+        return string.Join(" · ", partes);
+    }
+
+    /// <summary>
+    /// La ruta de cada candidata con lo que tienes (en segundo plano: son unas 150). Si faltan precios del Bazar, se piden y se
+    /// calcula otra vez. Revisión 2.2: la firma es lo que cambia el resultado (tus objetos usables, tu cartera, las candidatas y,
+    /// como mucho cada 30 minutos, los precios), no la hora de la lectura de la cuenta, que cambia cada minuto. Todo en el hilo de
+    /// la ventana menos el cálculo de las rutas.
+    /// </summary>
+    private static Task<List<Armeria.Cercania>?> Cercanas(Catalogo cat, DatosCuenta c, List<PiezaLegendaria> candidatas)
+    {
+        var firma = Firma(c, candidatas);
+        if (_cercanas is { } ya && ya.firma == firma && !ya.t.IsFaulted) return ya.t;
+        var tuyas = Armeria.Tuyas(c);
+        var disp = Application.Current?.Dispatcher;
+        var t = Task.Run(async () =>
+        {
+            var faltan = new HashSet<int>();
+            var r = Calcular(cat, c, candidatas, faltan, tuyas);
+            if (faltan.Count > 0)
+            {
+                // Los precios se piden desde la ventana (lo ya pedido no es para varios hilos). Si ya iban de camino, se espera un poco
+                bool nuevos = disp is null ? await Estado.PedirPrecios(faltan) : await disp.InvokeAsync(() => Estado.PedirPrecios(faltan)).Task.Unwrap();
+                if (!nuevos) await Task.Delay(TimeSpan.FromSeconds(8));
+                r = Calcular(cat, c, candidatas, new HashSet<int>(), tuyas);
+            }
+            return (List<Armeria.Cercania>?)r;
+        });
+        _cercanas = (firma, t);
+        var cuenta = c.Cuenta;
+        _ = t.ContinueWith(x => { if (x.IsCompletedSuccessfully && x.Result is { } r) _ultimasCercanas = (cuenta, r); },
+            disp is null ? TaskScheduler.Default : TaskScheduler.FromCurrentSynchronizationContext());
+        return t;
+    }
+
+    /// <summary>Lo último terminado de cada cuenta: el plan lo sigue usando mientras se recalcula (antes, el aviso parpadeaba).</summary>
+    private static (string cuenta, List<Armeria.Cercania> r)? _ultimasCercanas;
+
+    internal static string Firma(DatosCuenta c, IEnumerable<PiezaLegendaria> candidatas)
+    {
+        var h = new HashCode();
+        foreach (var (id, n) in c.Usables().OrderBy(x => x.Key)) { h.Add(id); h.Add(n); }
+        foreach (var (id, v) in c.Cartera.OrderBy(x => x.id)) { h.Add(id); h.Add(v); }
+        foreach (var p in candidatas) h.Add(p.Id);
+        return $"{c.Cuenta}|{h.ToHashCode()}|{DateTime.UtcNow.Ticks / TimeSpan.FromMinutes(30).Ticks}";
+    }
+
+    /// <summary>Lo último calculado para esta cuenta (para el plan, que no espera), o null.</summary>
+    internal static List<Armeria.Cercania>? CercanasYa(DatosCuenta c) =>
+        _cercanas is { } ya && ya.firma.StartsWith(c.Cuenta + "|") && ya.t.IsCompletedSuccessfully && ya.t.Result is { } r ? r
+        : _ultimasCercanas is { } u && u.cuenta == c.Cuenta ? u.r : null;
+
+    /// <summary>Para el plan: calcula las más cercanas en segundo plano si cambió lo tuyo (lo mismo que hace la tarjeta).</summary>
+    internal static void PrepararCercanas(DatosCuenta c)
+    {
+        if (Estado.Catalogo is not { } cat || !(c.PermisosClave.Contains("inventories") && c.PermisosClave.Contains("unlocks"))) return;
+        if (Application.Current?.Dispatcher is not { } disp) return;
+        _ = Personajes.Fichas.PiezasLegendarias().ContinueWith(t => disp.BeginInvoke(() =>
+        {
+            if (!t.IsCompletedSuccessfully || t.Result is not { Count: > 0 } piezas) return;
+            var tuyas = Armeria.Tuyas(c);
+            var cand = Armeria.Candidatas(Armeria.Grupos(piezas, tuyas), tuyas);
+            if (cand.Count > 0) _ = Cercanas(cat, c, cand);   // con la misma firma, devuelve lo que ya hay
+        }), TaskScheduler.Default);
+    }
+
+    /// <summary>¿Tu cartera cubre las monedas (no oro) que piden los vendedores de la ruta? Y lo que no es de vendedor ni del Bazar, ¿lo tienes o se fabrica?</summary>
+    private static bool MonedasAlcanzan(NodoRuta raiz, DatosCuenta? c)
+    {
+        if (c is null) return false;
+        var cartera = c.Cartera.GroupBy(x => x.id).ToDictionary(g => g.Key, g => (long)g.Sum(x => x.valor));
+        if (!GeneradorRuta.CosteVendedores(raiz).Where(k => k.Key != 1).All(k => cartera.GetValueOrDefault(k.Key) >= k.Value)) return false;
+        // Lo demás: Bazar con precio, vendedor (ya mirado), fabricar o forjar con disciplina, abrir, o ya lo tienes
+        return GeneradorRuta.Recorrer(raiz).Where(n => n != raiz && n.Faltan > 0).All(n => n.Fuente switch
+        {
+            Fuente.Bazar => n.Precio is > 0,
+            Fuente.Vendedor => n.Venta is not null,
+            Fuente.Receta or Fuente.Forja => !n.SinDisciplina,
+            Fuente.Abrir => n.Hijos.Count > 0,
+            Fuente.Tienes => true,
+            _ when n.PorRegistrar => true,
+            _ => false,
+        });
+    }
+
+    internal static List<Armeria.Cercania> Calcular(Catalogo cat, DatosCuenta? c, IEnumerable<PiezaLegendaria> candidatas, HashSet<int> faltanPrecios, IReadOnlyDictionary<int, int>? tuyas = null)
+    {
+        var r = new List<Armeria.Cercania>();
+        foreach (var p in candidatas)
+        {
+            if (!cat.PorId.ContainsKey(p.Id)) continue;
+            try
+            {
+                var g = new GeneradorRuta(cat, c, null, Estado.Precios, ModoRuta.Barato);
+                // Revisión 2.2: las copias que ya tienes en la armería son tuyas: se pide una más (antes, el segundo anillo salía «ya lo tienes»)
+                var raiz = g.Generar(p.Id, (tuyas?.GetValueOrDefault(p.Id) ?? 0) + 1);
+                faltanPrecios.UnionWith(g.PreciosQueFaltan);
+                // Sin forma conocida de hacerla (ni receta, ni forja, ni colección), no se compara
+                if (raiz.Hijos.Count == 0) continue;
+                var (dias, _, bloqueos) = GeneradorRuta.Plazos(raiz);
+                r.Add(new Armeria.Cercania(p, Estado.Avance(raiz), GeneradorRuta.OroRestante(raiz), dias, bloqueos.Select(b => b.nombre).ToList(),
+                    bloqueos.Count == 0 && dias <= 1 && GeneradorRuta.SoloConOro(raiz) || bloqueos.Count == 0 && MonedasAlcanzan(raiz, c)));
+            }
+            catch (Exception ex) { Registro.Escribir($"Armería: ruta de {p.Id}: {ex.Message}"); }
+        }
+        return r;
+    }
+}

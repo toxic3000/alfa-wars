@@ -244,6 +244,42 @@ public static class Fichas
         }
     }
 
+    private static (DateTime cuando, Task<List<Datos.PiezaLegendaria>?> t)? _legendarias;
+
+    /// <summary>2.2: las legendarias de la armería, con su hueco y cuántas copias caben (públicas, en español; guardadas 14 días).</summary>
+    public static Task<List<Datos.PiezaLegendaria>?> PiezasLegendarias()
+    {
+        if (_legendarias is { } p && (!p.t.IsCompleted || (p.t.IsCompletedSuccessfully && p.t.Result is { Count: > 0 }) || DateTime.UtcNow - p.cuando < TimeSpan.FromMinutes(2))) return p.t;
+        var t = Leer();
+        _legendarias = (DateTime.UtcNow, t);
+        return t;
+
+        static async Task<List<Datos.PiezaLegendaria>?> Leer()
+        {
+            using var lista = await Publico("legendaryarmory?ids=all", "armeria");
+            if (lista is null || lista.RootElement.ValueKind != JsonValueKind.Array) return null;
+            var ids = lista.RootElement.EnumerateArray().Where(x => x.TryGetProperty("id", out var i) && i.ValueKind == JsonValueKind.Number)
+                .Select(x => x.GetProperty("id").GetInt32()).OrderBy(x => x).ToList();
+            var docs = new List<JsonDocument>();
+            try
+            {
+                // De 200 en 200 (lo que deja la API). El nombre del archivo lleva la primera id: si la lista cambia, se pide de nuevo
+                for (int i = 0; i < ids.Count; i += 200)
+                {
+                    var trozo = ids.Skip(i).Take(200).ToList();
+                    // Revisión 2.2: el archivo lleva una huella de sus ids (si entra una legendaria nueva en medio, se pide de nuevo)
+                    var huella = trozo.Aggregate(17L, (h, x) => unchecked(h * 31 + x)).ToString("x");
+                    var d = await Publico("items?lang=es&ids=" + string.Join(",", trozo), $"armeria-objetos-{huella}");
+                    if (d is null) return null;   // a medias no: faltarían huecos enteros hasta reiniciar
+                    docs.Add(d);
+                }
+                var r = Datos.Armeria.LeerPiezas(lista.RootElement, docs.Where(d => d.RootElement.ValueKind == JsonValueKind.Array).SelectMany(d => d.RootElement.EnumerateArray()));
+                return r.Count > 0 ? r : null;
+            }
+            finally { foreach (var d in docs) d.Dispose(); }
+        }
+    }
+
     /// <summary>Una consulta pública entera guardada en el PC (14 días; si la API no responde, la guardada aunque sea vieja).</summary>
     private static async Task<JsonDocument?> Publico(string ruta, string archivo, bool renovar = false)
     {

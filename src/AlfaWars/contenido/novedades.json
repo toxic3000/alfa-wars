@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.2.0",
+    "titulo": "Tu armería legendaria: qué te falta y cuál tienes más cerca",
+    "puntos": [
+      "En Cuenta, una tarjeta nueva de Armería legendaria: qué huecos cubren tus legendarias (cada peso de armadura, abalorios, runas, sellos, reliquia y armas) y cuáles te faltan. Un clic en cada bloque enseña sus huecos.",
+      "«Las que tienes más cerca»: la legendaria más cercana de cada tipo según lo que ya guardas, con el oro que falta, los días mínimos y lo que se consigue jugando. «Ver ruta» abre su ruta y «Seguir» la añade a tus objetivos.",
+      "Tu plan de hoy te avisa cuando ya te llega para terminar una legendaria comprando, Ctrl+K encuentra la armería y «Tu progreso» sigue tus legendarias."
+    ]
+  },
+  {
     "version": "2.1.0",
     "titulo": "Tus maestrías: qué llevas y para qué te llegan los puntos",
     "puntos": [

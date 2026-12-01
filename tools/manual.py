@@ -4,8 +4,8 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt210/
-                                                e inst210/ dentro) a docs/manual/imagenes/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt220/
+                                                e inst220/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
 
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "2.1.0"
+PUBLICACION = "2.2.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,30 +68,32 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt210/00-panel.png", "inicio": "capt210/01-inicio.png", "hoy": "capt210/02-hoy.png",
-    "hoy-fractales": "capt210/02b-hoy-fractales.png",
-    "hoy-temporada": "capt210/02c-hoy-temporada.png", "hoy-incursiones": "capt210/02d-hoy-incursiones.png",
-    "hoy-rutina": "capt210/02e-hoy-rutina.png", "hoy-mcm": "capt210/02f-hoy-mcm.png",
-    "cuenta-pilas": "capt210/04b-cuenta-pilas.png", "cuenta-jcj": "capt210/04c-cuenta-jcj.png",
-    "personajes-guia": "capt210/05b-personajes-guia.png",
-    "enciclopedia-filtros": "capt210/21-enciclopedia-filtros.png", "buscar-en-todo": "capt210/22-buscar-en-todo.png",
-    "hoy-semana": "capt210/02g-hoy-semana.png",
-    "cuenta-progreso": "capt210/04d-cuenta-progreso.png",
-    "cuenta-maestrias": "capt210/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt210/04b-cuenta-maestrias-pistas.png",
-    "paleta-maestria": "capt210/05-paleta-maestria.png",
+    "panel": "capt220/00-panel.png", "inicio": "capt220/01-inicio.png", "hoy": "capt220/02-hoy.png",
+    "hoy-fractales": "capt220/02b-hoy-fractales.png",
+    "hoy-temporada": "capt220/02c-hoy-temporada.png", "hoy-incursiones": "capt220/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt220/02e-hoy-rutina.png", "hoy-mcm": "capt220/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt220/04b-cuenta-pilas.png", "cuenta-jcj": "capt220/04c-cuenta-jcj.png",
+    "personajes-guia": "capt220/05b-personajes-guia.png",
+    "enciclopedia-filtros": "capt220/21-enciclopedia-filtros.png", "buscar-en-todo": "capt220/22-buscar-en-todo.png",
+    "hoy-semana": "capt220/02g-hoy-semana.png",
+    "cuenta-progreso": "capt220/04d-cuenta-progreso.png",
+    "cuenta-maestrias": "capt220/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt220/04b-cuenta-maestrias-pistas.png",
+    "paleta-maestria": "capt220/05-paleta-maestria.png",
+    "cuenta-armeria": "capt220/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt220/04b-cuenta-armeria-huecos.png",
+    "paleta-armeria": "capt220/05-paleta-armeria.png",
     "hoy-plegadas": "capt180/02d-hoy-incursiones.png",
-    "eventos": "capt210/03-eventos.png", "cuenta": "capt210/04-cuenta.png",
-    "personajes": "capt210/05-personajes.png", "logros": "capt210/06-logros.png",
-    "objetivos": "capt210/07-objetivos.png", "guias": "capt210/08-guias.png", "ajustes": "capt210/09-ajustes.png",
-    "oro-resumen": "capt210/10-oro-resumen.png", "oro-vender": "capt210/11-oro-vender.png",
-    "oro-fabricar": "capt210/12-oro-fabricar.png", "oro-reventa": "capt210/13-oro-reventa.png",
-    "oro-bazar": "capt210/14-oro-bazar.png", "oro-seguimiento": "capt210/15-oro-seguimiento.png",
-    "oro-gemas": "capt210/16-oro-gemas.png", "oro-sesion": "capt210/17-oro-sesion.png",
-    "ficha-ecto": "capt210/18-ficha-ecto.png", "ficha-legendaria": "capt210/19-ficha-legendaria.png",
-    "paleta": "capt210/20-paleta.png",
-    "instalador-1": "inst210/instalador-1.png", "instalador-2": "inst210/instalador-2.png",
-    "instalador-3": "inst210/instalador-3.png", "instalador-4": "inst210/instalador-4.png",
-    "asistente": "capt210/asistente-1220x780.png",
+    "eventos": "capt220/03-eventos.png", "cuenta": "capt220/04-cuenta.png",
+    "personajes": "capt220/05-personajes.png", "logros": "capt220/06-logros.png",
+    "objetivos": "capt220/07-objetivos.png", "guias": "capt220/08-guias.png", "ajustes": "capt220/09-ajustes.png",
+    "oro-resumen": "capt220/10-oro-resumen.png", "oro-vender": "capt220/11-oro-vender.png",
+    "oro-fabricar": "capt220/12-oro-fabricar.png", "oro-reventa": "capt220/13-oro-reventa.png",
+    "oro-bazar": "capt220/14-oro-bazar.png", "oro-seguimiento": "capt220/15-oro-seguimiento.png",
+    "oro-gemas": "capt220/16-oro-gemas.png", "oro-sesion": "capt220/17-oro-sesion.png",
+    "ficha-ecto": "capt220/18-ficha-ecto.png", "ficha-legendaria": "capt220/19-ficha-legendaria.png",
+    "paleta": "capt220/20-paleta.png",
+    "instalador-1": "inst220/instalador-1.png", "instalador-2": "inst220/instalador-2.png",
+    "instalador-3": "inst220/instalador-3.png", "instalador-4": "inst220/instalador-4.png",
+    "asistente": "capt220/asistente-1220x780.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -101,6 +103,9 @@ RECORTES = {
     "cuenta-maestrias": (20, 120, 1320, 645),          # 2.1: la tarjeta Maestrías entera
     "cuenta-maestrias-pistas": (20, 452, 1320, 662),   # 2.1: End of Dragons desplegada
     "paleta-maestria": (360, 97, 1000, 473),           # 2.1: Ctrl+K con «garrabélica»
+    "cuenta-armeria": (20, 120, 1320, 605),            # 2.2: la tarjeta Armería legendaria entera
+    "cuenta-armeria-huecos": (20, 160, 1320, 506),     # 2.2: ligera y runas desplegadas
+    "paleta-armeria": (360, 97, 1000, 550),            # 2.2: Ctrl+K con «legendaria»
     "hoy-semana": (20, 120, 1320, 300),
     "enciclopedia-filtros": (20, 105, 450, 560),
     "buscar-en-todo": (360, 97, 1000, 570),

@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.1.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner."
+          "texto": "**Les nouveautés jusqu'à la 2.2.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche."
         },
         {
           "t": "h",
@@ -645,6 +645,7 @@
             "ta routine quotidienne et tes tâches ;",
             "l'artisanat quotidien, si un personnage a une discipline au niveau 400 ou plus ; il remonte dans le plan si tes objectifs demandent un objet qu'on ne fabrique qu'une fois par jour, et t'indique combien de jours il reste ;",
             "tes points de maîtrise non dépensés, s'ils suffisent déjà pour un niveau ;",
+            "la légendaire que tu peux déjà terminer rien qu'en achetant, si ton or et ton portefeuille suffisent ;",
             "l'or que représentent les objets dont tu n'as pas besoin."
           ]
         },
@@ -948,6 +949,63 @@
         },
         {
           "t": "h",
+          "texto": "Armería legendaria (Arsenal légendaire)"
+        },
+        {
+          "t": "lista",
+          "titulo": "La carte **Armería legendaria** (Arsenal légendaire) de **Cuenta** te montre quels emplacements de l'arsenal tes légendaires couvrent déjà et lesquels te manquent :",
+          "items": [
+            "**Armadura ligera**, **Armadura media** et **Armadura pesada** (armure légère, intermédiaire et lourde) : 6 pièces chacune ;",
+            "**Abalorios** (colifichets) : 2 anneaux, 2 accessoires, amulette et dos ;",
+            "**Runas, sellos y reliquia** (runes, cachets et relique) : 7 runes, 8 cachets et la relique ;",
+            "**Armas** (armes) : combien de types d'arme tu as en légendaire ;",
+            "clique sur un bloc (par exemple **Armadura ligera**) pour voir chaque emplacement, avec ce que tu as et ce qui manque (**falta**)."
+          ]
+        },
+        {
+          "t": "img",
+          "img": "cuenta-armeria-huecos",
+          "pie": "« Armadura ligera » et « Runas, sellos y reliquia » dépliés : chaque emplacement, avec ce qui manque."
+        },
+        {
+          "t": "lista",
+          "titulo": "En dessous, **Las que tienes más cerca** (Les plus proches) : la légendaire la plus proche de chaque type (armure, colifichets, améliorations et armes) pour les emplacements qui te manquent, d'après ce que tu as déjà. Pour chacune, elle t'indique :",
+          "items": [
+            "quelle part de ce qu'elle demande tu as déjà (**tienes el 45 % de lo que pide**, tu as 45 % de ce qu'elle demande) ;",
+            "combien d'or il te manque en achats et, si besoin, le nombre minimum de jours ;",
+            "les choses qui ne s'obtiennent qu'en jouant ;",
+            "**Ver ruta** (Voir l'itinéraire) ouvre son itinéraire et **Seguir** (Suivre) l'ajoute à tes objectifs."
+          ]
+        },
+        {
+          "t": "img",
+          "img": "cuenta-armeria",
+          "pie": "La carte « Armería legendaria » (Arsenal légendaire), dans Cuenta : les emplacements et les plus proches."
+        },
+        {
+          "t": "nota",
+          "texto": "Chaque légendaire de l'arsenal sert à tous tes personnages et change de statistiques gratuitement : avec une par emplacement, tu n'as plus besoin d'autre équipement pour cet emplacement. L'or manquant vient des prix actuels du Comptoir, il change donc avec eux."
+        },
+        {
+          "t": "dos",
+          "img": "paleta-armeria",
+          "lado": "der",
+          "prop": "50",
+          "pie": "¿Qué quieres hacer? (Que veux-tu faire ?) avec « legendaria » : ton arsenal en premier.",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "En plus :",
+              "items": [
+                "[[Ctrl]]+[[K]] trouve ton arsenal avec « armería » ou « legendary armory » ;",
+                "**Tu plan de hoy** (Ton plan du jour), dans **Inicio**, te prévient quand ton or suffit déjà pour terminer une légendaire rien qu'en achetant (et que ton portefeuille couvre les autres monnaies) ;",
+                "**Tu progreso** (Ta progression) compte tes légendaires dans l'arsenal."
+              ]
+            }
+          ]
+        },
+        {
+          "t": "h",
           "texto": "Tu progreso (Ta progression)"
         },
         {
@@ -961,7 +1019,7 @@
           "items": [
             "points de succès et succès terminés ;",
             "or, karma, lauriers et acclamation astrale ;",
-            "rang McM, niveau de fractales, points de maîtrise et heures de jeu ;",
+            "rang McM, niveau de fractales, points de maîtrise, légendaires dans l'arsenal et heures de jeu ;",
             "clique sur un chiffre pour voir son graphique."
           ]
         },

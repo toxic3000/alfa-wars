@@ -43,6 +43,8 @@ public sealed record DatosPlan(
     public int DiasObjetivos { get; init; }
     /// <summary>2.1: puntos de maestría sin gastar que ya te llegan para un nivel: la región (con su nombre), los puntos y para qué.</summary>
     public (string region, int sinGastar, string pista, string nivel, int puntos)? Maestria { get; init; }
+    /// <summary>2.2: una legendaria que solo pide compras y para la que ya te llega el oro: su id, su nombre y lo que cuesta (cobre).</summary>
+    public (int id, string nombre, long oro)? Legendaria { get; init; }
     public string? PorQueDias { get; init; }
 }
 
@@ -166,6 +168,12 @@ public static class PlanDeHoy
             r.Add(new("🎓", $"Tienes {(mae.sinGastar == 1 ? "1 punto" : $"{mae.sinGastar} puntos")} de maestría sin gastar en {mae.region}",
                 $"Te llegan para «{mae.pista}: {mae.nivel}» ({(mae.puntos == 1 ? "1 punto" : $"{mae.puntos} puntos")}), si tienes la experiencia. En el juego: panel de héroe (H) → Maestrías.",
                 Destino.Hoy, 9) { Accion = "cuenta:MAESTRÍAS", Minutos = 2, Clave = "maestria:" + mae.region });
+
+        // 2.2: con tu oro ya te llega para una legendaria (todo lo que le falta se compra)
+        if (d.Legendaria is { } leg)
+            r.Add(new("⚜", $"Con tu oro ya te llega para {leg.nombre}",
+                $"Todo lo que le falta se compra (las monedas, con tu cartera): unos {Objetivos.GeneradorRuta.Moneda(leg.oro)} con lo más barato. En su ruta tienes la lista de compra.",
+                Destino.Enciclopedia, 10) { Accion = "objeto:" + leg.id, Minutos = 20, Clave = "legendaria:" + leg.id });
 
         if (d.OroParaVender is long oro && oro >= 10_000)
             r.Add(new("💰", $"Tienes ~{Objetivos.GeneradorRuta.Moneda(oro)} en cosas que no necesitas", "Lo que no piden tus objetivos, a la mejor oferta del Bazar.", Destino.Oro, 9)

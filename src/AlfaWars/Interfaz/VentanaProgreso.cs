@@ -21,6 +21,7 @@ public partial class VentanaAlfa
         ("Oro", "Oro", i => i.Oro, true), ("Karma", "Karma", i => i.Karma, false), ("Laureles", "Laureles", i => i.Laureles, false),
         ("Aclamacion", "Aclamación astral", i => i.Aclamacion, false), ("RangoMcM", "Rango de McM", i => i.RangoMcM, false),
         ("Fractales", "Nivel de fractales", i => i.Fractales, false), ("Maestria", "Puntos de maestría", i => i.Maestria, false),
+        ("Legendarias", "Legendarias en la armería", i => i.Legendarias, false),
         ("Horas", "Horas jugadas", i => i.Horas, false),
     };
 

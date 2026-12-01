@@ -78,11 +78,19 @@ internal static class Planificador
                 maestria = (VentanaAlfa.NombreRegion(mp.region.Region), mp.region.SinGastar, mp.siguiente.Pista.Nombre, mp.siguiente.Nivel.Nombre, mp.siguiente.Nivel.Puntos);
             _ = Api.ClienteGw2.ResumenMaestrias(c);   // siempre (va guardado): si gastaste los puntos, el plan se entera en la próxima vuelta
         }
+        // 2.2: una legendaria que ya te puedes comprar entera (con lo calculado; si aún no, se calcula para la próxima vuelta)
+        (int, string, long)? legendaria = null;
+        if (c is not null && !c.SinCartera)
+        {
+            if (VentanaAlfa.CercanasYa(c) is { } cercanas && AlfaWars.Datos.Armeria.ParaElPlan(cercanas, c.Oro, A.Objetivos) is { } lp)
+                legendaria = (lp.Pieza.Id, lp.Pieza.Nombre, lp.Oro);
+            if (!soloCalculadas) VentanaAlfa.PrepararCercanas(c);   // el panel encima del juego no calcula
+        }
         return (new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi is { } k ? (k.Item2, k.Item3, k.Item4) : null, vender,
             c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial)
         {
             ObjetivoId = objetivoId, LogroCasi = casi?.Item1, Favorito = favorito, Rutina = rutina, Pendientes = pendientes,
-            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria,
+            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria, Legendaria = legendaria,
         }, faltan);
     }
 

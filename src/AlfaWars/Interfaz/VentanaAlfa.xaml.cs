@@ -1991,6 +1991,7 @@ public partial class VentanaAlfa : Window
         p.Children.Add(pjs);
 
         p.Children.Add(TarjetaMaestrias(c));   // 2.1: lo que llevas de cada expansión y para qué te llegan los puntos
+        p.Children.Add(TarjetaArmeria(c));     // 2.2: los huecos de tu armería legendaria y la legendaria que tienes más cerca
 
         var baz = new StackPanel();
         baz.Children.Add(Linea(c.BazarOroPorRecoger > 0 ? $"Oro por recoger: {GeneradorRuta.Moneda(c.BazarOroPorRecoger)}" : "Oro por recoger: nada"));
