@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.6.0",
+    "titulo": "Rutas más realistas",
+    "puntos": [
+      "Las rutas de 17 legendarias de segunda generación ya no piden cientos de cofres de elección diarios para sacar las monedas de mapa de Heart of Thorns: ahora dicen dónde se recogen (Valle Áurico, Profundidades Enredadas, Umbral Verdeante…).",
+      "La placa de metal reclamada sale de reciclar armas reclamadas, como dice la wiki, y la Insignia de Campeón Prismático ya dice cómo se consigue.",
+      "«Las que tienes más cerca» (Armería legendaria) compara con esas rutas buenas."
+    ]
+  },
+  {
     "version": "2.5.0",
     "titulo": "Rutas de legendarias sin huecos",
     "puntos": [

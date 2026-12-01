@@ -303,7 +303,7 @@ public sealed class GeneradorRuta
         // se recolecta en su mapa (el vendedor semanal del festival pide 500 vales por cada uno).
         // Los que cobran en monedas que sí tienes (karma, emblemas…) se quedan.
         if (venta is { Oro: <= 0 } && _cat.Fuentes.ContainsKey(id)
-            && (venta.Coste.Any(c => c.Moneda < 0) || (_cuenta is not null && !Alcanza(venta, n.Faltan)))) venta = null;
+            && (venta.Coste.Any(c => c.Moneda <= 0) || (_cuenta is not null && !Alcanza(venta, n.Faltan)))) venta = null;   // 2.6: <= (el coste en texto, sin id, también es un objeto)
 
         Receta? receta = utiles.Count == 0 ? null
             : utiles.OrderBy(r => CosteReceta(r) ?? long.MaxValue).ThenBy(r => r.Forja ? 1 : 0).First();
@@ -385,6 +385,9 @@ public sealed class GeneradorRuta
     {
         if (ventas is null || ventas.Count == 0) return null;
         if (camino is { Count: > 0 }) ventas = ventas.Where(v => !v.Coste.Any(c => c.Moneda < 0 && camino.Contains(-c.Moneda))).ToList();
+        // 2.6: un «Cofre de elección» de la wiki no es un vendedor: es abrir el cofre diario de un metaevento (y elegir). Antes, las rutas
+        // de 17 legendarias de 2.ª generación pedían cientos de cofres para sacar de ahí las monedas de mapa de Heart of Thorns
+        ventas = ventas.Where(v => !EsCofreDeEleccion(v)).ToList();
         if (ventas.Count == 0) return null;
         var oro = ventas.Where(v => v.Oro > 0).OrderBy(v => v.Oro).FirstOrDefault();
         if (oro is not null) return oro;
@@ -420,6 +423,9 @@ public sealed class GeneradorRuta
     }
 
     private static bool Semanal(Venta v) => v.Vendedor.Contains("Weekly", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>2.6: las «ventas» de la wiki que son abrir un cofre de elección (una vez al día por metaevento).</summary>
+    internal static bool EsCofreDeEleccion(Venta v) => v.Vendedor.Contains("Choice Chest", StringComparison.OrdinalIgnoreCase);
 
     private bool TieneNota(NodoRuta n) => _cat.Fuentes.ContainsKey(n.Id) || ComoSeConsigue(n.Objeto?.Descripcion) is not null;
 
@@ -517,8 +523,11 @@ public sealed class GeneradorRuta
     {
         int id = n.Id;
         // 0.9.14: una colección que ya completaste no se puede repetir: se buscan otras formas (antes decía «Completa…» otra vez)
+        // 2.6 (revisión): un logro que no se repite da su premio una sola vez: si hacen falta varios y hay nota, manda la nota
+        // (antes, 250 minerales cristalinos salían de «Guerrero de ensueño», que da 3)
         if (_cat.LogrosQueDan.TryGetValue(id, out var logros)
-            && logros.OrderByDescending(x => x.Pedidos.Length).First() is var lg && (lg.Repetible || _cuenta?.LogrosHechos.Contains(lg.Id) != true))
+            && logros.OrderByDescending(x => x.Pedidos.Length).First() is var lg && (lg.Repetible || _cuenta?.LogrosHechos.Contains(lg.Id) != true)
+            && !(_cat.Fuentes.ContainsKey(id) && !lg.Repetible && n.Faltan > 1))
             Coleccion(n, lg, null, camino, prof);
         else if (_cat.Fuentes.TryGetValue(id, out var nota)) { n.Fuente = Fuente.Nota; n.Detalle = nota; }
         else if (Reciclado(n) is { } origen)

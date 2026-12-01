@@ -115,6 +115,14 @@
     "75962": "Habla con Kelvei, la observadora legendaria, después de fabricar Unbound (antes de empezar la colección de Ad Infinitum).",
     "74065": "Lleva un huevo de sierpe de la selva (cae de la gran enredadera de pesadilla en la mazmorra Twilight Arbor) a la puerta de la cabaña del Hombre de musgo, después de derrotarlo en el fractal del Pantano (cualquier nivel).",
     "81296": "Cae al azar de jugadores y PNJ enemigos en Mundo contra Mundo.",
-    "105196": "Recompensa de un logro de fractales: junta 150 polvos fractalinos (unas 30 partidas de fractales de juego rápido; las 5 primeras de cada semana cuentan doble)."
+    "105196": "Recompensa de un logro de fractales: junta 150 polvos fractalinos (unas 30 partidas de fractales de juego rápido; las 5 primeras de cada semana cuentan doble).",
+
+    // 2.6: monedas de mapa de Heart of Thorns (antes, las rutas las sacaban de cofres de elección diarios, por cientos) y la Insignia
+    "69432": "Moneda de mapa de Heart of Thorns: sale de los cofres exaltados del Valle Áurico (y de las recompensas de sus eventos y de la historia).",
+    "69392": "Moneda de mapa de Heart of Thorns: sale de los alijos de suministros cristalizados y los suministros de investigación de Zinn en las Profundidades Enredadas (y de sus eventos).",
+    "69434": "Moneda de mapa de Heart of Thorns: sale de la carga de las aeronaves y del cofre de la matriarca guiverno en el Umbral Verdeante (y de sus eventos).",
+    "46682": "Sale de las vainas nocivas y de cofres, bolsas y recompensas de eventos de los mapas de Heart of Thorns; también de las pistas de recompensas de JcJ y McM de Heart of Thorns, y se cambia por karma y moneda de mapa en el intercambio de Gharr Leadclaw.",
+    "74356": "Sale de reciclar armas reclamadas: las raras la dan siempre (las buenas y las de obra maestra, rara vez). Las armas reclamadas caen de enemigos, cofres y eventos de los mapas de Heart of Thorns.",
+    "95380": "Premio del metalogro «Temporadas de los dragones»: completa los 24 metalogros de regreso del mundo viviente (la API no lo da como premio del logro)."
   }
 }

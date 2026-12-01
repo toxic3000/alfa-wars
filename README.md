@@ -24,6 +24,12 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
+## 🗺 Nuevo en la 2.6: rutas más realistas
+
+Las rutas de 17 legendarias de segunda generación pedían cientos de cofres de elección diarios para sacar de ahí las monedas de mapa de Heart of Thorns. Ahora dicen lo que de verdad hace falta y dónde se recoge: Chispas de línea ley en las Profundidades Enredadas, aceite de aeronave en el Umbral Verdeante, polvo áurico en el Valle Áurico… La placa de metal reclamada sale de reciclar armas reclamadas, y la Insignia de Campeón Prismático ya dice cómo se consigue.
+
+<img src="docs/capturas/cuenta-armeria.png" width="720" alt="Las legendarias que tienes más cerca, con lo que de verdad piden">
+
 ## 🧭 Nuevo en la 2.5: rutas de legendarias sin huecos
 
 Con la wiki consultada, las rutas de las 205 legendarias ya no tienen pasos «no se sabe de dónde sale». Hay 50 notas nuevas, revisadas en la wiki: la armadura de JcJ, las piedras rúnicas de Aurora, los diarios de meditación de Visión, el conocimiento legendario y más. Cada nota dice también cuándo algo está fuera de alcance o ya no se consigue. Además, Alfa Wars pregunta a la wiki por más objetos a la vez, y «Las que tienes más cerca» también lo hace.

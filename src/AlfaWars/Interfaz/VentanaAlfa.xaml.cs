@@ -914,8 +914,10 @@ public partial class VentanaAlfa : Window
             chip.Cursor = Cursors.Hand; chip.ToolTip = "Abrir el logro";
             FichaChips.Children.Add(Clic.Boton(chip, () => AbrirLogro(l.Id), $"Premio de «{l.Nombre}»: abrir el logro"));
         }
-        if (cat.Vendedores.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Lo vende un vendedor", "#4BC0C0"));
-        FichaVendedores.Text = cat.Vendedores.TryGetValue(f.Id, out var ventas)
+        // 2.6: sin los «cofres de elección» de la wiki, que no son vendedores (es abrir el cofre diario de un metaevento)
+        var ventas = cat.Vendedores.GetValueOrDefault(f.Id)?.Where(v => !GeneradorRuta.EsCofreDeEleccion(v)).ToList();
+        if (ventas is { Count: > 0 }) FichaChips.Children.Add(Chip.Crear("Lo vende un vendedor", "#4BC0C0"));
+        FichaVendedores.Text = ventas is { Count: > 0 }
             ? "Vendedores: " + string.Join(" · ", ventas.Take(3).Select(v => $"{v.Vendedor}: " + (v.Cantidad > 1 ? $"{v.Cantidad} por {TextoPrecio(v)}" : TextoPrecio(v)))) : "";
         FichaUsos.Children.Clear();
         foreach (var u in cat.SeUsaPara.GetValueOrDefault(f.Id, new()).Select(cat.Buscar).OfType<Objeto>()
