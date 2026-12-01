@@ -80,6 +80,16 @@ internal static class Planificador
                 maestria = (VentanaAlfa.NombreRegion(mp.region.Region), mp.region.SinGastar, mp.siguiente.Pista.Nombre, mp.siguiente.Nivel.Nombre, mp.siguiente.Nivel.Puntos);
             _ = Api.ClienteGw2.ResumenMaestrias(c);   // siempre (va guardado): si gastaste los puntos, el plan se entera en la próxima vuelta
         }
+        // 2.9: un metaevento de la próxima hora que da algo que les falta a tus objetivos
+        (string, string, string, int, string, TimeSpan)? metaObjetivo = null;
+        if (cat is not null)
+        {
+            var prox = Calendario.Proximos(ahora, 2);
+            foreach (var objId in A.Objetivos.Where(o => !A.Conseguidos.Contains(o)))
+                if (Ruta(objId) is { } rutaObj && AlfaWars.Datos.MetasDeMapa.Proximo(AlfaWars.Datos.MetasDeMapa.DeRuta(rutaObj), ahora, TimeSpan.FromMinutes(60), prox, Calendario.Hecho) is { } mp
+                    && (metaObjetivo is null || mp.o.InicioUtc - ahora < metaObjetivo.Value.Item6))
+                    metaObjetivo = (Calendario.Nombre(mp.o.Fase, A.NombresEnIngles), mp.mapa, mp.nodo.Nombre, mp.faltan, rutaObj.Nombre, mp.o.InicioUtc - ahora);
+        }
         // 2.4: los personajes que cumplen años hoy
         // (con el día UTC, como el resto del plan y su «hoy no»)
         // 2.7: el que estás jugando ya recibió su regalo: fuera (y no vuelve hoy aunque cambies de personaje)
@@ -105,7 +115,7 @@ internal static class Planificador
             c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial)
         {
             ObjetivoId = objetivoId, LogroCasi = casi?.Item1, Favorito = favorito, Rutina = rutina, Pendientes = pendientes,
-            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria, Legendaria = legendaria, LogroMaestria = logroMaestria, Cumpleanos = cumples,
+            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria, Legendaria = legendaria, LogroMaestria = logroMaestria, Cumpleanos = cumples, MetaObjetivo = metaObjetivo,
         }, faltan);
     }
 

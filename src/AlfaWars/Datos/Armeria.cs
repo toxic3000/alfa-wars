@@ -209,7 +209,9 @@ public static class Armeria
     /// <summary>Lo que te queda para una legendaria (calculado con su ruta): cuánto llevas hecho, el oro que falta y los días mínimos.</summary>
     /// <param name="Bloqueos">Lo que no se compra: se consigue jugando (colecciones, mapas, modos…).</param>
     /// <param name="Comprable">Nada se consigue jugando y tu cartera cubre las monedas que piden los vendedores (esquirlas, karma…): solo falta el oro.</param>
-    public sealed record Cercania(PiezaLegendaria Pieza, double Hecho, long Oro, int Dias, List<string> Bloqueos, bool Comprable = false)
+    /// <param name="Metas">2.9: lo que falta y sale de un metaevento conocido (objeto, cuántos, fase del calendario, mapa).</param>
+    public sealed record Cercania(PiezaLegendaria Pieza, double Hecho, long Oro, int Dias, List<string> Bloqueos, bool Comprable = false,
+        List<(string objeto, int faltan, string fase, string mapa)>? Metas = null)
     {
         /// <summary>El porcentaje que se enseña (y por el que se ordena, para que lo que se ve y el orden cuadren).</summary>
         public int Porcentaje => (int)Math.Round(Hecho * 100);

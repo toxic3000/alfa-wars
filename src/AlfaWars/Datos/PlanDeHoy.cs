@@ -49,6 +49,8 @@ public sealed record DatosPlan(
     public (int id, string nombre, int hechos, int total, string region)? LogroMaestria { get; init; }
     /// <summary>2.4: los personajes que cumplen años hoy (nombre tal como se enseña, y los años).</summary>
     public List<(string nombre, int anos, string real)> Cumpleanos { get; init; } = new();
+    /// <summary>2.9: un metaevento que da algo que le falta a tu objetivo y empieza pronto (o está en marcha).</summary>
+    public (string evento, string mapa, string objeto, int faltan, string objetivo, TimeSpan falta)? MetaObjetivo { get; init; }
     public string? PorQueDias { get; init; }
 }
 
@@ -103,6 +105,15 @@ public static class PlanDeHoy
         if (d.Favorito is { } f && f.nombre != d.Jefe?.nombre)
             r.Add(new("★", $"{f.nombre} empieza en {Math.Max(1, (int)Math.Ceiling(f.falta.TotalMinutes))} min", (f.mapa is { Length: > 0 } fm ? fm + " · " : "") + "es uno de tus favoritos",
                 Destino.Eventos, f.falta <= TimeSpan.FromMinutes(15) ? 2 : 5) { Accion = "evento:" + f.nombre, Minutos = 15, Clave = "favorito:" + f.nombre });
+
+        // 2.9: un metaevento que da algo que le falta a tu objetivo (si es tu favorito, ya sale arriba)
+        if (d.MetaObjetivo is { } mo && mo.evento != d.Favorito?.nombre)
+        {
+            int min = mo.falta > TimeSpan.Zero ? Math.Max(1, (int)Math.Ceiling(mo.falta.TotalMinutes)) : 0;   // revisión: como los favoritos
+            r.Add(new("🗺", min > 0 ? $"{mo.evento} empieza en {min} min" : $"{mo.evento} está en marcha",
+                $"{mo.mapa} · para «{mo.objetivo}» te faltan {mo.faltan:N0} × {mo.objeto}", Destino.Eventos, min <= 15 ? 2 : 5)
+                { Accion = "evento:" + mo.evento, Minutos = 20, Clave = "metaobj:" + mo.evento });
+        }
 
         if (d.SiguientePaso is { Length: > 0 } paso)
             r.Add(new("🎯", paso, d.Objetivo is { Length: > 0 } o ? $"Siguiente paso de tu objetivo «{o}»" : "Siguiente paso de tu objetivo", Destino.Objetivos, 3)

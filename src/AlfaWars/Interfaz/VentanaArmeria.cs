@@ -194,6 +194,7 @@ public partial class VentanaAlfa
                     cerca.Children.Add(Linea("No se pudieron calcular las rutas ahora mismo."));
                     return;
                 }
+                var proximas = Eventos.Calendario.Proximos(DateTime.UtcNow, 25);   // revisión 2.9: una vez, no por fila
                 foreach (var x in Armeria.MasCerca(todas, 4, uso))
                 {
                     var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -222,6 +223,15 @@ public partial class VentanaAlfa
                     if (x.Bloqueos.Count > 0)
                         texto.Children.Add(new TextBlock { Text = "Se consigue jugando: " + string.Join("; ", x.Bloqueos.Take(3)) + (x.Bloqueos.Count > 3 ? $"; y {x.Bloqueos.Count - 3} más (en su ruta)" : "") + ".",
                             Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
+                    // 2.9: el próximo metaevento que da algo de lo que le falta
+                    if (x.Metas is { Count: > 0 } metas && MetasDeMapa.Proximo(metas.Select(m => (new NodoRuta { Id = 0, NombreAlt = m.objeto, Necesitas = m.faltan }, m.faltan, m.fase, m.mapa)),
+                            DateTime.UtcNow, TimeSpan.FromHours(24), proximas, Eventos.Calendario.Hecho) is { } pm)
+                    {
+                        var evento = Eventos.Calendario.Nombre(pm.o.Fase, A.NombresEnIngles);
+                        var linea = new TextBlock { Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Cursor = System.Windows.Input.Cursors.Hand,
+                            Text = $"🗺 «{evento}» ({pm.mapa}) {MetasDeMapa.Cuando(pm.o, DateTime.UtcNow)}: da {pm.nodo.Nombre}, que le falta." };
+                        texto.Children.Add(Clic.Boton(linea, () => IrAComando("evento:" + evento), $"Ver «{evento}» en Eventos"));
+                    }
                     fila.Children.Add(texto);
                     cerca.Children.Add(fila);
                 }
@@ -363,7 +373,8 @@ public partial class VentanaAlfa
                 if (raiz.Hijos.Count == 0) continue;
                 var (dias, _, bloqueos) = GeneradorRuta.Plazos(raiz);
                 r.Add(new Armeria.Cercania(p, Estado.Avance(raiz), GeneradorRuta.OroRestante(raiz), dias, bloqueos.Select(b => b.nombre).ToList(),
-                    bloqueos.Count == 0 && dias <= 1 && GeneradorRuta.SoloConOro(raiz) || bloqueos.Count == 0 && MonedasAlcanzan(raiz, c)));
+                    bloqueos.Count == 0 && dias <= 1 && GeneradorRuta.SoloConOro(raiz) || bloqueos.Count == 0 && MonedasAlcanzan(raiz, c),
+                    MetasDeMapa.DeRuta(raiz).Select(m => (m.nodo.Nombre, m.faltan, m.fase, m.mapa)).ToList()));
             }
             catch (Exception ex) { Registro.Escribir($"Armería: ruta de {p.Id}: {ex.Message}"); }
         }

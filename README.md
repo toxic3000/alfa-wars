@@ -24,6 +24,12 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
+## 🗺 Nuevo en la 2.9: el metaevento que te hace falta
+
+Si tus objetivos piden algo que sale de un metaevento (las monedas de mapa de Heart of Thorns o los cofres diarios del héroe), tu plan de hoy te avisa cuando ese metaevento empieza en la próxima hora, con lo que te falta. En la Armería legendaria, cada legendaria cercana dice el próximo metaevento que le sirve.
+
+<img src="docs/capturas/inicio-meta.png" width="720" alt="El plan de hoy avisa de un metaevento que da lo que le falta a tu objetivo">
+
 ## 🎯 Nuevo en la 2.8: la legendaria que más te sirve
 
 En la **Armería legendaria** (Cuenta), «Lo que más te sirve» dice qué pesos de armadura y qué armas aprovecharían más de tus personajes de nivel 80, según su profesión y las armas que llevan en sus plantillas. «Las que tienes más cerca» dice cuántos usarían cada una y, de cada tipo, propone primero las que alguno usaría.

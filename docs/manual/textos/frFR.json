@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.8.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir). **Nouveau en 2.6 :** des routes plus réalistes : 17 légendaires de deuxième génération ne demandent plus des centaines de coffres de choix quotidiens, mais ce qu'il faut vraiment et où le récolter. **Nouveau en 2.7 :** plus de stabilité : une revue à part de tout ce qui est arrivé de la 2.1 à la 2.6 a trouvé 14 problèmes, tous corrigés ; les routes comptent désormais l'or des marchands que le wiki écrit « Gold » ou « Silver » et reconnaissent les lauriers, les contrats commerciaux, les récits de donjon et les éclats de gloire. **Nouveau en 2.8 :** dans **Armería legendaria**, **Lo que más te sirve** (Ce qui te sert le plus) : quels poids d'armure et quelles armes serviraient le plus à tes personnages de niveau 80 ; et **Las que tienes más cerca** (Les plus proches) dit combien utiliseraient chacune et propose d'abord celles que l'un d'eux utiliserait."
+          "texto": "**Les nouveautés jusqu'à la 2.9.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir). **Nouveau en 2.6 :** des routes plus réalistes : 17 légendaires de deuxième génération ne demandent plus des centaines de coffres de choix quotidiens, mais ce qu'il faut vraiment et où le récolter. **Nouveau en 2.7 :** plus de stabilité : une revue à part de tout ce qui est arrivé de la 2.1 à la 2.6 a trouvé 14 problèmes, tous corrigés ; les routes comptent désormais l'or des marchands que le wiki écrit « Gold » ou « Silver » et reconnaissent les lauriers, les contrats commerciaux, les récits de donjon et les éclats de gloire. **Nouveau en 2.8 :** dans **Armería legendaria**, **Lo que más te sirve** (Ce qui te sert le plus) : quels poids d'armure et quelles armes serviraient le plus à tes personnages de niveau 80 ; et **Las que tienes más cerca** (Les plus proches) dit combien utiliseraient chacune et propose d'abord celles que l'un d'eux utiliserait. **Nouveau en 2.9 :** **Tu plan de hoy** (ton plan du jour) te prévient quand un méta-événement de carte qui donne ce qu'il faut à tes objectifs (monnaies de carte de Heart of Thorns et Hero's Choice Chests quotidiens) commence dans l'heure ; et dans **Las que tienes más cerca** (Les plus proches), chaque légendaire indique le prochain méta-événement qui lui sert."
         },
         {
           "t": "h",
@@ -640,6 +640,7 @@
           "items": [
             "le prochain boss du monde pas encore fait, avec sa carte ;",
             "tes événements favoris qui commencent dans l'heure ;",
+            "le méta-événement d'une carte qui donne quelque chose qui manque à tes objectifs, s'il commence dans l'heure (ou est déjà en cours) ;",
             "ce qui te manque dans la Chambre forte du sorcier (l'hebdo, quand il reste moins d'un jour) ;",
             "la collection ou le succès presque terminé ;",
             "ta routine quotidienne et tes tâches ;",
@@ -654,6 +655,21 @@
         {
           "t": "nota",
           "texto": "Le plan affiche jusqu'à 7 éléments. Les durées sont approximatives : ce sont des estimations par type de tâche (un boss du monde, environ 15 min ; une tâche de la Chambre forte, environ 5 min)."
+        },
+        {
+          "t": "lista",
+          "titulo": "**Les méta-événements dont tu as besoin** (nouveau en 2.9). Si tes objectifs demandent quelque chose qui vient d'un méta-événement de carte, le plan te prévient quand ce méta-événement commence dans l'heure (ou vient de commencer), avec ce qui te manque encore :",
+          "items": [
+            "les monnaies de carte de Heart of Thorns : **Botella de aceite de aeronave** (Bottle of Airship Oil, de la nuit à Umbral Verdeante, Verdant Brink), **Montón de polvo áurico** (Pile of Auric Dust, de l'Octovine à Valle Áurico, Auric Basin) et **Chispa de línea ley** (Ley Line Spark, du Chak Gerent à Profundidades Enredadas, Tangled Depths) ;",
+            "le **Cofre de elección del héroe** (Hero's Choice Chest) quotidien des cartes de Heart of Thorns (ces trois-là et Defensa del Dragón, Dragon's Stand) ; un coffre que tu as déjà récupéré aujourd'hui n'est plus proposé, mais les monnaies de carte si, car tu continues à les gagner ;",
+            "par exemple, **Noche: la noche y el enemigo empieza en 51 min** (Night and the Enemy commence dans 51 min), avec « Umbral Verdeante · para «Chuka y Champawat» te faltan 179 × Botella de aceite de aeronave » (pour Chuka y Champawat, il te manque encore 179 × Bottle of Airship Oil) ;",
+            "**Ir →** (Y aller) ouvre ce méta-événement dans **Eventos** (Événements)."
+          ]
+        },
+        {
+          "t": "img",
+          "img": "inicio-meta",
+          "pie": "« Tu plan de hoy » (Ton plan du jour) avec un méta-événement dont tu as besoin : la nuit à Verdant Brink donne la Bottle of Airship Oil qui manque à « Chuka y Champawat »."
         },
         {
           "t": "h",
@@ -1019,6 +1035,7 @@
             "combien de tes personnages de niveau 80 l'utiliseraient (**la usarían 3 de tus personajes de nivel 80**, 3 de tes personnages de niveau 80 l'utiliseraient) ;",
             "combien d'or il te manque en achats et, si besoin, le nombre minimum de jours ;",
             "les choses qui ne s'obtiennent qu'en jouant ;",
+            "le prochain méta-événement dans les 24 h qui donne quelque chose qui lui manque, avec sa carte et son heure de début (par exemple « «Noche: la noche y el enemigo» (Umbral Verdeante) empieza en 2 h 15 min: da Botella de aceite de aeronave, que le falta » : Night and the Enemy, à Verdant Brink, commence dans 2 h 15 min et donne la Bottle of Airship Oil qui lui manque) ; un clic l'ouvre dans **Eventos** (Événements) ;",
             "**Ver ruta** (Voir l'itinéraire) ouvre son itinéraire et **Seguir** (Suivre) l'ajoute à tes objectifs."
           ]
         },

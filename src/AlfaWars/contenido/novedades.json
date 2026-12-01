@@ -1,5 +1,13 @@
 [
   {
+    "version": "2.9.0",
+    "titulo": "El metaevento que te hace falta",
+    "puntos": [
+      "Si tus objetivos piden algo que sale de un metaevento (las monedas de mapa de Heart of Thorns o los cofres diarios del héroe), tu plan de hoy te avisa cuando ese metaevento empieza en la próxima hora: «Noche: la noche y el enemigo empieza en 25 min · te faltan 179 × Botella de aceite de aeronave».",
+      "En «Las que tienes más cerca» (Armería legendaria), cada legendaria dice el próximo metaevento que da algo que le falta; un clic lo abre en Eventos."
+    ]
+  },
+  {
     "version": "2.8.0",
     "titulo": "La legendaria que más te sirve",
     "puntos": [
