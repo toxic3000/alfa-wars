@@ -175,7 +175,7 @@ public static class PlanDeHoy
 
         // 2.4: cumpleaños: el regalo llega al entrar con ese personaje
         // (la clave, con el nombre de verdad, que no se enseña: así no vuelve al cambiar el modo retransmitir)
-        foreach (var (nombre, anos, real) in d.Cumpleanos.Take(3))
+        foreach (var (nombre, anos, real) in d.Cumpleanos)   // 2.7: sin tope (el tope antes de «✕» escondía el cuarto)
             r.Add(new("🎂", $"Hoy es el cumpleaños de {nombre} ({(anos == 1 ? "1 año" : $"{anos} años")})",
                 "Entra con ese personaje para recibir su regalo de cumpleaños (si hoy no puedes, le espera la próxima vez que entres con él).",
                 Destino.Hoy, 5) { Accion = "personaje:" + real, Minutos = 2, Clave = "cumple:" + real });

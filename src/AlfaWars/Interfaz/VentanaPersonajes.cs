@@ -115,7 +115,7 @@ public partial class VentanaAlfa
         var linea = new List<string>();
         if (f.Titulo is int t && Fichas.Nombre(_titulosPj, t) is { Length: > 0 } tn) linea.Add($"«{tn}»");
         linea.Add($"creado el {f.Creado:dd/MM/yyyy}");
-        if (f.Creado != default) linea.Add(Cumpleanos.Texto(f.Creado, DateTime.Today));   // 2.4: cada cumpleaños trae un regalo al entrar con él
+        if (f.Creado != default) linea.Add(Cumpleanos.Texto(f.Creado.ToUniversalTime(), DateTime.UtcNow.Date));   // 2.4: el regalo; 2.7: con el día UTC, como la lista y el plan
         cab.Children.Add(new TextBlock { Text = string.Join(" · ", linea), Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
         var gremio = new TextBlock { Style = (Style)FindResource("TextoTenue") };
         cab.Children.Add(gremio);

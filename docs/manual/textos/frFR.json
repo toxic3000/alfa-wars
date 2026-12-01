@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.6.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir). **Nouveau en 2.6 :** des routes plus réalistes : 17 légendaires de deuxième génération ne demandent plus des centaines de coffres de choix quotidiens, mais ce qu'il faut vraiment et où le récolter."
+          "texto": "**Les nouveautés jusqu'à la 2.7.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir). **Nouveau en 2.6 :** des routes plus réalistes : 17 légendaires de deuxième génération ne demandent plus des centaines de coffres de choix quotidiens, mais ce qu'il faut vraiment et où le récolter. **Nouveau en 2.7 :** plus de stabilité : une revue à part de tout ce qui est arrivé de la 2.1 à la 2.6 a trouvé 14 problèmes, tous corrigés ; les routes comptent désormais l'or des marchands que le wiki écrit « Gold » ou « Silver » et reconnaissent les lauriers, les contrats commerciaux, les récits de donjon et les éclats de gloire."
         },
         {
           "t": "h",
@@ -1016,7 +1016,7 @@
         },
         {
           "t": "nota",
-          "texto": "Chaque légendaire de l'arsenal sert à tous tes personnages et change de statistiques gratuitement : avec une par emplacement, tu n'as plus besoin d'autre équipement pour cet emplacement. L'or manquant vient des prix actuels du Comptoir, il change donc avec eux."
+          "texto": "Chaque légendaire de l'arsenal sert à tous tes personnages et change de statistiques gratuitement : avec une par emplacement, tu n'as plus besoin d'autre équipement pour cet emplacement. L'or manquant vient des prix actuels du Comptoir, il change donc avec eux. Si Alfa Wars ne peut pas lire ton arsenal pour le moment, la carte te le dit au lieu de t'afficher sans légendaires, et réessaie à la prochaine lecture de ton compte."
         },
         {
           "t": "dos",
@@ -1156,7 +1156,7 @@
         },
         {
           "t": "nota",
-          "texto": "Les pièces de l'arsenal légendaire ne sont pas signalées. Pour obtenir une pièce élevée, cherche-la dans l'**Enciclopedia** et suis-la comme objectif : tu auras sa route."
+          "texto": "Les pièces de l'arsenal légendaire ne sont pas signalées, et on ne demande ni runes ni cachets pour les pièces qui n'acceptent pas d'améliorations. Pour obtenir une pièce élevée, cherche-la dans l'**Enciclopedia** et suis-la comme objectif : tu auras sa route."
         },
         {
           "t": "lista",
@@ -1164,7 +1164,7 @@
           "items": [
             "dans la liste des personnages, chacun indique combien de pièces sont à vérifier (« N por revisar », N à vérifier) ;",
             "l'en-tête du personnage indique quand tu l'as créé et quand c'est son anniversaire, par exemple « cumple 1 año en 188 días » (il aura 1 an dans 188 jours) ;",
-            "le jour J, la liste affiche un gâteau et **Tu plan de hoy** (Ton plan du jour), dans **Inicio**, te rappelle de te connecter avec ce personnage pour recevoir son cadeau d'anniversaire ; **Ir →** (Y aller) ouvre le personnage."
+            "le jour J, la liste affiche un gâteau et **Tu plan de hoy** (Ton plan du jour), dans **Inicio**, te rappelle de te connecter avec ce personnage pour recevoir son cadeau d'anniversaire ; **Ir →** (Y aller) ouvre le personnage ; dès que tu te connectes avec ce personnage, le rappel disparaît du plan."
           ]
         },
         {

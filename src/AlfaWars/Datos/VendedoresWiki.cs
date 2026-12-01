@@ -40,7 +40,7 @@ public static class VendedoresWiki
         public string Vendedor { get; set; } = "";
         public List<PrecioGuardado> Coste { get; set; } = new();
         public int Cantidad { get; set; } = 1;
-        public Venta AVenta() => new(Vendedor, Coste.Select(c => new Precio(c.Moneda, c.Texto, c.Valor)).ToArray(), Math.Max(1, Cantidad));
+        public Venta AVenta() => new(Vendedor, Coste.Select(c => c.Moneda == 0 && c.Texto is { } t ? Resolver(t, c.Valor) : new Precio(c.Moneda, c.Texto, c.Valor)).ToArray(), Math.Max(1, Cantidad));   // 2.7: lo guardado como texto, también
     }
 
     public sealed class PrecioGuardado
@@ -175,9 +175,10 @@ public static class VendedoresWiki
                 {
                     int valor = int.Parse(c.GetProperty("Has item value").GetProperty("item")[0].ToString().Replace(",", ""));
                     var moneda = c.GetProperty("Has item currency").GetProperty("item")[0].GetString() ?? "";
-                    venta.Coste.Add(monedas.TryGetValue(moneda, out var mid) ? new PrecioGuardado { Moneda = mid, Valor = valor }
-                        : objetos.TryGetValue(moneda, out var oid) ? new PrecioGuardado { Moneda = -oid, Valor = valor }
-                        : new PrecioGuardado { Moneda = 0, Texto = moneda, Valor = valor });
+                    var pr = monedas.TryGetValue(moneda, out var mid) ? new Precio(mid, null, valor)
+                        : objetos.TryGetValue(moneda, out var oid) ? new Precio(-oid, null, valor)
+                        : Resolver(moneda, valor, monedas);   // 2.7: «Gold», «Laurels»… (antes, texto)
+                    venta.Coste.Add(new PrecioGuardado { Moneda = pr.Moneda, Texto = pr.MonedaTexto, Valor = pr.Valor });
                 }
                 catch { /* un coste raro no invalida la venta */ }
             }
@@ -218,6 +219,37 @@ public static class VendedoresWiki
         return res2.EnumerateObject()
             .Select(f => f.Value.GetProperty("printouts").TryGetProperty("Has game id", out var g) && g.GetArrayLength() > 0 && g[0].ValueKind == JsonValueKind.Number ? g[0].GetInt32() : 0)
             .Where(x => x > 0 && x != id).Distinct().ToList();
+    }
+
+    /// <summary>
+    /// 2.7: monedas que la wiki escribe de otra forma que la API («Gold», «Laurels», «Trade contract», «Tale of Dungeon Delving»…).
+    /// Antes se guardaban como texto: su oro no se sumaba a lo que falta comprar ni se miraba si te alcanzaba la cartera.
+    /// </summary>
+    private static readonly Dictionary<string, int> Alias = new()
+    {
+        ["laurel"] = 3, ["badge of honor"] = 15, ["trade contract"] = 34, ["imperial favor"] = 68, ["tale of dungeon delving"] = 69,
+        ["ascended shard of glory"] = 33, ["karma"] = 2, ["spirit shard"] = 23, ["coin"] = 1,
+    };
+
+    /// <summary>Un nombre de moneda en minúsculas y en singular, palabra a palabra («Tales of Dungeon Delving» → «tale of dungeon delving»).</summary>
+    internal static string Normalizar(string nombre) =>
+        string.Join(' ', nombre.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => p.Length > 3 && p.EndsWith('s') && !p.EndsWith("ss") ? p[..^1] : p));
+
+    /// <summary>
+    /// 2.7: un coste que la wiki dejó como texto, con su moneda si se reconoce: «250 Gold» = 2.500.000 cobre, «50 Silver» = 5.000,
+    /// «8 Laurels» = 8 laureles. Si no se reconoce, sigue como texto.
+    /// </summary>
+    public static Precio Resolver(string texto, int valor, IReadOnlyDictionary<string, int>? monedas = null)
+    {
+        var n = Normalizar(texto);
+        if (n is "gold" or "gold coin") return new Precio(1, null, valor * 10_000);
+        if (n is "silver" or "silver coin") return new Precio(1, null, valor * 100);
+        if (n is "copper" or "copper coin") return new Precio(1, null, valor);
+        if (monedas is not null)
+            foreach (var (k, id) in monedas)
+                if (Normalizar(k) == n) return new Precio(id, null, valor);
+        return Alias.TryGetValue(n, out var a) ? new Precio(a, null, valor) : new Precio(0, texto, valor);
     }
 
     /// <summary>La wiki nombra las monedas en inglés: se traducen a su id con la API oficial (una sola vez).</summary>

@@ -206,7 +206,7 @@ public sealed class Catalogo
                 var ventas = o.Value.EnumerateArray().Select(v => new Venta(v[0].GetString() ?? "",
                     v[1].EnumerateArray().Select(c => c[0].ValueKind == JsonValueKind.Number
                         ? new Precio(c[0].GetInt32(), null, c[1].GetInt32())
-                        : new Precio(0, c[0].GetString(), c[1].GetInt32())).ToArray(),
+                        : VendedoresWiki.Resolver(c[0].GetString() ?? "", c[1].GetInt32())).ToArray(),   // 2.7: «Gold», «Laurels»… con su moneda
                     v.GetArrayLength() > 2 ? v[2].GetInt32() : 1)).ToList();
                 Vendedores[int.Parse(o.Name)] = ventas;
             }

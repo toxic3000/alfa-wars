@@ -29,6 +29,12 @@ public partial class VentanaAlfa
             s.Children.Add(Linea("Tu clave no tiene los permisos «inventories» y «unlocks». Con ellos verás aquí tus legendarias, los huecos que te faltan y cuál tienes más cerca (🔑)."));
             return Tarjeta(TituloArmeria, s);
         }
+        // 2.7: si la armería no se pudo leer, no se dice que no tienes legendarias (ni se proponen las que ya tienes)
+        if (c.Errores.Any(e => e.StartsWith("account/legendaryarmory")))
+        {
+            s.Children.Add(Linea("No se pudo leer tu armería legendaria ahora mismo. Se vuelve a intentar en la próxima lectura de tu cuenta."));
+            return Tarjeta(TituloArmeria, s);
+        }
         int cuantas = Armeria.Cuantas(c);   // revisión 2.2: sin el aviso viejo que la API guarda como legendaria
         s.Children.Add(new TextBlock { Text = cuantas == 0 ? "Aún no tienes legendarias en la armería." : $"Tienes {Textos.N(cuantas, "legendaria", "legendarias")} en la armería.",
             FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
@@ -180,8 +186,12 @@ public partial class VentanaAlfa
     /// </summary>
     private static Task<List<Armeria.Cercania>?> Cercanas(Catalogo cat, DatosCuenta c, List<PiezaLegendaria> candidatas)
     {
-        var firma = Firma(c, candidatas);
+        var firma = Firma(c, candidatas) + "|" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(cat);   // 2.7: otra enciclopedia, otro cálculo
         if (_cercanas is { } ya && ya.firma == firma && !ya.t.IsFaulted) return ya.t;
+        // 2.7: jugando, lo tuyo cambia en cada lectura: como mucho un cálculo cada 10 minutos por cuenta (con la misma enciclopedia)
+        if (_cercanas is { } ult && !ult.t.IsFaulted && ult.firma.StartsWith(c.Cuenta + "|") && ult.firma.EndsWith("|" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(cat))
+            && DateTime.UtcNow - _cuandoCercanas < TimeSpan.FromMinutes(10)) return ult.t;
+        _cuandoCercanas = DateTime.UtcNow;
         var tuyas = Armeria.Tuyas(c);
         var disp = Application.Current?.Dispatcher;
         var t = Task.Run(async () =>
@@ -206,6 +216,8 @@ public partial class VentanaAlfa
                     if (!sinFuente.Any(VendedoresWiki.HaceFalta)) return;
                     await Estado.CompletarVendedores(sinFuente);
                     for (int i = 0; i < 120 && Estado.ConsultandoVendedores; i++) await Task.Delay(5000);   // si ya había una en marcha, lo nuestro va en su cola
+                    // 2.7: solo si la wiki contestó algo (sin conexión, antes se recalculaba cada 20 s)
+                    if (sinFuente.Any(VendedoresWiki.HaceFalta)) return;
                     if (_cercanas is { } ya && ya.firma == firma) _cercanas = null;
                 });
             return (List<Armeria.Cercania>?)r;
@@ -219,6 +231,7 @@ public partial class VentanaAlfa
 
     /// <summary>Lo último terminado de cada cuenta: el plan lo sigue usando mientras se recalcula (antes, el aviso parpadeaba).</summary>
     private static (string cuenta, List<Armeria.Cercania> r)? _ultimasCercanas;
+    private static DateTime _cuandoCercanas;
 
     internal static string Firma(DatosCuenta c, IEnumerable<PiezaLegendaria> candidatas)
     {
@@ -238,6 +251,7 @@ public partial class VentanaAlfa
     internal static void PrepararCercanas(DatosCuenta c)
     {
         if (Estado.Catalogo is not { } cat || !(c.PermisosClave.Contains("inventories") && c.PermisosClave.Contains("unlocks"))) return;
+        if (c.Errores.Any(e => e.StartsWith("account/legendaryarmory"))) return;   // 2.7: sin tu armería, no se propone nada
         if (Application.Current?.Dispatcher is not { } disp) return;
         _ = Personajes.Fichas.PiezasLegendarias().ContinueWith(t => disp.BeginInvoke(() =>
         {

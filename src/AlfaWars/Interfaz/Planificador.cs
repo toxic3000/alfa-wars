@@ -21,6 +21,8 @@ internal static class Planificador
     };
 
     private static Progreso A => Estado.Ajustes;
+    /// <summary>2.7: los personajes que ya entraron hoy en su cumpleaños (día UTC, nombre).</summary>
+    private static readonly HashSet<(string, string)> _regaloRecibido = new();
 
     /// <summary>El día del plan (cambia con el reinicio diario, 00:00 UTC): lo que quitas con «Hoy no» vuelve al día siguiente.</summary>
     internal static string Dia(DateTime utc) => utc.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
@@ -80,7 +82,11 @@ internal static class Planificador
         }
         // 2.4: los personajes que cumplen años hoy
         // (con el día UTC, como el resto del plan y su «hoy no»)
-        var cumples = c is null ? new List<(string, int, string)>() : c.Personajes.Where(p => AlfaWars.Personajes.Cumpleanos.EsHoy(p.Creado, DateTime.UtcNow))
+        // 2.7: el que estás jugando ya recibió su regalo: fuera (y no vuelve hoy aunque cambies de personaje)
+        if (Estado.Jugador?.Personaje is { Length: > 0 } jugando && c?.Personajes.Any(p => p.Nombre == jugando && AlfaWars.Personajes.Cumpleanos.EsHoy(p.Creado, DateTime.UtcNow)) == true)
+            _regaloRecibido.Add((Dia(DateTime.UtcNow), jugando));
+        var cumples = c is null ? new List<(string, int, string)>() : c.Personajes.Where(p => AlfaWars.Personajes.Cumpleanos.EsHoy(p.Creado, DateTime.UtcNow)
+                && !_regaloRecibido.Contains((Dia(DateTime.UtcNow), p.Nombre)))
             .Select(p => (AlfaWars.Datos.Privacidad.Texto(p.Nombre), AlfaWars.Personajes.Cumpleanos.Proximo(p.Creado.ToUniversalTime(), DateTime.UtcNow.Date).anos, p.Nombre)).ToList();
         // 2.3: el logro que da un punto de maestría y tienes más cerca (en una región que aún no terminaste)
         (int, string, int, int, string)? logroMaestria = null;

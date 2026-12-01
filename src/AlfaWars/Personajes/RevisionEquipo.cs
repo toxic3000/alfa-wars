@@ -72,8 +72,10 @@ public static class RevisionEquipo
                 var rareza = Interfaz.Textos.Rarezas.GetValueOrDefault(rar).nombre?.ToLowerInvariant() ?? rar;
                 r.Add(new(Ascender, ranura, $"{nombre}: {rareza}, aún no ascendido", Corto: $"{nombre} ({rareza})"));
             }
-            if (Fichas.Armadura.Contains(ranura) && p.Mejoras.Length == 0) r.Add(new(Runa, ranura, $"{nombre}: sin runa", Corto: nombre));
-            if (ranura.StartsWith("Weapon") && Sellos(o) is int s and > 0 && p.Mejoras.Length < s)
+            // 2.7: lo que no admite mejoras («NotUpgradeable») no puede llevar runa ni sello
+            bool mejorable = !(o.TryGetProperty("flags", out var fl) && fl.ValueKind == JsonValueKind.Array && fl.EnumerateArray().Any(x => x.ValueKind == JsonValueKind.String && x.GetString() == "NotUpgradeable"));
+            if (mejorable && Fichas.Armadura.Contains(ranura) && p.Mejoras.Length == 0) r.Add(new(Runa, ranura, $"{nombre}: sin runa", Corto: nombre));
+            if (mejorable && ranura.StartsWith("Weapon") && Sellos(o) is int s and > 0 && p.Mejoras.Length < s)
                 r.Add(new(Sello, ranura, s == 2 && p.Mejoras.Length == 1 ? $"{nombre}: le falta un sello (es de dos manos: lleva dos)" : $"{nombre}: sin sello",
                     Corto: s == 2 && p.Mejoras.Length == 1 ? $"{nombre} (le falta uno: es de dos manos)" : nombre));
             int vacios = HuecosInfusion(o) - InfusionesPuestas(p, objetos);

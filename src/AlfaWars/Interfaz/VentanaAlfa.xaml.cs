@@ -1955,7 +1955,7 @@ public partial class VentanaAlfa : Window
         cifras.Children.Add(Cifra("FRACTALES", c.NivelFractales.ToString(), "nivel de dominio", "#B57BFF"));
         cifras.Children.Add(Cifra("MUNDO CONTRA MUNDO", c.RangoWvw.ToString("N0"), "rango", "#E0674B"));
         bool verArmeria = c.PermisosClave.Contains("inventories") && c.PermisosClave.Contains("unlocks");
-        cifras.Children.Add(Cifra("LEGENDARIAS", verArmeria ? c.Legendarias.ToString() : "—", verArmeria ? "en la armería legendaria" : "tu clave no tiene los permisos «inventories» y «unlocks»", "#E0B04B"));
+        cifras.Children.Add(Cifra("LEGENDARIAS", verArmeria ? Datos.Armeria.Cuantas(c).ToString() : "—", verArmeria ? "en la armería legendaria" : "tu clave no tiene los permisos «inventories» y «unlocks»", "#E0B04B"));
         p.Children.Add(cifras);
 
         var exp = new WrapPanel();
@@ -2534,7 +2534,7 @@ public partial class VentanaAlfa : Window
         if (Estado.Cuenta is { } c && Datos.Maestrias.Ultimo(c.Cuenta) is { } maes)
             foreach (var reg in maes)
                 foreach (var (pista, hechos) in reg.Pistas)
-                    r.Add(new("🎓", $"{pista.Nombre} · {Datos.Maestrias.Avance(hechos, pista.Niveles.Count)}", "Tus maestrías", "cuenta:MAESTRÍAS",
+                    r.Add(new("🎓", $"{pista.Nombre} · {Datos.Maestrias.Avance(hechos, pista.Niveles.Count)}", "Tus maestrías", "cuenta:MAESTRÍAS#pista",
                         "maestria mastery " + NombreRegion(reg.Region)));
         r.AddRange(Datos.Paleta.Glosario);
         return r;

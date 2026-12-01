@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.7.0",
+    "titulo": "Más estable: revisión de la 2.1 a la 2.6",
+    "puntos": [
+      "Tres revisiones aparte de todo lo nuevo (maestrías, armería, plan de hoy, personajes y rutas) encontraron 14 cosas, todas arregladas.",
+      "Las rutas ya suman el oro de los vendedores que la wiki escribe como «Gold» o «Silver» (antes faltaban cientos de oro en algunas legendarias) y reconocen los laureles, los contratos comerciales, las crónicas de mazmorra y las esquirlas de gloria.",
+      "Más pequeño: el cumpleaños desaparece del plan cuando entras con ese personaje, las cifras de legendarias cuadran, Ctrl+K no guarda avances viejos y la armería ya no calcula en bucle sin conexión."
+    ]
+  },
+  {
     "version": "2.6.0",
     "titulo": "Rutas más realistas",
     "puntos": [

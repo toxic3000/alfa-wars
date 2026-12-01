@@ -24,6 +24,10 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
+## 🔧 Nuevo en la 2.7: más estable
+
+Tres revisiones aparte de todo lo añadido de la 2.1 a la 2.6 encontraron 14 cosas, todas arregladas. La más importante: el oro de los vendedores que la wiki escribe como «Gold» o «Silver» ya cuenta en las rutas (en algunas legendarias faltaban cientos de oro).
+
 ## 🗺 Nuevo en la 2.6: rutas más realistas
 
 Las rutas de 17 legendarias de segunda generación pedían cientos de cofres de elección diarios para sacar de ahí las monedas de mapa de Heart of Thorns. Ahora dicen lo que de verdad hace falta y dónde se recoge: Chispas de línea ley en las Profundidades Enredadas, aceite de aeronave en el Umbral Verdeante, polvo áurico en el Valle Áurico… La placa de metal reclamada sale de reciclar armas reclamadas, y la Insignia de Campeón Prismático ya dice cómo se consigue.

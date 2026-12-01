@@ -108,7 +108,8 @@ public static class Paleta
     {
         var r = (recientes ?? Enumerable.Empty<Comando>()).Where(c => c.Id != usado.Id).ToList();
         // Las monedas tampoco: lo que tienes cambia y el reciente enseñaría una cantidad vieja
-        if (usado.Explicacion is null && !usado.Id.StartsWith("buscar:", StringComparison.Ordinal) && !usado.Id.StartsWith("moneda:", StringComparison.Ordinal))
+        if (usado.Explicacion is null && !usado.Id.StartsWith("buscar:", StringComparison.Ordinal) && !usado.Id.StartsWith("moneda:", StringComparison.Ordinal)
+            && !usado.Id.EndsWith("#pista", StringComparison.Ordinal))   // 2.7: una pista con su avance («Planeo · 3/5») quedaría vieja
             r.Insert(0, usado with { Grupo = "Reciente" });
         return r.Take(maximo).ToList();
     }
