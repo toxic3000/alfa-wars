@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.3.0",
+    "titulo": "Consigue tus puntos de maestría",
+    "puntos": [
+      "En la tarjeta de Maestrías (Cuenta), cada expansión dice cuántos logros que dan punto de maestría te quedan y cuál tienes más cerca. Un clic en él abre el logro.",
+      "Al abrir una expansión salen los cinco logros que dan punto que tienes más cerca, con lo que llevas de cada uno.",
+      "Tu plan de hoy te avisa cuando te falta poco para un logro que da punto de maestría en una expansión que aún no terminaste, y Ctrl+K encuentra «puntos de maestría»."
+    ]
+  },
+  {
     "version": "2.2.0",
     "titulo": "Tu armería legendaria: qué te falta y cuál tienes más cerca",
     "puntos": [

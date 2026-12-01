@@ -2712,7 +2712,8 @@ public partial class VentanaAlfa : Window
                 TabCuenta.IsChecked = true;
                 break;
             case "cuenta":   // 2.1: una tarjeta de Cuenta («cuenta:MAESTRÍAS»)
-                _tarjetaCuentaPedida = valor;
+                _tarjetaCuentaPedida = valor.Split('#')[0];   // 2.3: «#…» distingue dos entradas de Ctrl+K que van a la misma tarjeta
+                if (valor.EndsWith("#logros")) AbrirRegionConLogros();   // 2.3: y abre la expansión con el logro que da punto más cercano
                 TabCuenta.IsChecked = true;
                 IrATarjetaCuenta();
                 break;

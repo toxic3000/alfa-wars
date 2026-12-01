@@ -105,6 +105,62 @@ public static class Maestrias
     /// <summary>«3/7», «terminada».</summary>
     public static string Avance(int hechos, int total) => hechos >= total ? "terminada" : $"{hechos}/{total}";
 
+    // ---- 2.3: dónde conseguir los puntos: los logros que dan un punto de maestría ----
+
+    /// <summary>La región (con el nombre de los puntos de la cuenta) del punto de maestría que da un logro, o null si no da ninguno.</summary>
+    public static string? RegionDelLogro(Logro l) =>
+        l.OtrosPremios?.FirstOrDefault(p => p.StartsWith("Maestría:")) is { } p && p.Length > 9 ? RegionDeCuenta.GetValueOrDefault(p[9..], p[9..]) : null;
+
+    /// <summary>Un logro que da un punto de maestría y aún no tienes: cuánto llevas (0/0 si la API no dice nada).</summary>
+    public sealed record LogroDePunto(Logro Logro, int Hechos, int Total)
+    {
+        public double Avance => Total > 0 ? Math.Clamp(Hechos / (double)Total, 0, 1) : 0;
+    }
+
+    /// <summary>Lo que te queda de una región: cuántos logros dan punto y aún no tienes, y los que tienes más cerca (con avance, lo más hecho primero).</summary>
+    public sealed record PuntosPorLogros(string Region, int Quedan, List<LogroDePunto> Cercanos);
+
+    /// <summary>
+    /// Los logros que dan un punto de maestría y aún no tienes, por región. Sin los históricos (ya no se pueden hacer). Los cercanos:
+    /// los que ya empezaste y el juego enseña (sin ocultos), por lo que llevas. No todos los puntos salen de logros (algunos son de la
+    /// historia): por eso se habla de logros que quedan, no de puntos.
+    /// </summary>
+    public static Dictionary<string, PuntosPorLogros> LogrosDePuntos(Catalogo cat, ISet<int> hechos, IReadOnlyDictionary<int, (int hechos, int total)> avance, int cercanos = 5)
+    {
+        var r = new Dictionary<string, PuntosPorLogros>();
+        // Revisión 2.3: como la pestaña Logros, sin nombre, diarios ni los que no están en ninguna categoría (retirados) no cuentan
+        foreach (var g in cat.Logros.Where(l => !l.Repetible && !l.Diario && l.Nombre.Length > 0 && !hechos.Contains(l.Id) && cat.CategoriaDe.ContainsKey(l.Id))
+                     .Select(l => (l, region: RegionDelLogro(l)))
+                     .Where(x => x.region is not null && !PuntosLogro.Historico(cat, x.l)).GroupBy(x => x.region!))
+        {
+            // Revisión 2.3: sin los que están al 100 % sin cerrar (antes salían primero, «Llevas 10 de 10»)
+            var empezados = g.Where(x => PuntosLogro.ParaCasi(cat, x.l) && avance.TryGetValue(x.l.Id, out var a) && a.total > 0 && a.hechos > 0 && a.hechos < a.total)
+                .Select(x => new LogroDePunto(x.l, avance[x.l.Id].hechos, avance[x.l.Id].total))
+                .OrderByDescending(x => x.Avance).ThenBy(x => x.Total - x.Hechos).ThenBy(x => x.Logro.Nombre).Take(cercanos).ToList();
+            r[g.Key] = new PuntosPorLogros(g.Key, g.Count(), empezados);
+        }
+        return r;
+    }
+
+    /// <summary>
+    /// Para el plan: el logro que da un punto de maestría y tienes más cerca (al menos 3/4 hecho), de una región en la que aún te faltan
+    /// puntos para terminarla. Null si no hay.
+    /// </summary>
+    public static (string region, LogroDePunto logro)? CasiParaElPlan(IReadOnlyDictionary<string, PuntosPorLogros> porRegion, IEnumerable<RegionMaestrias>? resumen)
+        => CasiParaElPlan(porRegion, resumen, 0.75);
+
+    /// <summary>El logro que da punto más cercano (con un mínimo de avance) en una región que aún no terminaste.</summary>
+    public static (string region, LogroDePunto logro)? CasiParaElPlan(IReadOnlyDictionary<string, PuntosPorLogros> porRegion, IEnumerable<RegionMaestrias>? resumen, double minimo)
+    {
+        // Revisión 2.3: sin tus maestrías leídas no se sabe qué regiones te faltan: mejor nada que proponer una ya terminada
+        if (resumen is null) return null;
+        var faltan = resumen.Where(r => r.Pistas.Count > 0 && r.PuntosPorConseguir > 0).Select(r => r.Region).ToHashSet();
+        return porRegion.Values.Where(p => faltan.Contains(p.Region))
+            .SelectMany(p => p.Cercanos.Select(l => (p.Region, l))).Where(x => x.l.Avance >= minimo)
+            .OrderByDescending(x => x.l.Avance).ThenBy(x => x.l.Total - x.l.Hechos).ThenBy(x => x.l.Logro.Nombre)
+            .Select(x => ((string, LogroDePunto)?)(x.Region, x.l)).FirstOrDefault();
+    }
+
     // ---- lo último leído (para el plan y la búsqueda, que no esperan a la API) ----
 
     private static (string cuenta, List<RegionMaestrias> r)? _ultimo;

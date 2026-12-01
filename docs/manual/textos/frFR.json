@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.2.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche."
+          "texto": "**Les nouveautés jusqu'à la 2.3.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension."
         },
         {
           "t": "h",
@@ -646,6 +646,7 @@
             "l'artisanat quotidien, si un personnage a une discipline au niveau 400 ou plus ; il remonte dans le plan si tes objectifs demandent un objet qu'on ne fabrique qu'une fois par jour, et t'indique combien de jours il reste ;",
             "tes points de maîtrise non dépensés, s'ils suffisent déjà pour un niveau ;",
             "la légendaire que tu peux déjà terminer rien qu'en achetant, si ton or et ton portefeuille suffisent ;",
+            "le succès qui donne un point de maîtrise que tu as presque fini, dans une extension que tu n'as pas terminée ;",
             "l'or que représentent les objets dont tu n'as pas besoin."
           ]
         },
@@ -931,18 +932,48 @@
           "texto": "L'API ne donne pas l'expérience de la ligne que tu entraînes : « te llega » veut dire que tu as les points, pas que tu peux l'entraîner tout de suite. En jeu, les maîtrises sont dans le panneau du héros ([[H]]) → **Maîtrises**."
         },
         {
+          "t": "lista",
+          "titulo": "En plus :",
+          "items": [
+            "[[Ctrl]]+[[K]] trouve « maestrías » et chaque ligne de maîtrise par son nom (par exemple « garrabélica », la griffe de guerre), avec où tu en es ;",
+            "**Tu plan de hoy** (Ton plan du jour), dans **Inicio**, te rappelle tes points de maîtrise non dépensés quand ils suffisent pour quelque chose ; **Ir →** (Y aller) t'emmène à la carte."
+          ]
+        },
+        {
+          "t": "h",
+          "texto": "Succès qui donnent des points de maîtrise"
+        },
+        {
+          "t": "lista",
+          "titulo": "Dans la carte **Maestrías** (Maîtrises), chaque extension à laquelle il manque encore des points te dit quels succès te les donnent :",
+          "items": [
+            "**Para conseguir más: quedan N logros que dan punto aquí; el más cercano, «Dominio de Secrets of the Obscure: Acto 1» (7/8)** (Pour en obtenir plus : il reste N succès qui donnent un point ici ; le plus proche, … (7/8)) : combien de succès qui donnent un point il te reste dans cette extension et lequel est le plus proche ; clique sur cette ligne pour ouvrir le succès ;",
+            "quand tu déplies une extension, **Logros que dan punto, los que tienes más cerca** (Succès qui donnent un point, les plus proches) : jusqu'à cinq succès déjà commencés qui donnent un point de maîtrise, avec ta progression pour chacun ; clique sur l'un d'eux pour l'ouvrir ;",
+            "les succès historiques, répétables et cachés sont laissés de côté, ainsi que ceux à 100 % pas encore validés."
+          ]
+        },
+        {
+          "t": "img",
+          "img": "cuenta-maestrias-logros",
+          "pie": "Secrets of the Obscure dépliée : ce qu'il te reste et les succès qui donnent un point les plus proches."
+        },
+        {
+          "t": "nota",
+          "texto": "Presque tous les points de maîtrise viennent des succès (ceux de chaque extension, y compris ceux d'exploration de ses cartes) ; quelques-uns viennent de l'histoire. C'est pourquoi la carte compte les succès qu'il te reste, pas les points."
+        },
+        {
           "t": "dos",
           "img": "paleta-maestria",
           "lado": "der",
           "prop": "50",
-          "pie": "¿Qué quieres hacer? (Que veux-tu faire ?) avec « garrabélica » : la ligne et où tu en es.",
+          "pie": "¿Qué quieres hacer? (Que veux-tu faire ?) avec «puntos de maestría» : les succès les plus proches et tes maîtrises.",
           "bloques": [
             {
               "t": "lista",
-              "titulo": "En plus :",
+              "titulo": "Et aussi :",
               "items": [
-                "[[Ctrl]]+[[K]] trouve « maestrías » et chaque ligne de maîtrise par son nom (par exemple « garrabélica », la griffe de guerre), avec où tu en es ;",
-                "**Tu plan de hoy** (Ton plan du jour), dans **Inicio**, te rappelle tes points de maîtrise non dépensés quand ils suffisent pour quelque chose ; **Ir →** (Y aller) t'emmène à la carte."
+                "**Tu plan de hoy** (Ton plan du jour), dans **Inicio**, t'indique **Te falta poco para «…»** (Il te manque peu pour …) quand tu as fait au moins les trois quarts d'un succès qui donne un point de maîtrise dans une extension que tu n'as pas terminée ; **Ir →** (Aller) ouvre le succès ;",
+                "[[Ctrl]]+[[K]] avec «puntos de maestría» t'emmène à la carte **Maestrías** et déplie l'extension où se trouve ton succès le plus proche."
               ]
             }
           ]

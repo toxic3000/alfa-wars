@@ -45,6 +45,8 @@ public sealed record DatosPlan(
     public (string region, int sinGastar, string pista, string nivel, int puntos)? Maestria { get; init; }
     /// <summary>2.2: una legendaria que solo pide compras y para la que ya te llega el oro: su id, su nombre y lo que cuesta (cobre).</summary>
     public (int id, string nombre, long oro)? Legendaria { get; init; }
+    /// <summary>2.3: el logro que da un punto de maestría y tienes más cerca: su id, nombre, lo que llevas y la región (con su nombre).</summary>
+    public (int id, string nombre, int hechos, int total, string region)? LogroMaestria { get; init; }
     public string? PorQueDias { get; init; }
 }
 
@@ -168,6 +170,11 @@ public static class PlanDeHoy
             r.Add(new("🎓", $"Tienes {(mae.sinGastar == 1 ? "1 punto" : $"{mae.sinGastar} puntos")} de maestría sin gastar en {mae.region}",
                 $"Te llegan para «{mae.pista}: {mae.nivel}» ({(mae.puntos == 1 ? "1 punto" : $"{mae.puntos} puntos")}), si tienes la experiencia. En el juego: panel de héroe (H) → Maestrías.",
                 Destino.Hoy, 9) { Accion = "cuenta:MAESTRÍAS", Minutos = 2, Clave = "maestria:" + mae.region });
+
+        // 2.3: te falta poco para un logro que da un punto de maestría (si es el mismo que «Te falta poco», ya sale allí)
+        if (d.LogroMaestria is { } lm && lm.id != d.LogroCasi)
+            r.Add(new("🎓", $"Te falta poco para «{lm.nombre}»", $"Llevas {lm.hechos} de {lm.total} y da un punto de maestría en {lm.region}.",
+                Destino.Logros, 8) { Accion = "logro:" + lm.id, Minutos = 20, Clave = "logromaestria:" + lm.id });
 
         // 2.2: con tu oro ya te llega para una legendaria (todo lo que le falta se compra)
         if (d.Legendaria is { } leg)

@@ -59,6 +59,9 @@ public partial class VentanaAlfa
     private void PintarRegiones(StackPanel regiones, List<RegionMaestrias> resumen)
     {
         regiones.Children.Clear();
+        // 2.3: los logros que dan un punto de maestría y aún no tienes (de la enciclopedia y lo que llevas de cada logro)
+        var porLogros = Estado.Catalogo is { } cat && Estado.Cuenta is { } cu
+            ? Maestrias.LogrosDePuntos(cat, cu.LogrosHechos, cu.AvanceLogros) : new Dictionary<string, Maestrias.PuntosPorLogros>();
         foreach (var r in resumen)
         {
             var bloque = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
@@ -93,6 +96,39 @@ public partial class VentanaAlfa
                     Text = $"Lo más barato: «{barato.Pista.Nombre}: {barato.Nivel.Nombre}» ({Puntos(barato.Nivel.Puntos)}). Para terminar la región te faltan {Puntos(r.PuntosPorConseguir)} por conseguir." });
             }
 
+            // 2.3: dónde conseguir más puntos (solo si aún te faltan para terminar la región)
+            var logros = porLogros.GetValueOrDefault(r.Region);
+            bool faltanPuntos = r.Pistas.Count > 0 && r.PuntosPorConseguir > 0;
+            if (faltanPuntos && logros is { Quedan: > 0 })
+            {
+                var linea = new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"),
+                    Text = $"Para conseguir más: {(logros.Quedan == 1 ? "queda 1 logro que da" : $"quedan {logros.Quedan} logros que dan")} punto aquí"
+                        + (logros.Cercanos.Count > 0 ? $"; el más cercano, «{logros.Cercanos[0].Logro.Nombre}» ({logros.Cercanos[0].Hechos}/{logros.Cercanos[0].Total})." : ".") };
+                if (logros.Cercanos.Count > 0)
+                {
+                    var lid = logros.Cercanos[0].Logro.Id;
+                    linea.Cursor = System.Windows.Input.Cursors.Hand;
+                    bloque.Children.Add(Clic.Boton(linea, () => IrAComando("logro:" + lid), $"Abrir el logro «{logros.Cercanos[0].Logro.Nombre}»"));
+                }
+                else bloque.Children.Add(linea);
+            }
+
+            if (abierta && faltanPuntos && logros is { Cercanos.Count: > 1 })
+            {
+                bloque.Children.Add(new TextBlock { Text = "LOGROS QUE DAN PUNTO, LOS QUE TIENES MÁS CERCA", Style = (Style)FindResource("TextoTenue"), FontSize = 11,
+                    FontWeight = FontWeights.SemiBold, Margin = new Thickness(14, 6, 0, 2) });
+                foreach (var l in logros.Cercanos)
+                {
+                    var fila = FilaDoble("🏆 " + l.Logro.Nombre, $"{l.Hechos}/{l.Total}");
+                    fila.Margin = new Thickness(14, 2, 0, 0);
+                    fila.Cursor = System.Windows.Input.Cursors.Hand;
+                    var lid = l.Logro.Id;
+                    bloque.Children.Add(Clic.Boton(fila, () => IrAComando("logro:" + lid), $"Abrir el logro «{l.Logro.Nombre}» ({l.Hechos} de {l.Total})"));
+                }
+                bloque.Children.Add(new TextBlock { Text = "PISTAS", Style = (Style)FindResource("TextoTenue"), FontSize = 11,
+                    FontWeight = FontWeights.SemiBold, Margin = new Thickness(14, 8, 0, 0) });
+            }
+
             if (abierta)
                 foreach (var (pista, hechos) in r.Pistas)
                 {
@@ -107,7 +143,16 @@ public partial class VentanaAlfa
             regiones.Children.Add(bloque);
         }
         regiones.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap,
-            Text = "La experiencia de la pista que entrenas no la da la API: «te llega» quiere decir que tienes los puntos. En el juego, panel de héroe (H) → Maestrías." });
+            Text = "La experiencia de la pista que entrenas no la da la API: «te llega» quiere decir que tienes los puntos. En el juego, panel de héroe (H) → Maestrías. "
+                + "Casi todos los puntos salen de logros (los de cada expansión, también los de explorar sus mapas); unos pocos, de la historia." });
+    }
+
+    /// <summary>2.3: abre (en la tarjeta) la expansión con el logro que da punto que tienes más cerca, de las que aún te faltan.</summary>
+    private void AbrirRegionConLogros()
+    {
+        if (Estado.Catalogo is not { } cat || Estado.Cuenta is not { } c || Maestrias.Ultimo(c.Cuenta) is not { } resumen) return;
+        if (Maestrias.CasiParaElPlan(Maestrias.LogrosDePuntos(cat, c.LogrosHechos, c.AvanceLogros), resumen, 0) is { } x) _regionesAbiertas.Add(x.region);
+        if (TabCuenta.IsChecked == true) PintarCuenta();
     }
 
     /// <summary>2.1: lleva a una tarjeta de Cuenta por el principio de su título (y la despliega si la plegaste).</summary>

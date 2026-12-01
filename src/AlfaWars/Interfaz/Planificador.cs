@@ -78,6 +78,11 @@ internal static class Planificador
                 maestria = (VentanaAlfa.NombreRegion(mp.region.Region), mp.region.SinGastar, mp.siguiente.Pista.Nombre, mp.siguiente.Nivel.Nombre, mp.siguiente.Nivel.Puntos);
             _ = Api.ClienteGw2.ResumenMaestrias(c);   // siempre (va guardado): si gastaste los puntos, el plan se entera en la próxima vuelta
         }
+        // 2.3: el logro que da un punto de maestría y tienes más cerca (en una región que aún no terminaste)
+        (int, string, int, int, string)? logroMaestria = null;
+        if (c is not null && cat is not null && c.PermisosClave.Contains("progression")
+            && AlfaWars.Datos.Maestrias.CasiParaElPlan(AlfaWars.Datos.Maestrias.LogrosDePuntos(cat, c.LogrosHechos, c.AvanceLogros), AlfaWars.Datos.Maestrias.Ultimo(c.Cuenta)) is { } lm)
+            logroMaestria = (lm.logro.Logro.Id, lm.logro.Logro.Nombre, lm.logro.Hechos, lm.logro.Total, VentanaAlfa.NombreRegion(lm.region));
         // 2.2: una legendaria que ya te puedes comprar entera (con lo calculado; si aún no, se calcula para la próxima vuelta)
         (int, string, long)? legendaria = null;
         if (c is not null && !c.SinCartera)
@@ -90,7 +95,7 @@ internal static class Planificador
             c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial)
         {
             ObjetivoId = objetivoId, LogroCasi = casi?.Item1, Favorito = favorito, Rutina = rutina, Pendientes = pendientes,
-            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria, Legendaria = legendaria,
+            DiasObjetivos = diasObjetivos, PorQueDias = porQue, Maestria = maestria, Legendaria = legendaria, LogroMaestria = logroMaestria,
         }, faltan);
     }
 

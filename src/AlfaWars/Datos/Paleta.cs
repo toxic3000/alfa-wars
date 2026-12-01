@@ -31,6 +31,7 @@ public static class Paleta
         new("🎯", "Mis objetivos", "Ir a", "tab:Objetivos", "goals ruta legendaria"),
         new("🧭", "Guías de mapas y exploración", "Ir a", "tab:Guias", "guides map completion exploracion mapa vistas"),
         new("🎓", "Tus maestrías: lo que llevas y para qué te llegan los puntos", "Ir a", "cuenta:MAESTRÍAS", "mastery masteries maestria puntos de maestria entrenar montura planeo"),
+        new("🏆", "Logros que dan puntos de maestría: los que tienes más cerca", "Ir a", "cuenta:MAESTRÍAS#logros", "mastery points achievements logros puntos de maestria conseguir donde"),
         new("⚜", "Tu armería legendaria: huecos que te faltan y la legendaria que tienes más cerca", "Ir a", "cuenta:ARMERÍA LEGENDARIA", "legendary armory legendarias armeria legendaria siguiente cual fabricar"),
         new("⚙", "Ajustes", "Ir a", "tab:Ajustes", "settings opciones configuracion"),
 
