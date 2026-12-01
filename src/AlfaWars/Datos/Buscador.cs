@@ -100,7 +100,8 @@ public sealed class Buscador
     }
 
     /// <summary>Busca. Devuelve los resultados ordenados y, si no había nada, la búsqueda corregida que se usó.</summary>
-    public (List<Hallazgo> resultados, string? corregida) Buscar(string texto, Func<Objeto, bool>? filtro = null, int maximo = 400)
+    /// <param name="preferido">1.5: a igualdad de coincidencia, esto va antes (favoritos, lo que sigues, lo que tienes).</param>
+    public (List<Hallazgo> resultados, string? corregida) Buscar(string texto, Func<Objeto, bool>? filtro = null, int maximo = 400, Func<Objeto, bool>? preferido = null)
     {
         filtro ??= _ => true;
         texto = texto.Trim();
@@ -124,7 +125,7 @@ public sealed class Buscador
         if (utiles.Count > 0 && utiles.Count < q.Split(' ').Length)
         {
             var sinEnlace = string.Join(' ', utiles);
-            var conEnlace = Coincidencias(q, filtro, maximo).ToList();
+            var conEnlace = Coincidencias(q, filtro, maximo, preferido).ToList();
             if (conEnlace.Count == 0) q = sinEnlace;
             else
             {
@@ -132,20 +133,20 @@ public sealed class Buscador
                 // desaparecía por no tener «de»: «de» aparece dentro de casi cualquier palabra)
                 r.AddRange(conEnlace.Where(h => h.Objeto.Id != id));
                 var ya = r.Select(h => h.Objeto.Id).ToHashSet();
-                r.AddRange(Coincidencias(sinEnlace, filtro, maximo).Where(h => !ya.Contains(h.Objeto.Id)));
+                r.AddRange(Coincidencias(sinEnlace, filtro, maximo, preferido).Where(h => !ya.Contains(h.Objeto.Id)));
                 return (r.Take(maximo).ToList(), null);
             }
         }
-        r.AddRange(Coincidencias(q, filtro, maximo).Where(h => h.Objeto.Id != id));
+        r.AddRange(Coincidencias(q, filtro, maximo, preferido).Where(h => h.Objeto.Id != id));
         if (r.Count > 0 || q.Length < 4) return (r.Take(maximo).ToList(), null);
 
         // Nada: probar corrigiendo erratas palabra por palabra
         var corregida = Corregir(q);
         if (corregida is null || corregida == q) return (r, null);
-        return (Coincidencias(corregida, filtro, maximo).ToList(), corregida);
+        return (Coincidencias(corregida, filtro, maximo, preferido).ToList(), corregida);
     }
 
-    private IEnumerable<Hallazgo> Coincidencias(string q, Func<Objeto, bool> filtro, int maximo)
+    private IEnumerable<Hallazgo> Coincidencias(string q, Func<Objeto, bool> filtro, int maximo, Func<Objeto, bool>? pref = null)
     {
         var palabras = q.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (palabras.Length == 0) yield break;
@@ -161,7 +162,7 @@ public sealed class Buscador
             }
             if (p >= 0 && filtro(_objetos[i])) lista.Add(new Hallazgo(_objetos[i], en, p));
         }
-        foreach (var h in lista.OrderBy(h => h.Puntos).ThenByDescending(h => Rango(h.Objeto.Rareza)).ThenBy(h => h.Objeto.Nombre.Length).ThenBy(h => h.Objeto.Id).Take(maximo))
+        foreach (var h in lista.OrderBy(h => h.Puntos).ThenByDescending(h => pref?.Invoke(h.Objeto) == true).ThenByDescending(h => Rango(h.Objeto.Rareza)).ThenBy(h => h.Objeto.Nombre.Length).ThenBy(h => h.Objeto.Id).Take(maximo))
             yield return h;
     }
 

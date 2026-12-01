@@ -174,7 +174,7 @@
         {"t": "intro", "texto": "**Inicio** (Home) is your starting point: your goal, today's plan and the numbers that matter. **Hoy** (Today) gathers everything that resets each day and each week."},
         {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
           "**¿Qué quieres hacer?** (What do you want to do?, [[Ctrl]]+[[K]]): tabs, actions, items and game terms.",
-          "Search any Encyclopedia item ([[Ctrl]]+[[F]]).",
+          "The top box ([[Ctrl]]+[[F]]): in the Enciclopedia it searches items; in any other tab it searches everything, without taking you out of the tab.",
           "The tabs ([[Ctrl]]+[[1]]…[[0]], or [[Ctrl]]+[[Tab]]).",
           "**Tu objetivo** (Your goal): the one you track and how it's going.",
           "**Tu plan de hoy** (Today's plan): the most useful things now, each with its «Ir» (Go) button.",
@@ -279,7 +279,8 @@
           "**Casi completados** (Almost done): the ones at 75 % or more, minus those that can no longer be done. They're usually the easiest to finish.",
           "**Termínalas comprando** (Finish by buying): collections you can complete with gold alone, with currencies you already have or by leveling a discipline.",
           "**Your achievement points** as the game counts them, collections in progress, all categories and each achievement's details.",
-          "**Seguir** (Track): any achievement can be tracked as a goal, and its next step shows in the panel."
+          "**Seguir** (Track): any achievement can be tracked as a goal, and its next step shows in the panel.",
+          "**Search**: works like the Enciclopedia, with words in any order and no accents needed. It also finds what each achievement asks for (its description), and name matches come first."
         ]}
         ]}
       ]
@@ -301,7 +302,7 @@
           {"icono": "nota", "titulo": "Tus órdenes e historial (Orders and history)", "texto": "Your open buy and sell orders, and what you bought and sold in the last 90 days."},
           {"icono": "campana", "titulo": "Precios que vigilas (Watched prices)", "texto": "Watch a price from the item's page and the in-game panel alerts you when it hits the one you set."},
           {"icono": "gema", "titulo": "Gemas y monedas (Gems and currencies)", "texto": "How much gold a gem costs and how it changes (with an alert if it drops below your price), and which wallet currencies can be turned into gold. Astral Acclaim shows up there too, valued with the Wizard's Vault shop and counting only what you can still buy of each offer."},
-          {"icono": "teclado", "titulo": "Faster", "texto": "[[Ctrl]]+[[Alt]]+[[G]] opens Oro from the game. In the window, [[Ctrl]]+[[PgDn]] and [[Ctrl]]+[[PgUp]] switch between sections."}
+          {"icono": "teclado", "titulo": "Faster", "texto": "[[Ctrl]]+[[Alt]]+[[G]] opens Oro from the game. In the window, [[Ctrl]]+[[PgDn]] and [[Ctrl]]+[[PgUp]] switch between sections, Sesión de farmeo included."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
           "**Qué vender**: each item with what you'd get and where it is.",
@@ -325,7 +326,7 @@
           {"t": "lista", "titulo": "Search understands accents, words in any order and typos, and also:", "items": [
             "English names («Glob of Ectoplasm»);",
             "chat codes pasted from the game and item IDs;",
-            "filters by type and rarity, «Lo que puedo fabricar» (What I can craft), «Lo que tengo» (What I own) and favorites."
+            "filters by type and rarity, «Lo que puedo fabricar» (What I can craft), «Lo que tengo» (What I own) and favorites, which you can also type in the search (see below)."
           ]},
           {"t": "lista", "titulo": "Each item's page:", "items": [
             "its Trading Post price and what you get after the 15 %;",
@@ -334,6 +335,10 @@
             "**Seguir como objetivo**, Favorito (Favorite), Wiki, Código de chat (Chat code) and Vigilar precio (Watch price)."
           ]}
         ]},
+        {"t": "h", "texto": "Typed filters"},
+        {"t": "dos", "img": "enciclopedia-filtros", "lado": "izq", "prop": "40", "pie": "Exotic level 80 swords sold on the Trading Post, with typed filters.", "bloques": [{"t": "p", "texto": "Type the filters next to what you're looking for, in any order, without accents and with just the first letters. The filters are Spanish words, like the app; for rarity and type the English names work too (`r:exotic`, `t:weapon`). For example: «espada r:exo #bazar n:80» (exotic level 80 swords on the Trading Post)."}, {"t": "lista", "titulo": "The filters:", "items": ["`r:exótico`, `r:leg`: rarity (Exotic, Legendary…);", "`t:arma`, `t:mat`: type (weapon, material…);", "`n:80`, `n:>=60`, `n:70-80`: level (exactly that, at least, or between two);", "`#tengo`: what you own (*tengo*, I have);", "`#fab`: what you can craft (*fabricar*);", "`#fav`: your favorites;", "`#bazar`: what's sold on the Trading Post (*Bazar*)."]}]},
+        {"t": "lista", "titulo": "Also:", "items": ["the result count says which filters it understood («filtro: exótico, nivel 80…»), and if it doesn't understand something, it tells you;", "**your items come first**: when two results match equally well, your favorites, the goals you track and what you own go first;", "with the box empty, your **recent searches** show as buttons: one click repeats one and **Borrar** (Clear) removes them;", "with no results, it offers **Quitar los filtros** (Remove filters), **Buscar en todo** (Search everywhere) or **Buscar en la wiki** (Search the wiki)."]},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] takes you to the search of the tab you're in (Enciclopedia, Logros or Guías; in the others, to the top box) and [[Esc]] clears it. In the Enciclopedia, [[Enter]] opens the first result and [[↓]] moves into the list."},
         {"t": "h", "texto": "Mis objetivos (My Goals)"},
         {"t": "p", "texto": "In **Mis objetivos** you see the route to what you track, in order: what to buy, what to craft and what to do, with the gold still needed. The in-game panel shows you the next step. If you aren't tracking anything yet, it suggests the closest legendaries based on what you already have."},
         {"t": "tarjetas", "cols": 3, "items": [
@@ -347,7 +352,9 @@
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
           {"t": "p", "texto": "What do you want to do? The shortcut for everything: type and it takes you to tabs and actions, your goals, items, achievements, maps and events, your characters and your currencies. What you used last comes first."},
           {"t": "p", "texto": "With «qué es» (what is) it explains game terms: karma, Mystic Forge, account bound… Ideal if you're just starting."}
-        ]}
+        ]},
+        {"t": "h", "texto": "Search everywhere from any tab"},
+        {"t": "dos", "img": "buscar-en-todo", "lado": "der", "prop": "50", "pie": "Search everywhere, opened from Hoy (Today), searching «mística».", "bloques": [{"t": "lista", "titulo": "Outside the Enciclopedia, typing in the top box opens search everywhere (the same window as **¿Qué quieres hacer?**) and you stay in the tab you were in:", "items": ["it searches items, achievements, maps, events, your characters and your wallet all at once;", "each item shows how many you own;", "[[↓]] picks, [[Enter]] opens it and [[Esc]] closes it. In the Enciclopedia, the top box still searches items, as before."]}]}
       ]
     },
     {

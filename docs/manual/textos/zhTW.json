@@ -174,7 +174,7 @@
         {"t": "intro", "texto": "**Inicio**（首頁）是你的起點：你的目標、今日計畫和重要數字。**Hoy**（今日）則集合了每天和每週會重置的所有事項。"},
         {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
           "**¿Qué quieres hacer?**（你想做什麼？，[[Ctrl]]+[[K]]）：分頁、動作、物品和遊戲用語。",
-          "在百科全書中搜尋任何物品（[[Ctrl]]+[[F]]）。",
+          "上方搜尋框（[[Ctrl]]+[[F]]）：在 Enciclopedia 中搜尋物品；在其他分頁中搜尋全部內容，而且不會離開目前的分頁。",
           "各分頁（[[Ctrl]]+[[1]]…[[0]]，或 [[Ctrl]]+[[Tab]]）。",
           "**你的目標**：正在追蹤的目標及進度。",
           "**你的今日計畫**：現在最有用的事，每一項都有「Ir」（前往）按鈕。",
@@ -279,7 +279,8 @@
           "**Casi completados**（快完成）：完成度 75 % 以上的成就，不含已無法再完成的。通常最容易收尾。",
           "**Termínalas comprando**（花錢完成）：只要用金幣、用你已有的貨幣或提升一個製作專業就能完成的收藏。",
           "**你的成就點數**（與遊戲計算方式相同）、進行中的收藏、所有分類，以及每個成就的詳細資料。",
-          "**追蹤**：任何成就都能設為目標追蹤，下一步會顯示在面板上。"
+          "**追蹤**：任何成就都能設為目標追蹤，下一步會顯示在面板上。",
+          "**搜尋**：和 Enciclopedia 一樣，字詞順序不拘、不用重音符號。也能依成就的要求（說明）搜尋，名稱符合的排在前面。"
         ]}
         ]}
       ]
@@ -301,7 +302,7 @@
           {"icono": "nota", "titulo": "Tus órdenes e historial（訂單與紀錄）", "texto": "你目前未成交的買單和賣單，以及過去 90 天的買賣紀錄。"},
           {"icono": "campana", "titulo": "Precios que vigilas（價格監看）", "texto": "在物品資料頁監看價格，當價格到達你設定的數字時，遊戲面板會提醒你。"},
           {"icono": "gema", "titulo": "Gemas y monedas（寶石與貨幣）", "texto": "一顆寶石要多少金幣及其變化（跌破你設定的價格時會提醒），以及你錢包裡哪些貨幣能換成金幣。 星界讚譽也會顯示在這裡，以巫師寶庫商店估價，而且只計算每件商品你還能購買的部分。"},
-          {"icono": "teclado", "titulo": "更快速", "texto": "在遊戲中按 [[Ctrl]]+[[Alt]]+[[G]] 開啟 Oro。在主視窗中，[[Ctrl]]+[[PgDn]] 和 [[Ctrl]]+[[PgUp]] 可切換區塊。"}
+          {"icono": "teclado", "titulo": "更快速", "texto": "在遊戲中按 [[Ctrl]]+[[Alt]]+[[G]] 開啟 Oro。在主視窗中，[[Ctrl]]+[[PgDn]] 和 [[Ctrl]]+[[PgUp]] 可切換區塊，也包括 Sesión de farmeo。"}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
           "**Qué vender**：每個物品能賣多少，以及它放在哪。",
@@ -325,7 +326,7 @@
           {"t": "lista", "titulo": "搜尋功能能處理重音符號、任意順序的字詞和錯字，還支援：", "items": [
             "英文名稱（「Glob of Ectoplasm」）；",
             "從遊戲貼上的聊天代碼和物品編號；",
-            "依類型和稀有度篩選、「Lo que puedo fabricar」（我能製作的）、「Lo que tengo」（我擁有的）和最愛。"
+            "依類型和稀有度篩選、「Lo que puedo fabricar」（我能製作的）、「Lo que tengo」（我擁有的）和最愛，也可以直接輸入在搜尋框裡（見下文）。"
           ]},
           {"t": "lista", "titulo": "每個物品的資料頁：", "items": [
             "交易所價格，以及扣掉 15 % 後你實拿多少；",
@@ -334,6 +335,10 @@
             "**Seguir como objetivo**、Favorito（最愛）、Wiki、Código de chat（聊天代碼）和 Vigilar precio（監看價格）。"
           ]}
         ]},
+        {"t": "h", "texto": "輸入篩選條件"},
+        {"t": "dos", "img": "enciclopedia-filtros", "lado": "izq", "prop": "40", "pie": "用輸入的篩選條件找出交易所有賣的 80 級異域單手劍。", "bloques": [{"t": "p", "texto": "在要搜尋的內容旁邊輸入篩選條件，順序不拘、不用重音符號、只打前幾個字母就行。篩選條件和程式一樣是西班牙文單字；稀有度和類型也能用英文名稱（`r:exotic`、`t:weapon`）。例如：「espada r:exo #bazar n:80」（交易所有賣的 80 級異域劍）。"}, {"t": "lista", "titulo": "篩選條件：", "items": ["`r:exótico`、`r:leg`：稀有度（異域、傳奇……）；", "`t:arma`、`t:mat`：類型（武器、材料……）；", "`n:80`、`n:>=60`、`n:70-80`：等級（剛好、至少，或介於兩者之間）；", "`#tengo`：你擁有的（*tengo*，「我有」）；", "`#fab`：你能製作的（*fabricar*）；", "`#fav`：你的最愛；", "`#bazar`：在交易所（*Bazar*）有賣的。"]}]},
+        {"t": "lista", "titulo": "另外：", "items": ["結果數量旁會寫出它看懂了哪些篩選條件（「filtro: exótico, nivel 80…」），看不懂的也會告訴你；", "**你的優先**：兩個結果符合程度一樣時，最愛、正在追蹤的目標和你擁有的物品排在前面；", "搜尋框是空的時候，**最近的搜尋**會顯示成按鈕：點一下就重新搜尋，**Borrar**（清除）可以刪掉它們；", "沒有結果時，會建議 **Quitar los filtros**（移除篩選）、**Buscar en todo**（全部搜尋）或 **Buscar en la wiki**（在 wiki 搜尋）。"]},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] 跳到目前分頁的搜尋框（Enciclopedia、Logros 或 Guías；其他分頁則跳到上方搜尋框），[[Esc]] 清空它。在 Enciclopedia 中，[[Enter]] 開啟第一個結果，[[↓]] 進入清單。"},
         {"t": "h", "texto": "Mis objetivos（我的目標）"},
         {"t": "p", "texto": "在 **Mis objetivos** 中，你會依序看到所追蹤目標的路線：要買什麼、要製作什麼、要做什麼，以及還缺多少金幣。遊戲面板會顯示下一步。如果你還沒追蹤任何目標，它會根據你已擁有的東西，推薦最接近完成的傳奇裝備。"},
         {"t": "tarjetas", "cols": 3, "items": [
@@ -347,7 +352,9 @@
           {"t": "h", "texto": "¿Qué quieres hacer?（[[Ctrl]]+[[K]]）"},
           {"t": "p", "texto": "萬用捷徑：輸入文字，就能前往分頁和動作、你的目標、物品、成就、地圖和活動、你的角色和貨幣。最近用過的會排在最前面。"},
           {"t": "p", "texto": "輸入「qué es」（是什麼）可解釋遊戲用語：業力（karma）、神秘熔爐、帳號綁定……很適合新手。"}
-        ]}
+        ]},
+        {"t": "h", "texto": "在任何分頁搜尋全部"},
+        {"t": "dos", "img": "buscar-en-todo", "lado": "der", "prop": "50", "pie": "從 Hoy（今日）開啟的全部搜尋，正在搜尋「mística」。", "bloques": [{"t": "lista", "titulo": "在 Enciclopedia 以外，在上方搜尋框輸入會開啟全部搜尋（和 **¿Qué quieres hacer?** 是同一個視窗），你還是停在原本的分頁：", "items": ["一次搜尋物品、成就、地圖、活動、你的角色和你的錢包；", "每個物品都會顯示你有幾個；", "[[↓]] 選擇，[[Enter]] 開啟，[[Esc]] 關閉。在 Enciclopedia 中，上方搜尋框仍像以前一樣搜尋物品。"]}]}
       ]
     },
     {

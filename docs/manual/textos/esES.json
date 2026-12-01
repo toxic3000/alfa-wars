@@ -174,7 +174,7 @@
         {"t": "intro", "texto": "**Inicio** es tu punto de partida: tu objetivo, tu plan de hoy y las cifras que importan. **Hoy** junta todo lo que se reinicia cada día y cada semana."},
         {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
           "**¿Qué quieres hacer?** ([[Ctrl]]+[[K]]): pestañas, acciones, objetos y palabras del juego.",
-          "Buscar cualquier objeto de la Enciclopedia ([[Ctrl]]+[[F]]).",
+          "La caja de arriba ([[Ctrl]]+[[F]]): en la Enciclopedia busca objetos; en las demás pestañas busca en todo, sin sacarte de ella.",
           "Las pestañas ([[Ctrl]]+[[1]]…[[0]], o [[Ctrl]]+[[Tab]]).",
           "**Tu objetivo**: el que sigues y cómo va.",
           "**Tu plan de hoy**: lo más útil ahora, cada cosa con su botón «Ir».",
@@ -279,7 +279,8 @@
           "**Casi completados**: los que tienes al 75 % o más, sin los que ya no se pueden hacer. Suelen ser los más fáciles de rematar.",
           "**Termínalas comprando**: colecciones que acabas solo con oro, con las monedas que ya tienes o subiendo una disciplina.",
           "**Tus puntos de logro** como los cuenta el juego, las colecciones en curso, todas las categorías y la ficha de cada logro.",
-          "**Seguir**: cualquier logro se puede seguir como objetivo, y su siguiente paso sale en el panel."
+          "**Seguir**: cualquier logro se puede seguir como objetivo, y su siguiente paso sale en el panel.",
+          "**Buscar**: como en la Enciclopedia, palabras en cualquier orden y sin tildes. También encuentra lo que pide cada logro (su descripción), y lo que coincide en el nombre sale primero."
         ]}
         ]}
       ]
@@ -301,7 +302,7 @@
           {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Tus órdenes de compra y de venta abiertas, y lo que compraste y vendiste en los últimos 90 días."},
           {"icono": "campana", "titulo": "Precios que vigilas", "texto": "Vigila un precio desde la ficha del objeto y el panel del juego te avisa cuando llegue al que pongas."},
           {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Cuánto oro cuesta una gema y cómo cambia (con aviso si baja de tu precio), y qué monedas de tu cartera se pueden convertir en oro. También la aclamación astral, valorada con la tienda de la Bóveda del Brujo y contando solo lo que aún puedes comprar de cada oferta."},
-          {"icono": "teclado", "titulo": "Más rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro desde el juego. En la ventana, [[Ctrl]]+[[AvPág]] y [[Ctrl]]+[[RePág]] pasan de una sección a otra."}
+          {"icono": "teclado", "titulo": "Más rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro desde el juego. En la ventana, [[Ctrl]]+[[AvPág]] y [[Ctrl]]+[[RePág]] pasan de una sección a otra, también a la Sesión de farmeo."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
           "**Qué vender**: cada objeto con lo que te pagan y dónde lo tienes.",
@@ -325,7 +326,7 @@
           {"t": "lista", "titulo": "El buscador entiende tildes, palabras en cualquier orden y erratas, y también:", "items": [
             "nombres en inglés («Glob of Ectoplasm»);",
             "códigos de chat pegados del juego y números de objeto;",
-            "filtros por tipo y rareza, «Lo que puedo fabricar», «Lo que tengo» y favoritos."
+            "filtros por tipo y rareza, «Lo que puedo fabricar», «Lo que tengo» y favoritos, también escritos en la búsqueda (más abajo)."
           ]},
           {"t": "lista", "titulo": "La ficha de cada objeto:", "items": [
             "su precio en el Bazar y lo que te llevas sin el 15 %;",
@@ -334,6 +335,10 @@
             "**Seguir como objetivo**, Favorito, Wiki, Código de chat y Vigilar precio."
           ]}
         ]},
+        {"t": "h", "texto": "Filtros escritos"},
+        {"t": "dos", "img": "enciclopedia-filtros", "lado": "izq", "prop": "40", "pie": "Espadas exóticas de nivel 80 que se venden en el Bazar, con filtros escritos.", "bloques": [{"t": "p", "texto": "Escribe los filtros junto a lo que buscas, en cualquier orden, sin tildes y con solo las primeras letras. Por ejemplo: «espada r:exo #bazar n:80»."}, {"t": "lista", "titulo": "Los filtros:", "items": ["`r:exótico`, `r:leg`: la rareza;", "`t:arma`, `t:mat`: el tipo;", "`n:80`, `n:>=60`, `n:70-80`: el nivel (justo ese, como mínimo o entre dos);", "`#tengo`: lo que tienes;", "`#fab`: lo que puedes fabricar;", "`#fav`: tus favoritos;", "`#bazar`: lo que se vende en el Bazar."]}]},
+        {"t": "lista", "titulo": "Además:", "items": ["el recuento de resultados dice qué filtros entendió («filtro: exótico, nivel 80…»), y si algo no lo entiende, te lo dice;", "**lo tuyo sale antes**: si dos resultados coinciden igual de bien, primero van tus favoritos, lo que sigues como objetivo y lo que tienes;", "con la caja vacía, tus **búsquedas recientes** salen como botones: un clic repite una y **Borrar** las quita;", "si no hay resultados, te propone **Quitar los filtros**, **Buscar en todo** o **Buscar en la wiki**."]},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] te lleva a la búsqueda de la pestaña en la que estás (Enciclopedia, Logros o Guías; en las demás, a la caja de arriba) y [[Esc]] la vacía. En la Enciclopedia, [[Intro]] abre el primer resultado y [[↓]] baja a la lista."},
         {"t": "h", "texto": "Mis objetivos"},
         {"t": "p", "texto": "En **Mis objetivos** ves la ruta de lo que sigues, en orden: qué comprar, qué fabricar y qué hacer, con el oro que falta. El panel del juego te enseña el siguiente paso. Si todavía no sigues nada, te propone las legendarias más cercanas según lo que ya tienes."},
         {"t": "tarjetas", "cols": 3, "items": [
@@ -347,7 +352,9 @@
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
           {"t": "p", "texto": "El atajo para todo: escribe y te lleva a pestañas y acciones, a tus objetivos, objetos, logros, mapas y eventos, a tus personajes y a tus monedas. Lo último que usaste sale primero."},
           {"t": "p", "texto": "Con «qué es» te explica palabras del juego: karma, Forja Mística, ligado a la cuenta… Ideal si estás empezando."}
-        ]}
+        ]},
+        {"t": "h", "texto": "Buscar en todo desde cualquier pestaña"},
+        {"t": "dos", "img": "buscar-en-todo", "lado": "der", "prop": "50", "pie": "La búsqueda en todo, abierta desde Hoy, buscando «mística».", "bloques": [{"t": "lista", "titulo": "Fuera de la Enciclopedia, lo que escribes en la caja de arriba abre la búsqueda en todo (la misma ventana que **¿Qué quieres hacer?**) y te quedas en la pestaña en la que estabas:", "items": ["busca a la vez objetos, logros, mapas, eventos, tus personajes y tu cartera;", "en cada objeto te dice cuántos tienes;", "[[↓]] elige, [[Intro]] lo abre y [[Esc]] la cierra. En la Enciclopedia, la caja de arriba sigue buscando objetos, como siempre."]}]}
       ]
     },
     {

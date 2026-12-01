@@ -174,7 +174,7 @@
         {"t": "intro", "texto": "**Inicio** (Início) é seu ponto de partida: seu objetivo, seu plano de hoje e os números que importam. **Hoy** (Hoje) junta tudo o que reseta a cada dia e a cada semana."},
         {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
           "**¿Qué quieres hacer?** (O que você quer fazer?, [[Ctrl]]+[[K]]): abas, ações, itens e termos do jogo.",
-          "Buscar qualquer item da Enciclopedia ([[Ctrl]]+[[F]]).",
+          "A caixa de cima ([[Ctrl]]+[[F]]): na Enciclopedia busca itens; nas outras abas busca em tudo, sem tirar você da aba.",
           "As abas ([[Ctrl]]+[[1]]…[[0]], ou [[Ctrl]]+[[Tab]]).",
           "**Tu objetivo** (Seu objetivo): o que você segue e como vai.",
           "**Tu plan de hoy** (Seu plano de hoje): o mais útil agora, cada coisa com seu botão «Ir».",
@@ -279,7 +279,8 @@
           "**Casi completados** (Quase completas): as que estão em 75 % ou mais, sem as que não dá mais para fazer. Costumam ser as mais fáceis de fechar.",
           "**Termínalas comprando** (Termine comprando): coleções que você fecha só com ouro, com as moedas que já tem ou subindo uma disciplina.",
           "**Seus pontos de conquista** como o jogo conta, as coleções em andamento, todas as categorias e a ficha de cada conquista.",
-          "**Seguir**: qualquer conquista pode ser seguida como objetivo, e o próximo passo aparece no painel."
+          "**Seguir**: qualquer conquista pode ser seguida como objetivo, e o próximo passo aparece no painel.",
+          "**Buscar**: como na Enciclopedia, palavras em qualquer ordem e sem acentos. Também encontra o que cada conquista pede (a descrição dela), e o que bate com o nome vem primeiro."
         ]}
         ]}
       ]
@@ -301,7 +302,7 @@
           {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Suas ordens de compra e venda abertas, e o que você comprou e vendeu nos últimos 90 dias."},
           {"icono": "campana", "titulo": "Precios que vigilas", "texto": "Vigie um preço na ficha do item e o painel do jogo avisa quando chegar ao valor que você definir."},
           {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Quanto ouro custa uma gema e como varia (com aviso se cair abaixo do seu preço), e quais moedas da sua wallet podem virar ouro. O Astral Acclaim também aparece ali, avaliado com a loja da Wizard's Vault e contando só o que você ainda pode comprar de cada oferta."},
-          {"icono": "teclado", "titulo": "Mais rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro a partir do jogo. Na janela, [[Ctrl]]+[[PgDn]] e [[Ctrl]]+[[PgUp]] passam de uma seção a outra."}
+          {"icono": "teclado", "titulo": "Mais rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro a partir do jogo. Na janela, [[Ctrl]]+[[PgDn]] e [[Ctrl]]+[[PgUp]] passam de uma seção a outra, inclusive a Sesión de farmeo."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
           "**Qué vender**: cada item com o que pagam e onde você o tem.",
@@ -325,7 +326,7 @@
           {"t": "lista", "titulo": "A busca entende acentos, palavras em qualquer ordem e erros de digitação, e também:", "items": [
             "nomes em inglês («Glob of Ectoplasm»);",
             "chat codes colados do jogo e IDs de item;",
-            "filtros por tipo e raridade, «Lo que puedo fabricar» (o que posso fabricar), «Lo que tengo» (o que tenho) e favoritos."
+            "filtros por tipo e raridade, «Lo que puedo fabricar» (o que posso fabricar), «Lo que tengo» (o que tenho) e favoritos, que também dá para digitar na busca (mais abaixo)."
           ]},
           {"t": "lista", "titulo": "A ficha de cada item:", "items": [
             "o preço no Trading Post e o que você recebe sem os 15 %;",
@@ -334,6 +335,10 @@
             "**Seguir como objetivo**, Favorito, Wiki, Código de chat e Vigilar precio (vigiar preço)."
           ]}
         ]},
+        {"t": "h", "texto": "Filtros digitados"},
+        {"t": "dos", "img": "enciclopedia-filtros", "lado": "izq", "prop": "40", "pie": "Espadas exóticas de nível 80 vendidas no Trading Post, com filtros digitados.", "bloques": [{"t": "p", "texto": "Digite os filtros junto com o que você procura, em qualquer ordem, sem acentos e só com as primeiras letras. Os filtros são palavras em espanhol, como o app; para raridade e tipo os nomes em inglês também servem (`r:exotic`, `t:weapon`). Por exemplo: «espada r:exo #bazar n:80» (espadas exóticas de nível 80 no Trading Post)."}, {"t": "lista", "titulo": "Os filtros:", "items": ["`r:exótico`, `r:leg`: a raridade (Exotic, Legendary…);", "`t:arma`, `t:mat`: o tipo (arma, material…);", "`n:80`, `n:>=60`, `n:70-80`: o nível (exatamente, no mínimo ou entre dois);", "`#tengo`: o que você tem (*tengo*, eu tenho);", "`#fab`: o que você pode fabricar (*fabricar*);", "`#fav`: seus favoritos;", "`#bazar`: o que se vende no Trading Post (*Bazar*)."]}]},
+        {"t": "lista", "titulo": "Além disso:", "items": ["a contagem de resultados diz quais filtros ele entendeu («filtro: exótico, nivel 80…»), e se não entender algo, avisa;", "**o que é seu vem antes**: quando dois resultados batem igual, primeiro vêm seus favoritos, os objetivos que você segue e o que você tem;", "com a caixa vazia, suas **buscas recentes** aparecem como botões: um clique repete uma e **Borrar** (apagar) as remove;", "sem resultados, ele sugere **Quitar los filtros** (tirar os filtros), **Buscar en todo** (buscar em tudo) ou **Buscar en la wiki** (buscar na wiki)."]},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] leva você à busca da aba em que você está (Enciclopedia, Logros ou Guías; nas outras, à caixa de cima) e [[Esc]] a limpa. Na Enciclopedia, [[Enter]] abre o primeiro resultado e [[↓]] desce para a lista."},
         {"t": "h", "texto": "Mis objetivos (Meus objetivos)"},
         {"t": "p", "texto": "Em **Mis objetivos** você vê a rota do que segue, em ordem: o que comprar, o que fabricar e o que fazer, com o ouro que falta. O painel do jogo mostra o próximo passo. Se você ainda não segue nada, ele sugere as lendárias mais próximas com base no que você já tem."},
         {"t": "tarjetas", "cols": 3, "items": [
@@ -347,7 +352,9 @@
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
           {"t": "p", "texto": "O atalho para tudo: digite e ele leva você a abas e ações, seus objetivos, itens, conquistas, mapas e eventos, seus personagens e suas moedas. O que você usou por último aparece primeiro."},
           {"t": "p", "texto": "Com «qué es» (o que é) ele explica termos do jogo: karma, Mystic Forge, account bound… Ideal se você está começando."}
-        ]}
+        ]},
+        {"t": "h", "texto": "Buscar em tudo de qualquer aba"},
+        {"t": "dos", "img": "buscar-en-todo", "lado": "der", "prop": "50", "pie": "A busca em tudo, aberta a partir de Hoy (Hoje), buscando «mística».", "bloques": [{"t": "lista", "titulo": "Fora da Enciclopedia, digitar na caixa de cima abre a busca em tudo (a mesma janela do **¿Qué quieres hacer?**) e você continua na aba em que estava:", "items": ["ela busca ao mesmo tempo itens, conquistas, mapas, eventos, seus personagens e sua carteira;", "cada item diz quantos você tem;", "[[↓]] escolhe, [[Enter]] abre e [[Esc]] fecha. Na Enciclopedia, a caixa de cima continua buscando itens, como antes."]}]}
       ]
     },
     {

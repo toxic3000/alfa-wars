@@ -52,6 +52,7 @@ public partial class VentanaAlfa : Window
         PieVersion.Text = $"Alfa Wars {typeof(App).Assembly.GetName().Version?.ToString(3)} · toxic3000 · La Jauría";
         AsisTitulo.Text = $"Bienvenido a Alfa Wars {Instalacion.Asistente.VersionCorta(typeof(App).Assembly.GetName().Version?.ToString(3) ?? "")}";   // 1.0
         _esperaBusqueda.Tick += (_, _) => { _esperaBusqueda.Stop(); Filtrar(); };
+        TabEnciclopedia.Unchecked += (_, _) => { if (BuscarArriba.Text.Length == 0) return; _vaciandoArriba = true; BuscarArriba.Clear(); _vaciandoArriba = false; };   // 1.5
         _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible && FirmaHoy() != _firmaHoy) PintarHoy(); if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
         _reloj.Start();
 
@@ -646,17 +647,100 @@ public partial class VentanaAlfa : Window
 
     // ---------------- enciclopedia ----------------
 
+    private bool _vaciandoArriba;
+
+    /// <summary>
+    /// 1.5: en la Enciclopedia, la caja de arriba busca objetos (como siempre); en cualquier otra pestaña abre la búsqueda en todo
+    /// (objetos, logros, mapas, eventos, tus personajes y tu cartera) sin sacarte de donde estás. Antes te llevaba siempre a la
+    /// Enciclopedia con la primera letra.
+    /// </summary>
     private void BuscarArriba_Cambio(object s, TextChangedEventArgs e)
     {
         PistaBuscar.Visibility = BuscarArriba.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
-        if (BuscarArriba.Text.Length == 0) return;
-        TabEnciclopedia.IsChecked = true;
-        Buscar.Text = BuscarArriba.Text;
+        if (_vaciandoArriba) return;
+        if (BuscarArriba.Text.Length == 0) { if (TabEnciclopedia.IsChecked == true && Buscar.Text.Length > 0) Buscar.Text = ""; return; }   // Esc también vacía la de la Enciclopedia
+        if (TabEnciclopedia.IsChecked == true) { Buscar.Text = BuscarArriba.Text; return; }
+        var t = BuscarArriba.Text;
+        _vaciandoArriba = true; BuscarArriba.Clear(); _vaciandoArriba = false;
+        AbrirPaleta(t);
+    }
+
+    /// <summary>1.5: Intro abre el primer resultado (y lo guarda en «recientes»), ↓ baja a la lista y Esc vacía la búsqueda.</summary>
+    private void Buscar_Tecla(object s, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && Buscar.Text.Length > 0) { Buscar.Clear(); e.Handled = true; }
+        else if (e.Key == Key.Down && Lista.Items.Count > 0)
+        {
+            Lista.SelectedIndex = Math.Max(0, Lista.SelectedIndex);
+            Lista.ScrollIntoView(Lista.SelectedItem);   // virtualizada: si no está a la vista, no hay elemento al que pasar el foco
+            Lista.UpdateLayout();
+            e.Handled = (Lista.ItemContainerGenerator.ContainerFromIndex(Lista.SelectedIndex) as ListBoxItem)?.Focus() == true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            _esperaBusqueda.Stop(); Filtrar();
+            GuardarReciente(FiltrosBusqueda.Separar(Buscar.Text).Texto);
+            if (Lista.Items.Count > 0) Lista.SelectedIndex = 0;
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Lo que buscaste (sin los filtros), para volver a buscarlo con un clic.</summary>
+    private void GuardarReciente(string texto)
+    {
+        texto = texto.Trim();
+        if (texto.Length < 3) return;
+        A.Recientes.RemoveAll(r => string.Equals(r, texto, StringComparison.OrdinalIgnoreCase));
+        A.Recientes.Insert(0, texto);
+        if (A.Recientes.Count > 8) A.Recientes.RemoveRange(8, A.Recientes.Count - 8);
+        A.Guardar();
+    }
+
+    /// <summary>1.5: con la búsqueda vacía, tus búsquedas recientes (un clic las repite) y un botón para borrarlas.</summary>
+    private void PintarRecientes()
+    {
+        RecientesBuscar.Children.Clear();
+        if (Buscar.Text.Trim().Length > 0 || A.Recientes.Count == 0) { RecientesBuscar.Visibility = Visibility.Collapsed; return; }
+        RecientesBuscar.Visibility = Visibility.Visible;
+        RecientesBuscar.Children.Add(new TextBlock { Text = "Recientes:", Style = (Style)FindResource("TextoTenue"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 4) });
+        foreach (var r in A.Recientes.ToList())
+        {
+            var b = new Button { Content = r, Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(0, 0, 6, 4), ToolTip = $"Buscar «{r}»" };
+            b.Click += (_, _) => { Buscar.Text = r; Buscar.Focus(); Buscar.CaretIndex = r.Length; };
+            RecientesBuscar.Children.Add(b);
+        }
+        var borrar = new Button { Content = "✕ Borrar", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(0, 0, 0, 4), ToolTip = "Borrar tus búsquedas recientes" };
+        borrar.Click += (_, _) => { A.Recientes.Clear(); A.Guardar(); PintarRecientes(); };
+        RecientesBuscar.Children.Add(borrar);
+    }
+
+    /// <summary>1.5: sin resultados, qué probar: la wiki, quitar los filtros o buscar en todo.</summary>
+    private void PintarSinResultados(string texto, bool conFiltros)
+    {
+        SinResultados.Children.Clear();
+        SinResultados.Visibility = Visibility.Visible;
+        Button B(string t, Action a) { var b = new Button { Content = t, Margin = new Thickness(0, 0, 6, 4), Padding = new Thickness(8, 2, 8, 2) }; b.Click += (_, _) => a(); SinResultados.Children.Add(b); return b; }
+        if (conFiltros)
+            B("Quitar los filtros", () =>
+            {
+                _iniciando = true;   // que los desplegables no vuelvan a buscar cada uno
+                FiltroTipo.SelectedIndex = 0; FiltroRareza.SelectedIndex = 0;
+                FiltroFabricar.IsChecked = FiltroTengo.IsChecked = FiltroFavoritos.IsChecked = false;
+                Buscar.Text = FiltrosBusqueda.Separar(Buscar.Text).Texto;
+                _iniciando = false;
+                _esperaBusqueda.Stop(); Filtrar();
+            });
+        if (texto.Length > 0)
+        {
+            B("🔍 Buscar en todo (Ctrl+K)", () => AbrirPaleta(texto));
+            B("🌐 Buscar en la wiki", () => Abrir($"https://wiki.guildwars2.com/index.php?search={Uri.EscapeDataString(texto)}"));
+        }
     }
 
     private void Buscar_Cambio(object s, TextChangedEventArgs e)
     {
         PistaBuscar2.Visibility = Buscar.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
+        PintarRecientes();
         _esperaBusqueda.Stop(); _esperaBusqueda.Start();
     }
     private void Filtro_Cambio(object s, SelectionChangedEventArgs e) { if (!_iniciando) Filtrar(); }
@@ -690,12 +774,19 @@ public partial class VentanaAlfa : Window
         var cat = Estado.Catalogo;
         if (cat is null) { Resultados.Text = "Primero descarga la enciclopedia: botón «⬇ Descargar enciclopedia» en Inicio, o Ctrl+K → «descargar»."; Lista.ItemsSource = Array.Empty<FilaVM>(); return; }
 
-        var texto = Buscar.Text.Trim();
-        string? tipo = FiltroTipo.SelectedIndex > 0 ? (string)FiltroTipo.SelectedItem : null;
-        string? rareza = FiltroRareza.SelectedIndex > 0 ? Textos.Rarezas.First(r => r.Value.nombre == (string)FiltroRareza.SelectedItem).Key : null;
+        PintarRecientes();
+        // 1.5: filtros escritos en la propia búsqueda (r:exótico, t:arma, n:80, #tengo…), además de los desplegables
+        var escritos = FiltrosBusqueda.Separar(Buscar.Text);
+        var texto = escritos.Texto.Trim();
+        string? tipo = escritos.Tipo ?? (FiltroTipo.SelectedIndex > 0 ? (string)FiltroTipo.SelectedItem : null);
+        string? rareza = escritos.Rareza ?? (FiltroRareza.SelectedIndex > 0 ? Textos.Rarezas.First(r => r.Value.nombre == (string)FiltroRareza.SelectedItem).Key : null);
         var cuenta = Estado.Cuenta;
-        bool fabricar = FiltroFabricar.IsChecked == true, tengo = FiltroTengo.IsChecked == true, favs = FiltroFavoritos.IsChecked == true;
+        bool fabricar = FiltroFabricar.IsChecked == true || escritos.Fabricar, tengo = FiltroTengo.IsChecked == true || escritos.Tengo, favs = FiltroFavoritos.IsChecked == true || escritos.Favoritos;
+        bool conFiltros = tipo is not null || rareza is not null || fabricar || tengo || favs || escritos.Alguno;
         var favoritos = A.Favoritos.ToHashSet();
+        // Lo tuyo primero a igualdad de coincidencia: favoritos, lo que sigues y lo que tienes
+        var seguidos = A.Objetivos.Where(x => x > 0).ToHashSet();
+        bool Preferido(Objeto o) => favoritos.Contains(o.Id) || seguidos.Contains(o.Id) || cuenta?.Cantidad(o.Id) > 0;
 
         bool PuedoFabricar(int id) => cuenta is not null && cat.RecetasDe.TryGetValue(id, out var rs)
             && rs.Any(r => !r.Forja && r.Disciplinas.Any(d => cuenta.MejorNivel(d) >= r.Nivel));
@@ -704,7 +795,9 @@ public partial class VentanaAlfa : Window
             && (rareza is null || o.Rareza == rareza)
             && (!favs || favoritos.Contains(o.Id))
             && (!tengo || cuenta?.Cantidad(o.Id) > 0)
-            && (!fabricar || PuedoFabricar(o.Id));
+            && (!fabricar || PuedoFabricar(o.Id))
+            && (escritos.NivelMin is not int nmin || o.Nivel >= nmin) && (escritos.NivelMax is not int nmax || o.Nivel <= nmax)
+            && (!escritos.Bazar || !o.Ligado);
 
         List<Hallazgo> hallados;
         string? corregida = null;
@@ -714,14 +807,18 @@ public partial class VentanaAlfa : Window
         {
             var b = BuscadorListo();
             if (b is null) { Resultados.Text = "Preparando el buscador…"; return; }
-            (hallados, corregida) = b.Buscar(texto, Pasa);
+            (hallados, corregida) = b.Buscar(texto, Pasa, preferido: Preferido);
         }
 
         var lista = hallados.Select(h => new FilaVM(h.Objeto.Id, h.Ingles is null ? h.Objeto.Nombre : $"{h.Objeto.Nombre}  ·  {h.Ingles}", h.Objeto.Rareza, Textos.Tipo(h.Objeto.Tipo), h.Objeto.Nivel, h.Objeto.Icono,
             (favoritos.Contains(h.Objeto.Id) ? "★" : "") + (cuenta?.Cantidad(h.Objeto.Id) is > 0 and var n ? $" ×{n}" : ""))).ToList();
         Lista.ItemsSource = lista;
+        if (lista.Count == 0 && (texto.Length > 0 || conFiltros)) PintarSinResultados(texto, conFiltros); else { SinResultados.Visibility = Visibility.Collapsed; SinResultados.Children.Clear(); }
         Resultados.Text = (corregida is not null ? $"Nada con «{texto}»: mostrando «{corregida}». " : "")
             + (lista.Count >= 400 ? "400 resultados o más: escribe más para afinar" : Textos.N(lista.Count, "resultado", "resultados"))
+            + (escritos.Alguno ? $" · filtro: {escritos.Resumen()}" : "")
+            + (escritos.NoEntendidos.Count > 0 ? $" · no entiendo {string.Join(", ", escritos.NoEntendidos.Select(x => $"«{x}»"))} ({FiltrosBusqueda.Ayuda})" : "")
+            + (Buscar.Text.Length == 0 ? $" · {FiltrosBusqueda.Ayuda}" : "")
             + (cuenta is null && (tengo || fabricar) ? " · «Lo que tengo» y «Lo que puedo fabricar» necesitan tu clave de API (Ajustes → 🔑)" : "")
             + (texto.Length > 0 && !(_buscador?.ConIngles ?? false) && NombresIngles.Descargando ? " · los nombres en inglés se están descargando" : "");
     }
@@ -731,14 +828,12 @@ public partial class VentanaAlfa : Window
         if (Lista.SelectedItem is not FilaVM f) return;
         // 0.9.13: la ficha, al pararte (150 ms): bajar con la flecha por los legendarios congelaba ~0,5 s en cada uno
         Luego("ficha", () => { if (Lista.SelectedItem is FilaVM g) _ = MostrarFicha(g, true); }, 150);
-        if (Buscar.Text.Trim().Length >= 3)
-        {
-            var nombre = Estado.Catalogo?.Buscar(f.Id)?.Nombre ?? f.Nombre;   // sin el nombre en inglés añadido
-            A.Recientes.Remove(nombre);
-            A.Recientes.Insert(0, nombre);
-            if (A.Recientes.Count > 8) A.Recientes.RemoveAt(8);
-            A.Guardar();
-        }
+    }
+
+    /// <summary>1.5: al elegir un resultado con el ratón, lo que buscaste (sin los filtros) va a «recientes».</summary>
+    private void Lista_Clic(object s, MouseButtonEventArgs e)
+    {
+        if (Lista.SelectedItem is FilaVM) GuardarReciente(FiltrosBusqueda.Separar(Buscar.Text).Texto);
     }
 
     /// <summary>Abre la ficha de un objeto por id (desde el árbol, Inicio o Cuenta).</summary>
@@ -2193,7 +2288,7 @@ public partial class VentanaAlfa : Window
         // F5 o Ctrl + R: volver a leer tu cuenta
         if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { e.Handled = true; _ = ActualizarConAviso(); return; }
         // Esc en el buscador: lo vacía y devuelve el foco a la ventana
-        if (tecla == Key.Escape && Keyboard.FocusedElement == BuscarArriba && BuscarArriba.Text.Length > 0) { BuscarArriba.Clear(); e.Handled = true; return; }
+        if (tecla == Key.Escape && Keyboard.FocusedElement is TextBox { Text.Length: > 0 } enFoco && (enFoco == BuscarArriba || enFoco == BuscarLogro || enFoco == BuscarMapa)) { enFoco.Clear(); e.Handled = true; return; }
         var pestanas = Pestanas.Children.OfType<RadioButton>().ToList();
         if (tecla == Key.Tab && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
@@ -2203,12 +2298,17 @@ public partial class VentanaAlfa : Window
             e.Handled = true; return;
         }
         if (Keyboard.Modifiers != ModifierKeys.Control) return;
-        if (tecla == Key.F) { BuscarArriba.Focus(); BuscarArriba.SelectAll(); e.Handled = true; return; }
+        if (tecla == Key.F)
+        {
+            // 1.5: la búsqueda de la pestaña en la que estás (antes siempre la de arriba)
+            TextBox caja = TabEnciclopedia.IsChecked == true ? Buscar : TabLogros.IsChecked == true ? BuscarLogro : TabGuias.IsChecked == true ? BuscarMapa : BuscarArriba;
+            caja.Focus(); caja.SelectAll(); e.Handled = true; return;
+        }
         if (tecla == Key.K) { AbrirPaleta(); e.Handled = true; return; }
         if (tecla == Key.OemComma) { TabAjustes.IsChecked = true; e.Handled = true; return; }
         if (tecla is Key.PageDown or Key.PageUp && TabOro.IsChecked == true)
         {
-            var secciones = new[] { SecOroResumen, SecOroVender, SecOroFabricar, SecOroReventa, SecOroBazar, SecOroSeguimiento, SecOroGemas };
+            var secciones = new[] { SecOroResumen, SecOroVender, SecOroFabricar, SecOroReventa, SecOroBazar, SecOroSeguimiento, SecOroGemas, SecOroSesion };   // 1.5: con la sesión de farmeo
             int i = Array.FindIndex(secciones, r => r.IsChecked == true);
             secciones[(i + (tecla == Key.PageDown ? 1 : -1) + secciones.Length) % secciones.Length].IsChecked = true;
             e.Handled = true; return;
@@ -2295,7 +2395,7 @@ public partial class VentanaAlfa : Window
             if (BuscadorListo() is { } b)
                 // Sin repetir nombre: hay objetos distintos que se llaman igual (dos «Laureles de campeón»)
                 foreach (var h in b.Buscar(texto, maximo: 8).resultados.DistinctBy(h => h.Objeto.Nombre).Take(3))
-                    r.Add(new("📦", h.Objeto.Nombre, "Objeto", "objeto:" + h.Objeto.Id));
+                    r.Add(new("📦", h.Objeto.Nombre + (Estado.Cuenta?.Cantidad(h.Objeto.Id) is > 0 and var tienes ? $" · tienes {tienes:N0}" : ""), "Objeto", "objeto:" + h.Objeto.Id));
             foreach (var l in Datos.Paleta.Mejores(cat.Logros, l => l.Nombre, palabras, 2))
                 r.Add(new("🏆", l.Nombre, "Logro", "logro:" + l.Id));
         }

@@ -174,7 +174,7 @@
         {"t": "intro", "texto": "**Inicio** (Start) ist dein Ausgangspunkt: dein Ziel, dein Plan für heute und die wichtigen Zahlen. **Hoy** (Heute) bündelt alles, was täglich und wöchentlich zurückgesetzt wird."},
         {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
           "**¿Qué quieres hacer?** (Was willst du tun?, [[Ctrl]]+[[K]]): Reiter, Aktionen, Gegenstände und Spielbegriffe.",
-          "Jeden Gegenstand der Enzyklopädie suchen ([[Ctrl]]+[[F]]).",
+          "Das Feld oben ([[Ctrl]]+[[F]]): in der Enciclopedia sucht es Gegenstände, in jedem anderen Reiter sucht es überall, ohne dass du den Reiter verlässt.",
           "Die Reiter ([[Ctrl]]+[[1]]…[[0]] oder [[Ctrl]]+[[Tab]]).",
           "**Tu objetivo** (Dein Ziel): dem du folgst, und wie weit du bist.",
           "**Tu plan de hoy** (Dein Plan für heute): das Nützlichste jetzt, jeweils mit «Ir» (Los).",
@@ -279,7 +279,8 @@
           "**Casi completados** (Fast fertig): ab 75 %, ohne die, die nicht mehr machbar sind. Meist am leichtesten abzuschließen.",
           "**Termínalas comprando** (Per Kauf beenden): Sammlungen, die du nur mit Gold, deinen Währungen oder einer Handwerksdisziplin abschließt.",
           "**Deine Erfolgspunkte** wie im Spiel gezählt, laufende Sammlungen, alle Kategorien und die Karte jedes Erfolgs.",
-          "**Folgen**: Jedem Erfolg kannst du als Ziel folgen, sein nächster Schritt steht im Panel."
+          "**Folgen**: Jedem Erfolg kannst du als Ziel folgen, sein nächster Schritt steht im Panel.",
+          "**Suchen**: wie in der Enciclopedia, Wörter in beliebiger Reihenfolge und ohne Akzente. Sie findet auch, was ein Erfolg verlangt (seine Beschreibung), und Treffer im Namen stehen vorne."
         ]}
         ]}
       ]
@@ -301,7 +302,7 @@
           {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Deine offenen Kauf- und Verkaufsaufträge und was du in den letzten 90 Tagen gekauft und verkauft hast."},
           {"icono": "campana", "titulo": "Precios que vigilas (Preisalarme)", "texto": "Beobachte einen Preis aus der Gegenstandskarte, und das Panel im Spiel meldet sich, wenn er deinen Wert erreicht."},
           {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Edelsteine und Währungen: wie viel Gold ein Edelstein kostet und wie er sich ändert (mit Hinweis, wenn er unter deinen Preis fällt), und welche Währungen deiner Geldbörse zu Gold werden können. Auch die Astrale Anerkennung steht dort, bewertet mit dem Laden des Hexenmeistergewölbes, und es zählt nur, was du von jedem Angebot noch kaufen kannst."},
-          {"icono": "teclado", "titulo": "Schneller", "texto": "[[Ctrl]]+[[Alt]]+[[G]] öffnet Oro aus dem Spiel. Im Fenster wechseln [[Ctrl]]+[[Bild↓]] und [[Ctrl]]+[[Bild↑]] zwischen den Bereichen."}
+          {"icono": "teclado", "titulo": "Schneller", "texto": "[[Ctrl]]+[[Alt]]+[[G]] öffnet Oro aus dem Spiel. Im Fenster wechseln [[Ctrl]]+[[Bild↓]] und [[Ctrl]]+[[Bild↑]] zwischen den Bereichen, auch zur Sesión de farmeo."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
           "**Qué vender**: jeder Gegenstand mit Erlös und Lagerort.",
@@ -325,7 +326,7 @@
           {"t": "lista", "titulo": "Die Suche versteht Akzente, beliebige Wortfolgen und Tippfehler, außerdem:", "items": [
             "englische Namen („Glob of Ectoplasm“);",
             "aus dem Spiel kopierte Chat-Codes und Gegenstands-IDs;",
-            "Filter nach Typ und Seltenheit, «Lo que puedo fabricar» (Herstellbar), «Lo que tengo» (Was ich habe) und Favoriten."
+            "Filter nach Typ und Seltenheit, «Lo que puedo fabricar» (Herstellbar), «Lo que tengo» (Was ich habe) und Favoriten, auch direkt in die Suche getippt (siehe unten)."
           ]},
           {"t": "lista", "titulo": "Die Karte jedes Gegenstands:", "items": [
             "sein Preis im Handelsposten und dein Erlös ohne die 15 %;",
@@ -334,6 +335,10 @@
             "**Seguir como objetivo**, Favorito, Wiki, Código de chat (Chat-Code) und Vigilar precio (Preis beobachten)."
           ]}
         ]},
+        {"t": "h", "texto": "Getippte Filter"},
+        {"t": "dos", "img": "enciclopedia-filtros", "lado": "izq", "prop": "40", "pie": "Exotische Schwerter der Stufe 80, die im Handelsposten verkauft werden, mit getippten Filtern.", "bloques": [{"t": "p", "texto": "Tipp die Filter neben deinen Suchbegriff, in beliebiger Reihenfolge, ohne Akzente und nur mit den ersten Buchstaben. Die Filter sind spanische Wörter wie die App; bei Seltenheit und Typ gehen auch die englischen Namen (`r:exotic`, `t:weapon`). Zum Beispiel: «espada r:exo #bazar n:80» (exotische Schwerter der Stufe 80 im Handelsposten)."}, {"t": "lista", "titulo": "Die Filter:", "items": ["`r:exótico`, `r:leg`: Seltenheit (Exotisch, Legendär …);", "`t:arma`, `t:mat`: Typ (Waffe, Material …);", "`n:80`, `n:>=60`, `n:70-80`: Stufe (genau diese, mindestens oder zwischen zwei);", "`#tengo`: was du hast (*tengo*, ich habe);", "`#fab`: was du herstellen kannst (*fabricar*);", "`#fav`: deine Favoriten;", "`#bazar`: was im Handelsposten (*Bazar*) verkauft wird."]}]},
+        {"t": "lista", "titulo": "Außerdem:", "items": ["Die Trefferzahl sagt, welche Filter erkannt wurden («filtro: exótico, nivel 80…»), und was nicht verstanden wird, wird dir gesagt;", "**Deins kommt zuerst**: Passen zwei Treffer gleich gut, stehen deine Favoriten, verfolgten Ziele und was du hast vorne;", "Ist das Feld leer, erscheinen deine **letzten Suchen** als Knöpfe: Ein Klick wiederholt eine, **Borrar** (Löschen) entfernt sie;", "Ohne Treffer schlägt sie **Quitar los filtros** (Filter entfernen), **Buscar en todo** (Überall suchen) oder **Buscar en la wiki** (Im Wiki suchen) vor."]},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] springt zur Suche des Reiters, in dem du bist (Enciclopedia, Logros oder Guías; in den anderen zum Feld oben), und [[Esc]] leert sie. In der Enciclopedia öffnet [[Eingabe]] den ersten Treffer und [[↓]] springt in die Liste."},
         {"t": "h", "texto": "Mis objetivos (Meine Ziele)"},
         {"t": "p", "texto": "In **Mis objetivos** siehst du die Route dessen, dem du folgst, in Reihenfolge: was kaufen, was herstellen, was tun, mit dem fehlenden Gold. Das Panel im Spiel zeigt dir den nächsten Schritt. Folgst du noch nichts, schlägt es dir die nächstliegenden Legendären vor, je nachdem, was du schon hast."},
         {"t": "tarjetas", "cols": 3, "items": [
@@ -347,7 +352,9 @@
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
           {"t": "p", "texto": "Das Kürzel für alles: Tippe, und es bringt dich zu Reitern und Aktionen, deinen Zielen, Gegenständen, Erfolgen, Karten und Events, deinen Charakteren und Währungen. Zuletzt Genutztes steht oben."},
           {"t": "p", "texto": "Mit «qué es» (was ist) erklärt es Spielbegriffe: Karma, Mystische Schmiede, accountgebunden… Ideal für Einsteiger."}
-        ]}
+        ]},
+        {"t": "h", "texto": "Überall suchen, aus jedem Reiter"},
+        {"t": "dos", "img": "buscar-en-todo", "lado": "der", "prop": "50", "pie": "Die Suche überall, aus Hoy (Heute) geöffnet, mit „mística“.", "bloques": [{"t": "lista", "titulo": "Außerhalb der Enciclopedia öffnet das Tippen ins Feld oben die Suche überall (dasselbe Fenster wie **¿Qué quieres hacer?**), und du bleibst im Reiter, in dem du warst:", "items": ["Sie sucht gleichzeitig Gegenstände, Erfolge, Karten, Events, deine Charaktere und deine Geldbörse;", "bei jedem Gegenstand steht, wie viele du hast;", "[[↓]] wählt, [[Eingabe]] öffnet und [[Esc]] schließt. In der Enciclopedia sucht das Feld oben weiter Gegenstände, wie bisher."]}]}
       ]
     },
     {

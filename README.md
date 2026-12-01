@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.4-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.5-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.4](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.5](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,30 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.4
+## 🆕 Nuevo en la 1.5
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🔎 Buscar en todo
+La caja de arriba busca objetos, logros, mapas, eventos, tus personajes y tu cartera **sin sacarte de donde estás**. Los objetos te dicen cuántos tienes.
+
+<img src="docs/capturas/buscar-en-todo.png" width="420" alt="Buscar en todo">
+
+</td>
+<td width="50%" valign="top">
+
+### 🧪 Filtros escritos
+En la Enciclopedia: `r:exótico t:arma n:80 #tengo #fab #fav #bazar`. Lo tuyo sale primero, guarda tus búsquedas recientes y, si no hay nada, te propone qué probar.
+
+<img src="docs/capturas/enciclopedia-filtros.png" width="420" alt="Enciclopedia con filtros escritos">
+
+</td>
+</tr>
+</table>
+
+## Nuevo en la 1.4
 
 ### 🧬 Tu build frente a la de una guía
 En **Personajes**, pega el código de build de Snow Crows, MetaBattle o Hardstuck y te dice qué especialización, rasgo, habilidad, leyenda o mascota cambiar. Se recuerda para cada personaje, y también copia el código de tu build para pegarlo en el juego.

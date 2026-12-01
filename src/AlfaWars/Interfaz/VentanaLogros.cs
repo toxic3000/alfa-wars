@@ -134,6 +134,18 @@ public partial class VentanaAlfa
 
     private void FiltroLogros_Click(object s, RoutedEventArgs e) => FiltrarLogros();
 
+    private (Catalogo cat, Dictionary<int, string> nombres, Dictionary<int, string> textos)? _logrosNormalizados;
+
+    /// <summary>Nombres y descripciones de los logros sin tildes (se preparan una vez por enciclopedia: son ~9.000).</summary>
+    private (Dictionary<int, string> nombres, Dictionary<int, string> textos) Normalizados(Catalogo cat)
+    {
+        if (_logrosNormalizados is { } n && ReferenceEquals(n.cat, cat)) return (n.nombres, n.textos);
+        var nombres = new Dictionary<int, string>(); var textos = new Dictionary<int, string>();
+        foreach (var l in cat.Logros) { nombres[l.Id] = Datos.Buscador.Normalizar(l.Nombre ?? ""); textos[l.Id] = nombres[l.Id] + " " + Datos.Buscador.Normalizar(l.Descripcion ?? ""); }
+        _logrosNormalizados = (cat, nombres, textos);
+        return (nombres, textos);
+    }
+
     private void FiltrarLogros()
     {
         var cat = Estado.Catalogo;
@@ -143,8 +155,17 @@ public partial class VentanaAlfa
         string titulo;
         if (t.Length >= 2)
         {
-            var cmp = CultureInfo.InvariantCulture.CompareInfo;
-            q = cat.Logros.Where(l => Cuenta(l) && cmp.IndexOf(l.Nombre, t, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0);
+            // 1.5: como en la Enciclopedia: palabras en cualquier orden, sin tildes, y también por lo que piden (la descripción);
+            // primero lo que coincide en el nombre (antes, solo el nombre y las palabras seguidas)
+            var consulta = Datos.Buscador.Normalizar(t);
+            var palabras = consulta.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var (nombres, textos) = Normalizados(cat);
+            q = cat.Logros.Where(Cuenta).Select(l =>
+            {
+                int p = Datos.Buscador.Puntuar(nombres[l.Id], consulta, palabras);
+                if (p < 0 && palabras.Length > 0 && palabras.All(w => textos[l.Id].Contains(w, StringComparison.Ordinal))) p = 8;
+                return (l, p);
+            }).Where(x => x.p >= 0).OrderBy(x => x.p).ThenBy(x => x.l.Nombre.Length).Select(x => x.l).ToList();
             titulo = $"Resultados de «{t}»";
         }
         else if (ListaCategorias.SelectedItem is CategoriaVM c)

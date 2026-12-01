@@ -506,7 +506,7 @@
           "marcas": "ventana",
           "leyenda": [
             "**¿Qué quieres hacer?** (Que veux-tu faire ?, [[Ctrl]]+[[K]]) : onglets, actions, objets et mots du jeu.",
-            "Chercher n'importe quel objet de l'Encyclopédie ([[Ctrl]]+[[F]]).",
+            "La case du haut ([[Ctrl]]+[[F]]) : dans l'Enciclopedia elle cherche des objets ; dans les autres onglets elle cherche partout, sans te faire quitter l'onglet.",
             "Les onglets ([[Ctrl]]+[[1]]…[[0]], ou [[Ctrl]]+[[Tab]]).",
             "**Ton objectif** : celui que tu suis et où tu en es.",
             "**Ton plan du jour** : le plus utile maintenant, chaque élément avec son bouton « Ir » (Y aller).",
@@ -875,7 +875,8 @@
                 "**Casi completados** (presque finis) : ceux à 75 % ou plus, sans ceux qu'on ne peut plus faire. Souvent les plus faciles à boucler.",
                 "**Termínalas comprando** (finis-les en achetant) : collections à finir avec de l'or seul, tes monnaies ou en montant une discipline.",
                 "**Tes points de succès** comme les compte le jeu, les collections en cours, toutes les catégories et la fiche de chaque succès.",
-                "**Suivre** : tout succès peut devenir un objectif, et son étape suivante s'affiche dans le panneau."
+                "**Suivre** : tout succès peut devenir un objectif, et son étape suivante s'affiche dans le panneau.",
+                "**Chercher** : comme dans l'Enciclopedia, mots dans n'importe quel ordre et sans accents. Elle trouve aussi ce que demande chaque succès (sa description), et ce qui correspond au nom passe devant."
               ]
             }
           ]
@@ -943,7 +944,7 @@
             {
               "icono": "teclado",
               "titulo": "Plus vite",
-              "texto": "[[Ctrl]]+[[Alt]]+[[G]] ouvre Oro depuis le jeu. Dans la fenêtre, [[Ctrl]]+[[Pg suiv]] et [[Ctrl]]+[[Pg préc]] passent d'une section à l'autre."
+              "texto": "[[Ctrl]]+[[Alt]]+[[G]] ouvre Oro depuis le jeu. Dans la fenêtre, [[Ctrl]]+[[Pg suiv]] et [[Ctrl]]+[[Pg préc]] passent d'une section à l'autre, Sesión de farmeo comprise."
             }
           ]
         },
@@ -1010,7 +1011,7 @@
               "items": [
                 "les noms anglais (« Glob of Ectoplasm ») ;",
                 "codes de chat collés du jeu et numéros d'objet ;",
-                "filtres type et rareté, « Lo que puedo fabricar », « Lo que tengo » (ce que je peux fabriquer / ce que j'ai) et favoris."
+                "filtres type et rareté, « Lo que puedo fabricar », « Lo que tengo » (ce que je peux fabriquer / ce que j'ai) et favoris, qu'on peut aussi taper dans la recherche (plus bas)."
               ]
             },
             {
@@ -1024,6 +1025,50 @@
               ]
             }
           ]
+        },
+        {
+          "t": "h",
+          "texto": "Filtres tapés"
+        },
+        {
+          "t": "dos",
+          "img": "enciclopedia-filtros",
+          "lado": "izq",
+          "prop": "40",
+          "pie": "Épées exotiques de niveau 80 vendues au Comptoir, avec des filtres tapés.",
+          "bloques": [
+            {
+              "t": "p",
+              "texto": "Tape les filtres à côté de ce que tu cherches, dans n'importe quel ordre, sans accents et avec juste les premières lettres. Les filtres sont des mots espagnols, comme l'appli ; pour la rareté et le type, les noms anglais marchent aussi (`r:exotic`, `t:weapon`). Par exemple : « espada r:exo #bazar n:80 » (épées exotiques de niveau 80 au Comptoir)."
+            },
+            {
+              "t": "lista",
+              "titulo": "Les filtres :",
+              "items": [
+                "`r:exótico`, `r:leg` : la rareté (exotique, légendaire…) ;",
+                "`t:arma`, `t:mat` : le type (arme, matériau…) ;",
+                "`n:80`, `n:>=60`, `n:70-80` : le niveau (exactement, au moins, ou entre deux) ;",
+                "`#tengo` : ce que tu as (*tengo*, j'ai) ;",
+                "`#fab` : ce que tu peux fabriquer (*fabricar*) ;",
+                "`#fav` : tes favoris ;",
+                "`#bazar` : ce qui se vend au Comptoir (*Bazar*)."
+              ]
+            }
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "Et aussi :",
+          "items": [
+            "le nombre de résultats dit quels filtres il a compris (« filtro: exótico, nivel 80… »), et s'il ne comprend pas quelque chose, il te le dit ;",
+            "**tes objets d'abord** : quand deux résultats correspondent aussi bien, tes favoris, les objectifs que tu suis et ce que tu as passent devant ;",
+            "la case vide, tes **recherches récentes** s'affichent en boutons : un clic en relance une et **Borrar** (effacer) les supprime ;",
+            "sans résultat, il propose **Quitar los filtros** (retirer les filtres), **Buscar en todo** (chercher partout) ou **Buscar en la wiki** (chercher dans le wiki)."
+          ]
+        },
+        {
+          "t": "consejo",
+          "texto": "[[Ctrl]]+[[F]] t'amène à la recherche de l'onglet où tu es (Enciclopedia, Logros ou Guías ; dans les autres, à la case du haut) et [[Échap]] la vide. Dans l'Enciclopedia, [[Entrée]] ouvre le premier résultat et [[↓]] descend dans la liste."
         },
         {
           "t": "h",
@@ -1084,6 +1129,28 @@
             {
               "t": "p",
               "texto": "Avec « qué es », il explique les mots du jeu : karma, Forge mystique, lié au compte… Idéal pour débuter."
+            }
+          ]
+        },
+        {
+          "t": "h",
+          "texto": "Chercher partout depuis n'importe quel onglet"
+        },
+        {
+          "t": "dos",
+          "img": "buscar-en-todo",
+          "lado": "der",
+          "prop": "50",
+          "pie": "La recherche partout, ouverte depuis Hoy (Aujourd'hui), en cherchant « mística ».",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "Hors de l'Enciclopedia, taper dans la case du haut ouvre la recherche partout (la même fenêtre que **¿Qué quieres hacer?**) et tu restes dans l'onglet où tu étais :",
+              "items": [
+                "elle cherche à la fois objets, succès, cartes, événements, tes personnages et ton porte-monnaie ;",
+                "chaque objet indique combien tu en as ;",
+                "[[↓]] choisit, [[Entrée]] ouvre et [[Échap]] ferme. Dans l'Enciclopedia, la case du haut cherche toujours des objets, comme avant."
+              ]
             }
           ]
         }

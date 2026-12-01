@@ -70,8 +70,8 @@
                     <Border DockPanel.Dock="Right" Width="300" Height="34" Background="{DynamicResource Fondo}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Margin="0,0,16,0"
                             WindowChrome.IsHitTestVisibleInChrome="True">
                         <Grid>
-                            <TextBlock x:Name="PistaBuscar" Text="🔍  Buscar cualquier objeto…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                            <TextBox x:Name="BuscarArriba" AutomationProperties.Name="Buscar cualquier objeto" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" TextChanged="BuscarArriba_Cambio"/>
+                            <TextBlock x:Name="PistaBuscar" Text="🔍  Buscar en todo: objetos, logros, mapas, eventos…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            <TextBox x:Name="BuscarArriba" AutomationProperties.Name="Buscar en todo" ToolTip="Ctrl+F. En la Enciclopedia busca objetos; en el resto, en todo (objetos, logros, mapas, eventos, tus personajes y tu cartera)" Background="Transparent" BorderThickness="0" VerticalContentAlignment="Center" TextChanged="BuscarArriba_Cambio"/>
                         </Grid>
                     </Border>
                     <!-- 0.9.1: la paleta «¿Qué quieres hacer?» (también con Ctrl+K) -->
@@ -373,8 +373,8 @@
                 <DockPanel>
                     <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,8">
                         <Grid>
-                            <TextBlock x:Name="PistaBuscar2" Text="🔍  Nombre del objeto…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                            <TextBox x:Name="Buscar" AutomationProperties.Name="Nombre del objeto" TextChanged="Buscar_Cambio" FontSize="14" Background="Transparent" BorderThickness="0"/>
+                            <TextBlock x:Name="PistaBuscar2" Text="🔍  Objeto (también en inglés) · r:exótico t:arma #tengo" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                            <TextBox x:Name="Buscar" AutomationProperties.Name="Nombre del objeto" TextChanged="Buscar_Cambio" PreviewKeyDown="Buscar_Tecla" ToolTip="Intro abre el primero · ↓ baja a la lista · Esc la vacía. Filtros: r:exótico · t:arma · n:80 · #tengo · #fab · #fav · #bazar" FontSize="14" Background="Transparent" BorderThickness="0"/>
                         </Grid>
                     </Border>
                     <i:RejillaAdaptable DockPanel.Dock="Top" Columnas="2" AnchoMinimo="120" Margin="0,0,0,8">
@@ -386,9 +386,11 @@
                         <CheckBox x:Name="FiltroTengo" Content="Lo que tengo" Click="Filtro_Click" Margin="0,0,16,0"/>
                         <CheckBox x:Name="FiltroFavoritos" Content="★ Favoritos" Click="Filtro_Click"/>
                     </WrapPanel>
-                    <TextBlock DockPanel.Dock="Top" x:Name="Resultados" Style="{StaticResource TextoTenue}" Margin="2,0,0,6"/>
+                    <TextBlock DockPanel.Dock="Top" x:Name="Resultados" Style="{StaticResource TextoTenue}" Margin="2,0,0,6" TextWrapping="Wrap"/>
+                    <WrapPanel DockPanel.Dock="Top" x:Name="RecientesBuscar" Margin="0,0,0,4"/>
+                    <WrapPanel DockPanel.Dock="Top" x:Name="SinResultados" Visibility="Collapsed" Margin="0,0,0,6"/>
                     <Border Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Borde}" BorderThickness="1">
-                        <ListBox x:Name="Lista" ItemTemplate="{StaticResource FilaObjeto}" SelectionChanged="Lista_Cambio"
+                        <ListBox x:Name="Lista" ItemTemplate="{StaticResource FilaObjeto}" SelectionChanged="Lista_Cambio" PreviewMouseLeftButtonUp="Lista_Clic"
                                  VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"/>
                     </Border>
                 </DockPanel>

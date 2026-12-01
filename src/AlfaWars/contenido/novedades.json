@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.5.0",
+    "titulo": "Buscar, más rápido y en todo",
+    "puntos": [
+      "La caja de arriba busca en todo (objetos, logros, mapas, eventos, tus personajes y tu cartera) sin sacarte de la pestaña en la que estás.",
+      "En la Enciclopedia puedes escribir filtros: r:exótico, t:arma, n:80, #tengo, #fab, #fav, #bazar. Lo tuyo (favoritos, lo que sigues y lo que tienes) sale antes, y si no hay nada te propone quitar filtros, buscar en todo o en la wiki.",
+      "Logros se busca como la Enciclopedia (palabras en cualquier orden, sin tildes y también por lo que piden), y Ctrl+F, Esc, Intro y ↓ hacen lo que esperas en cada pestaña."
+    ]
+  },
+  {
     "version": "1.4.0",
     "titulo": "Tu build frente a la de una guía",
     "puntos": [
