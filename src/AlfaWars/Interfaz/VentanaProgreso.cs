@@ -23,7 +23,21 @@ public partial class VentanaAlfa
         ("Fractales", "Nivel de fractales", i => i.Fractales, false), ("Horas", "Horas jugadas", i => i.Horas, false),
     };
 
-    private Border TarjetaProgreso()
+    private Border? _bordeProgreso;
+
+    /// <summary>1.9: cambiar el rango o la cifra rehace solo esta tarjeta (antes, toda la pestaña Cuenta: se perdía el cálculo del Bazar y el sitio).</summary>
+    private void RehacerProgreso()
+    {
+        if (_bordeProgreso?.Parent is not System.Windows.Controls.Panel padre) { PintarCuenta(); return; }
+        int i = padre.Children.IndexOf(_bordeProgreso);
+        var nueva = TarjetaProgreso();
+        padre.Children.RemoveAt(i);
+        padre.Children.Insert(i, nueva);
+    }
+
+    private Border TarjetaProgreso() => _bordeProgreso = ConstruirProgreso();
+
+    private Border ConstruirProgreso()
     {
         var s = new StackPanel();
         var dias = Instantaneas.DeLaCuenta(Estado.Cuenta?.Cuenta ?? "");   // solo esta cuenta: si cambias de clave, no se mezclan
@@ -39,7 +53,7 @@ public partial class VentanaAlfa
         foreach (var n in new[] { 7, 30, 90 })
         {
             var b = new RadioButton { Content = n == 7 ? "7 días" : n == 30 ? "30 días" : "90 días", GroupName = "DiasProgreso", Style = (Style)FindResource("Pestana"), IsChecked = _diasProgreso == n, Margin = new Thickness(0, 0, 6, 0) };
-            b.Click += (_, _) => { _diasProgreso = n; PintarCuenta(); };
+            b.Click += (_, _) => { _diasProgreso = n; RehacerProgreso(); };
             rango.Children.Add(b);
         }
         s.Children.Add(rango);
@@ -57,7 +71,7 @@ public partial class VentanaAlfa
             var f = FilaDoble(nombre + (clave == _datoProgreso ? "  ◂" : ""), d == 0 ? "=" : texto);
             f.Cursor = System.Windows.Input.Cursors.Hand;
             f.ToolTip = "Ver su gráfica";
-            f.MouseLeftButtonUp += (_, _) => { _datoProgreso = clave; PintarCuenta(); };
+            f.MouseLeftButtonUp += (_, _) => { _datoProgreso = clave; RehacerProgreso(); };
             f.Margin = new Thickness(0, 0, 12, 4);
             cifras.Children.Add(f);
         }

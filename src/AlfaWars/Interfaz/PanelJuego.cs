@@ -305,7 +305,7 @@ public partial class Panel
         {
             var b = Comercio.Sesiones.Ultimo;
             string Sg(long v) => (v >= 0 ? "+" : "−") + Objetivos.GeneradorRuta.Moneda(Math.Abs(v));
-            LineaSesion.Text = $"⏱ {farmeo.Nombre} · {AlfaWars.Estado.Duracion(farmeo.Duracion)}"
+            LineaSesion.Text = $"⏱ {Datos.Privacidad.Texto(farmeo.Nombre)} · {AlfaWars.Estado.Duracion(farmeo.Duracion)}"   // 1.9: el nombre lo escribes tú
                 + (b is null ? " · calculando…" : $" · {Sg(b.Total)}" + (b.PorHora is long ph ? $" ({Sg(ph)}/h)" : ""));
         }
         else

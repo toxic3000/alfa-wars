@@ -124,7 +124,8 @@ public sealed class Progreso
     public List<Pendiente> Rutina { get; set; } = new();               // 1.3: tu rutina diaria (se desmarca con el reinicio)
     public string RutinaDia { get; set; } = "";
     public int EquipoMcM { get; set; }                                   // 1.3: tu equipo de McM si la API no lo da
-    public DateTime EquipoMcMFecha { get; set; }                         // cuándo lo elegiste (caduca al rehacerse los equipos)
+    public DateTime EquipoMcMFecha { get; set; }
+    public DateTime? EquipoMcMHasta { get; set; }                        // 1.9: hasta cuándo vale (la próxima reasignación de equipos)                         // cuándo lo elegiste (caduca al rehacerse los equipos)
     public Dictionary<string, string> BuildsGuia { get; set; } = new();  // 1.4: personaje → código de build de su guía
     public bool ArchivoObs { get; set; }                                 // 1.3: escribir obs.txt para OBS o Discord
     public Dictionary<string, string> PlanHoyNo { get; set; } = new();    // 1.6: lo quitado del plan con «Hoy no» → día (UTC)

@@ -48,11 +48,11 @@ public partial class VentanaAlfa
             var b = await Sesiones.Calcular(s, c, cat) ?? Sesiones.Ultimo;
             if (b is null)
             {
-                p.Children.Add(new TextBlock { Text = $"⏱ «{s.Nombre}» en marcha. Esperando una lectura completa de tu cuenta para calcular…", Margin = new Thickness(0, 8, 0, 8), TextWrapping = TextWrapping.Wrap });
+                p.Children.Add(new TextBlock { Text = $"⏱ «{Datos.Privacidad.Texto(s.Nombre)}» en marcha. Esperando una lectura completa de tu cuenta para calcular…", Margin = new Thickness(0, 8, 0, 8), TextWrapping = TextWrapping.Wrap });
                 b = new Balance(s.Duracion, 0, 0, 0, new(), new());
             }
             var cifras = new RejillaAdaptable { Columnas = 4 };
-            cifras.Children.Add(Cifra("SESIÓN", Estado.Duracion(b.Duracion), s.Nombre + " · tiempo jugado", "#62A4DA"));
+            cifras.Children.Add(Cifra("SESIÓN", Estado.Duracion(b.Duracion), Datos.Privacidad.Texto(s.Nombre) + " · tiempo jugado", "#62A4DA"));
             cifras.Children.Add(Cifra("GANADO", Signo(b.Total), $"oro {Signo(b.Oro)} · objetos {Signo(b.ObjetosYa)}", b.Total >= 0 ? "#8BE04E" : "#E0674B"));
             cifras.Children.Add(Cifra("POR HORA", b.PorHora is long h ? Signo(h) : "—", b.PorHora is null ? "en cuanto pasen unos minutos" : "vendiendo ya lo que sacaste", "#E0B04B"));
             cifras.Children.Add(Cifra("SI LO PONES A LA VENTA", Signo(b.TotalListado), "a un precio que se paga, ya sin el 15 %", "#B57BFF"));
@@ -118,7 +118,7 @@ public partial class VentanaAlfa
             var der = new TextBlock { Text = h.PorHora is long ph ? $"{Signo(ph)} /h" : "—", Foreground = (Brush)FindResource(h.PorHora == mejor && mejor is not null ? "Acento" : "Oro"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0), FontWeight = h.PorHora == mejor ? FontWeights.SemiBold : FontWeights.Normal };
             DockPanel.SetDock(der, Dock.Right);
             var izq = new StackPanel();
-            izq.Children.Add(new TextBlock { Text = h.Nombre + (h.PorHora == mejor && mejor is not null && hechas.Count > 1 ? "  ★ la que más rinde" : ""), TextTrimming = TextTrimming.CharacterEllipsis });
+            izq.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(h.Nombre) + (h.PorHora == mejor && mejor is not null && hechas.Count > 1 ? "  ★ la que más rinde" : ""), TextTrimming = TextTrimming.CharacterEllipsis });
             izq.Children.Add(new TextBlock { Text = $"{h.Inicio.ToLocalTime():dd/MM HH:mm} · {Estado.Duracion(h.Duracion)}" + (h.Total is long tt ? $" · total {Signo(tt)}" : " · sin datos de la cuenta"), FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
             f.Children.Add(borrar); f.Children.Add(der); f.Children.Add(izq);
             t.Children.Add(f);

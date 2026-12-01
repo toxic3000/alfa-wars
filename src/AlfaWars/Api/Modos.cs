@@ -38,9 +38,13 @@ public sealed partial class ClienteGw2
     // 1.3: Hoy y Cuenta se repintan a menudo (cada minuto, con cada lectura): lo de estas tarjetas se guarda un rato y no se vuelve a pedir
     private static (int equipo, DateTime cuando, Task<PartidaMcM?> t)? _partida;
     private static (DateTime cuando, Task<Dictionary<string, DateTime>> t)? _reasignacion;
-    private static (DatosCuenta c, Task<List<string>?> t)? _nodos;
-    private static (DatosCuenta c, Task<ResumenJcJ?> t)? _jcj;
-    private static (string cuenta, Task<int> t)? _equipo;
+    private static (string cuenta, DateTime cuando, Task<List<string>?> t)? _nodos;
+    private static (string cuenta, DateTime cuando, Task<ResumenJcJ?> t)? _jcj;
+    private static (string cuenta, DateTime cuando, Task<int> t)? _equipo;
+
+    /// <summary>1.9: si una consulta terminó sin nada (un 429, sin conexión), se vuelve a intentar a los 2 minutos, no a la hora.</summary>
+    private static bool Fresca<T>(DateTime cuando, Task<T> t, TimeSpan vida) =>
+        DateTime.UtcNow - cuando < (t.IsCompletedSuccessfully && t.Result is not null && !(t.Result is int n && n < 0) ? vida : TimeSpan.FromMinutes(2));
 
     /// <summary>
     /// Tu equipo de McM: «wvw.team_id» de /v2/account. Solo sale con el esquema de 2024-07-20 o posterior (el resto de la app pide el de
@@ -48,20 +52,20 @@ public sealed partial class ClienteGw2
     /// </summary>
     public static Task<int> Equipo(DatosCuenta c)
     {
-        if (_equipo is { } e && e.cuenta == c.Cuenta && !e.t.IsFaulted) return e.t;
+        if (_equipo is { } e && e.cuenta == c.Cuenta && (!e.t.IsCompleted || Fresca(e.cuando, e.t, TimeSpan.FromHours(1)))) return e.t;
         var t = LeerEquipo();
-        _equipo = (c.Cuenta, t);
+        _equipo = (c.Cuenta, DateTime.UtcNow, t);
         return t;
 
         static async Task<int> LeerEquipo()
         {
-            if (AlmacenClave.Cargar() is not { } clave) return 0;
+            if (AlmacenClave.Cargar() is not { } clave) return -1;
             try
             {
                 using var doc = await Pedir("account", clave, "2024-07-20T01:00:00.000Z");
                 return doc.RootElement.TryGetProperty("wvw", out var w) && w.TryGetProperty("team_id", out var t) && t.ValueKind == JsonValueKind.Number ? t.GetInt32() : 0;
             }
-            catch (Exception ex) { Registro.Escribir("McM (equipo): " + ex.Message); return 0; }
+            catch (Exception ex) { Registro.Escribir("McM (equipo): " + ex.Message); return -1; }   // −1: no se pudo leer (se reintenta pronto)
         }
     }
 
@@ -128,9 +132,9 @@ public sealed partial class ClienteGw2
     /// <summary>Los nodos de recolección de tu residencia (con los permisos «progression» y «unlocks»; si no, null sin preguntar a la API).</summary>
     public static Task<List<string>?> NodosCasa(DatosCuenta c)
     {
-        if (_nodos is { } n && ReferenceEquals(n.c, c)) return n.t;   // una vez por lectura de la cuenta
+        if (_nodos is { } n && n.cuenta == c.Cuenta && (!n.t.IsCompleted || Fresca(n.cuando, n.t, TimeSpan.FromMinutes(30)))) return n.t;   // antes, con cada lectura (cada minuto)
         var t = LeerNodos(c);
-        _nodos = (c, t);
+        _nodos = (c.Cuenta, DateTime.UtcNow, t);
         return t;
     }
 
@@ -148,9 +152,9 @@ public sealed partial class ClienteGw2
     /// <summary>Tu JcJ (con el permiso «pvp»; sin él, null sin preguntar a la API, que daría 403 y olvidaría los permisos).</summary>
     public static Task<ResumenJcJ?> JcJ(DatosCuenta c)
     {
-        if (_jcj is { } j && ReferenceEquals(j.c, c)) return j.t;
+        if (_jcj is { } j && j.cuenta == c.Cuenta && (!j.t.IsCompleted || Fresca(j.cuando, j.t, TimeSpan.FromMinutes(10)))) return j.t;   // antes hasta 5 consultas con cada lectura
         var t = LeerJcJ(c);
-        _jcj = (c, t);
+        _jcj = (c.Cuenta, DateTime.UtcNow, t);
         return t;
     }
 

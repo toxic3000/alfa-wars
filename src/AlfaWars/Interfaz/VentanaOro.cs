@@ -160,7 +160,7 @@ public partial class VentanaAlfa
         }
         serie.Children.Add(rangoOro);
         var desdeOro = DateTime.Now.Date.AddDays(-_diasOro).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-        var enRango = Historial.D.ValorCuenta.Where(x => string.CompareOrdinal(x.Key, desdeOro) >= 0).ToList();
+        var enRango = Historial.D.ValorCuenta.Where(x => string.CompareOrdinal(x.Key, desdeOro) >= 0 && Datos.Fechas.TryDia(x.Key, out _)).ToList();
         var metodosG = Historial.Metodos;
         var grafica = new Grafica
         {

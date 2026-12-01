@@ -52,8 +52,9 @@ public partial class VentanaAlfa : Window
         PieVersion.Text = $"Alfa Wars {typeof(App).Assembly.GetName().Version?.ToString(3)} · toxic3000 · La Jauría";
         AsisTitulo.Text = $"Bienvenido a Alfa Wars {Instalacion.Asistente.VersionCorta(typeof(App).Assembly.GetName().Version?.ToString(3) ?? "")}";   // 1.0
         _esperaBusqueda.Tick += (_, _) => { _esperaBusqueda.Stop(); Filtrar(); };
+        A.TarjetasPlegadas = A.TarjetasPlegadas.Select(ClaveTarjeta).ToHashSet();   // 1.9: las claves guardadas por la 1.8, como las de ahora
         TabEnciclopedia.Unchecked += (_, _) => { if (BuscarArriba.Text.Length == 0) return; _vaciandoArriba = true; BuscarArriba.Clear(); _vaciandoArriba = false; };   // 1.5
-        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible && FirmaHoy() != _firmaHoy) PintarHoy(); if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
+        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible) { if (FirmaHoy() != _firmaHoy) PintarHoy(); else ActualizarCuentasAtrasHoy(); } if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
         _reloj.Start();
 
         FiltroTipo.ItemsSource = new[] { "Todo tipo" }.Concat(Textos.Tipos.Values.Distinct().OrderBy(x => x)).ToList();
@@ -204,7 +205,7 @@ public partial class VentanaAlfa : Window
         PintarCatalogo();
         PintarInicio();
         PintarObjetivos();
-        if (PagHoy.Visibility == Visibility.Visible) PintarHoy();
+        if (PagHoy.Visibility == Visibility.Visible && FirmaHoy() != _firmaHoy) PintarHoy();   // 1.9: solo si cambió (antes con cada aviso)
         // Cuenta se rehace solo si llegó otra lectura de la cuenta o cambió la enciclopedia (antes, en cada aviso: volvía a pedir
         // tu colección y a buscar en «¿dónde lo tengo?» varias veces por minuto)
         if (PagCuenta.Visibility == Visibility.Visible && !ReferenceEquals(_cuentaPintada, Estado.Cuenta) | !ReferenceEquals(_cuentaPintadaCat, Estado.Catalogo))
@@ -691,7 +692,7 @@ public partial class VentanaAlfa : Window
     /// <summary>1.5: Intro abre el primer resultado (y lo guarda en «recientes»), ↓ baja a la lista y Esc vacía la búsqueda.</summary>
     private void Buscar_Tecla(object s, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && Buscar.Text.Length > 0) { Buscar.Clear(); e.Handled = true; }
+        if (e.Key == Key.Escape && Buscar.Text.Length > 0) { Buscar.Clear(); _vaciandoArriba = true; BuscarArriba.Clear(); _vaciandoArriba = false; e.Handled = true; }
         else if (e.Key == Key.Down && Lista.Items.Count > 0)
         {
             Lista.SelectedIndex = Math.Max(0, Lista.SelectedIndex);
@@ -856,7 +857,9 @@ public partial class VentanaAlfa : Window
     /// <summary>1.5: al elegir un resultado con el ratón, lo que buscaste (sin los filtros) va a «recientes».</summary>
     private void Lista_Clic(object s, MouseButtonEventArgs e)
     {
-        if (Lista.SelectedItem is FilaVM) GuardarReciente(FiltrosBusqueda.Separar(Buscar.Text).Texto);
+        // 1.9: solo con un clic en un resultado (no en la barra de desplazamiento)
+        if (Lista.SelectedItem is FilaVM && e.OriginalSource is DependencyObject o && ItemsControl.ContainerFromElement(Lista, o) is ListBoxItem)
+            GuardarReciente(FiltrosBusqueda.Separar(Buscar.Text).Texto);
     }
 
     /// <summary>Abre la ficha de un objeto por id (desde el árbol, Inicio o Cuenta).</summary>
@@ -1153,7 +1156,7 @@ public partial class VentanaAlfa : Window
         // 1.7: su avance día a día
         if (A.Historial.TryGetValue(o.Id, out var hist) && hist.Count >= 2)
         {
-            ObjGrafica.Puntos = hist.Select(x => (Datos.Fechas.Dia(x.Key), x.Value)).ToList();
+            ObjGrafica.Puntos = hist.Where(x => Datos.Fechas.TryDia(x.Key, out _)).Select(x => (Datos.Fechas.Dia(x.Key), x.Value)).ToList();
             ObjGrafica.Minimo = 0; ObjGrafica.Maximo = 1; ObjGrafica.Formato = v => v.ToString("P0");
             ObjGrafica.Visibility = Visibility.Visible; ObjGrafica.InvalidateVisual();
         }
@@ -1553,7 +1556,19 @@ public partial class VentanaAlfa : Window
     private static (string id, string nombre)[] ArtesaniaDiaria => Planificador.ArtesaniaDiaria;
 
     /// <summary>0.9.17: lo que cambia Hoy (la cuenta, la enciclopedia, tus pendientes y los minutos de los reinicios).</summary>
-    private (object?, object?, int, string) FirmaHoy() => (Estado.Cuenta, Estado.Catalogo, A.Pendientes.Count, Estado.Duracion(Estado.Reinicios().diario));
+    private (object?, object?, int, string) FirmaHoy() => (Estado.Cuenta, Estado.Catalogo, A.Pendientes.Count, $"{Estado.ProximosReinicios().diario:yyyyMMdd}|{Estado.ProximosReinicios().semanal:yyyyMMdd}|{Datos.Psna.Dia(DateTime.UtcNow)}");   // el día, la semana y los agentes del Pacto (cambian a las 08:00 UTC)
+
+    private TextBlock? _hoyCuentaDiaria, _hoyCuentaSemanal;
+
+    /// <summary>1.9: las cuentas atrás de Hoy, sin rehacer la pestaña (antes se rehacía entera cada minuto: perdías el foco y se cerraban los desplegables).</summary>
+    private void ActualizarCuentasAtrasHoy()
+    {
+        var (d, s) = Estado.Reinicios();
+        if (_hoyCuentaDiaria is not null) _hoyCuentaDiaria.Text = Estado.Duracion(d);
+        if (_hoyCuentaSemanal is not null) _hoyCuentaSemanal.Text = Estado.Duracion(s);
+    }
+
+    private TextBlock? ValorDe(Border cifra) => (cifra.Child as StackPanel)?.Children.OfType<TextBlock>().ElementAtOrDefault(1);
     private (object?, object?, int, string) _firmaHoy;
 
     private string? _tarjetaHoyPedida;
@@ -1589,8 +1604,11 @@ public partial class VentanaAlfa : Window
         p.Children.Add(desplegar);
         _clavesPintadas = new HashSet<string>();
         var reinicios = new RejillaAdaptable { Columnas = 5 };   // 1.8: son 5 cifras (antes 4 y luego se cambiaba)
-        reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"a las {Estado.ProximosReinicios().diario:HH:mm} (tu hora)", "#8BE04E"));
-        reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), $"el {Estado.ProximosReinicios().semanal.ToString("dddd 'a las' HH:mm", Textos.Es)} (tu hora)", "#62A4DA"));
+        var cifraDia = Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"a las {Estado.ProximosReinicios().diario:HH:mm} (tu hora)", "#8BE04E");
+        var cifraSemana = Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), $"el {Estado.ProximosReinicios().semanal.ToString("dddd 'a las' HH:mm", Textos.Es)} (tu hora)", "#62A4DA");
+        _hoyCuentaDiaria = ValorDe(cifraDia); _hoyCuentaSemanal = ValorDe(cifraSemana);
+        reinicios.Children.Add(cifraDia);
+        reinicios.Children.Add(cifraSemana);
         // Sin el permiso «progression» no se sabe qué hiciste: «—» y por qué (antes «0 / 15», como si no hubieras hecho nada)
         bool progreso = c is not null && c.PermisosClave.Contains("progression");
         string sinProgreso = "tu clave no tiene el permiso «progression»";
@@ -1681,7 +1699,7 @@ public partial class VentanaAlfa : Window
                 OfrecerDeshacer($"Pendiente borrado: «{Datos.Privacidad.Texto(t.Texto)}»", () => { A.Pendientes.Insert(Math.Clamp(i, 0, A.Pendientes.Count), t); A.Guardar(); PintarHoy(); });   // 1.8
             };
             DockPanel.SetDock(borrar, Dock.Right);
-            var chk = new CheckBox { Content = t.Texto, IsChecked = t.Hecho };
+            var chk = new CheckBox { Content = Datos.Privacidad.Texto(t.Texto), IsChecked = t.Hecho };   // 1.9: en directo, sin nombres de personaje
             chk.Click += (_, _) => { t.Hecho = chk.IsChecked == true; A.Guardar(); };
             fila.Children.Add(borrar); fila.Children.Add(chk);
             lista.Children.Add(fila);
@@ -2178,7 +2196,7 @@ public partial class VentanaAlfa : Window
 
     /// <summary>La clave de una tarjeta para recordar si está plegada: su título sin las cifras («JEFES DEL MUNDO · 3 de 15» → «JEFES DEL MUNDO»).</summary>
     internal static string ClaveTarjeta(string titulo) =>
-        System.Text.RegularExpressions.Regex.Replace(titulo, @"\s*(·\s*\d.*|\(.*)$", "").Trim();
+        System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(titulo, @"\s*(·\s*\d.*|\(.*)$", "").Trim(), @"\d+", "#");   // 1.9: «PRÓXIMAS 3 H» y «PRÓXIMAS 6 H» son la misma
 
     /// <summary>
     /// Una tarjeta con su título. 1.8: se pliega y despliega con un clic en el título (o Intro/Espacio con el foco en él) y se recuerda:
@@ -2474,8 +2492,11 @@ public partial class VentanaAlfa : Window
 
     private void Paleta_Click(object s, RoutedEventArgs e) => AbrirPaleta();
 
+    private IInputElement? _focoAntesPaleta;
+
     internal void AbrirPaleta(string texto = "")
     {
+        if (Paleta.Visibility != Visibility.Visible) _focoAntesPaleta = Keyboard.FocusedElement;   // 1.9: para volver a él al cerrarla
         Contenido.IsEnabled = Pestanas.IsEnabled = false;   // el Tab no se va a lo que hay detrás
         Paleta.Visibility = Visibility.Visible;
         PaletaTexto.Text = texto;
@@ -2484,7 +2505,14 @@ public partial class VentanaAlfa : Window
         PaletaTexto.CaretIndex = texto.Length;
     }
 
-    private void CerrarPaleta() { Paleta.Visibility = Visibility.Collapsed; Contenido.IsEnabled = Pestanas.IsEnabled = Asistente.Visibility != Visibility.Visible; BuscarArriba.Focus(); }
+    private void CerrarPaleta()
+    {
+        Paleta.Visibility = Visibility.Collapsed;
+        Contenido.IsEnabled = Pestanas.IsEnabled = Asistente.Visibility != Visibility.Visible;
+        // 1.9: el foco vuelve a donde estaba (antes siempre a la caja de arriba: la siguiente letra volvía a abrir la paleta o pisaba la búsqueda)
+        var antes = _focoAntesPaleta; _focoAntesPaleta = null;
+        if (antes is UIElement { IsVisible: true, IsEnabled: true } u && u != BuscarArriba) u.Focus(); else Keyboard.ClearFocus();
+    }
 
     /// <summary>Lo de siempre más tus objetivos y el glosario.</summary>
     private List<Comando> TodosLosComandos()
@@ -2679,6 +2707,7 @@ public partial class VentanaAlfa : Window
                 break;
             case "buscar":
                 if (Estado.Catalogo is null) { TabInicio.IsChecked = true; PieEstado.Text = "Para buscar objetos, primero descarga la enciclopedia (en Inicio)."; break; }
+                TabEnciclopedia.IsChecked = true;   // 1.9: fuera de la Enciclopedia, la caja de arriba abre la paleta: primero, a la Enciclopedia
                 BuscarArriba.Text = "";      // si ya estaba escrito, cambiarlo por lo mismo no hacía nada
                 BuscarArriba.Text = valor;
                 break;

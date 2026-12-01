@@ -81,6 +81,7 @@ public partial class Panel : Window
             var tGuardada = claveGuardada is null ? Task.FromResult<DatosCuenta?>(null) : Task.Run(() => CuentaGuardada.Cargar(claveGuardada));
             // 0.9.11: con tus datos guardados como «anterior»: si una parte falla al arrancar (429, 503), se rellena con lo guardado.
             // Antes se leía sin ellos: un fallo de la cartera dejaba 0 de oro (y «+todo tu oro esta sesión» toda la sesión)
+            _ = Comercio.Sesiones.Activa;   // 1.9: si hay una sesión de farmeo en marcha, la primera lectura ya lee los personajes al día
             if (claveGuardada is { } cl) LecturaTemprana = Task.Run(async () => ((string, DatosCuenta)?)(cl, await ClienteGw2.Leer(cl, await tGuardada)));
             var tCatalogo = Task.Run(Catalogo.CargarCache);
             // Oro, reinicio y Bóveda se ven en cuanto se leen tus datos guardados, sin esperar a la enciclopedia

@@ -106,7 +106,9 @@ public static class Sesiones
     public static async Task<string?> Empezar(string nombre)
     {
         if (A.Activa is not null) return null;
-        ClienteGw2.PersonajesAlDia = true;   // durante la sesión, las bolsas se leen al día (si no, llegan hasta 5 min tarde)
+        ClienteGw2.PersonajesAlDia = true;
+        // Durante la sesión, las bolsas se leen al día (si no, llegan hasta 5 min tarde)
+        Bazar.OlvidarOrdenes();   // 1.9: y tus órdenes de ahora (si pusiste una hace menos de un minuto, contaba como oro ganado)
         try { await Estado.Actualizar(); } catch (Exception ex) { Registro.Escribir("Sesión de farmeo (leer): " + ex.Message); }
         string? NoSe(string por) { ClienteGw2.PersonajesAlDia = false; return por; }
         if (Estado.Cuenta is not { } c) return NoSe("Conecta tu clave de API para medir una sesión.");
@@ -191,6 +193,7 @@ public static class Sesiones
     public static async Task Terminar(DatosCuenta? c, Catalogo? cat)
     {
         if (A.Activa is not { } s) return;
+        Bazar.OlvidarOrdenes();   // 1.9: el balance final, con tus órdenes de ahora
         Balance? b = null;
         if (c is not null)
             try { b = await Calcular(s, c, cat); }

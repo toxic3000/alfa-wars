@@ -387,7 +387,14 @@ public sealed partial class ClienteGw2
             {
                 // 1.1: con una sesión de farmeo en marcha, las bolsas de los personajes se leen al día (si no, llegaban hasta 5 min tarde
                 // y al depositar o vender algo contaba dos veces)
-                if (!Reutilizar.ContainsKey(ruta) || (ruta == RutaPersonajes && PersonajesAlDia)) return await Pedir(ruta, clave);
+                if (!Reutilizar.ContainsKey(ruta)) return await Pedir(ruta, clave);
+                if (ruta == RutaPersonajes && PersonajesAlDia)
+                {
+                    var alDia = await PedirBytes(ruta, clave);
+                    GuardarRespuesta(ruta, clave, alDia, DateTime.UtcNow);
+                    GuardarCopiaPersonajes(clave, alDia);   // 1.9: si no, al terminar la sesión volvía la copia de antes de empezarla
+                    return JsonDocument.Parse(alDia);
+                }
                 if (SirveLaGuardada(ruta, clave, DateTime.UtcNow, out var guardada)) return JsonDocument.Parse(guardada);
                 // Personajes (lo que más tarda: hasta 11 s en frío): si hay una copia, aunque sea vieja, se usa ya y la nueva se pide aparte
                 if (ruta == RutaPersonajes && CopiaVieja(clave, out var vieja))

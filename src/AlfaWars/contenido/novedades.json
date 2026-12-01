@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.9.0",
+    "titulo": "Más estable: revisión de todo lo nuevo",
+    "puntos": [
+      "Una revisión de todo lo añadido desde la 1.0 encontró y arregló fallos: «Buscar en la Enciclopedia» desde Ctrl+K volvía a abrir la búsqueda, Hoy se rehacía cada minuto (y perdías el foco), y en una sesión de farmeo una orden del Bazar recién puesta podía contar como oro ganado.",
+      "Hace menos consultas a la API: tu JcJ, tu residencia y tu equipo de McM se guardan unos minutos en vez de pedirse con cada lectura de tu cuenta.",
+      "En modo retransmitir, tus pendientes y los nombres de tus sesiones de farmeo ya no enseñan nombres de personaje. Al cerrar Ctrl+K vuelves a donde estabas."
+    ]
+  },
+  {
     "version": "1.8.0",
     "titulo": "Más cómoda: tarjetas plegables y deshacer",
     "puntos": [

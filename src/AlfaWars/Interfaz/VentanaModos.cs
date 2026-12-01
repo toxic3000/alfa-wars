@@ -144,7 +144,13 @@ public partial class VentanaAlfa
             int elegido = await Dispatcher.InvokeAsync(() =>
             {
                 // Lo elegido a mano caduca cuando se rehacen los equipos (después de elegirlo)
-                if (A.EquipoMcM > 0 && reasig.Values.Any(r => r > A.EquipoMcMFecha && r <= DateTime.UtcNow)) { A.EquipoMcM = 0; A.Guardar(); }
+                if (A.EquipoMcM > 0 && A.EquipoMcMHasta is DateTime hasta && DateTime.UtcNow >= hasta) { A.EquipoMcM = 0; A.EquipoMcMHasta = null; A.Guardar(); }
+                else if (A.EquipoMcM > 0 && A.EquipoMcMHasta is null)
+                {
+                    // Elegido con la 1.3-1.8 (o sin saber la reasignación): la regla de antes y, si ya se sabe, hasta la próxima
+                    if (reasig.Values.Any(r => r > A.EquipoMcMFecha && r <= DateTime.UtcNow)) { A.EquipoMcM = 0; A.Guardar(); }
+                    else if (reasig.TryGetValue(A.EquipoMcM < 12000 ? "na" : "eu", out var proxima) && proxima > DateTime.UtcNow) { A.EquipoMcMHasta = proxima; A.Guardar(); }
+                }
                 return A.EquipoMcM;
             });
             int equipo = deApi > 0 ? deApi : elegido;
@@ -154,7 +160,8 @@ public partial class VentanaAlfa
                 try
                 {
                     s.Children.Remove(esperando);
-                    if (equipo <= 0 || _eligiendoEquipo) { ElegirEquipo(s, deApi > 0); return; }
+                    if (deApi > 0) _eligiendoEquipo = false;   // 1.9: si la API ya da tu equipo, manda ella
+                    if (equipo <= 0 || _eligiendoEquipo) { ElegirEquipo(s, deApi > 0, reasig); return; }
                     if (partida is null) s.Children.Add(Linea($"No se pudo leer la partida de {ClienteGw2.NombreEquipo(equipo)} ahora mismo."));
                     else PintarPartida(s, partida, equipo, reasig);
                     if (deApi <= 0)
@@ -171,7 +178,7 @@ public partial class VentanaAlfa
     }
 
     /// <summary>La API no dio tu equipo (cuenta sin asignar o sin conexión): lo eliges tú y se recuerda hasta que se rehagan los equipos.</summary>
-    private void ElegirEquipo(StackPanel s, bool hayApi)
+    private void ElegirEquipo(StackPanel s, bool hayApi, Dictionary<string, DateTime> reasig)
     {
         s.Children.Add(Linea(hayApi ? "Elige tu equipo:" : "Tu cuenta no tiene equipo de McM asignado ahora (se asigna al entrar en McM). Si quieres seguir uno, elígelo y lo recuerdo hasta que se rehagan los equipos:"));
         var elegir = new ComboBox { Margin = new Thickness(0, 4, 0, 0), MaxWidth = 320, HorizontalAlignment = HorizontalAlignment.Left };
@@ -179,9 +186,18 @@ public partial class VentanaAlfa
         elegir.SelectionChanged += (_, _) =>
         {
             if (elegir.SelectedItem is not ComboBoxItem { Tag: int id }) return;
-            A.EquipoMcM = id; A.EquipoMcMFecha = DateTime.UtcNow; _eligiendoEquipo = false; A.Guardar(); PintarHoy();
+            A.EquipoMcM = id; A.EquipoMcMFecha = DateTime.UtcNow; _eligiendoEquipo = false;
+            A.EquipoMcMHasta = reasig.TryGetValue(id < 12000 ? "na" : "eu", out var r) && r > DateTime.UtcNow ? r : null;
+            A.Guardar(); PintarHoy();
         };
         s.Children.Add(elegir);
+        if (_eligiendoEquipo && A.EquipoMcM > 0)
+        {
+            // 1.9: volver atrás sin cambiar (antes no había forma de salir del desplegable)
+            var cancelar = new Button { Content = "Cancelar", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0) };
+            cancelar.Click += (_, _) => { _eligiendoEquipo = false; PintarHoy(); };
+            s.Children.Add(cancelar);
+        }
     }
 
     private void PintarPartida(StackPanel s, PartidaMcM m, int equipo, Dictionary<string, DateTime> reasig)

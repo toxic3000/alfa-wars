@@ -8,12 +8,12 @@ namespace AlfaWars.Datos;
 /// </summary>
 public static class Seguimiento
 {
-    private static DateTime Dia(string k) => Fechas.Dia(k);
+    private static DateTime Dia(string k) => Fechas.TryDia(k, out var d) ? d : DateTime.MinValue;   // 1.9: una fecha ilegible no rompe nada
 
     /// <summary>El punto más reciente de hace al menos «n» días; si no hay, el más antiguo anterior a hoy. Null si solo hay el de hoy.</summary>
     public static (DateTime dia, double valor)? Referencia(IReadOnlyDictionary<string, double> h, DateTime hoy, int n)
     {
-        var anteriores = h.Where(x => Dia(x.Key) < hoy.Date).OrderBy(x => x.Key).ToList();
+        var anteriores = h.Where(x => Fechas.TryDia(x.Key, out var d) && d < hoy.Date).OrderBy(x => x.Key).ToList();   // 1.9: sin las ilegibles
         if (anteriores.Count == 0) return null;
         var limite = hoy.Date.AddDays(-n);
         var r = anteriores.LastOrDefault(x => Dia(x.Key) <= limite);
@@ -46,7 +46,7 @@ public static class Seguimiento
         foreach (var k in h.Keys.ToList())
         {
             var d = Dia(k);
-            if (d < año) { h.Remove(k); continue; }
+            if (d < año) { h.Remove(k); continue; }   // también las ilegibles (MinValue)
             if (d >= reciente) continue;
             var semana = (ISOWeek.GetYear(d), ISOWeek.GetWeekOfYear(d));
             if (!semanas.Add(semana)) h.Remove(k);

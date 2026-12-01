@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.8-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.9-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.8](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.9](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,12 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.8
+## 🆕 Nuevo en la 1.9
+
+### 🛡 Más estable
+Una revisión independiente de todo lo añadido desde la 1.0 encontró y arregló 20 fallos. Entre ellos: «Buscar en la Enciclopedia» desde Ctrl+K, que Hoy se rehiciera cada minuto, y una orden del Bazar recién puesta que contaba como oro ganado en la sesión de farmeo. Hace menos consultas a la API, y con todo lo nuevo gasta la misma memoria que antes.
+
+## Nuevo en la 1.8
 
 ### 🧩 Más cómoda: tarjetas plegables y deshacer
 - **Pliega lo que no usas** con un clic en el título de cada tarjeta, y se queda así. ¿Solo haces McM? Pliega las incursiones.

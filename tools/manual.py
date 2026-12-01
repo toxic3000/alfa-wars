@@ -4,7 +4,7 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt180/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt190/
                                                 e inst110/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "1.8.0"
+PUBLICACION = "1.9.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,25 +68,25 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt180/00-panel.png", "inicio": "capt180/01-inicio.png", "hoy": "capt180/02-hoy.png",
-    "hoy-fractales": "capt180/02b-hoy-fractales.png",
-    "hoy-temporada": "capt180/02c-hoy-temporada.png", "hoy-incursiones": "capt180/02d-hoy-incursiones.png",
-    "hoy-rutina": "capt180/02e-hoy-rutina.png", "hoy-mcm": "capt180/02f-hoy-mcm.png",
-    "cuenta-pilas": "capt180/04b-cuenta-pilas.png", "cuenta-jcj": "capt180/04c-cuenta-jcj.png",
-    "personajes-guia": "capt180/05b-personajes-guia.png",
-    "enciclopedia-filtros": "capt180/21-enciclopedia-filtros.png", "buscar-en-todo": "capt180/22-buscar-en-todo.png",
-    "hoy-semana": "capt180/02g-hoy-semana.png",
-    "cuenta-progreso": "capt180/04d-cuenta-progreso.png",
-    "hoy-plegadas": "capt180/02d-hoy-incursiones.png",
-    "eventos": "capt180/03-eventos.png", "cuenta": "capt180/04-cuenta.png",
-    "personajes": "capt180/05-personajes.png", "logros": "capt180/06-logros.png",
-    "objetivos": "capt180/07-objetivos.png", "guias": "capt180/08-guias.png", "ajustes": "capt180/09-ajustes.png",
-    "oro-resumen": "capt180/10-oro-resumen.png", "oro-vender": "capt180/11-oro-vender.png",
-    "oro-fabricar": "capt180/12-oro-fabricar.png", "oro-reventa": "capt180/13-oro-reventa.png",
-    "oro-bazar": "capt180/14-oro-bazar.png", "oro-seguimiento": "capt180/15-oro-seguimiento.png",
-    "oro-gemas": "capt180/16-oro-gemas.png", "oro-sesion": "capt180/17-oro-sesion.png",
-    "ficha-ecto": "capt180/18-ficha-ecto.png", "ficha-legendaria": "capt180/19-ficha-legendaria.png",
-    "paleta": "capt180/20-paleta.png",
+    "panel": "capt190/00-panel.png", "inicio": "capt190/01-inicio.png", "hoy": "capt190/02-hoy.png",
+    "hoy-fractales": "capt190/02b-hoy-fractales.png",
+    "hoy-temporada": "capt190/02c-hoy-temporada.png", "hoy-incursiones": "capt190/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt190/02e-hoy-rutina.png", "hoy-mcm": "capt190/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt190/04b-cuenta-pilas.png", "cuenta-jcj": "capt190/04c-cuenta-jcj.png",
+    "personajes-guia": "capt190/05b-personajes-guia.png",
+    "enciclopedia-filtros": "capt190/21-enciclopedia-filtros.png", "buscar-en-todo": "capt190/22-buscar-en-todo.png",
+    "hoy-semana": "capt190/02g-hoy-semana.png",
+    "cuenta-progreso": "capt190/04d-cuenta-progreso.png",
+    "hoy-plegadas": "capt190/02d-hoy-incursiones.png",
+    "eventos": "capt190/03-eventos.png", "cuenta": "capt190/04-cuenta.png",
+    "personajes": "capt190/05-personajes.png", "logros": "capt190/06-logros.png",
+    "objetivos": "capt190/07-objetivos.png", "guias": "capt190/08-guias.png", "ajustes": "capt190/09-ajustes.png",
+    "oro-resumen": "capt190/10-oro-resumen.png", "oro-vender": "capt190/11-oro-vender.png",
+    "oro-fabricar": "capt190/12-oro-fabricar.png", "oro-reventa": "capt190/13-oro-reventa.png",
+    "oro-bazar": "capt190/14-oro-bazar.png", "oro-seguimiento": "capt190/15-oro-seguimiento.png",
+    "oro-gemas": "capt190/16-oro-gemas.png", "oro-sesion": "capt190/17-oro-sesion.png",
+    "ficha-ecto": "capt190/18-ficha-ecto.png", "ficha-legendaria": "capt190/19-ficha-legendaria.png",
+    "paleta": "capt190/20-paleta.png",
     "instalador-1": "inst110/instalador-1.png", "instalador-2": "inst110/instalador-2.png",
     "instalador-3": "inst110/instalador-3.png", "instalador-4": "inst110/instalador-4.png",
     "asistente": "capt110b/asistente-1220x780.png",

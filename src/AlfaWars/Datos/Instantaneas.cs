@@ -19,7 +19,15 @@ public sealed record Instantanea(int Puntos, long? Oro, int? Karma, int? Laurele
 public static class Fechas
 {
     public static string Clave(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-    public static DateTime Dia(string k) => DateTime.ParseExact(k, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+    /// <summary>La fecha de una clave; DateTime.MinValue si no se puede leer (nunca lanza).</summary>
+    public static DateTime Dia(string k) => TryDia(k, out var d) ? d : DateTime.MinValue;
+
+    /// <summary>
+    /// 1.9: sin excepción. Las fechas guardadas por versiones anteriores con un calendario no gregoriano (Windows en tailandés: «2569-11-30»)
+    /// no valen: una fecha de más allá de mañana no puede ser de un historial.
+    /// </summary>
+    public static bool TryDia(string k, out DateTime d) =>
+        DateTime.TryParseExact(k.Length >= 10 ? k[..10] : k, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d) && d <= DateTime.Today.AddDays(1);
 }
 
 /// <summary>
@@ -37,9 +45,14 @@ public static class Instantaneas
     public static SortedDictionary<string, Instantanea> Dias => _dias ??=
         ArchivoSeguro.Leer(Ruta, t => JsonSerializer.Deserialize<SortedDictionary<string, Instantanea>>(t)) ?? new();
 
-    /// <summary>Solo los días de esta cuenta (si cambias de clave, no se mezcla con la otra).</summary>
-    public static SortedDictionary<string, Instantanea> DeLaCuenta(string cuenta) =>
-        new(Dias.Where(d => d.Value.Cuenta == cuenta).ToDictionary(d => d.Key, d => d.Value), StringComparer.Ordinal);
+    /// <summary>Solo los días de esta cuenta, por fecha (cada foto se guarda como «fecha|cuenta»).</summary>
+    public static SortedDictionary<string, Instantanea> DeLaCuenta(string cuenta)
+    {
+        var r = new SortedDictionary<string, Instantanea>(StringComparer.Ordinal);
+        foreach (var (k, v) in Dias)
+            if (v.Cuenta == cuenta && Fechas.TryDia(k, out var d)) r[Fechas.Clave(d)] = v;
+        return r;
+    }
 
     /// <summary>La foto de hoy con lo que sabe la cuenta.</summary>
     public static Instantanea? De(DatosCuenta c, Catalogo? cat)
@@ -53,17 +66,23 @@ public static class Instantaneas
     /// <summary>Apunta la foto de hoy (una lectura completa y nueva de la cuenta).</summary>
     public static void Anotar(DatosCuenta c, Catalogo? cat, DateTime hoy)
     {
-        var k = Fechas.Clave(hoy);
-        // Como mucho cada 10 minutos (las lecturas son cada minuto o dos), salvo el primero de cada día
+        // 1.9: «fecha|cuenta»: con dos cuentas el mismo día, cada una tiene su foto (antes la segunda pisaba la de la primera)
+        var k = Fechas.Clave(hoy) + "|" + c.Cuenta;
+        // Como mucho cada 10 minutos (las lecturas son cada minuto o dos), salvo el primero de cada día o de otra cuenta
         if (k == _diaEscrito && DateTime.UtcNow - _escrita < TimeSpan.FromMinutes(10)) return;
         if (c.Guardada || (c.Errores.Count > 0 && !c.Completada) || De(c, cat) is not { } i) return;
         var dias = Dias;
         _escrita = DateTime.UtcNow; _diaEscrito = k;
+        if (dias.TryGetValue(Fechas.Clave(hoy), out var deHoy) && deHoy.Cuenta == c.Cuenta) dias.Remove(Fechas.Clave(hoy));   // la de hoy de la 1.7-1.8 (solo con la fecha), si era de esta cuenta
         if (dias.TryGetValue(k, out var ya) && ya == i) return;
         dias[k] = i;
-        while (dias.Count > 400) dias.Remove(dias.Keys.First());
+        // Unos 400 días por cuenta
+        foreach (var vieja in dias.Where(d => d.Value.Cuenta == c.Cuenta).Select(d => d.Key).SkipLast(400).ToList()) dias.Remove(vieja);
         try { ArchivoSeguro.Escribir(Ruta, JsonSerializer.Serialize(dias)); } catch (Exception ex) { Registro.Escribir("instantaneas.json: " + ex.Message); }
     }
+
+    /// <summary>Solo para las pruebas.</summary>
+    internal static void Usar(SortedDictionary<string, Instantanea> dias) => _dias = dias;
 
     /// <summary>La foto más reciente de hace al menos «n» días (o la más antigua que haya) y su fecha.</summary>
     public static (DateTime dia, Instantanea foto)? Hace(IReadOnlyDictionary<string, Instantanea> dias, DateTime hoy, int n)

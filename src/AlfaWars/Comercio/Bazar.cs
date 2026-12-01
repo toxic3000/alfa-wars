@@ -264,6 +264,9 @@ public static class Bazar
     private static (DateTime fecha, List<Orden> lista)? _ordenes;
     private static (DateTime fecha, List<Transaccion> lista)? _historial;
 
+    /// <summary>1.9: la próxima vez, tus órdenes del Bazar se piden de nuevo (sin tocar el resto de lo que se recuerda de la cuenta).</summary>
+    public static void OlvidarOrdenes() => _ordenes = null;
+
     public static async Task<List<Orden>> Ordenes()
     {
         if (_ordenes is { } ya && DateTime.Now - ya.fecha < TimeSpan.FromMinutes(1)) return ya.lista;
@@ -430,7 +433,7 @@ public static class Historial
         var r = new List<(string, long)>();
         for (int i = 1; i < dias.Count; i++)
             if (metodos.GetValueOrDefault(dias[i].Key) == actual && metodos.GetValueOrDefault(dias[i - 1].Key) == actual
-                && (AlfaWars.Datos.Fechas.Dia(dias[i].Key) - AlfaWars.Datos.Fechas.Dia(dias[i - 1].Key)).TotalDays == 1)   // días seguidos: no 5 días sin abrir como si fueran uno
+                && AlfaWars.Datos.Fechas.TryDia(dias[i].Key, out var hoy) && AlfaWars.Datos.Fechas.TryDia(dias[i - 1].Key, out var ayer) && (hoy - ayer).TotalDays == 1)   // días seguidos: no 5 días sin abrir como si fueran uno
                 r.Add((dias[i].Key, dias[i].Value - dias[i - 1].Value));
         return r;
     }
