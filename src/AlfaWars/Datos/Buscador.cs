@@ -108,9 +108,12 @@ public sealed class Buscador
 
         // Código de chat o número de objeto: el objeto exacto primero
         var r = new List<Hallazgo>();
-        int? id = IdDeChat(texto) ?? (int.TryParse(texto, out var n) && n > 0 ? n : null);
+        // 0.9.13: de un texto pegado con un enlace dentro, el enlace
+        if (System.Text.RegularExpressions.Regex.Match(texto, @"\[&[A-Za-z0-9+/=]+\]") is { Success: true } enlace) texto = enlace.Value;
+        int? id = IdDeChat(texto) ?? (int.TryParse(texto, System.Globalization.NumberStyles.None, null, out var n) && n > 0 ? n : null);   // sin signo: «+5» no
         if (id is int x && _cat.Buscar(x) is { } exacto && filtro(exacto)) r.Add(new Hallazgo(exacto, _ingles?.GetValueOrDefault(x), -1));
-        if (IdDeChat(texto) is not null) return (r, null);
+        // 0.9.13: cualquier enlace de chat acaba aquí: uno de receta, aspecto o punto de ruta no se busca como si fuera un nombre (salían erratas sin sentido)
+        if (texto.StartsWith("[&") && texto.EndsWith(']')) return (r, null);
 
         var q = Normalizar(texto);
         // Un párrafo pegado no congela la ventana: se busca con las primeras 8 palabras
@@ -123,6 +126,15 @@ public sealed class Buscador
             var sinEnlace = string.Join(' ', utiles);
             var conEnlace = Coincidencias(q, filtro, maximo).ToList();
             if (conEnlace.Count == 0) q = sinEnlace;
+            else
+            {
+                // 0.9.13: primero lo que lleva también la palabra de enlace, y después el resto (antes, si algo la llevaba, «Moneda mística»
+                // desaparecía por no tener «de»: «de» aparece dentro de casi cualquier palabra)
+                r.AddRange(conEnlace.Where(h => h.Objeto.Id != id));
+                var ya = r.Select(h => h.Objeto.Id).ToHashSet();
+                r.AddRange(Coincidencias(sinEnlace, filtro, maximo).Where(h => !ya.Contains(h.Objeto.Id)));
+                return (r.Take(maximo).ToList(), null);
+            }
         }
         r.AddRange(Coincidencias(q, filtro, maximo).Where(h => h.Objeto.Id != id));
         if (r.Count > 0 || q.Length < 4) return (r.Take(maximo).ToList(), null);

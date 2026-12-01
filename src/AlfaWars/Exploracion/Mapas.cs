@@ -193,7 +193,7 @@ public static class Mapas
             // Sin conexión: los puntos guardados, aunque sean viejos; y si no hay, no se recuerda «vacío» para toda la sesión
             // (antes el mapa salía como «¡explorado!» y no se reintentaba hasta reiniciar)
             if (File.Exists(f)) try { return _puntos[m.Id] = JsonSerializer.Deserialize<List<Punto>>(await File.ReadAllTextAsync(f)) ?? new(); } catch { }
-            return lista;
+            return new();   // 0.9.13: no la leída a medias (salía una ruta cortada y «¡explorado!» con puntos sin hacer)
         }
         return _puntos[m.Id] = lista;
     }

@@ -70,7 +70,7 @@ public partial class VentanaAlfa
             return;
         }
         // Al abrir la pestaña: el mapa en el que estás, o el que exploras
-        var actual = Estado.Jugador?.MapaId is uint j && j > 0 ? _mapas.FirstOrDefault(m => m.Id == j) : null;
+        var actual = Estado.Jugador?.MapaId is uint j && j > 0 ? _mapas.FirstOrDefault(m => Mapas.Es(j, m.Id)) : null;   // 0.9.13: otra versión del mapa también
         actual ??= Explorador.Mapa;
         if (_mapaFicha is null && actual is not null)
             ListaMapas.SelectedItem = ((List<MapaVM>)ListaMapas.ItemsSource).FirstOrDefault(v => v.Mapa.Id == actual.Id);
@@ -92,7 +92,7 @@ public partial class VentanaAlfa
                 var (h, total) = puntos is null ? (0, 0) : Explorador.Cuenta(m.Id, puntos);
                 double av = total == 0 ? 0 : h / (double)total;
                 string niveles = m.NivelMin == m.NivelMax ? $"nivel {m.NivelMax}" : $"niveles {m.NivelMin}–{m.NivelMax}";
-                return new MapaVM(m, (enJuego == m.Id ? "📍 " : "") + (Explorador.Mapa?.Id == m.Id ? "▶ " : "") + m.Nombre,
+                return new MapaVM(m, (enJuego is uint ej && Mapas.Es(ej, m.Id) ? "📍 " : "") + (Explorador.Mapa?.Id == m.Id ? "▶ " : "") + m.Nombre,
                     $"{m.Region} · {niveles}" + (total > 0 ? $" · {h}/{total}" : ""), av, total == 0 ? "" : av >= 1 ? "✔" : $"{Math.Floor(av * 100):0} %");   // 199 de 200 es 99 %, no «100 %» sin ✔
             }).ToList();
         var antes = _mapaFicha?.Id;
@@ -170,8 +170,9 @@ public partial class VentanaAlfa
     private async void GuiarMapa_Click(object s, RoutedEventArgs e)
     {
         if (_mapaFicha is null) return;
-        await Explorador.Iniciar(_mapaFicha);
-        PieEstado.Text = $"Guiando «{_mapaFicha.Nombre}» en el panel del juego";
+        // 0.9.13: si no se pudieron leer sus puntos (sin conexión), se dice (antes decía «Guiando» sin hacer nada)
+        PieEstado.Text = await Explorador.Iniciar(_mapaFicha) ? $"Guiando «{_mapaFicha.Nombre}» en el panel del juego"
+            : $"No se pudieron leer los puntos de «{_mapaFicha.Nombre}» (¿sin conexión?). Prueba otra vez en un rato.";
         PintarFichaMapa(); FiltrarMapas();
     }
 

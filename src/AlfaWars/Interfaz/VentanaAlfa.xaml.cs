@@ -721,7 +721,8 @@ public partial class VentanaAlfa : Window
     private void Lista_Cambio(object s, SelectionChangedEventArgs e)
     {
         if (Lista.SelectedItem is not FilaVM f) return;
-        _ = MostrarFicha(f, true);
+        // 0.9.13: la ficha, al pararte (150 ms): bajar con la flecha por los legendarios congelaba ~0,5 s en cada uno
+        Luego("ficha", () => { if (Lista.SelectedItem is FilaVM g) _ = MostrarFicha(g, true); }, 150);
         if (Buscar.Text.Trim().Length >= 3)
         {
             var nombre = Estado.Catalogo?.Buscar(f.Id)?.Nombre ?? f.Nombre;   // sin el nombre en inglés añadido
@@ -803,11 +804,12 @@ public partial class VentanaAlfa : Window
         try { p = await precio; } catch (Exception ex) { sinPrecio = true; Registro.Escribir("Precio de la ficha: " + ex.Message); }
         if (_seleccion?.Id != id) return;
         FichaDescripcion.Text = d;
-        FichaPrecio.Text = p is { } pr ? $"Venta más barata: {GeneradorRuta.Moneda(pr.venta)}\nMejor oferta de compra: {GeneradorRuta.Moneda(pr.compra)}"
+        FichaPrecio.Text = p is { } pr ? $"Venta más barata: {(pr.venta > 0 ? GeneradorRuta.Moneda(pr.venta) : "nadie lo vende ahora")}\nMejor oferta de compra: {(pr.compra > 0 ? GeneradorRuta.Moneda(pr.compra) : "nadie lo pide ahora")}"
             : sinPrecio ? "No se pudo consultar el Bazar ahora mismo (sin conexión o la API no responde)." : "No se vende en el Bazar.";
         if (p is not null && (await Comercio.Bazar.Precios(new[] { id })).GetValueOrDefault(id) is { } bz && _seleccion?.Id == id)
         {
             var (ordenesCompra, ordenesVenta) = await Comercio.Bazar.Profundidad(id);
+            if (_seleccion?.Id != id) return;   // 0.9.13: elegiste otro mientras tanto (antes salía su mercado en la ficha del nuevo)
             FichaMercado.Text = $"Piden {bz.Demanda:N0} · ofrecen {bz.Oferta:N0}" + (bz.PocaDemanda ? " · ⚠ poca demanda" : "")
                 // 0.9.11: la misma cuenta que «Reventa» en Oro (subir 1 c la orden, vender 1 c por debajo). Antes podía decir «+1 c» aquí
                 // y no salir allí, o «perderías 0 c»
@@ -819,17 +821,22 @@ public partial class VentanaAlfa : Window
                 + (ordenesCompra.Count > 0 ? "\nÓrdenes de compra: " + string.Join(" · ", ordenesCompra.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "")
                 + (ordenesVenta.Count > 0 ? "\nA la venta: " + string.Join(" · ", ordenesVenta.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "");
         }
+        if (_seleccion?.Id != id || !ReferenceEquals(_rutaFicha, ruta)) return;
         FichaCoste.Text = coste > 0 ? $"Lo que te falta, por la ruta más barata: ~{GeneradorRuta.Moneda(coste)}" : "";
-        await Estado.PedirPrecios(GeneradorRuta.Recorrer(ruta!).Select(n => n.Id));
-        await Estado.CompletarVendedores(GeneradorRuta.Recorrer(ruta!).Where(n => n.Faltan > 0).Select(n => n.Id));
+        if (ruta is null) return;
+        await Estado.PedirPrecios(GeneradorRuta.Recorrer(ruta).Select(n => n.Id));
+        // 0.9.13: también el propio objeto aunque ya lo tengas (antes sus vendedores no se buscaban nunca)
+        await Estado.CompletarVendedores(GeneradorRuta.Recorrer(ruta).Where(n => n.Faltan > 0 || n == ruta).Select(n => n.Id));
+        // 0.9.13: solo si sigue siendo esta ficha y este árbol (antes, al cambiar rápido de objeto, volvía el árbol y el coste del anterior)
+        if (_seleccion?.Id != id || !ReferenceEquals(_rutaFicha, ruta)) return;
         Arbol.ItemsSource = null; Arbol.ItemsSource = new[] { ruta };
     }
 
-    private (object?, object?, int, int) _firmaFicha;
+    private (object?, object?, int, int, bool) _firmaFicha;
 
     /// <summary>Lo que hace cambiar la ficha de un objeto: tu cuenta, la enciclopedia, cuántos vendedores se conocen y cuántos precios.</summary>
-    private static (object?, object?, int, int) FirmaFicha() =>
-        (Estado.Cuenta, Estado.Catalogo, Estado.Catalogo?.Vendedores.Count ?? 0, Estado.Precios.Count);
+    private static (object?, object?, int, int, bool) FirmaFicha() =>   // 0.9.13: y el modo para retransmitir (antes los nombres se quedaban)
+        (Estado.Cuenta, Estado.Catalogo, Estado.Catalogo?.Vendedores.Count ?? 0, Estado.Precios.Count, Estado.Ajustes.OcultarCuenta);
 
     private void PintarBotonesFicha(int id)
     {
@@ -1613,6 +1620,7 @@ public partial class VentanaAlfa : Window
     // ---------------- cuenta ----------------
 
     private TextBox? _buscarDonde;
+    private bool _dondeConFoco;
     private StackPanel? _resultadosDonde;
 
     private void PintarCuenta()
@@ -1711,6 +1719,11 @@ public partial class VentanaAlfa : Window
 
         var donde = new StackPanel();
         _buscarDonde = new TextBox { Text = textoDonde };
+        // 0.9.13: si estabas escribiendo, sigues (antes, al llegar una lectura de la cuenta, las teclas siguientes se perdían)
+        var cajaDonde = _buscarDonde;
+        cajaDonde.GotKeyboardFocus += (_, _) => _dondeConFoco = true;
+        cajaDonde.LostKeyboardFocus += (_, e) => { if (e.NewFocus is not null) _dondeConFoco = false; };
+        if (_dondeConFoco) Dispatcher.BeginInvoke(() => { cajaDonde.Focus(); cajaDonde.CaretIndex = cajaDonde.Text.Length; }, DispatcherPriority.Input);
         _resultadosDonde = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };
         _buscarDonde.TextChanged += (_, _) => Luego("donde", BuscarDonde);   // 74.000 objetos: se busca al dejar de escribir
         donde.Children.Add(new TextBlock { Text = "Escribe el nombre de un objeto (en español o inglés, con erratas o pegando su código de chat) y te digo en qué personaje, banco o almacén está.", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
@@ -2205,7 +2218,14 @@ public partial class VentanaAlfa : Window
         catch (Exception ex) { Registro.Escribir("Paleta, mapas: " + ex.Message); _mapasPedidos = false; }
     }
 
-    private void PaletaTexto_Cambio(object s, TextChangedEventArgs e) { if (Paleta.Visibility == Visibility.Visible) PintarPaleta(); }
+    // 0.9.13: al dejar de escribir (120 ms): antes cada tecla recorría ~75.000 objetos y todos los logros y mapas, y se trababa
+    private void PaletaTexto_Cambio(object s, TextChangedEventArgs e)
+    {
+        if (Paleta.Visibility != Visibility.Visible) return;
+        _paletaPendiente = true;
+        Luego("paleta", () => { _paletaPendiente = false; PintarPaleta(); }, 120);
+    }
+    private bool _paletaPendiente;
 
     /// <summary>Esc cierra y Intro hace lo elegido también con el foco en la lista (antes solo mientras escribías).</summary>
     private void PaletaCaja_Tecla(object s, KeyEventArgs e)
@@ -2221,6 +2241,8 @@ public partial class VentanaAlfa : Window
 
     private void PaletaTexto_Tecla(object s, KeyEventArgs e)
     {
+        // Con lo escrito aún sin buscar, se busca ya: Intro hace lo de lo último que escribiste
+        if (_paletaPendiente && e.Key is Key.Down or Key.Up or Key.Enter) { _luego["paleta"].Stop(); _paletaPendiente = false; PintarPaleta(); }
         int n = PaletaLista.Items.Count;
         switch (e.Key)
         {

@@ -205,7 +205,9 @@ public static class Estado
     /// </summary>
     public static async Task CompletarVendedores(IEnumerable<int>? extra = null)
     {
-        if (Catalogo is null || _consultandoVendedores) return;
+        if (Catalogo is null) return;
+        // 0.9.13: si ya hay una consulta en marcha, los de esta (la ficha que abriste) se piden al acabar. Antes se perdían
+        if (_consultandoVendedores) { if (extra is not null) lock (_vendedoresPendientes) _vendedoresPendientes.UnionWith(extra); return; }
         _consultandoVendedores = true;
         try
         {
@@ -215,7 +217,11 @@ public static class Estado
             if (await VendedoresWiki.Consultar(Catalogo, ids.ToList()) > 0) AvisarLuego();
         }
         finally { _consultandoVendedores = false; }
+        List<int> pendientes;
+        lock (_vendedoresPendientes) { pendientes = _vendedoresPendientes.ToList(); _vendedoresPendientes.Clear(); }
+        if (pendientes.Count > 0 && await VendedoresWiki.Consultar(Catalogo, pendientes) > 0) AvisarLuego();
     }
+    private static readonly HashSet<int> _vendedoresPendientes = new();
 
     /// <summary>Guarda una foto diaria del avance de cada objetivo (para el historial).</summary>
     public static void AnotarHistorial()

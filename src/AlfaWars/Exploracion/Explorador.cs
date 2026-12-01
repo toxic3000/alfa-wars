@@ -71,15 +71,22 @@ public static class Explorador
     public static event Action? Cambio;
 
     /// <summary>Empieza (o sigue) la exploración de un mapa, ordenando desde donde estás si estás en él.</summary>
-    public static async Task Iniciar(MapaInfo m)
+    public static async Task<bool> Iniciar(MapaInfo m)
     {
+        // 0.9.13: cada petición lleva su número; si mientras se descargaban los puntos de A entraste en B (que ya estaba en el PC),
+        // al llegar A no te devuelve a A (antes: estabas en B y el panel decía «Viaja a A»)
+        int n = ++_peticion;
         var puntos = await Mapas.Puntos(m);
-        if (puntos.Count == 0) return;   // no se pudieron leer: mejor nada que un «¡explorado!» falso
+        if (n != _peticion) return false;
+        if (puntos.Count == 0) return false;   // no se pudieron leer: mejor nada que un «¡explorado!» falso
         Mapa = m;
         A.ExplorandoMapa = m.Id; A.Guardar();
         _saltados.Clear();
         Recalcular(puntos);
+        return true;
     }
+    private static int _peticion;
+    private static (float x, float y)? _ultimaPos;
 
     /// <summary>Vuelve a ordenar lo que falta desde tu posición actual.</summary>
     public static void Recalcular(IReadOnlyList<Punto>? puntos = null)
@@ -138,7 +145,13 @@ public static class Explorador
     public static List<Punto> Actualizar(EstadoJugador j)
     {
         var nuevos = new List<Punto>();
-        if (Mapa is null || !Mapas.Es(j.MapaId, Mapa.Id)) return nuevos;
+        if (Mapa is null) return nuevos;
+        // 0.9.13: fuera del mapa, al volver se reordena desde donde aparezcas (antes seguía el orden de la primera vez)
+        if (!Mapas.Es(j.MapaId, Mapa.Id)) { _ordenadoDesdeAqui = false; _ultimaPos = null; return nuevos; }
+        // 0.9.13: un salto grande de una lectura a otra es un punto de ruta: se reordena desde ahí (antes la flecha seguía
+        // apuntando al siguiente del orden viejo, a lo mejor a un kilómetro, con puntos sin hacer al lado)
+        if (_ultimaPos is { } u && MathF.Sqrt((j.ContX - u.x) * (j.ContX - u.x) + (j.ContY - u.y) * (j.ContY - u.y)) > 150) _ordenadoDesdeAqui = false;
+        _ultimaPos = (j.ContX, j.ContY);
         // La primera vez que estás en el mapa (al retomar o al elegirlo desde otro sitio), la ruta se ordena desde ti: antes
         // empezaba por el primer punto de ruta de la lista, que podía estar en la otra punta
         if (!_ordenadoDesdeAqui) Recalcular(_todos);

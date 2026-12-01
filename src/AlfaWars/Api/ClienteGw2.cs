@@ -117,7 +117,9 @@ public sealed record DatosCuenta
     /// <summary>Lugares de los que no se sugiere vender: lo que llevas puesto y la armería legendaria.</summary>
     /// <summary>Objetos ligados a la cuenta o a un personaje al usarlos (un arma que ya equipaste y guardaste): no se venden.</summary>
     public const string Ligado = " (ligado)";
-    public static bool NoSeVende(string lugar) => lugar.EndsWith(Puesto) || lugar.EndsWith(Ligado) || lugar == Armeria;
+    /// <summary>0.9.13: runas, sigilos e infusiones puestos en una pieza («Banco (engarzado)»): tuyos, pero no se venden así.</summary>
+    public const string Engarzado = " (engarzado)";
+    public static bool NoSeVende(string lugar) => lugar.EndsWith(Puesto) || lugar.EndsWith(Ligado) || lugar.EndsWith(Engarzado) || lugar == Armeria;
 
     /// <summary>Unidades de un objeto que no se sugiere vender (puestas o en la armería).</summary>
     public int NoVendibles(int objeto) => Ubicaciones.TryGetValue(objeto, out var l) ? l.Where(x => NoSeVende(x.lugar)).Sum(x => x.n) : 0;
@@ -437,7 +439,17 @@ public sealed class ClienteGw2
                 // Antes se valoraba a precio de mercado y salía en «Qué vender»
                 bool ligado = o.TryGetProperty("binding", out var b) && b.ValueKind == JsonValueKind.String;
                 Uno(id, n, ligado && !lugar.EndsWith(DatosCuenta.Puesto) ? lugar + DatosCuenta.Ligado : lugar);
+                Engarzados(o, lugar);
             }
+        }
+        // 0.9.13: las runas, sigilos e infusiones puestos en una pieza también son tuyos (antes «¿Dónde lo tengo?» decía que no tenías
+        // esa infusión cara que llevas en la armadura). No se sugiere venderlos
+        void Engarzados(JsonElement o, string lugar)
+        {
+            foreach (var campo in new[] { "upgrades", "infusions" })
+                if (o.TryGetProperty(campo, out var ups) && ups.ValueKind == JsonValueKind.Array)
+                    foreach (var u in ups.EnumerateArray())
+                        if (u.ValueKind == JsonValueKind.Number) Uno(u.GetInt32(), 1, lugar + DatosCuenta.Engarzado);
         }
         void Uno(int id, int n, string lugar)
         {
@@ -472,7 +484,10 @@ public sealed class ClienteGw2
                         foreach (var e in equipo.EnumerateArray())
                             if (e.ValueKind == JsonValueKind.Object && e.TryGetProperty("id", out var eid)
                                 && (!e.TryGetProperty("location", out var lo) || lo.GetString() is "Equipped" or "Armory"))
+                            {
                                 Uno(eid.GetInt32(), e.TryGetProperty("count", out var ec) ? ec.GetInt32() : 1, nombre + DatosCuenta.Puesto);
+                                Engarzados(e, nombre);
+                            }
                     var disc = pj.TryGetProperty("crafting", out var cr)
                         ? cr.EnumerateArray().Select(x => new Disciplina(x.GetProperty("discipline").GetString() ?? "", x.GetProperty("rating").GetInt32(), x.GetProperty("active").GetBoolean())).ToList()
                         : new();
@@ -556,7 +571,8 @@ public sealed class ClienteGw2
         if (completada && fallidas.Contains("account/achievements")) topes = await TopesDe(repeticiones.Keys, errores);
         void Completar(DatosCuenta a)
         {
-            static string SinLigado(string l) => l.EndsWith(DatosCuenta.Ligado) ? l[..^DatosCuenta.Ligado.Length] : l;
+            static string SinLigado(string l) => l.EndsWith(DatosCuenta.Ligado) ? l[..^DatosCuenta.Ligado.Length]
+                : l.EndsWith(DatosCuenta.Engarzado) ? l[..^DatosCuenta.Engarzado.Length] : l;
             bool F(string r) => fallidas.Any(f => f.Split('?')[0] == r.Split('?')[0]);
             string? Fuente(string lugar) => lugar switch
             {

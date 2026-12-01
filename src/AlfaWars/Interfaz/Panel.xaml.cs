@@ -231,7 +231,8 @@ public partial class Panel : Window
             Sonar();
         }
         AnunciarExplorado();
-        if (_motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
+        // 0.9.13: explorando, la guía (que no se ve) no avanza (antes sonaba «✔ Paso completado» de una guía que no veías)
+        if (!Explorador.Activo && _motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
         if (IsVisible) Pintar();   // 0.9.10: oculto no se pinta (se sigue detectando todo); al volver, se pinta en la siguiente vuelta
     }
 
@@ -436,7 +437,9 @@ public partial class Panel : Window
         var p = Explorador.Actual;
         if (p is null)
         {
-            TextoPaso.Text = $"¡{m.Nombre} explorado! 🐺"; NotaPaso.Text = "Elige otro mapa en ☰ → Guías.";
+            // 0.9.13: con todos los tipos de punto quitados no es «¡explorado!» (salía con 0 / 0)
+            if (total == 0 && Explorador.Todos.Count > 0) { TextoPaso.Text = "No hay tipos de punto elegidos"; NotaPaso.Text = "Elige qué puntos seguir en ☰ → Guías."; }
+            else { TextoPaso.Text = $"¡{m.Nombre} explorado! 🐺"; NotaPaso.Text = "Elige otro mapa en ☰ → Guías."; }
             Distancia.Text = ""; Proximo.Text = ""; Flecha.Visibility = Visibility.Hidden;
             return true;
         }
@@ -528,7 +531,7 @@ public partial class Panel : Window
             "objeto" when p.Objeto is int o => $"Tienes {cuenta!.Cantidad(o)} / {p.Cantidad}",
             "logro" => "Pendiente según la API",
             _ when r is not null => $"{r.Value.distancia:0} m" + (cerca ? " · ¡ya casi!" : ""),
-            _ when p.Mapa is uint m && _jugador is not null && m != _jugador.MapaId => $"Viaja a {Calendario.MapaPorId(m) ?? Mapas.Buscar(m)?.Nombre ?? "otro mapa"}",
+            _ when p.Mapa is uint m && _jugador is not null && !Mapas.Es(_jugador.MapaId, (int)m) && !Mapas.Es(m, (int)_jugador.MapaId) => $"Viaja a {Calendario.MapaPorId(m) ?? Mapas.Buscar(m)?.Nombre ?? "otro mapa"}",
             _ => "",
         };
     }

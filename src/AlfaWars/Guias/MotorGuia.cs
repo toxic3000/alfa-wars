@@ -22,14 +22,15 @@ public sealed class MotorGuia
 
     public void Iniciar(Guia guia, int indice = 0) { Guia = guia; Indice = Math.Clamp(indice, 0, guia.Pasos.Count); _esperarSalir = true; }
     public void Detener() { Guia = null; Indice = 0; _esperarSalir = false; }
-    public void Siguiente() { if (Guia is not null && Indice < Guia.Pasos.Count) Indice++; _esperarSalir = false; }
-    public void Anterior() { if (Indice > 0) Indice--; _esperarSalir = true; }
+    public void Siguiente() { if (Guia is not null && Indice < Guia.Pasos.Count) Indice++; _esperarSalir = false; _atras = false; }
+    public void Anterior() { if (Indice > 0) Indice--; _esperarSalir = true; _atras = true; }
+    private bool _atras;
 
     /// <summary>Distancia horizontal (metros) y ángulo en grados (0 = de frente, positivo = a la derecha).</summary>
     public static (float distancia, double angulo)? Rumbo(EstadoJugador j, Paso p)
     {
         if (p.Destino is not { Length: 3 } d) return null;
-        if (p.Mapa is uint m && m != j.MapaId) return null;
+        if (p.Mapa is uint m && !Exploracion.Mapas.Es(j.MapaId, (int)m) && !Exploracion.Mapas.Es(m, (int)j.MapaId)) return null;   // 0.9.13: otra versión del mismo mapa vale
         float dx = d[0] - j.X, dz = d[2] - j.Z;
         float dist = MathF.Sqrt(dx * dx + dz * dz);
         double ang = (Math.Atan2(dx, dz) - Math.Atan2(j.MiraX, j.MiraZ)) * 180 / Math.PI;
@@ -44,7 +45,8 @@ public sealed class MotorGuia
         var p = Actual;
         if (p is null) return false;
         bool cumplido = Cumplido(p, j, cuenta);
-        if (_esperarSalir && p.Tipo == "llegar") { if (!cumplido) _esperarSalir = false; return false; }
+        // 0.9.13: al volver con «Anterior», en todos los tipos (a un logro u objeto ya cumplido saltaba otra vez al instante). Al empezar, solo «llegar»
+        if (_esperarSalir && (p.Tipo == "llegar" || _atras)) { if (!cumplido) { _esperarSalir = false; _atras = false; } return false; }
         if (!cumplido || _reloj() < _noAntes) return false;
         Siguiente();
         _noAntes = _reloj().AddSeconds(1.5);
@@ -53,7 +55,8 @@ public sealed class MotorGuia
 
     public static bool Cumplido(Paso p, EstadoJugador? j, DatosCuenta? cuenta) => p.Tipo switch
     {
-        "llegar" => j is not null && Rumbo(j, p) is { } r && r.distancia <= p.Radio,
+        // 0.9.13: y a una altura parecida (en un salto o una ciudad de varios pisos se cumplía estando debajo)
+        "llegar" => j is not null && Rumbo(j, p) is { } r && r.distancia <= p.Radio && (p.Destino is not { Length: 3 } dd || MathF.Abs(dd[1] - j.Y) <= Math.Max(p.Radio * 2, 10)),
         "logro" => cuenta is not null && p.Logro is int l && cuenta.LogrosHechos.Contains(l),
         "objeto" => cuenta is not null && p.Objeto is int o && cuenta.Cantidad(o) >= p.Cantidad,
         _ => false,

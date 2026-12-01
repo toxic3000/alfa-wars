@@ -40,12 +40,19 @@ public static class CargadorGuias
         AllowTrailingCommas = true,
     };
 
+    private static readonly HashSet<string> NoSonGuias = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "desbloqueos.json", "eventos.json", "eventos-es.json", "forja.json", "fuentes-wiki.json", "novedades.json", "recetas-aprender.json", "tiendas-monedas.json",
+    };
+
     public static List<Guia> CargarTodas(params string[] carpetas)
     {
         var guias = new List<Guia>();
         foreach (var carpeta in carpetas.Where(Directory.Exists))
             foreach (var archivo in Directory.EnumerateFiles(carpeta, "*.json", SearchOption.AllDirectories))
             {
+                // 0.9.13: los datos que vienen con Alfa Wars no son guías (antes se leían ~1,4 MB al arrancar para nada)
+                if (NoSonGuias.Contains(Path.GetFileName(archivo))) continue;
                 try
                 {
                     var g = JsonSerializer.Deserialize<Guia>(File.ReadAllText(archivo), Opciones);

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.13",
+    "titulo": "Explorar sin perderse y una enciclopedia que encuentra lo que buscas",
+    "puntos": [
+      "Explorando, tras usar un punto de ruta la flecha te lleva a lo que tienes cerca, y un mapa que tarda en descargar ya no te devuelve al anterior. Las guías funcionan en cualquier versión del mapa y tienen en cuenta la altura.",
+      "La ficha de un objeto ya no mezcla datos del que miraste antes, y moverte por la lista con las flechas va fluido. Ctrl+K tampoco se traba al escribir.",
+      "«¿Dónde lo tengo?» encuentra las runas, sigilos e infusiones que llevas puestas en tu equipo, y «moneda de mística» encuentra la Moneda mística."
+    ]
+  },
+  {
     "version": "0.9.12",
     "titulo": "Eventos a su hora, logros bien contados y nada de nombres en directo",
     "puntos": [
