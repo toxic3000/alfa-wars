@@ -397,25 +397,34 @@ public static class Calendario
         if (grupos.Count == 0) return false;
         var fases = grupos.SelectMany(g => g.Fases.Values.Where(f => f.Nombre.Length > 0).Select(f => (clave: $"{g.Id}:{f.Clave}", grupo: g.Id, nombre: f.Nombre))).ToList();
         var porClave = fases.ToDictionary(f => f.clave, f => f.nombre);
-        bool cambio = false;
-        foreach (var fav in favoritos.ToList())
+        // 0.9.9: se calcula a dónde va cada favorito de una vez y luego se cambia todo junto. Antes se movían de uno en uno: si dos
+        // favoritos se intercambiaban en la wiki, ninguno se movía (el sitio del otro ya era favorito) y al quitar uno se iba el otro
+        var destino = new Dictionary<string, (string clave, string nombre)>();
+        var ocupadas = new HashSet<string>();
+        foreach (var fav in favoritos.OrderBy(f => f, StringComparer.Ordinal))
         {
             var actual = porClave.GetValueOrDefault(fav);
-            if (!nombres.TryGetValue(fav, out var guardado))
-            {
-                if (actual is not null) { nombres[fav] = actual; cambio = true; }
-                continue;
-            }
-            if (actual == guardado) continue;
-            var grupo = fav.Split(':')[0];
-            var nueva = fases.Where(f => f.nombre == guardado && !favoritos.Contains(f.clave)).OrderByDescending(f => f.grupo == grupo).Select(f => f.clave).FirstOrDefault();
-            if (nueva is null) continue;          // ya no existe con ese nombre: se deja como estaba
-            favoritos.Remove(fav); nombres.Remove(fav);
-            favoritos.Add(nueva); nombres[nueva] = guardado;
-            cambio = true;
+            if (!nombres.TryGetValue(fav, out var guardado)) { if (actual is not null) { destino[fav] = (fav, actual); ocupadas.Add(fav); } continue; }
+            if (actual == guardado) { destino[fav] = (fav, guardado); ocupadas.Add(fav); }
         }
-        foreach (var k in nombres.Keys.Where(k => !favoritos.Contains(k)).ToList()) { nombres.Remove(k); cambio = true; }
-        return cambio;
+        foreach (var fav in favoritos.Where(f => !destino.ContainsKey(f)).OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var guardado = nombres.GetValueOrDefault(fav);
+            var grupo = fav.Split(':')[0];
+            var nueva = guardado is null ? null
+                : fases.Where(f => f.nombre == guardado && !ocupadas.Contains(f.clave)).OrderByDescending(f => f.grupo == grupo).Select(f => f.clave).FirstOrDefault();
+            // Ya no existe con ese nombre (o no se sabe cuál era): se queda donde estaba, sin tocar su nombre
+            var (clave, nombre) = nueva is not null ? (nueva, guardado!) : (fav, guardado ?? porClave.GetValueOrDefault(fav) ?? "");
+            destino[fav] = (clave, nombre);
+            ocupadas.Add(clave);
+        }
+        var nuevosFav = destino.Values.Select(d => d.clave).ToHashSet();
+        var nuevosNombres = destino.Values.Where(d => d.nombre.Length > 0).GroupBy(d => d.clave).ToDictionary(g => g.Key, g => g.First().nombre);
+        bool cambio = !nuevosFav.SetEquals(favoritos) || nuevosNombres.Count != nombres.Count || nuevosNombres.Any(kv => nombres.GetValueOrDefault(kv.Key) != kv.Value);
+        if (!cambio) return false;
+        favoritos.Clear(); favoritos.UnionWith(nuevosFav);
+        nombres.Clear(); foreach (var (k, v) in nuevosNombres) nombres[k] = v;
+        return true;
     }
 
     /// <summary>Busca eventos por nombre (en español o inglés) o por mapa.</summary>

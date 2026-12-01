@@ -395,16 +395,25 @@ public sealed class Catalogo
     {
         var sep = ruta.Contains('?') ? '&' : '?';
         // 0.9.7: cada página se guarda al llegar; si la descarga se corta, el siguiente intento empieza donde se quedó
-        int yaEstaban = DescargaParcial.Guardadas(ruta);
+        // 0.9.9: la primera página siempre se pide de nuevo: si el total de páginas cambió (un parche del juego entre un intento y
+        // otro), lo guardado no vale y se empieza de cero; si no, faltaban los objetos nuevos hasta la siguiente actualización
+        var (texto0, paginas) = await PedirTexto($"{ruta}{sep}page_size=200&page=0", ct);
+        var doc0 = Lista(texto0) ?? throw new InvalidDataException("La API devolvió algo que no es una lista.");
+        var guardado0 = DescargaParcial.Leer(ruta, 0);
+        if (guardado0 is { } g0 && g0.paginas != paginas) DescargaParcial.Borrar(ruta);
+        DescargaParcial.Guardar(ruta, 0, paginas, texto0);
+        int yaEstaban = DescargaParcial.Guardadas(ruta) - 1;
         async Task<(JsonDocument doc, string paginas)> Pagina(int p, CancellationToken t)
         {
-            if (DescargaParcial.Leer(ruta, p) is { } g) return (JsonDocument.Parse(g.texto), g.paginas);
+            // Una página guardada que no se lee bien se borra y se pide otra vez (antes se reintentaba 24 h con el mismo error)
+            if (DescargaParcial.Leer(ruta, p) is { } g && Lista(g.texto) is { } guardada) return (guardada, g.paginas);
             var (texto, pags) = await PedirTexto($"{ruta}{sep}page_size=200&page={p}", t);
+            // Solo se guarda lo que de verdad es una lista (una página de un proxy o cortada no)
+            var doc = Lista(texto) ?? throw new InvalidDataException("La API devolvió algo que no es una lista.");
             DescargaParcial.Guardar(ruta, p, pags, texto);
-            return (JsonDocument.Parse(texto), pags);
+            return (doc, pags);
         }
         if (yaEstaban > 0) fase += $" (retomando: {yaEstaban} ya estaban)";
-        var (doc0, paginas) = await Pagina(0, ct);
         int total = int.Parse(paginas);
         using (doc0) foreach (var e in doc0.RootElement.EnumerateArray()) leer(e);
         progreso.Report((fase, 1.0 / total));
@@ -421,6 +430,19 @@ public sealed class Catalogo
                         progreso.Report((fase, ++hechas / (double)total));
                     }
             });
+    }
+
+    /// <summary>El texto como lista JSON, o null si no lo es.</summary>
+    private static JsonDocument? Lista(string texto)
+    {
+        try
+        {
+            var d = JsonDocument.Parse(texto);
+            if (d.RootElement.ValueKind == JsonValueKind.Array) return d;
+            d.Dispose();
+        }
+        catch (JsonException) { }
+        return null;
     }
 
     /// <summary>Se avisa cada vez que una página de la descarga falla por la conexión y se vuelve a intentar (número de intento, 1 a 5).</summary>

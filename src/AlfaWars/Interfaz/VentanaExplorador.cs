@@ -97,7 +97,7 @@ public partial class VentanaAlfa
             }).ToList();
         var antes = _mapaFicha?.Id;
         ListaMapas.ItemsSource = lista;
-        MapasResumen.Text = $"{Textos.N(lista.Count, "mapa", "mapas")}" + (Explorador.Personaje == "(sin personaje)" ? " · el progreso se guarda por personaje: abre el juego" : $" · progreso de {Datos.Privacidad.Texto(Explorador.Personaje)}");
+        MapasResumen.Text = $"{Textos.N(lista.Count, "mapa", "mapas")}" + (Explorador.Personaje == "(sin personaje)" ? " · el progreso se guarda por personaje: abre el juego" : $" · progreso de {Datos.Privacidad.Personaje(Explorador.Personaje)}");
         if (antes is int a) ListaMapas.SelectedItem = lista.FirstOrDefault(v => v.Mapa.Id == a);
     }
 
@@ -178,7 +178,7 @@ public partial class VentanaAlfa
     private void ReiniciarMapa_Click(object s, RoutedEventArgs e)
     {
         if (_mapaFicha is null) return;
-        var para = Explorador.Personaje == "(sin personaje)" ? "" : $" para {Datos.Privacidad.Texto(Explorador.Personaje)}";
+        var para = Explorador.Personaje == "(sin personaje)" ? "" : $" para {Datos.Privacidad.Personaje(Explorador.Personaje)}";
         if (MessageBox.Show(this, $"¿Borrar los puntos que marcaste en {_mapaFicha.Nombre}{para}? No se puede deshacer.", "Alfa Wars",
                 MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         Explorador.Reiniciar(_mapaFicha.Id);

@@ -15,16 +15,19 @@ namespace AlfaWars.Interfaz;
 /// <summary>0.9.7: que el lector de pantalla diga un texto cuando cambia (barra de abajo, resultado de probar la clave…).</summary>
 public static class Anunciar
 {
-    public static void AlCambiar(TextBlock t)
+    /// <summary>Anuncia cada cambio del texto. Devuelve cómo dejar de hacerlo (para ventanas que se cierran: si no, se quedaban en memoria).</summary>
+    public static Action AlCambiar(TextBlock t)
     {
         System.Windows.Automation.AutomationProperties.SetLiveSetting(t, System.Windows.Automation.AutomationLiveSetting.Polite);
-        System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock))
-            .AddValueChanged(t, (_, _) =>
-            {
-                if (t.Text.Length == 0) return;
-                (System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(t) ?? System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(t))
-                    ?.RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
-            });
+        var dp = System.ComponentModel.DependencyPropertyDescriptor.FromProperty(TextBlock.TextProperty, typeof(TextBlock));
+        EventHandler aviso = (_, _) =>
+        {
+            if (t.Text.Length == 0) return;
+            (System.Windows.Automation.Peers.UIElementAutomationPeer.FromElement(t) ?? System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(t))
+                ?.RaiseAutomationEvent(System.Windows.Automation.Peers.AutomationEvents.LiveRegionChanged);
+        };
+        dp.AddValueChanged(t, aviso);
+        return () => dp.RemoveValueChanged(t, aviso);
     }
 }
 

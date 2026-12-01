@@ -26,6 +26,31 @@ Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta co
 - **Colores a tu gusto**: en Ajustes → Colores eliges entre 8 temas (Jauría, Océano, Amatista, Brasa, Carmesí, Grafito, Alto contraste —negro, blanco y amarillo para ver mejor— y Claro, con los colores de oro, rarezas y avisos oscurecidos solos para leerse sobre fondo claro) y el color de acento, de una paleta o escribiendo su código (#RRGGBB); cambia la ventana y el panel del juego al momento, sin reiniciar. Todos los temas cumplen el contraste WCAG para el texto, y el texto encima del acento se pone oscuro o blanco solo para que se lea. Los colores con significado (verde hecho, dorado oro, rojo aviso) son los mismos en todos.
 - **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tus próximos eventos, tu oro y el reinicio diario. Se oculta solo si cambias de ventana, abres el mapa o (si quieres) en combate; se puede hacer atravesable (Ctrl+Alt+T), bloquear, cambiar de tamaño y elegir qué secciones muestra (clic derecho en la cabecera). También muestra la Bóveda del Brujo, tus pendientes del día, el tiempo de sesión y tu montura; tiene perfiles (Completo, Raid, Explorar, Mínimo), recuerda su sitio por monitor y tiene icono en la bandeja de Windows (con tu oro y el reinicio al pasar el ratón). La ✕ del panel lo oculta en la bandeja; Mayús + clic, o «Salir» en la bandeja, cierra Alfa Wars. Dice tu especialización de élite (Guardián · Cazadragones). Lee del juego si tiene el foco, si estás en PvP o McM (perfil automático), si escribes en el chat (los atajos se sueltan) y el tamaño de la interfaz (el panel lo sigue); se oculta en las pantallas de carga. Los atajos Ctrl+Alt que chocan con AltGr en tu teclado no se registran.
 
+## Fácil para quien empieza, rápida para quien juega mucho
+
+- **Tu plan de hoy** (Inicio): lo más útil que puedes hacer ahora, cada cosa con su botón «Ir». Por ejemplo:
+  - el próximo jefe que aún no hiciste, con su mapa;
+  - lo que te falta de la Bóveda del Brujo (diaria, semanal cuando queda menos de un día, y especial);
+  - la colección que tienes casi;
+  - la artesanía diaria;
+  - el oro que tienes en cosas que no necesitas.
+- **Ctrl+K · «¿Qué quieres hacer?»**: escribes y te lleva:
+  - a pestañas y acciones;
+  - a tus objetivos, objetos, logros, mapas y eventos;
+  - a tus personajes;
+  - a tus monedas, con lo que tienes.
+
+  Con «qué es» explica palabras del juego (karma, Forja Mística, ligado…). Lo último que usaste sale primero.
+- **Para quien empieza**: el asistente pregunta cuánto juegas y, si estás empezando, cada pestaña (y cada sección de Oro) se explica en dos frases hasta que pulsas «Entendido». Quien ya juega no ve nada de esto, salvo que lo active en Ajustes → Ayuda, donde también están todos los atajos.
+- **Modo para retransmitir** (Ajustes → Cuenta):
+  - tu cuenta, tus personajes («Personaje 1»…) y tu gremio no se enseñan en la ventana ni en el panel;
+  - la clave se pega oculta.
+- **Accesible:**
+  - la ventana se usa entera con teclado y el foco se ve (el panel del juego es de ratón, pero todo lo que hace está también en la ventana);
+  - con lector de pantalla (Narrador, NVDA), cada fila, tarjeta y botón dice su nombre;
+  - lo que pasa se anuncia.
+- **La primera vez, sin callejones**: sin clave, sin enciclopedia o sin conexión, cada pantalla dice qué falta y cómo conseguirlo. Si la descarga de la enciclopedia se corta, sigue donde se quedó.
+
 ## Ligera junto al juego
 
 Tras arrancar, Alfa Wars devuelve a Windows la memoria que solo necesitaba para cargar: se queda en unos 55–60 MB de RAM y, con el panel funcionando (lectura de la API cada minuto, eventos, avisos), sube despacio hasta unos 95 MB a los 10 minutos (medido en la 0.7.0 con una cuenta grande y los precios del Bazar entero guardados). No es una fuga: la memoria reservada no crece (unos 180 MB); es memoria que la app ya tenía y vuelve a usar. Pide a la API solo lo necesario (los personajes, cada 5 minutos, como indica la propia API) y con respuestas comprimidas. En Ajustes → Diagnóstico ves la RAM en uso, la reservada y cuándo se liberó.

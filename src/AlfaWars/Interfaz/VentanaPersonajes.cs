@@ -304,6 +304,10 @@ public partial class VentanaAlfa
         if (otros.Count == 0) { s.Children.Add(new TextBlock { Text = "Solo tienes un personaje: no hay con quién comparar.", Style = (Style)FindResource("TextoTenue") }); return s; }
         s.Children.Add(new TextBlock { Text = "Elige otro personaje para comparar sus atributos con los de " + Datos.Privacidad.Texto(f.Nombre) + ":", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
         var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = otros };
+        // Con el modo para retransmitir, la lista tampoco enseña los nombres (el valor elegido sigue siendo el de verdad)
+        var texto = new FrameworkElementFactory(typeof(TextBlock));
+        texto.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding { Converter = new Datos.AlPrivado() });
+        combo.ItemTemplate = new DataTemplate { VisualTree = texto };
         System.Windows.Automation.AutomationProperties.SetName(combo, "Personaje con el que comparar");
         combo.SelectedItem = _compararCon;
         var resultado = new StackPanel { Margin = new Thickness(0, 8, 0, 0) };

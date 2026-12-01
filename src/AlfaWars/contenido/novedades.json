@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.9",
+    "titulo": "Lista para la 1.0: todo revisado otra vez",
+    "puntos": [
+      "Se revisó todo lo nuevo de la 0.9.5 a la 0.9.8 y se arreglaron 7 cosas. Por ejemplo, el modo para retransmitir ya nunca enseña el nombre de tu personaje en el panel, aunque falte tu clave o sea un personaje nuevo.",
+      "Tus eventos favoritos siguen bien aunque la wiki intercambie dos de sitio, y la descarga de la enciclopedia no se atasca con una página mala.",
+      "El selector de colores de Ajustes también se usa con lector de pantalla y dice cuál está elegido."
+    ]
+  },
+  {
     "version": "0.9.8",
     "titulo": "Accesible de punta a punta",
     "puntos": [

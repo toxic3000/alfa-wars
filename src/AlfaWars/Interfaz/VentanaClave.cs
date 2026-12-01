@@ -33,7 +33,8 @@ public sealed class VentanaClave : Window
         // 0.9.7 · lector de pantalla: la caja dice qué es y el resultado se anuncia; Esc cierra
         System.Windows.Automation.AutomationProperties.SetName(_caja, "Clave de API");
         System.Windows.Automation.AutomationProperties.SetName(_oculta, "Clave de API (oculta)");
-        Anunciar.AlCambiar(_resultado);
+        var dejar = Anunciar.AlCambiar(_resultado);
+        Closed += (_, _) => dejar();   // 0.9.9: si no, cada ventana de la clave cerrada se quedaba en memoria
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); } };
 
         // La clave guardada no se enseña (por si compartes pantalla o haces stream): solo sus últimos 4 caracteres

@@ -231,7 +231,7 @@ public partial class VentanaAlfa : Window
         PieCatalogo.Text = Estado.Catalogo is null ? "● Sin enciclopedia" : $"● Enciclopedia: {Textos.N(Estado.Catalogo.Objetos.Count, "objeto", "objetos")}";
         PieCatalogo.Foreground = Estado.Catalogo is null ? gris : verde;
         var j = Estado.Jugador;
-        PieJuego.Text = j is null ? "● Juego cerrado" : (A.OcultarCuenta ? $"● En el juego: {Datos.Privacidad.Texto(j.Personaje)}" : $"● En el juego: {j.Personaje}");
+        PieJuego.Text = j is null ? "● Juego cerrado" : $"● En el juego: {Datos.Privacidad.Personaje(j.Personaje)}";
         PieJuego.Foreground = j is null ? gris : verde;
     }
 
@@ -1955,8 +1955,7 @@ public partial class VentanaAlfa : Window
             var acento = Textos.PincelFijo(t.Nombre == actual.Nombre && Temas.HexValido(A.AcentoPersonal) ? A.AcentoPersonal! : t.Acento);
             var muestra = new Border { Width = 150, Height = 74, Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(4), Cursor = Cursors.Hand,
                 Background = Textos.PincelFijo(t.Fondo), BorderBrush = elegido ? acento : Textos.PincelFijo(t.Borde), BorderThickness = new Thickness(elegido ? 2 : 1),
-                ToolTip = t.Descripcion, Focusable = true };
-            System.Windows.Automation.AutomationProperties.SetName(muestra, $"Tema {t.Nombre}: {t.Descripcion}");
+                ToolTip = t.Descripcion };
             var dentro = new StackPanel { Margin = new Thickness(10, 8, 10, 8) };
             dentro.Children.Add(new TextBlock { Text = (elegido ? "✔ " : "") + t.Nombre, Foreground = Textos.PincelFijo(t.Texto), FontWeight = FontWeights.SemiBold });
             dentro.Children.Add(new TextBlock { Text = "Texto secundario", Foreground = Textos.PincelFijo(t.Tenue), FontSize = 11 });
@@ -1967,9 +1966,8 @@ public partial class VentanaAlfa : Window
             muestra.Child = dentro;
             var nombre = t.Nombre;
             void Elegir() { if (A.Tema == nombre) return; A.Tema = nombre; A.AcentoPersonal = null; A.Guardar(); CambiarTema(); }
-            muestra.MouseLeftButtonUp += (_, _) => Elegir();
-            muestra.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Elegir(); e.Handled = true; } };
-            temas.Children.Add(muestra);
+            // 0.9.8→0.9.9: botón para el lector de pantalla, y dice cuál está elegido (antes solo se veía por el borde)
+            temas.Children.Add(Clic.Boton(muestra, Elegir, $"Tema {t.Nombre}{(elegido ? ", elegido" : "")}: {t.Descripcion}"));
         }
         AjColores.Children.Add(temas);
 
@@ -1983,13 +1981,10 @@ public partial class VentanaAlfa : Window
         {
             bool este = string.Equals(A.AcentoPersonal, hex, StringComparison.OrdinalIgnoreCase);
             var cuadro = new Border { Width = 24, Height = 24, Margin = new Thickness(0, 0, 6, 0), CornerRadius = new CornerRadius(3), Background = Textos.PincelFijo(hex), Cursor = Cursors.Hand,
-                BorderBrush = (Brush)FindResource("Texto"), BorderThickness = new Thickness(este ? 2 : 0), ToolTip = $"Acento {hex}", Focusable = true };
-            System.Windows.Automation.AutomationProperties.SetName(cuadro, "Acento " + hex);
+                BorderBrush = (Brush)FindResource("Texto"), BorderThickness = new Thickness(este ? 2 : 0), ToolTip = $"Acento {hex}" };
             var h = hex;
             void Poner() { A.AcentoPersonal = h; A.Guardar(); CambiarTema(); }
-            cuadro.MouseLeftButtonUp += (_, _) => Poner();
-            cuadro.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Poner(); e.Handled = true; } };
-            fila.Children.Add(cuadro);
+            fila.Children.Add(Clic.Boton(cuadro, Poner, $"Color de acento {hex}{(este ? ", elegido" : "")}"));
         }
         var caja = new TextBox { Width = 90, Margin = new Thickness(8, 0, 0, 0), Text = A.AcentoPersonal ?? "", ToolTip = "O escribe un color: #RRGGBB (por ejemplo #FF8800)", VerticalContentAlignment = VerticalAlignment.Center };
         System.Windows.Automation.AutomationProperties.SetName(caja, "Acento en hexadecimal");
