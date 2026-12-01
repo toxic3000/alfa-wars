@@ -512,7 +512,7 @@ public partial class VentanaAlfa : Window
         var valor = Comercio.Historial.D.ValorCuenta.LastOrDefault();
         InicioCifras.Children.Add(Cifra("ORO", c is null || c.SinCartera ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la clave de API" : c.SinCartera ? "tu clave no tiene el permiso «wallet»"
             : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}" + TextoCambio(Comercio.Historial.Cambio(Comercio.Historial.D.ValorCuenta, Comercio.Historial.D.MetodoValor, DateTime.Now)), "#E0B04B"));
-        InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : c is null ? "Conecta la clave de API" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
+        InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : c is null ? "Conecta la clave de API" : c.PermisosClave.Contains("progression") ? "se actualiza tras el reinicio" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), A.Objetivos.Count == 1 ? "objeto que sigues" : "objetos que sigues", "#B57BFF"));
 
@@ -552,7 +552,8 @@ public partial class VentanaAlfa : Window
             ? ArtesaniaDiaria.Count(a => !c.ArtesaniaHoy.Any(x => x.Equals(a.id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase))) : 0;
         (string, int, int)? casi = null;
         if (c is not null && cat is not null)
-            casi = cat.Logros.Where(l => !c.LogrosHechos.Contains(l.Id) && c.AvanceLogros.TryGetValue(l.Id, out var a) && a.total > 1 && a.hechos * 10 >= a.total * 8 && PuntosLogro.ParaCasi(cat, l))
+            casi = cat.Logros.Where(l => !l.Diario && !l.Repetible && l.Nombre.Length > 0   // 0.9.12: los mismos que «Casi completados» en Logros (y al 75 %)
+                    && !c.LogrosHechos.Contains(l.Id) && c.AvanceLogros.TryGetValue(l.Id, out var a) && a.total > 1 && a.hechos * 4 >= a.total * 3 && PuntosLogro.ParaCasi(cat, l))
                 .Select(l => (l, a: c.AvanceLogros[l.Id])).OrderByDescending(x => x.a.hechos / (double)x.a.total).ThenBy(x => x.a.total - x.a.hechos)
                 .Select(x => ((string, int, int)?)(x.l.Nombre, x.a.hechos, x.a.total)).FirstOrDefault();
         long? vender = _valoracion is { } v ? Comercio.Analisis.QueVender(v).Sum(x => x.Valor.Rapido) : null;
@@ -1158,7 +1159,7 @@ public partial class VentanaAlfa : Window
             anterior = p.Fase;
             bool ultimo = p.Nodo == ruta && !ruta.Hecho;
             // El paso de comprarlo en el Bazar dice también que lo puedes sacar de la tienda de la Bóveda (antes solo al final de la lista de compras)
-            var nota = p.Nota + (p.Nodo.Fuente == Fuente.Bazar && p.Nodo.Objeto is not null && _pistasBoveda.TryGetValue(p.Nodo.Id, out var pista)
+            var nota = Datos.Privacidad.Texto(p.Nota) + (p.Nodo.Fuente == Fuente.Bazar && p.Nodo.Objeto is not null && _pistasBoveda.TryGetValue(p.Nodo.Id, out var pista)
                 ? $" · 💡 {pista.Unidades:N0} en la tienda de la Bóveda por {pista.Aclamacion:N0} de aclamación (ahorras ~{GeneradorRuta.Moneda(pista.Ahorro)})" : "");
             lista.Add(new PasoVM($"{++i}.", p.Nodo.Icono, (ultimo ? "🏁 " : "") + p.Texto, nota, p.Nodo.Manual,
                 p.Nodo.SinDisciplina || p.Nodo.Fuente == Fuente.Desconocida ? rojo : tenue, p.Nodo, cab));
@@ -1207,7 +1208,7 @@ public partial class VentanaAlfa : Window
         foreach (var p in GeneradorRuta.Pasos(_rutaObjetivo))
         {
             if (p.Fase != f) { sb.Append($"\n{GeneradorRuta.NombreFase(p.Fase)}\n"); f = p.Fase; }
-            sb.Append($"{++n}. {p.Texto}" + (p.Nota.Length > 0 ? $"  ({p.Nota})" : "") + "\n");
+            sb.Append($"{++n}. {p.Texto}" + (p.Nota.Length > 0 ? $"  ({Datos.Privacidad.Texto(p.Nota)})" : "") + "\n");
         }
         Textos.Copiar(sb.ToString());
         PieEstado.Text = "Ruta copiada al portapapeles";
@@ -1556,7 +1557,10 @@ public partial class VentanaAlfa : Window
     private Border TarjetaBoveda(string titulo, Boveda? b)
     {
         var s = new StackPanel();
-        if (b is null) { s.Children.Add(Linea("La API no devolvió la Bóveda del Brujo. Comprueba que tu clave tenga el permiso «progression» (Ajustes → Diagnóstico → Probar la conexión).")); return Tarjeta(titulo, s); }
+        // 0.9.12: con el permiso, es que aún no se ha leído desde el reinicio (antes siempre culpaba al permiso)
+        if (b is null) { s.Children.Add(Linea(Estado.Cuenta?.PermisosClave.Contains("progression") == true
+            ? "Aún no hay datos de la Bóveda desde el último reinicio: se actualiza con la próxima lectura de tu cuenta (o pulsa F5)."
+            : "La API no devolvió la Bóveda del Brujo. Comprueba que tu clave tenga el permiso «progression» (Ajustes → Diagnóstico → Probar la conexión).")); return Tarjeta(titulo, s); }
         s.Children.Add(new TextBlock { Text = $"{b.MetaActual} de {Textos.N(b.MetaTotal, "tarea", "tareas")}" + (b.MetaReclamada ? " · premio reclamado ✔" : ""), FontSize = 14, FontWeight = FontWeights.SemiBold });
         s.Children.Add(new ProgressBar { Maximum = b.MetaTotal, Value = b.MetaActual, Margin = new Thickness(0, 6, 0, 10) });
         foreach (var t in b.Tareas)

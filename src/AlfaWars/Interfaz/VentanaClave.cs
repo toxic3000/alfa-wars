@@ -129,7 +129,8 @@ public sealed class VentanaClave : Window
             AlmacenClave.Guardar(clave);
             Comercio.Bazar.OlvidarCuenta();   // otra clave puede ser otra cuenta
             // 0.9.11: otra clave puede ser otra cuenta: lo de la anterior no se mezcla con la nueva si una parte falla al leerla
-            if (otra) { CuentaGuardada.BorrarCopias(); AlfaWars.Estado.Cuenta = null; }
+            // 0.9.12: y lo que sigues se vuelve a mirar con la cuenta nueva sin celebrar lo que esa cuenta ya tenía hecho
+            if (otra) { CuentaGuardada.BorrarCopias(); AlfaWars.Estado.Cuenta = null; AlfaWars.Estado.ComprobarDeNuevo(); }
             _resultado.Text = $"✔ Clave guardada para la cuenta «{Textos.Cuenta(nombre)}»." + (faltan.Count == 0 ? " Tiene todos los permisos."
                 : "\nLe faltan permisos, y sin ellos no verás:\n" + string.Join("\n", faltan.Select(f => $"  • {f.permiso}: {f.para}")) +
                   "\nPuedes crear otra clave con todos y pegarla aquí.");

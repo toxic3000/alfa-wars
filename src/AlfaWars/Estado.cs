@@ -61,7 +61,7 @@ public static class Estado
     /// <summary>Pide al Bazar los precios que todavía no se conocen; devuelve true si llegaron nuevos.</summary>
     public static async Task<bool> PedirPrecios(IEnumerable<int> ids)
     {
-        if (DateTime.Now - _preciosFecha > TimeSpan.FromMinutes(15)) { _preciosPedidos.Clear(); _preciosFecha = DateTime.Now; }
+        if (DateTime.UtcNow - _preciosFecha > TimeSpan.FromMinutes(15)) { _preciosPedidos.Clear(); _preciosFecha = DateTime.UtcNow; }
         var nuevos = ids.Where(i => i > 0 && _preciosPedidos.Add(i)).ToList();
         if (nuevos.Count == 0) return false;
         // El cliente del Bazar: si la API falla, no se apunta «no se vende» (0) — se vuelve a pedir la próxima vez
@@ -117,14 +117,31 @@ public static class Estado
         Ajustes.Añadidos[id] = DateTime.Now;
         Ajustes.Conseguidos.Remove(id);   // de una vez anterior que lo seguiste: ahora empieza de nuevo
         _rutas.Clear();
-        if (Ruta(id) is { Hecho: true }) Ajustes.Conseguidos.Add(id);
+        if (Cuenta is null) _sinComprobar.Add(id);   // 0.9.12: sin tu cuenta no se sabe si ya está hecho: se mira al leerla, sin celebrarlo
+        else if (Ruta(id) is { Hecho: true }) Ajustes.Conseguidos.Add(id);
     }
+
+    /// <summary>
+    /// 0.9.12: los conseguidos que el panel aún no ha avisado. Antes, con la ventana abierta, ella los veía primero (solo en su barra de
+    /// abajo) y en el juego no salía ni sonaba nada.
+    /// </summary>
+    private static readonly List<string> _paraElPanel = new();
+    public static List<string> ParaElPanel() { var r = _paraElPanel.ToList(); _paraElPanel.Clear(); return r; }
+
+    /// <summary>
+    /// 0.9.12: objetivos que aún no se han visto con datos de tu cuenta (seguidos sin cuenta leída, o tras cambiar de clave). La primera
+    /// vez que se ven, si ya estaban hechos se apuntan sin celebrarlo: antes salía «¡Conseguiste…!» por logros de hace años.
+    /// </summary>
+    private static readonly HashSet<int> _sinComprobar = new();
+    public static void ComprobarDeNuevo() { foreach (var o in Ajustes.Objetivos) _sinComprobar.Add(o); }
 
     public static List<string> RevisarConseguidos()
     {
         var nuevos = new List<string>();
+        if (Cuenta is null) return nuevos;
         foreach (var o in Ajustes.Objetivos.ToList())
-            if (Ruta(o) is { Hecho: true } r && !Ajustes.Conseguidos.Contains(o))
+            if (_sinComprobar.Remove(o) && Ruta(o) is { Hecho: true } && !Ajustes.Conseguidos.Contains(o)) { Ajustes.Conseguidos.Add(o); Ajustes.Guardar(); continue; }
+            else if (Ruta(o) is { Hecho: true } r && !Ajustes.Conseguidos.Contains(o))
             {
                 Ajustes.Conseguidos.Add(o);
                 nuevos.Add(r.Nombre);
@@ -133,6 +150,7 @@ public static class Estado
                     Ajustes.ObjetivoActivo = Ajustes.Objetivos.Where(x => x != o && !Ajustes.Conseguidos.Contains(x)).Select(x => (int?)x).FirstOrDefault() ?? o;
             }
         if (nuevos.Count > 0) Ajustes.Guardar();
+        _paraElPanel.AddRange(nuevos);
         return nuevos;
     }
 

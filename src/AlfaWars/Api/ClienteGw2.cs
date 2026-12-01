@@ -316,6 +316,7 @@ public sealed class ClienteGw2
     /// </param>
     public static async Task<DatosCuenta> Leer(string clave, DatosCuenta? anterior = null)
     {
+        var inicioLectura = DateTime.Now;   // 0.9.12: la hora de la lectura es la de antes de pedir (ver Fecha más abajo)
         // Otra clave: nada de la cuenta anterior. La guardada en el PC ya se comprobó que es de esta clave al cargarla
         if (clave.GetHashCode() != _ultimaClave && anterior is not { Guardada: true }) anterior = null;
         // Lo diario o semanal de la lectura anterior no vale si hubo un reinicio en medio (no se dan por hechos los jefes de ayer)
@@ -563,9 +564,16 @@ public sealed class ClienteGw2
                 _ when lugar == DatosCuenta.Armeria => "account/legendaryarmory", _ when lugar == DatosCuenta.Entrega => "commerce/delivery",
                 _ => "characters?ids=all",
             };
+            // 0.9.12: de los personajes, solo los que no se leyeron esta vez. Antes, si fallaba uno, los objetos de todos (ya leídos)
+            // se sumaban otra vez: cantidades dobles y algún «¡Conseguiste…!» falso
+            var leidos = personajes.Select(p => p.Nombre).ToHashSet();
+            static string Dueno(string l) => l.EndsWith(DatosCuenta.Puesto) ? l[..^DatosCuenta.Puesto.Length] : l;
             foreach (var (id, ls) in a.Ubicaciones)
                 foreach (var (lugar, n) in ls)
-                    if (F(Fuente(SinLigado(lugar))!)) Uno(id, n, lugar);
+                {
+                    var fuente = Fuente(SinLigado(lugar))!;
+                    if (F(fuente) && !(fuente == "characters?ids=all" && leidos.Contains(Dueno(SinLigado(lugar))))) Uno(id, n, lugar);
+                }
             if (F("account/achievements"))
             {
                 logros.UnionWith(a.LogrosHechos);
@@ -573,7 +581,7 @@ public sealed class ClienteGw2
                 foreach (var (k, v) in a.PasosHechos) pasosHechos.TryAdd(k, v);
                 foreach (var (k, v) in a.Repeticiones) repeticiones.TryAdd(k, v);
             }
-            if (F("characters?ids=all") && personajes.Count == 0) personajes.AddRange(a.Personajes);
+            if (F("characters?ids=all")) personajes.AddRange(a.Personajes.Where(p => !leidos.Contains(p.Nombre)));   // los que faltan, no solo si faltan todos
             if (F("account/wallet")) cartera = a.Cartera.ToList();
             if (F("account/mastery/points")) maestrias = a.Maestrias.ToList();
             if (F("account/legendaryarmory")) legendarias = a.Legendarias;
@@ -626,6 +634,9 @@ public sealed class ClienteGw2
             // 0.9.11: se puede guardar si no falló nada de verdad, o si lo que falló se rellenó con la lectura anterior. Antes un aviso
             // («personajes de la última vez», topes de logros) impedía guardar cuenta.json durante horas. Los topes, sí: sin ellos
             // los puntos de logro salen más bajos
+            // 0.9.12: la hora de antes de pedir: una lectura empezada a las 23:59:58 trae lo de ayer y no puede contar como de después
+            // del reinicio (antes llevaba la hora del final, 00:00:06, y los jefes de ayer seguían «hechos» todo el día)
+            Fecha = inicioLectura,
             Completada = (fallidas.Count == 0 || completada) && !errores.Any(e => e.StartsWith("achievements (topes)")),
         };
         cuenta?.Dispose();

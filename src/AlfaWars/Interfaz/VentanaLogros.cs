@@ -164,7 +164,8 @@ public partial class VentanaAlfa
         if (LogOcultarHechos.IsChecked == true) q = q.Where(l => !Hecho(l));
         if (LogConObjeto.IsChecked == true) q = q.Where(l => l.Recompensas.Length > 0);
         // Los 80 primeros después de los filtros (antes se cortaba primero: con «con objeto» salían solo los de premio entre esos 80)
-        if (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados }) q = q.Take(80);
+        int? alCasi = null;
+        if (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados }) { alCasi = q.Count(l => AvanceDe(l) >= 0.75); q = q.Take(80); }   // 0.9.12: contados antes de cortar
         var verde = Textos.Pincel("#8BE04E"); var oro = Textos.Pincel("#E0B04B");
         var lista = q.Take(400).Select(l =>
         {
@@ -189,7 +190,7 @@ public partial class VentanaAlfa
         var antes = _logroFicha?.Id;
         ListaLogros.ItemsSource = lista;
         LogrosResumen.Text = $"{titulo} · {Textos.N(lista.Count, "logro", "logros")}" + (lista.Count >= 400 ? " (afina la búsqueda)" : "")
-            + (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados } ? $" ({lista.Count(x => x.Avance >= 0.75)} al 75 % o más)" : "");
+            + (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados } ? $" ({alCasi ?? lista.Count(x => x.Avance >= 0.75)} al 75 % o más)" : "");
         if (antes is int id && lista.FirstOrDefault(v => v.Logro.Id == id) is { } sel) ListaLogros.SelectedItem = sel;
     }
 
@@ -311,7 +312,9 @@ public partial class VentanaAlfa
         foreach (int i in Enumerable.Range(0, l.Pedidos.Length).OrderBy(i => Hecho(l) || hechos?.Contains(i) == true))
         {
             var p = l.Pedidos[i];
-            bool ok = Hecho(l) || hechos?.Contains(i) == true;
+            // 0.9.12: si pide N de M y la terminaste, solo los que hiciste (antes salían todos ✔)
+            bool parcial = l.Pasos > 0 && l.Pasos < l.Pedidos.Length && hechos is not null;
+            bool ok = hechos?.Contains(i) == true || (Hecho(l) && !parcial);
             var o = p.Id > 0 ? cat.Buscar(p.Id) : null;
             // Pasos que piden una mini o un aspecto: su nombre y el objeto que lo da (antes salía «Paso 1», «Paso 2»…)
             string? nombrePaso = null, comoPaso = null;
@@ -340,7 +343,9 @@ public partial class VentanaAlfa
             f.Children.Add(textos);
             LogroPasos.Children.Add(o is { } oPaso ? Clic.Boton(f, () => AbrirFicha(oPaso.Id), $"{(ok ? "Hecho" : "Pendiente")}: {oPaso.Nombre}. Abrir su ficha") : f);
         }
-        LogroTituloPasos.Text = l.Pedidos.Length == 0 ? "" : $"PASOS ({(hechos?.Count ?? 0) + (Hecho(l) ? l.Pedidos.Length - (hechos?.Count ?? 0) : 0)} de {l.Pedidos.Length})";
+        LogroTituloPasos.Text = l.Pedidos.Length == 0 ? "" : (l.Pasos > 0 && l.Pasos < l.Pedidos.Length
+            ? $"PASOS ({Math.Min(hechos?.Count ?? (Hecho(l) ? l.Pasos : 0), l.Pasos)} de {l.Pasos}, entre {l.Pedidos.Length})"   // 0.9.12: pide N de M
+            : $"PASOS ({(hechos?.Count ?? 0) + (Hecho(l) ? l.Pedidos.Length - (hechos?.Count ?? 0) : 0)} de {l.Pedidos.Length})");
         LogroTituloPasos.Visibility = l.Pedidos.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 

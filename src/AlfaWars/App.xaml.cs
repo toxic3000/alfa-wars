@@ -34,6 +34,8 @@ public partial class App : Application
     private void Arrancar(object sender, StartupEventArgs e)
     {
         if (Instalacion.ModoInstalador.Arrancar(e.Args)) return;
+        // 0.9.12: si cambias la zona horaria de Windows con Alfa Wars abierto, las horas «de tu PC» pasan a la nueva (antes, al reiniciar)
+        Microsoft.Win32.SystemEvents.TimeChanged += (_, _) => TimeZoneInfo.ClearCachedData();
         // Una sola copia: dos a la vez se pisarían los atajos de teclado y los ajustes
         _unica = new System.Threading.Mutex(true, "AlfaWars-LaJauria-unica", out bool primera);
         // Abrir Alfa Wars cuando ya está abierto trae su ventana delante (antes: un mensaje «ya está abierto»)

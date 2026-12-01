@@ -68,4 +68,19 @@ public class PruebasLogros
         Assert.True(PuntosLogro.ParaCasi(cat, cat.LogroPorId[2]));
         Assert.False(PuntosLogro.ParaCasi(cat, cat.LogroPorId[3]));
     }
+
+    [Fact]
+    public void Los_ocultos_no_salen_en_casi()   // 0.9.12: el juego no los enseña hasta hacerlos
+    {
+        var cat = new Catalogo
+        {
+            Fecha = DateTime.Now,
+            Logros = new() { L(5), L(6, new[] { "Hidden" }) },
+            Categorias = new() { new CategoriaLogro(10, "Asesino", "", "", 1, new[] { 5, 6 }) },
+            Grupos = new() { new GrupoLogro("otro", "Logros generales", 2, new[] { 10 }) },
+        };
+        cat.Indexar();
+        Assert.True(PuntosLogro.ParaCasi(cat, cat.LogroPorId[5]));
+        Assert.False(PuntosLogro.ParaCasi(cat, cat.LogroPorId[6]));
+    }
 }

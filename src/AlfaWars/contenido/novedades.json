@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.12",
+    "titulo": "Eventos a su hora, logros bien contados y nada de nombres en directo",
+    "puntos": [
+      "Los avisos de eventos que esperan con el panel oculto salen con los minutos de ahora (o no salen si ya empezó), el tren de jefes no se salta uno que sigue en marcha y lo «hecho hoy» se olvida justo en el reinicio.",
+      "Con el modo para retransmitir, la ruta de tus objetivos y la pestaña Personajes ya no enseñan el nombre de tus personajes. El «¡Conseguiste…!» suena en el juego aunque tengas la ventana abierta, y no por logros de hace años.",
+      "Las colecciones que piden solo algunos pasos (8 de 10) piden y cuentan solo los que te faltan, los más baratos. Los logros ocultos ya no salen en «casi completados»."
+    ]
+  },
+  {
     "version": "0.9.11",
     "titulo": "Tu oro, bien contado; y sin sustos si la API falla",
     "puntos": [

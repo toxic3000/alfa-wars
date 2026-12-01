@@ -14,7 +14,8 @@ public partial class Panel
 {
     // ---------------- avisos en cola ----------------
 
-    private readonly Queue<string> _colaAvisos = new();
+    /// <summary>0.9.12: con hora de inicio si es de un evento (null si no): al enseñarlo se recalculan los minutos, o se tira si ya empezó.</summary>
+    private readonly Queue<(string texto, DateTime? empiezaUtc)> _colaAvisos = new();
     private readonly List<(DateTime hora, string texto)> _historial = new();
     private DispatcherTimer? _relojAviso;
 
@@ -22,12 +23,13 @@ public partial class Panel
     public static IReadOnlyList<(DateTime hora, string texto)> Historial => _instancia?._historial ?? new();
     private static Panel? _instancia;
 
-    private void Avisar(string texto)
+    private void Avisar(string texto) => Avisar(texto, null);
+    private void Avisar(string texto, DateTime? empiezaUtc)
     {
         _historial.Insert(0, (DateTime.Now, texto));
         if (_historial.Count > 20) _historial.RemoveAt(_historial.Count - 1);
         Aviso.ToolTip = string.Join("\n", _historial.Select(h => $"{h.hora:HH:mm}  {h.texto}"));
-        _colaAvisos.Enqueue(texto);
+        _colaAvisos.Enqueue((texto, empiezaUtc));
         if (_relojAviso is null) SiguienteAviso();
     }
 
@@ -43,7 +45,16 @@ public partial class Panel
             if (!_esperandoVerse) { _esperandoVerse = true; IsVisibleChanged += AlVolverAVerse; }
             return;
         }
-        Aviso.Text = _colaAvisos.Dequeue() + (_colaAvisos.Count > 0 ? $"   (+{_colaAvisos.Count})" : "");
+        // 0.9.12: un aviso de evento que esperó (panel oculto) sale con los minutos de ahora; si el evento ya empezó, no sale (antes
+        // «Tequatl en 5 min» veinte minutos después)
+        var (texto, empieza) = _colaAvisos.Dequeue();
+        if (empieza is DateTime inicio)
+        {
+            var ahora = DateTime.UtcNow;
+            if (inicio <= ahora) { SiguienteAviso(); return; }
+            texto = System.Text.RegularExpressions.Regex.Replace(texto, @" en \d+ min", $" en {Math.Max(1, (int)Math.Round((inicio - ahora).TotalMinutes))} min");
+        }
+        Aviso.Text = texto + (_colaAvisos.Count > 0 ? $"   (+{_colaAvisos.Count})" : "");
         Aviso.Visibility = Visibility.Visible;
         // Con cola, cada aviso dura menos para no quedarse atrás
         _relojAviso = new DispatcherTimer { Interval = TimeSpan.FromSeconds(_colaAvisos.Count > 2 ? 2 : 4) };
@@ -78,6 +89,10 @@ public partial class Panel
         var ahora = DateTime.UtcNow;
         if (ahora - _ultimosEventos < TimeSpan.FromSeconds(5)) return;
         _ultimosEventos = ahora;
+        // 0.9.12: pasado el reinicio, lo de ayer deja de contar como hecho ya, no en la siguiente lectura de la cuenta (hasta 5 minutos:
+        // antes no avisaba de un favorito justo después del reinicio y salía «✔ ya lo hiciste hoy»)
+        if (AlfaWars.Estado.Cuenta is { } vieja && Api.CuentaGuardada.Caducar(vieja, ahora) is var caducada && !ReferenceEquals(caducada, vieja))
+        { AlfaWars.Estado.Cuenta = caducada; AlfaWars.Estado.Avisar(); }
         bool hayFav = _ajustes.EventosFavoritos.Count > 0;
         CajaEventos.Visibility = _ajustes.PanelVerEventos && !_ajustes.PanelCompacto ? Visibility.Visible : Visibility.Collapsed;
 
@@ -89,7 +104,7 @@ public partial class Panel
             if (o.InicioUtc <= ahora || !_avisados.Add(id)) continue;
             var donde = Calendario.Lugar(o.Fase.Chat) is { } l ? $" · {l.mapa}" : "";
             var texto = $"{Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} en {Math.Max(1, (int)Math.Round((o.InicioUtc - ahora).TotalMinutes))} min{donde}";
-            Avisar("⏰ " + texto);
+            Avisar("⏰ " + texto, o.InicioUtc);
             if (_ajustes.SonidoEventos) Sonar(true);
             if (_ajustes.NotificarWindows && (Visibility != Visibility.Visible || !JuegoDelante())) Notificar("Alfa Wars · evento", texto + (o.Fase.Chat is null ? "" : $"\nPunto de ruta: {o.Fase.Chat} (Ctrl+Alt+C lo copia)"));
         }
@@ -269,7 +284,7 @@ public partial class Panel
 
     // ---------------- 0.3.1: extras, perfiles, posición, bandeja ----------------
 
-    private static readonly DateTime InicioSesion = DateTime.Now;
+    private static readonly DateTime InicioSesion = DateTime.UtcNow;   // 0.9.12: UTC (con el cambio de hora salía una hora de menos)
 
     /// <summary>Tiempo de sesión, Bóveda del Brujo y pendientes del día (cada 5 s).</summary>
     private void PintarExtras()
@@ -279,7 +294,7 @@ public partial class Panel
         LineaSesion.Visibility = _ajustes.PanelVerSesion && !compacto ? Visibility.Visible : Visibility.Collapsed;
         BotonGrabar.IsEnabled = _jugador is not null;
         ActualizarBandeja();   // oro y reinicio al pasar el ratón por el icono
-        LineaSesion.Text = (DateTime.Now - InicioSesion < TimeSpan.FromMinutes(1) ? "⏱ Sesión recién empezada" : $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.Now - InicioSesion)}")
+        LineaSesion.Text = (DateTime.UtcNow - InicioSesion < TimeSpan.FromMinutes(1) ? "⏱ Sesión recién empezada" : $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.UtcNow - InicioSesion)}")
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
         LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal, AlfaWars.Estado.Reinicios().semanal);
         LineaBoveda.Visibility = _ajustes.PanelVerBoveda && !compacto && LineaBoveda.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;

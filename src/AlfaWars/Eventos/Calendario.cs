@@ -383,7 +383,7 @@ public static class Calendario
         hecho ??= HechoHoy;
         var jefes = Grupos.Where(g => g.Id is "core-wb" or "core-hwb");
         var proximo = Api.CuentaGuardada.UltimosReinicios(ahoraUtc).diario.AddDays(1);
-        return Proximos(ahoraUtc, 6, jefes).Where(o => o.InicioUtc >= ahoraUtc.AddMinutes(-3) && !(o.InicioUtc < proximo && hecho(o.Fase)))
+        return Proximos(ahoraUtc, 6, jefes).Where(o => (o.InicioUtc >= ahoraUtc.AddMinutes(-3) || o.EnCurso(ahoraUtc)) && !(o.InicioUtc < proximo && hecho(o.Fase)))   // 0.9.12: y los que siguen en marcha
             .GroupBy(o => o.Fase.Nombre).Select(g => g.First()).OrderBy(o => o.InicioUtc).Take(cuantos).ToList();
     }
 

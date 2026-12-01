@@ -18,6 +18,12 @@ public sealed record PersonajeVM(Ficha Ficha, string Titulo, string Detalle, str
 public partial class VentanaAlfa
 {
     private List<Ficha> _fichas = new();
+    /// <summary>
+    /// 0.9.12: el nombre como se enseña, con la lista de estas fichas (pueden ser más nuevas que las de la cuenta). Antes, un personaje
+    /// nuevo o renombrado, o la lista de la cuenta sin leer, enseñaban el nombre de verdad con el modo para retransmitir.
+    /// </summary>
+    private string Nombre(Ficha f) => Datos.Privacidad.Personaje(f.Nombre, Estado.Ajustes.OcultarCuenta,
+        (Estado.Cuenta?.Personajes.Select(p => p.Nombre) ?? Enumerable.Empty<string>()).Concat(_fichas.Select(x => x.Nombre)).Distinct().ToList());
     private Ficha? _fichaPj;
     private Dictionary<int, JsonElement> _objPj = new(), _statsPj = new(), _specsPj = new(), _rasgosPj = new(), _habsPj = new(), _titulosPj = new();
     private string? _compararCon;
@@ -62,7 +68,7 @@ public partial class VentanaAlfa
         var lista = _fichas.OrderByDescending(f => f.Nombre == enJuego).ThenByDescending(f => f.Horas).Select(f =>
         {
             string elite = Elite(f) is string el ? $" · {el}" : "";
-            return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + Datos.Privacidad.Texto(f.Nombre), $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
+            return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + Nombre(f), $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
                 $"{f.Horas:N0} h · agonía {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres",
                 Textos.Pincel(Textos.ColorProfesion(f.Profesion)));
         }).ToList();
@@ -98,7 +104,7 @@ public partial class VentanaAlfa
 
         // Cabecera
         var cab = new StackPanel();
-        cab.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(f.Nombre) + (f.Nombre == Estado.Jugador?.Personaje ? "  📍 jugando ahora" : ""), FontSize = 22, FontWeight = FontWeights.SemiBold });
+        cab.Children.Add(new TextBlock { Text = Nombre(f) + (f.Nombre == Estado.Jugador?.Personaje ? "  📍 jugando ahora" : ""), FontSize = 22, FontWeight = FontWeights.SemiBold });
         cab.Children.Add(new TextBlock { Text = $"{Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " · " + el : "")} · {Textos.Razas.GetValueOrDefault(f.Raza, f.Raza)} · nivel {f.Nivel}", Foreground = Textos.Pincel(color), FontSize = 14 });
         var linea = new List<string>();
         if (f.Titulo is int t && Fichas.Nombre(_titulosPj, t) is { Length: > 0 } tn) linea.Add($"«{tn}»");
@@ -261,7 +267,7 @@ public partial class VentanaAlfa
 
     private string TextoBuild(Ficha f, Build b)
     {
-        var sb = new StringBuilder($"{Datos.Privacidad.Texto(f.Nombre)} · {Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " (" + el + ")" : "")}\n");
+        var sb = new StringBuilder($"{Nombre(f)} · {Textos.Profesion(f.Profesion)}{(Elite(f) is string el ? " (" + el + ")" : "")}\n");
         foreach (var e in b.Especializaciones)
             sb.Append($"{Fichas.Nombre(_specsPj, e.Id)}: {string.Join(", ", e.Rasgos.Where(r => r > 0).Select(r => Fichas.Nombre(_rasgosPj, r)))}\n");
         sb.Append("Habilidades: " + string.Join(", ", b.Habilidades.OfType<int>().Select(h => Fichas.Nombre(_habsPj, h))) + "\n");
@@ -302,7 +308,7 @@ public partial class VentanaAlfa
         var otros = _fichas.Where(x => x.Nombre != f.Nombre).Select(x => x.Nombre).ToList();
         // Antes era un desplegable vacío y sin título (y con un solo personaje no decía nada)
         if (otros.Count == 0) { s.Children.Add(new TextBlock { Text = "Solo tienes un personaje: no hay con quién comparar.", Style = (Style)FindResource("TextoTenue") }); return s; }
-        s.Children.Add(new TextBlock { Text = "Elige otro personaje para comparar sus atributos con los de " + Datos.Privacidad.Texto(f.Nombre) + ":", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
+        s.Children.Add(new TextBlock { Text = "Elige otro personaje para comparar sus atributos con los de " + Nombre(f) + ":", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
         var combo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, ItemsSource = otros };
         // Con el modo para retransmitir, la lista tampoco enseña los nombres (el valor elegido sigue siendo el de verdad)
         var texto = new FrameworkElementFactory(typeof(TextBlock));

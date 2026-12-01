@@ -55,8 +55,8 @@ public static class Bazar
     /// Sin esto, leer el Bazar entero sin conexión eran 145 consultas fallando una tras otra (y, si la API se cuelga, 30 s cada una).
     /// </summary>
     private static DateTime _caidoHasta = DateTime.MinValue;
-    public static bool EnPausa => DateTime.Now < _caidoHasta;
-    private static void Fallo() { SinConexion = true; _caidoHasta = DateTime.Now.AddMinutes(1); }
+    public static bool EnPausa => DateTime.UtcNow < _caidoHasta;   // 0.9.12: UTC (con el cambio de hora, 1 minuto eran 61)
+    private static void Fallo() { SinConexion = true; _caidoHasta = DateTime.UtcNow.AddMinutes(1); }
 
     private static string RutaGuardados => Path.Combine(Rutas.Datos, "precios-bazar.json");
 

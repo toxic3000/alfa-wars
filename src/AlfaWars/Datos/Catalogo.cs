@@ -469,7 +469,9 @@ public sealed class Catalogo
                 continue;
             }
             using var _res = res;
-            if ((res.StatusCode == HttpStatusCode.TooManyRequests || (int)res.StatusCode >= 500) && intento < 6)
+            // 0.9.12: 2 rondas, no 6: cada intento ya reintenta 3 veces por dentro (HttpApi). Antes, en mantenimiento, hasta 21 consultas
+            // por página y ~50 s antes de decir que falló
+            if ((res.StatusCode == HttpStatusCode.TooManyRequests || (int)res.StatusCode >= 500) && intento < 2)
             {
                 await Task.Delay(2000 * (intento + 1), ct);
                 continue;

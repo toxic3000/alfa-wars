@@ -31,5 +31,6 @@ public static class PuntosLogro
         cat.CategoriaDe.GetValueOrDefault(l.Id) is { } c && cat.Grupos.Any(g => g.Id == GrupoHistorico && g.Categorias.Contains(c.Id));
 
     /// <summary>¿Puede salir en «casi completados»? Ni históricos ni los que el propio juego deja fuera de esa lista.</summary>
-    public static bool ParaCasi(Catalogo cat, Logro l) => !Historico(cat, l) && l.Flags?.Contains("IgnoreNearlyComplete") != true;
+    public static bool ParaCasi(Catalogo cat, Logro l) => !Historico(cat, l) && l.Flags?.Contains("IgnoreNearlyComplete") != true
+        && !l.Oculto;   // 0.9.12: los ocultos tampoco (el juego no los enseña hasta hacerlos: era un destripe)
 }

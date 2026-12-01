@@ -120,10 +120,12 @@ public partial class VentanaAlfa
         der.Children.Add(Tarjeta("TREN DE JEFES (LOS QUE TE FALTAN HOY)", PanelTren(ahora)));
         var fav = new StackPanel();
         var proximas48 = A.EventosFavoritos.Count > 0 ? Calendario.Proximos(ahora, 48) : null;   // una vez, no una por favorito
-        foreach (var clave in A.EventosFavoritos.ToList())
+        // 0.9.12: por orden de hora (antes, en cualquier orden) y con el día si no es hoy («08:00» sin más no decía cuál)
+        foreach (var o in A.EventosFavoritos.ToList().Select(clave => Calendario.Siguiente(clave, ahora, proximas48)).OfType<Ocurrencia>().OrderBy(o => o.InicioUtc))
         {
-            if (Calendario.Siguiente(clave, ahora, proximas48) is not { } o) continue;
-            fav.Children.Add(FilaDoble($"★ {Traducir(o.Fase.Nombre)}", o.EnCurso(ahora) ? "¡ahora!" : $"en {Restante(o.InicioUtc - ahora)} · {o.InicioUtc.ToLocalTime():HH:mm}"));
+            var local = o.InicioUtc.ToLocalTime();
+            var dia = local.Date == DateTime.Today ? "" : local.Date == DateTime.Today.AddDays(1) ? "mañana " : local.ToString("dddd ", new System.Globalization.CultureInfo("es-ES"));
+            fav.Children.Add(FilaDoble($"★ {Traducir(o.Fase.Nombre)}", o.EnCurso(ahora) ? "¡ahora!" : $"en {Restante(o.InicioUtc - ahora)} · {dia}{local:HH:mm}"));
         }
         if (fav.Children.Count == 0) fav.Children.Add(new TextBlock { Text = "Marca eventos con ★ y te aviso en el juego antes de que empiecen.", Style = (Style)FindResource("TextoTenue") });
         var aviso = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
@@ -252,9 +254,11 @@ public partial class VentanaAlfa
         if (Calendario.Lugar(_faseHorario.Chat) is { } l) s.Children.Add(new TextBlock { Text = $"{l.mapa} · {l.punto}", Style = (Style)FindResource("TextoTenue") });
         // El grupo por su id: tras la actualización semanal de los horarios, el guardado puede ser el de antes
         if (Calendario.Grupos.FirstOrDefault(g => g.Id == _grupoHorario.Id) is { } actual) _grupoHorario = actual;
-        var horas = Calendario.SinRepetir(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime(), new[] { _grupoHorario })
+        var horas = Calendario.SinRepetir(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime().AddDays(-1), new[] { _grupoHorario })
+            .Concat(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime(), new[] { _grupoHorario }))
             .Concat(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime().AddDays(1), new[] { _grupoHorario })))
-            .Where(o => o.Fase.Clave == _faseHorario.Clave && o.InicioUtc.ToLocalTime().Date == ahora.ToLocalTime().Date).ToList();
+            // 0.9.12: también la que empezó antes de tu medianoche y sigue en marcha (antes no salía como «ahora»)
+            .Where(o => o.Fase.Clave == _faseHorario.Clave && (o.InicioUtc.ToLocalTime().Date == ahora.ToLocalTime().Date || o.EnCurso(ahora))).ToList();
         var w = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
         // 0.9.8: «ahora», «próxima» y «pasada» también con texto (antes solo con el color del borde: no se distinguía sin verlo)
         var proxima = horas.FirstOrDefault(x => x.InicioUtc > ahora);

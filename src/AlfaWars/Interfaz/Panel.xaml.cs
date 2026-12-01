@@ -56,7 +56,7 @@ public partial class Panel : Window
         // Con el juego cerrado y la ventana oculta no cambia casi nada: se lee cada 5 min en vez de cada minuto
         _relojApi.Tick += async (_, _) =>
         {
-            if (TocaLeer(_jugador is not null, _ventana is { IsLoaded: true, IsVisible: true }, DateTime.Now - _ultimaLectura)) await LeerApi();
+            if (TocaLeer(_jugador is not null, _ventana is { IsLoaded: true, IsVisible: true }, DateTime.UtcNow - _ultimaLectura)) await LeerApi();
         };
         _relojApi.Start();
         Loaded += async (_, _) =>
@@ -185,7 +185,7 @@ public partial class Panel : Window
         PasoCumplido();
     }
 
-    private int _vueltas;
+    private DateTime _cuentaPintada = DateTime.UtcNow;
 
     private void Actualizar()
     {
@@ -195,9 +195,9 @@ public partial class Panel : Window
         var ritmo = TimeSpan.FromMilliseconds(_jugador is null ? 500 : 100);
         if (_reloj.Interval != ritmo) _reloj.Interval = ritmo;
         // Al volver al juego (o abrirlo) con la cuenta leída hace más de un minuto: se lee ya, sin esperar al reloj
-        if (estabaFuera && _jugador is not null && DateTime.Now - _ultimaLectura > TimeSpan.FromMinutes(1)) _ = LeerApi();
+        if (estabaFuera && _jugador is not null && DateTime.UtcNow - _ultimaLectura > TimeSpan.FromMinutes(1)) _ = LeerApi();
         AlfaWars.Estado.Jugador = _jugador;
-        if (++_vueltas % 300 == 0) PintarCuenta(); // cada 30 s
+        if (DateTime.UtcNow - _cuentaPintada > TimeSpan.FromSeconds(30)) { _cuentaPintada = DateTime.UtcNow; PintarCuenta(); }   // 0.9.12: cada 30 s de verdad
 
         // Ocultar con el mapa abierto, en carga, etc., según los ajustes.
         bool ocultar = DebeOcultarse(_ajustes, _ocultoPorUsuario, _jugador, _jugador is null || JuegoDelante(), _enlace.Cargando);
@@ -240,6 +240,7 @@ public partial class Panel : Window
     private DateTime _ultimaLectura = DateTime.MinValue;
     private bool _primeraLectura = true;
     private bool _releer;
+    private int _lecturasHechas;
 
     /// <summary>La lectura de la cuenta que empezó al arrancar la app (la usa la primera <see cref="LeerApi"/>).</summary>
     internal static Task<(string clave, DatosCuenta datos)?>? LecturaTemprana;
@@ -263,14 +264,22 @@ public partial class Panel : Window
 
     private async Task LeerApi()
     {
-        _ultimaLectura = DateTime.Now;
+        _ultimaLectura = DateTime.UtcNow;   // 0.9.12: UTC (al atrasar la hora en otoño la cuenta dejaba de leerse una hora)
         // Pasado el reinicio diario o semanal, lo de «hoy» deja de darse por hecho aunque la API no responda
         if (AlfaWars.Estado.Cuenta is { } vieja && CuentaGuardada.Caducar(vieja, DateTime.UtcNow) is var caducada && !ReferenceEquals(caducada, vieja))
             AlfaWars.Estado.Cuenta = caducada;
         var clave = AlmacenClave.Cargar();
         if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "🔑 API: sin clave · pulsa aquí para conectarla"; EstadoApi.Cursor = Cursors.Hand; AlfaWars.Estado.Avisar(); return; }
         EstadoApi.Cursor = null;
-        if (_leyendoApi) { _releer = true; return; }   // 0.9.11: antes se perdía (F5, o la clave nueva pegada mientras se leía)
+        if (_leyendoApi)
+        {
+            // 0.9.11: antes se perdía (F5, o la clave nueva pegada mientras se leía). 0.9.12: y quien la pidió espera a que acabe la
+            // relectura (la de ahora y la siguiente): F5 decía «✔ Cuenta actualizada» antes de tiempo
+            _releer = true;
+            int hasta = _lecturasHechas + 2;
+            for (int i = 0; i < 300 && _lecturasHechas < hasta; i++) await Task.Delay(200);
+            return;
+        }
         _leyendoApi = true;
         try
         {
@@ -278,7 +287,9 @@ public partial class Panel : Window
             // La primera vez se aprovecha la lectura que empezó al arrancar (si es de esta misma clave y salió bien)
             var temprana = LecturaTemprana; LecturaTemprana = null;
             (string clave, DatosCuenta datos)? yaLeida = null;
-            if (temprana is not null) try { yaLeida = await temprana; } catch { /* sin conexión al arrancar: se lee ahora */ }
+            // 0.9.12: si la de al arrancar falló por la red, se dice ya (antes se leía otra vez entera: hasta un minuto de «actualizando…»).
+            // Se reintenta en la siguiente vuelta. Otro error (la clave cambió…): se lee ahora
+            if (temprana is not null) try { yaLeida = await temprana; } catch (Exception ex) when (ex is not (System.Net.Http.HttpRequestException or OperationCanceledException)) { }
             // Fuera del hilo de la ventana: interpretar logros, banco y personajes (cientos de KB) congelaba el panel un momento cada minuto
             var anterior = AlfaWars.Estado.Cuenta;
             var nueva = yaLeida is { } y && y.clave == clave ? y.datos : await Task.Run(() => ClienteGw2.Leer(clave, anterior));
@@ -308,7 +319,9 @@ public partial class Panel : Window
             await AlfaWars.Estado.CompletarVendedores();
             if (_primeraLectura) Diagnostico.Marca("api: vendedores");
             AlfaWars.Estado.AnotarHistorial();
-            foreach (var nombre in AlfaWars.Estado.RevisarConseguidos()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); Sonar(true); }
+            // 0.9.12: los que aún no avisó el panel, aunque la ventana los viera antes (antes, con la ventana abierta no sonaba nada en el juego)
+            AlfaWars.Estado.RevisarConseguidos();
+            foreach (var nombre in AlfaWars.Estado.ParaElPanel()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); Sonar(true); }
             foreach (var aviso in await Comercio.Avisos.Revisar()) { Avisar(aviso); Sonar(); }
             if (_primeraLectura) Diagnostico.Marca("api: avisos del Bazar");
             _primeraLectura = false;
@@ -332,6 +345,7 @@ public partial class Panel : Window
         finally
         {
             _leyendoApi = false;
+            _lecturasHechas++;
             if (_releer) { _releer = false; _ = Dispatcher.BeginInvoke(async () => await LeerApi()); }
         }
     }
@@ -353,7 +367,8 @@ public partial class Panel : Window
         ObjPaso.Text = ruta.Hecho ? "¡Conseguido! 🐺" : pasos.Count > 0 ? $"▶ {pasos[0].Texto}" : "";
         if (!ruta.Hecho && pasos.Count > 0) ObjNombre.Text = $"{ruta.Nombre} · {GeneradorRuta.NombreFase(pasos[0].Fase)[4..]} · {(pasos.Count == 1 ? "queda 1" : $"quedan {pasos.Count}")}";
         BotonHecho.Visibility = ruta.Hecho || pasos.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        ObjNota.Text = ruta.Hecho ? "" : (pasos.Count > 0 ? pasos[0].Nota : "") + (pasos.Count > 1 ? $"\nDespués: {pasos[1].Texto}" : "");
+        // 0.9.12: con el modo para retransmitir, sin nombres de personaje (la ruta pudo hacerse antes de activarlo)
+        ObjNota.Text = ruta.Hecho ? "" : Datos.Privacidad.Texto((pasos.Count > 0 ? pasos[0].Nota : "") + (pasos.Count > 1 ? $"\nDespués: {pasos[1].Texto}" : ""));
     }
 
     // ---------------- guía ----------------

@@ -419,15 +419,20 @@ public sealed class GeneradorRuta
             n.Detalle = $"{(r.Disciplinas.Length > 3 ? "Cualquier disciplina" : string.Join(" / ", r.Disciplinas.Select(Traducir)))} · nivel {r.Nivel}" + extra;
             if (_cuenta is { Personajes.Count: > 0 })
             {
+                // 0.9.12: con nivel de sobra, mejor quien la tiene activa (una inactiva hay que reactivarla con el maestro artesano)
                 var artesano = _cuenta.Personajes
-                    .SelectMany(p => p.Disciplinas.Where(d => r.Disciplinas.Contains(d.Nombre)).Select(d => (p.Nombre, d.Nivel)))
-                    .OrderByDescending(x => x.Nivel).FirstOrDefault();
-                if (artesano.Nombre is not null && artesano.Nivel >= r.Nivel) n.Artesano = artesano.Nombre;
+                    .SelectMany(p => p.Disciplinas.Where(d => r.Disciplinas.Contains(d.Nombre)).Select(d => (p.Nombre, d.Nivel, d.Activa)))
+                    .OrderByDescending(x => x.Nivel >= r.Nivel).ThenByDescending(x => x.Activa).ThenByDescending(x => x.Nivel).FirstOrDefault();
+                if (artesano.Nombre is not null && artesano.Nivel >= r.Nivel)
+                {
+                    n.Artesano = artesano.Nombre;
+                    if (!artesano.Activa) n.Detalle += " · la disciplina está inactiva: reactívala con su maestro artesano";
+                }
                 else
                 {
                     n.SinDisciplina = true;
                     n.Detalle += artesano.Nombre is null ? " · ⚠ ningún personaje tiene esta disciplina"
-                        : $" · ⚠ tu mejor nivel es {artesano.Nivel} ({artesano.Nombre})";
+                        : $" · ⚠ tu mejor nivel es {artesano.Nivel} ({Datos.Privacidad.Personaje(artesano.Nombre)})";   // 0.9.12: sin el nombre en directo
                 }
             }
         }
@@ -611,6 +616,18 @@ public sealed class GeneradorRuta
             }
             n.Hijos.Add(h);
         }
+        // 0.9.12: una colección que pide N de sus M pasos (p. ej. 8 de 10): solo los que faltan para llegar, los más baratos. Antes se
+        // pedían todos (y «Termínalas comprando» sumaba el oro de todos, o la dejaba fuera si uno no se podía comprar)
+        if (l.Pasos > 0 && l.Pasos < n.Hijos.Count)
+        {
+            var pendientes = Enumerable.Range(0, n.Hijos.Count).Where(i => hechos?.Contains(i) != true).ToList();
+            int faltan = Math.Max(0, l.Pasos - (hechos?.Count ?? 0));
+            var quedan = pendientes.OrderBy(i => n.Hijos[i].Faltan <= 0 ? 0 : 1)
+                .ThenBy(i => n.Hijos[i].Fuente is Fuente.Nota or Fuente.Desconocida ? 1 : 0)
+                .ThenBy(i => OroRestante(n.Hijos[i])).Take(faltan).ToHashSet();
+            for (int i = n.Hijos.Count - 1; i >= 0; i--)
+                if (hechos?.Contains(i) != true && !quedan.Contains(i)) n.Hijos.RemoveAt(i);
+        }
     }
 
     /// <summary>El objeto que da el aspecto o la mini que pide un paso de colección (null si el paso no es de eso o no se sabe).</summary>
@@ -781,7 +798,7 @@ public sealed class GeneradorRuta
             }
         }
         if (n.Fuente == Fuente.Bazar && n.Precio is int p) nota = TextoBazar(p, faltan);
-        if (n.Artesano is not null) nota += $" · lo fabrica {n.Artesano}";
+        if (n.Artesano is not null) nota += $" · lo fabrica {Datos.Privacidad.Personaje(n.Artesano)}";   // 0.9.12: antes salía el nombre en directo
         var texto = n.Fuente switch
         {
             Fuente.Receta => $"Fabrica {n.Nombre}{cant}",

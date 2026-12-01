@@ -166,4 +166,15 @@ public class PruebasEventos2
         Assert.Equal(360, b.PanelAncho);
         Assert.False(b.NombresEnIngles);
     }
+
+    [Fact]
+    public void El_tren_no_se_salta_un_jefe_que_sigue_en_marcha()   // 0.9.12
+    {
+        var ahora = Dia.AddMinutes(10);   // Tequatl empezó a las 00:00 y dura media hora
+        var tren = Calendario.Tren(ahora, 20, _ => false);
+        var enMarcha = Calendario.Proximos(Dia, 1, Calendario.Grupos.Where(g => g.Id is "core-wb" or "core-hwb"))
+            .Where(o => o.EnCurso(ahora) && o.InicioUtc < ahora.AddMinutes(-3)).ToList();
+        Assert.NotEmpty(enMarcha);
+        foreach (var o in enMarcha) Assert.Contains(tren, t => t.Fase.Nombre == o.Fase.Nombre && t.InicioUtc == o.InicioUtc);
+    }
 }
