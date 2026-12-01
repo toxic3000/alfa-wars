@@ -151,6 +151,9 @@ public static class Estado
             {
                 Ajustes.Conseguidos.Add(o);
                 nuevos.Add(r.Nombre);
+                // 1.7: se apunta con sus fechas (para «Conseguidos», aunque luego lo dejes de seguir)
+                if (!Ajustes.Logrados.Any(l => l.Id == o && (DateTime.Now - l.Hasta).TotalDays < 1))
+                    Ajustes.Logrados.Add(new Progreso.Logrado { Id = o, Nombre = r.Nombre, Desde = Ajustes.Añadidos.TryGetValue(o, out var desde) ? desde : null, Hasta = DateTime.Now });
                 if (Ajustes.PasarAlSiguiente && Ajustes.ObjetivoActivo == o)
                     // El siguiente pendiente, sea objeto o logro (los logros van con número negativo; antes no se pasaba a ellos)
                     Ajustes.ObjetivoActivo = Ajustes.Objetivos.Where(x => x != o && !Ajustes.Conseguidos.Contains(x)).Select(x => (int?)x).FirstOrDefault() ?? o;
@@ -240,15 +243,16 @@ public static class Estado
     /// <summary>Guarda una foto diaria del avance de cada objetivo (para el historial).</summary>
     public static void AnotarHistorial()
     {
-        var hoy = DateTime.Now.ToString("yyyy-MM-dd");
+        var hoy = DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         foreach (var o in Ajustes.Objetivos)
             if (Ruta(o) is { } r)
             {
                 var h = Ajustes.Historial.TryGetValue(o, out var x) ? x : Ajustes.Historial[o] = new();
                 h[hoy] = Math.Round(Avance(r), 4);
-                while (h.Count > 60) h.Remove(h.Keys.First());
+                Datos.Seguimiento.Adelgazar(h, DateTime.Now);   // 1.7: un año (cada día los últimos 60, después uno por semana); antes 60 días
             }
         Ajustes.Guardar();
+        if (Cuenta is { } c) Datos.Instantaneas.Anotar(c, Catalogo, DateTime.Now);   // 1.7: la foto del día de tu cuenta
     }
 
     public static IEnumerable<string> Manuales(int objetivo) =>

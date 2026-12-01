@@ -120,6 +120,14 @@ public partial class VentanaAlfa
             t.Children.Add(f);
         }
         if (t.Children.Count == 0) t.Children.Add(new TextBlock { Text = "Cuando termines una sesión, sale aquí con su oro por hora para compararla con otras.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
+        // 1.7: por farmeo (las sesiones con el mismo nombre juntas): qué te rinde más de media, no solo en una sesión con suerte
+        var porFarmeo = Sesiones.PorNombre(hechas);
+        if (porFarmeo.Count > 1 || porFarmeo.Any(x => x.sesiones > 1))
+        {
+            t.Children.Add(new TextBlock { Text = "POR FARMEO (MEDIA DE TODAS SUS SESIONES)", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 10, 0, 6) });
+            foreach (var (nombre, sesiones, media, mejorH, horas) in porFarmeo)
+                t.Children.Add(FilaDoble($"{nombre} · {Textos.N(sesiones, "sesión", "sesiones")} · {horas:0.#} h en total" + (mejorH is long mh ? $" · la mejor {Signo(mh)}/h" : ""), media is long m ? $"{Signo(m)} /h" : "—"));
+        }
         p.Children.Add(Tarjeta($"TUS SESIONES ({hechas.Count})", t));
     }
 }

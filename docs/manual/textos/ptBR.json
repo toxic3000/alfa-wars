@@ -253,6 +253,11 @@
           "**Sua wallet**, suas masteries e seus personagens com profissão e disciplinas de crafting.",
           "**¿Dónde lo tengo?** (Onde está?): busque um item e ele diz quem o carrega ou onde está: banco, materiais, inventário compartilhado, o que você está usando ou a entrega do Trading Post."
         ]},
+        {"t": "h", "texto": "Tu progreso (Seu progresso)"},
+        {"t": "img", "img": "cuenta-progreso", "pie": "O cartão «Tu progreso» (Seu progresso), em Cuenta, no primeiro dia: a partir de amanhã ele mostra quanto você avança."},
+        {"t": "lista", "titulo": "A API só diz como sua conta está agora, então o Alfa Wars salva no seu PC uma foto da sua conta por dia. O cartão **Tu progreso** (Seu progresso) de **Cuenta** mostra quanto você avançou em **7 días**, **30 días** ou **90 días** (7, 30 ou 90 dias):", "items": ["pontos de conquista e conquistas feitas;", "ouro, karma, laurels e Astral Acclaim;", "rank de WvW, nível de fractal e horas jogadas;", "clique em um número para ver o gráfico dele."]},
+        {"t": "p", "texto": "Embaixo, **Conseguidos** (Conquistados) junta os objetivos que você conseguiu enquanto os seguia no Alfa Wars, com a data e quantos dias levou. Eles ficam lá mesmo se você deixar de segui-los."},
+        {"t": "nota", "texto": "A primeira diferença aparece no dia seguinte ao início (até lá, o cartão avisa). Se você trocar de chave de API, cada conta é guardada separada: elas não se misturam."},
         {"t": "h", "texto": "Pilas repartidas (Pilhas espalhadas)"},
         {"t": "img", "img": "cuenta-pilas", "pie": "O cartão «Pilas repartidas» (Pilhas espalhadas), em Cuenta."},
         {"t": "lista", "titulo": "Em **Cuenta**, o cartão **Pilas repartidas** (Pilhas espalhadas) mostra duas coisas:", "items": ["materiais que cabem no seu material storage: **Deposit All Materials**, no jogo, guarda tudo lá;", "itens empilháveis espalhados entre o banco e os personagens: juntar libera espaços, e ele diz quantos."]},
@@ -296,7 +301,7 @@
       "bloques": [
         {"t": "intro", "texto": "A aba **Oro** (Ouro) tem oito seções. Todas usam os preços do Trading Post da Black Lion Trading Company, que se renovam a cada 5 minutos."},
         {"t": "importante", "texto": "**O Trading Post fica com 15 % de cada venda** (5 % ao anunciar e 10 % ao vender), e todos os números do Alfa Wars já descontam isso. São **estimativas**: os preços mudam, e quando a venda mais barata está muito acima do que de fato se paga, o Alfa Wars conta no máximo 25 % sobre a melhor oferta de compra."},
-        {"t": "img", "img": "oro-resumen", "pie": "Resumen (Resumo): o valor da sua conta e «Cómo ganar oro hoy»."},
+        {"t": "img", "img": "oro-resumen", "pie": "Resumen (Resumo): o valor da sua conta, «Cómo ganar oro hoy» e o seu valor dia a dia."},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "oro", "titulo": "Resumen (Resumo)", "texto": "Quanto vale sua conta (ouro, itens e o que está no Trading Post) se vendesse agora, como muda dia a dia, onde está o mais valioso e **Cómo ganar oro hoy** (como ganhar ouro hoje), por ouro."},
           {"icono": "carrito", "titulo": "Qué vender (O que vender)", "texto": "O que sobra, sem tocar no que seus objetivos pedem: «véndelo ya» (venda já, o que pagam na hora) ou «ponlo a la venta» (anuncie, se puder esperar). **No vender** guarda o que quiser."},
@@ -312,9 +317,12 @@
           "**Revender**: seu orçamento, o que você investe e o que ganharia."
         ]},
         {"t": "nota", "texto": "A API oficial não diz quanto se vende de cada item, então **Revender** mede isso comparando duas leituras do Trading Post com 10 minutos ou mais entre elas. Na primeira vez lê o Trading Post inteiro (uns 10–15 segundos)."},
+        {"t": "h", "texto": "Tu valor día a día (Seu valor dia a dia)"},
+        {"t": "lista", "titulo": "Em **Resumen** (Resumo), o cartão **Tu valor día a día** (Seu valor dia a dia) mostra num gráfico quanto vale sua conta em **7 días**, **30 días**, **90 días** ou **1 año** (7, 30 ou 90 dias, ou 1 ano):", "items": ["embaixo aparecem seu melhor e seu pior dia e o total do período (só soma dias seguidos contados do mesmo jeito);", "passe o mouse sobre o gráfico para ver quanto sua conta valia em cada dia;", "uma linha tracejada marca os dias em que a forma de contar (ou a conta) mudou: essa diferença não é ouro ganho nem perdido;", "mais abaixo continuam os 7 últimos dias, cada um com quanto mudou."]},
         {"t": "h", "texto": "Sesión de farmeo (Sessão de farm)"},
         {"t": "img", "img": "oro-sesion", "pie": "Sesión de farmeo antes de começar: o nome (opcional) e suas sessões salvas."},
         {"t": "pasos", "items": ["Abra **Oro → Sesión de farmeo** (Ouro → Sessão de farm) e, se quiser, escreva o que vai farmar: serve para comparar suas sessões depois.", "Aperte **Empezar sesión** (Começar sessão). Antes, o Alfa Wars lê sua conta de novo; se a leitura não vier completa, ele pede para tentar de novo em um minuto.", "Jogue. O Alfa Wars compara sua conta com a do começo: o ouro, os itens que entram e saem (avaliados «si vendes ya», se vender agora, sem os 15 %, e «si lo pones a la venta», se anunciar), as moedas da carteira e o ouro por hora. A linha da sessão no painel do jogo mostra como vai.", "No fim, **Terminar y guardar** (Terminar e salvar) a guarda em **Tus sesiones** (Suas sessões), onde a de mais ouro por hora aparece como «la que más rinde» (a que mais rende). **Descartar** a joga fora sem salvar."]},
+        {"t": "p", "texto": "Sessões com o mesmo nome se juntam em **Por farmeo** (Por farm): a média real de ouro por hora (todo o ouro dividido por todas as horas), a melhor sessão e o total de horas. Assim você vê qual farm rende mais, não só uma sessão de sorte."},
         {"t": "nota", "texto": "O tempo só conta com o jogo aberto: deixar a sessão rodando a noite toda não estraga o ouro por hora. A API leva alguns minutos para refletir o que você consegue, então os números mudam aos poucos. Comprar ou anunciar no Trading Post durante a sessão conta como se você vendesse na hora (com os 15 %). A sessão fica salva no seu PC mesmo que você feche o jogo ou o Alfa Wars."}
       ]
     },
@@ -349,7 +357,7 @@
           {"icono": "carrito", "titulo": "Lista de compras", "texto": "Tudo o que é preciso comprar no Trading Post, com o custo total. **Copiar** coloca na área de transferência."},
           {"icono": "ajustes", "titulo": "Três modos", "texto": "**Lo más barato** (o mais barato) escolhe passo a passo; **Fabricar todo** e **Comprar todo** forçam um caminho. O modo dos objetivos novos fica em Ajustes."}
         ]},
-        {"t": "lista", "titulo": "Cada objetivo também mostra:", "items": ["os **dias mínimos**: o que só se fabrica uma vez por dia por conta (os materiais ascended) define o prazo, mesmo que você tenha todo o ouro;", "o que não se compra com ouro e precisa ser jogado: o **Gift of Exploration** (completar o mapa do mundo; 2 por personagem a 100%), o **Gift of Battle** (reward tracks de WvW), as coleções e os outros passos account bound."]},
+        {"t": "lista", "titulo": "Cada objetivo também mostra:", "items": ["os **dias mínimos**: o que só se fabrica uma vez por dia por conta (os materiais ascended) define o prazo, mesmo que você tenha todo o ouro;", "um **gráfico** do avanço e, pelo seu ritmo nos últimos 30 dias, quando você o teria: «a este ritmo, lo tendrías en ~3 semanas» (nesse ritmo, você o teria em umas 3 semanas);", "o histórico do avanço guarda um ano: cada dia nos últimos 60 dias e depois um por semana;", "o que não se compra com ouro e precisa ser jogado: o **Gift of Exploration** (completar o mapa do mundo; 2 por personagem a 100%), o **Gift of Battle** (reward tracks de WvW), as coleções e os outros passos account bound."]},
         {"t": "p", "texto": "Com vários objetivos, seu inventário é dividido por prioridade para não contar duas vezes o mesmo material, e ao conseguir o objetivo do painel ele passa sozinho para o próximo (as duas coisas mudam em **Ajustes → Rutas y objetivos**)."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», buscando «ecto».", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},

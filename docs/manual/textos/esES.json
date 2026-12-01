@@ -253,6 +253,11 @@
           "**Tu cartera**, tus maestrías y tus personajes con su profesión y disciplinas.",
           "**¿Dónde lo tengo?**: busca un objeto y te dice quién lo lleva o dónde está: banco, materiales, inventario compartido, lo que llevas puesto o la entrega del Bazar."
         ]},
+        {"t": "h", "texto": "Tu progreso"},
+        {"t": "img", "img": "cuenta-progreso", "pie": "La tarjeta «Tu progreso», en Cuenta, el primer día: desde mañana enseña cuánto avanzas."},
+        {"t": "lista", "titulo": "La API solo dice cómo está tu cuenta ahora, así que Alfa Wars guarda en tu PC una foto de tu cuenta cada día. La tarjeta **Tu progreso** de **Cuenta** te dice cuánto avanzaste en **7 días**, **30 días** o **90 días**:", "items": ["puntos de logro y logros hechos;", "oro, karma, laureles y aclamación astral;", "rango de McM, nivel de fractales y horas jugadas;", "pulsa una cifra para ver su gráfica."]},
+        {"t": "p", "texto": "Debajo, **Conseguidos** junta los objetivos que conseguiste mientras los seguías en Alfa Wars, con la fecha y los días que tardaste. Se quedan ahí aunque los dejes de seguir."},
+        {"t": "nota", "texto": "La primera diferencia sale al día siguiente de empezar (hasta entonces, la tarjeta te lo dice). Si cambias de clave de API, cada cuenta se guarda aparte: no se mezclan."},
         {"t": "h", "texto": "Pilas repartidas"},
         {"t": "img", "img": "cuenta-pilas", "pie": "La tarjeta «Pilas repartidas», en Cuenta."},
         {"t": "lista", "titulo": "En **Cuenta**, la tarjeta **Pilas repartidas** te enseña dos cosas:", "items": ["los materiales que caben en tu almacén de materiales: **Depositar todos los materiales**, en el juego, los guarda;", "los objetos apilables repartidos entre el banco y tus personajes: si los juntas, liberas huecos, y te dice cuántos."]},
@@ -296,7 +301,7 @@
       "bloques": [
         {"t": "intro", "texto": "La pestaña **Oro** tiene ocho secciones. Todas usan los precios del Bazar del León Negro, que se renuevan cada 5 minutos."},
         {"t": "importante", "texto": "**El Bazar se queda un 15 % de cada venta** (un 5 % al ponerla y un 10 % al venderse), y todas las cifras de Alfa Wars ya lo descuentan. Son **estimaciones**: los precios cambian, y cuando la venta más barata está muy por encima de lo que de verdad se paga, Alfa Wars cuenta como mucho un 25 % sobre la mejor oferta de compra."},
-        {"t": "img", "img": "oro-resumen", "pie": "Resumen: el valor de tu cuenta y «Cómo ganar oro hoy»."},
+        {"t": "img", "img": "oro-resumen", "pie": "Resumen: el valor de tu cuenta, «Cómo ganar oro hoy» y tu valor día a día."},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "oro", "titulo": "Resumen", "texto": "Lo que vale tu cuenta (oro, objetos y lo que tienes en el Bazar) si la vendieras ya, cómo cambia día a día, dónde está lo más valioso y **Cómo ganar oro hoy**, ordenado por oro."},
           {"icono": "carrito", "titulo": "Qué vender", "texto": "Lo que te sobra, sin tocar lo que piden tus objetivos: «véndelo ya» (lo que te pagan al momento) o «ponlo a la venta» (si esperas). **No vender** guarda lo que quieras."},
@@ -312,9 +317,12 @@
           "**Revender**: tu presupuesto, lo que inviertes y lo que ganarías."
         ]},
         {"t": "nota", "texto": "La API oficial no dice cuánto se vende de cada objeto, así que **Revender** lo mide comparando dos lecturas del Bazar con 10 minutos o más entre ellas. La primera vez lee el Bazar entero (unos 10–15 segundos)."},
+        {"t": "h", "texto": "Tu valor día a día"},
+        {"t": "lista", "titulo": "En **Resumen**, la tarjeta **Tu valor día a día** dibuja lo que vale tu cuenta en **7 días**, **30 días**, **90 días** o **1 año**:", "items": ["debajo salen tu mejor y tu peor día y el total del periodo (solo suma días seguidos contados de la misma forma);", "pasa el ratón por la gráfica para ver cuánto valía tu cuenta cada día;", "una línea discontinua marca los días en que cambió la forma de contar (o la cuenta): esa diferencia no es oro ganado ni perdido;", "más abajo siguen los 7 últimos días, cada uno con lo que cambió."]},
         {"t": "h", "texto": "Sesión de farmeo"},
         {"t": "img", "img": "oro-sesion", "pie": "Sesión de farmeo antes de empezar: el nombre (opcional) y tus sesiones guardadas."},
         {"t": "pasos", "items": ["Abre **Oro → Sesión de farmeo** y, si quieres, escribe qué vas a farmear: sirve para comparar tus sesiones después.", "Pulsa **Empezar sesión**. Antes, Alfa Wars vuelve a leer tu cuenta; si la lectura no sale completa, te pide que lo intentes otra vez en un minuto.", "Juega. Alfa Wars compara tu cuenta con la del principio: el oro, los objetos que entran y salen (lo que valen «si vendes ya», sin el 15 %, y «si lo pones a la venta»), las monedas de la cartera y el oro por hora. La línea de la sesión en el panel del juego te dice cómo va.", "Al acabar, **Terminar y guardar** la deja en **Tus sesiones**, donde la de más oro por hora sale como «la que más rinde». **Descartar** la tira sin guardarla."]},
+        {"t": "p", "texto": "Las sesiones con el mismo nombre se juntan en **Por farmeo**: su oro por hora de media de verdad (todo el oro entre todas las horas), la mejor sesión y las horas en total. Así ves qué farmeo te rinde más, no solo una sesión con suerte."},
         {"t": "nota", "texto": "El tiempo solo cuenta con el juego abierto: dejar la sesión empezada toda la noche no estropea el oro por hora. La API tarda unos minutos en reflejar lo que consigues, así que las cifras cambian por tramos. Comprar o poner algo a la venta en el Bazar durante la sesión cuenta como si lo vendieras ya (con el 15 %). La sesión se guarda en tu PC aunque cierres el juego o Alfa Wars."}
       ]
     },
@@ -349,7 +357,7 @@
           {"icono": "carrito", "titulo": "Lista de compras", "texto": "Todo lo que hay que comprar en el Bazar, con su coste total. **Copiar** la deja en el portapapeles."},
           {"icono": "ajustes", "titulo": "Tres modos", "texto": "**Lo más barato** elige paso a paso; **Fabricar todo** y **Comprar todo** fuerzan un camino. El modo de los objetivos nuevos se elige en Ajustes."}
         ]},
-        {"t": "lista", "titulo": "Cada objetivo te dice también:", "items": ["los **días mínimos**: lo que solo se fabrica una vez al día por cuenta (los materiales ascendidos) marca el plazo, aunque tengas todo el oro;", "lo que no se compra con oro y hay que jugar: el **Don de la exploración** (completar el mapa del mundo; da 2 por personaje al 100 %), el **Don de la batalla** (los circuitos de recompensas de McM), las colecciones y los demás pasos ligados a la cuenta."]},
+        {"t": "lista", "titulo": "Cada objetivo te dice también:", "items": ["los **días mínimos**: lo que solo se fabrica una vez al día por cuenta (los materiales ascendidos) marca el plazo, aunque tengas todo el oro;", "una **gráfica** de su avance y, con tu ritmo de los últimos 30 días, cuándo lo tendrías: «a este ritmo, lo tendrías en ~3 semanas»;", "el historial de su avance guarda un año: cada día los últimos 60 días y después uno por semana;", "lo que no se compra con oro y hay que jugar: el **Don de la exploración** (completar el mapa del mundo; da 2 por personaje al 100 %), el **Don de la batalla** (los circuitos de recompensas de McM), las colecciones y los demás pasos ligados a la cuenta."]},
         {"t": "p", "texto": "Con varios objetivos, tu inventario se reparte por prioridad para no contar dos veces el mismo material, y al conseguir el objetivo del panel pasa solo al siguiente (las dos cosas se cambian en **Ajustes → Rutas y objetivos**)."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», buscando «ecto».", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},

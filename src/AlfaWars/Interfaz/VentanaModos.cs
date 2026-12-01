@@ -15,7 +15,7 @@ public partial class VentanaAlfa
     // ---------------- rutina diaria (Hoy) ----------------
 
     /// <summary>El día de la rutina: cambia con el reinicio diario (00:00 UTC).</summary>
-    internal static string DiaRutina(DateTime utc) => utc.ToString("yyyy-MM-dd");
+    internal static string DiaRutina(DateTime utc) => utc.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Si cambió el día desde la última vez, lo marcado vuelve a estar sin hacer.</summary>
     internal static bool ReiniciarRutina(Guias.Progreso a, DateTime utc)

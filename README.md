@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.6-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.7-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.6](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.7](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,16 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.6
+## 🆕 Nuevo en la 1.7
+
+### 📈 Seguimiento: cuánto avanzas y a qué ritmo
+- **Cuenta → Tu progreso:** una foto al día de tu cuenta y cuánto has avanzado en 7, 30 o 90 días (puntos de logro, oro, karma, laureles, aclamación astral, rango de McM…), con su gráfica. Y **Conseguidos**: lo que lograste con Alfa Wars y cuánto tardaste.
+- **Mis objetivos:** la gráfica de su avance y «a este ritmo, lo tendrías en ~N semanas». El historial guarda un año.
+- **Oro:** tu valor en 7, 30, 90 días o un año, con tu mejor y tu peor día. Y la media de cada farmeo.
+
+<img src="docs/capturas/oro-resumen.png" width="720" alt="Oro: tu valor día a día">
+
+## Nuevo en la 1.6
 
 <table>
 <tr>

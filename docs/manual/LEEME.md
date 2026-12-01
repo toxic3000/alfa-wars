@@ -30,7 +30,7 @@ python -I tools/manual.py esMX --html CARPETA      # además, el HTML para abrir
 
 Al final dice `RESULTADO: todo bien` o la lista de avisos de cada idioma. Necesita Microsoft Edge (viene con Windows) y, en el Python del sistema, `playwright`, `pymupdf`, `fonttools` y `Pillow`.
 
-**Versión de la portada:** sale de `<Version>` en `src/AlfaWars/AlfaWars.csproj`. Si ese número es menor que `PUBLICACION` (1.6.0, en `tools/manual.py`), manda `PUBLICACION`; `--version` lo fuerza. La portada dice la versión corta («1.0») y el pie la completa.
+**Versión de la portada:** sale de `<Version>` en `src/AlfaWars/AlfaWars.csproj`. Si ese número es menor que `PUBLICACION` (1.7.0, en `tools/manual.py`), manda `PUBLICACION`; `--version` lo fuerza. La portada dice la versión corta («1.0») y el pie la completa.
 
 ### Qué revisa solo
 
@@ -77,7 +77,7 @@ Si cambias la forma del español (un bloque nuevo, una imagen, un elemento más 
 
 ## Capturas
 
-Son capturas reales de la app en español, con el modo para retransmitir (cuenta y personajes ocultos). Para renovarlas, deja en una carpeta `capt160/` (00-panel … 20-paleta, con 02b-hoy-fractales, 02c-hoy-temporada, 02d-hoy-incursiones, 02e-hoy-rutina, 02f-hoy-mcm, 02g-hoy-semana, 04b-cuenta-pilas, 04c-cuenta-jcj, 05b-personajes-guia, 17-oro-sesion, 21-enciclopedia-filtros y 22-buscar-en-todo), `capt110b/` (asistente-1220x780.png) e `inst110/` (instalador-1 … 4), y corre:
+Son capturas reales de la app en español, con el modo para retransmitir (cuenta y personajes ocultos). Para renovarlas, deja en una carpeta `capt170/` (00-panel … 20-paleta, con 02b-hoy-fractales, 02c-hoy-temporada, 02d-hoy-incursiones, 02e-hoy-rutina, 02f-hoy-mcm, 02g-hoy-semana, 04b-cuenta-pilas, 04c-cuenta-jcj, 04d-cuenta-progreso, 05b-personajes-guia, 17-oro-sesion, 21-enciclopedia-filtros y 22-buscar-en-todo), `capt110b/` (asistente-1220x780.png) e `inst110/` (instalador-1 … 4), y corre:
 
 ```bash
 python -I tools/manual.py --capturas CARPETA

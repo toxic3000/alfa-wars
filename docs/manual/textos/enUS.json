@@ -253,6 +253,11 @@
           "**Your wallet**, your masteries and your characters with their profession and crafting disciplines.",
           "**¿Dónde lo tengo?** (Where is it?): search an item and it tells you who carries it or where it is: bank, materials, shared inventory, what you're wearing or Trading Post pickup."
         ]},
+        {"t": "h", "texto": "Tu progreso (Your progress)"},
+        {"t": "img", "img": "cuenta-progreso", "pie": "The «Tu progreso» (Your progress) card in Cuenta on the first day: from tomorrow on it shows how much you advance."},
+        {"t": "lista", "titulo": "The API only tells how your account is right now, so Alfa Wars saves a snapshot of your account on your PC every day. The **Tu progreso** (Your progress) card in **Cuenta** shows how much you advanced in **7 días**, **30 días** or **90 días** (7, 30 or 90 days):", "items": ["achievement points and achievements completed;", "gold, karma, laurels and Astral Acclaim;", "WvW rank, fractal level and hours played;", "click a figure to see its chart."]},
+        {"t": "p", "texto": "Below it, **Conseguidos** (Completed) gathers the goals you completed while following them in Alfa Wars, with the date and how many days it took. They stay there even if you stop following them."},
+        {"t": "nota", "texto": "The first change shows the day after you start (until then, the card tells you so). If you change your API key, each account is kept separately: they don't get mixed."},
         {"t": "h", "texto": "Pilas repartidas (Split stacks)"},
         {"t": "img", "img": "cuenta-pilas", "pie": "The «Pilas repartidas» (Split stacks) card in Cuenta."},
         {"t": "lista", "titulo": "In **Cuenta**, the **Pilas repartidas** (Split stacks) card shows you two things:", "items": ["materials that fit in your material storage: **Deposit All Materials** in the game stores them;", "stackable items split between your bank and your characters: merging them frees slots, and it tells you how many."]},
@@ -296,7 +301,7 @@
       "bloques": [
         {"t": "intro", "texto": "The **Oro** (Gold) tab has eight sections. They all use Black Lion Trading Company prices, refreshed every 5 minutes."},
         {"t": "importante", "texto": "**The Trading Post keeps 15 % of every sale** (a 5 % listing fee and a 10 % exchange fee), and every Alfa Wars figure already deducts it. They're **estimates**: prices change, and when the lowest sell listing is far above what's really paid, Alfa Wars counts at most 25 % over the highest buy order."},
-        {"t": "img", "img": "oro-resumen", "pie": "Resumen (Summary): your account value and «Cómo ganar oro hoy» (How to earn gold today)."},
+        {"t": "img", "img": "oro-resumen", "pie": "Resumen (Summary): your account value, «Cómo ganar oro hoy» (How to earn gold today) and your value day by day."},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "oro", "titulo": "Resumen (Summary)", "texto": "What your account is worth (gold, items and what you have on the Trading Post) if you sold it now, how it changes day by day, where the most valuable stuff is and **Cómo ganar oro hoy**, sorted by gold."},
           {"icono": "carrito", "titulo": "Qué vender (What to sell)", "texto": "What you don't need, without touching what your goals require: «véndelo ya» (sell now, paid instantly) or «ponlo a la venta» (list it, if you wait). **No vender** (Don't sell) keeps what you want."},
@@ -312,9 +317,12 @@
           "**Revender**: your budget, what you invest and what you'd earn."
         ]},
         {"t": "nota", "texto": "The official API doesn't say how much of each item sells, so **Revender** measures it by comparing two Trading Post reads 10 minutes or more apart. The first time it reads the whole Trading Post (about 10–15 seconds)."},
+        {"t": "h", "texto": "Tu valor día a día (Your value day by day)"},
+        {"t": "lista", "titulo": "In **Resumen** (Summary), the **Tu valor día a día** (Your value day by day) card charts what your account is worth over **7 días**, **30 días**, **90 días** or **1 año** (7, 30 or 90 days, or 1 year):", "items": ["below it you get your best and worst day and the total for the period (it only adds up consecutive days counted the same way);", "hover over the chart to see what your account was worth each day;", "a dashed line marks the days when the way of counting (or the account) changed: that difference isn't gold gained or lost;", "further down, the last 7 days are still listed, each with how much it changed."]},
         {"t": "h", "texto": "Sesión de farmeo (Farming session)"},
         {"t": "img", "img": "oro-sesion", "pie": "Sesión de farmeo before starting: the (optional) name and your saved sessions."},
         {"t": "pasos", "items": ["Open **Oro → Sesión de farmeo** (Gold → Farming session) and, if you like, type what you're going to farm: it helps you compare your sessions later.", "Press **Empezar sesión** (Start session). First, Alfa Wars reads your account fresh; if the read isn't complete, it asks you to try again in a minute.", "Play. Alfa Wars compares your account with how it was at the start: gold, items in and out (valued «si vendes ya», if you sell now, after the 15 %, and «si lo pones a la venta», if you list them), wallet currencies and gold per hour. The session line on the in-game panel tells you how it's going.", "When you're done, **Terminar y guardar** (Finish and save) stores it in **Tus sesiones** (Your sessions), where the one with the most gold per hour is marked «la que más rinde» (best earner). **Descartar** (Discard) drops it without saving."]},
+        {"t": "p", "texto": "Sessions with the same name are grouped under **Por farmeo** (By farm): their real average gold per hour (all the gold over all the hours), the best session and the total hours. That way you see which farm pays best, not just one lucky session."},
         {"t": "nota", "texto": "Time only counts while the game is open: leaving the session running overnight doesn't spoil your gold per hour. The API takes a few minutes to reflect your loot, so the numbers update in steps. Buying or listing on the Trading Post during the session counts as if you sold now (with the 15 %). The session is saved on your PC even if you close the game or Alfa Wars."}
       ]
     },
@@ -349,7 +357,7 @@
           {"icono": "carrito", "titulo": "Lista de compras (Shopping list)", "texto": "Everything to buy on the Trading Post, with its total cost. **Copiar** (Copy) puts it on the clipboard."},
           {"icono": "ajustes", "titulo": "Three modes", "texto": "**Lo más barato** (Cheapest) chooses step by step; **Fabricar todo** (Craft all) and **Comprar todo** (Buy all) force one path. The mode for new goals is set in Ajustes."}
         ]},
-        {"t": "lista", "titulo": "Each goal also tells you:", "items": ["the **minimum days**: things that can only be crafted once a day per account (the ascended materials) set the pace, even if you have all the gold;", "what gold can't buy and you have to play for: the **Gift of Exploration** (complete the world map; 2 per character at 100%), the **Gift of Battle** (WvW reward tracks), collections and the other account-bound steps."]},
+        {"t": "lista", "titulo": "Each goal also tells you:", "items": ["the **minimum days**: things that can only be crafted once a day per account (the ascended materials) set the pace, even if you have all the gold;", "a **chart** of its progress and, from your pace over the last 30 days, when you'd have it: «a este ritmo, lo tendrías en ~3 semanas» (at this pace, you'd have it in about 3 weeks);", "its progress history keeps a year: every day for the last 60 days, then one per week;", "what gold can't buy and you have to play for: the **Gift of Exploration** (complete the world map; 2 per character at 100%), the **Gift of Battle** (WvW reward tracks), collections and the other account-bound steps."]},
         {"t": "p", "texto": "With several goals, your inventory is split by priority so the same material isn't counted twice, and when you get the panel's goal it moves on to the next one by itself (both can be changed in **Ajustes → Rutas y objetivos** (Routes and goals))."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», searching «ecto».", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},

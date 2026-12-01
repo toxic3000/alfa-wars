@@ -362,7 +362,7 @@ public static class Historial
         }
     }
 
-    private static string Hoy => DateTime.Now.ToString("yyyy-MM-dd");
+    private static string Hoy => DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     public static void Guardar()
     {
@@ -413,14 +413,28 @@ public static class Historial
     /// </summary>
     public static (long cambio, int dias)? Cambio(SortedDictionary<string, long> serie, IReadOnlyDictionary<string, int> metodos, DateTime hoy)
     {
-        var clave = hoy.ToString("yyyy-MM-dd");
+        var clave = hoy.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         if (!serie.TryGetValue(clave, out var ahora) || metodos.GetValueOrDefault(clave) != MetodoActual) return null;
         // Solo con días contados igual que hoy
         var antes = serie.Where(x => string.CompareOrdinal(x.Key, clave) < 0 && metodos.GetValueOrDefault(x.Key) == MetodoActual)
             .Select(x => (KeyValuePair<string, long>?)x).LastOrDefault();
-        if (antes is not { } a || !DateTime.TryParseExact(a.Key, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out var fecha)) return null;
+        if (antes is not { } a || !DateTime.TryParseExact(a.Key, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var fecha)) return null;
         return (ahora - a.Value, (int)(hoy.Date - fecha.Date).TotalDays);
     }
+    /// <summary>
+    /// 1.7: el cambio de cada día frente al día anterior apuntado, solo entre días contados de la forma actual (y de esta cuenta):
+    /// la diferencia de un día en que cambió la forma de contar no es oro ganado ni perdido.
+    /// </summary>
+    public static List<(string dia, long cambio)> CambiosDiarios(IReadOnlyList<KeyValuePair<string, long>> dias, IReadOnlyDictionary<string, int> metodos, int actual)
+    {
+        var r = new List<(string, long)>();
+        for (int i = 1; i < dias.Count; i++)
+            if (metodos.GetValueOrDefault(dias[i].Key) == actual && metodos.GetValueOrDefault(dias[i - 1].Key) == actual
+                && (AlfaWars.Datos.Fechas.Dia(dias[i].Key) - AlfaWars.Datos.Fechas.Dia(dias[i - 1].Key)).TotalDays == 1)   // días seguidos: no 5 días sin abrir como si fueran uno
+                r.Add((dias[i].Key, dias[i].Value - dias[i - 1].Value));
+        return r;
+    }
+
     public static void AnotarGemas(int cobrePorGema) { D.Gemas[Hoy] = cobrePorGema; Guardar(); }
 
     public static void AnotarPrecio(PrecioBazar p)
@@ -436,7 +450,7 @@ public static class Historial
         if (metodos is not null)
             serie = new SortedDictionary<string, long>(serie.Where(x => metodos.GetValueOrDefault(x.Key) == MetodoActual).ToDictionary(x => x.Key, x => x.Value));
         if (serie.Count < 2) return null;
-        var limite = DateTime.Now.AddDays(-dias).ToString("yyyy-MM-dd");
+        var limite = DateTime.Now.AddDays(-dias).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         var antes = serie.Where(x => string.CompareOrdinal(x.Key, limite) <= 0).Select(x => (long?)x.Value).LastOrDefault();
         return antes is long a ? serie.Last().Value - a : null;
     }

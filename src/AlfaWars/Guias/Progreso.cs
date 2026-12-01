@@ -56,6 +56,7 @@ public sealed class Progreso
     public Dictionary<int, DateTime> Añadidos { get; set; } = new();                  // cuándo empezaste a seguirlo
     public bool CompartirInventario { get; set; } = true;
     public string ModoPorDefecto { get; set; } = "Barato";
+    public List<Logrado> Logrados { get; set; } = new();                               // 1.7: lo que conseguiste, con fechas (se queda al dejar de seguirlo)
     public List<int> Conseguidos { get; set; } = new();                               // objetivos ya conseguidos
     public bool PasarAlSiguiente { get; set; } = true;
 
@@ -186,6 +187,9 @@ public sealed class Progreso
     }                                // al conseguir el activo, activar el siguiente
 
     public sealed class Pendiente { public string Texto { get; set; } = ""; public bool Hecho { get; set; } }
+
+    /// <summary>1.7: un objetivo conseguido: cuándo empezaste a seguirlo y cuándo lo conseguiste.</summary>
+    public sealed class Logrado { public int Id { get; set; } public string Nombre { get; set; } = ""; public DateTime? Desde { get; set; } public DateTime Hasta { get; set; } }
 
     public int Cantidad(int objetivo) => Cantidades.TryGetValue(objetivo, out var n) && n > 0 ? n : 1;
 

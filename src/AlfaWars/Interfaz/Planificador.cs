@@ -23,7 +23,7 @@ internal static class Planificador
     private static Progreso A => Estado.Ajustes;
 
     /// <summary>El día del plan (cambia con el reinicio diario, 00:00 UTC): lo que quitas con «Hoy no» vuelve al día siguiente.</summary>
-    internal static string Dia(DateTime utc) => utc.ToString("yyyy-MM-dd");
+    internal static string Dia(DateTime utc) => utc.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>Los datos del plan con lo que hay ahora. «faltanNombres»: el próximo jefe aún no tiene el nombre de su mapa.</summary>
     /// <param name="soloCalculadas">El panel: solo las rutas que ya están calculadas (calcularlas congela un momento el panel encima del juego).</param>

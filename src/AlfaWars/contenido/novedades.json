@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.7.0",
+    "titulo": "Seguimiento: cuánto avanzas y a qué ritmo",
+    "puntos": [
+      "Cuenta → Tu progreso: una foto al día de tu cuenta (puntos de logro, oro, karma, laureles, aclamación, rango de McM…) y cuánto has avanzado en 7, 30 o 90 días, con su gráfica. Y «Conseguidos»: lo que lograste con Alfa Wars y cuánto tardaste.",
+      "Mis objetivos: la gráfica de su avance y «a este ritmo, lo tendrías en ~N semanas». El historial ya guarda un año, no 60 días.",
+      "Oro: la gráfica de tu valor en 7, 30, 90 días o un año, con tu mejor y tu peor día. En Sesión de farmeo, la media de cada farmeo con todas sus sesiones."
+    ]
+  },
+  {
     "version": "1.6.0",
     "titulo": "Tu plan de hoy, a tu medida",
     "puntos": [

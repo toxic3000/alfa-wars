@@ -69,6 +69,22 @@ public static class Sesiones
         }
     }
 
+    /// <summary>
+    /// 1.7: las sesiones agrupadas por nombre (sin mayúsculas ni espacios de más): cuántas, el oro por hora medio (el total entre las horas,
+    /// no la media de las medias), la mejor y las horas. De más a menos oro por hora; las que no tienen datos, al final.
+    /// </summary>
+    public static List<(string nombre, int sesiones, long? media, long? mejor, double horas)> PorNombre(IEnumerable<SesionFarmeo> hechas) =>
+        hechas.GroupBy(h => h.Nombre.Trim().ToLowerInvariant())
+            .Select(g =>
+            {
+                var con = g.Where(h => h.Total is not null && h.Segundos > 0).ToList();
+                double horas = g.Sum(h => h.Segundos) / 3600.0;
+                double horasCon = con.Sum(h => h.Segundos) / 3600.0;
+                long? media = horasCon >= 0.05 ? (long)(con.Sum(h => h.Total!.Value) / horasCon) : null;
+                return (g.First().Nombre.Trim(), g.Count(), media, g.Select(h => h.PorHora).Where(x => x is not null).Max(), horas);
+            })
+            .OrderByDescending(x => x.Item3 ?? long.MinValue).ToList();
+
     public static SesionFarmeo? Activa => A.Activa;
     public static IReadOnlyList<SesionFarmeo> Hechas => A.Hechas;
     /// <summary>El último balance fiable de la sesión activa (el panel lo enseña; se calcula con cada lectura de la cuenta).</summary>

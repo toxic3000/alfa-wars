@@ -808,6 +808,33 @@
         },
         {
           "t": "h",
+          "texto": "Tu progreso (Ta progression)"
+        },
+        {
+          "t": "img",
+          "img": "cuenta-progreso",
+          "pie": "La carte « Tu progreso » (Ta progression), dans Cuenta, le premier jour : dès demain, elle montre combien tu avances."
+        },
+        {
+          "t": "lista",
+          "titulo": "L'API ne donne que l'état actuel de ton compte : Alfa Wars enregistre donc chaque jour une photo de ton compte sur ton PC. La carte **Tu progreso** (Ta progression) de **Cuenta** te montre combien tu as avancé en **7 días**, **30 días** ou **90 días** (7, 30 ou 90 jours) :",
+          "items": [
+            "points de succès et succès terminés ;",
+            "or, karma, lauriers et acclamation astrale ;",
+            "rang McM, niveau de fractales et heures de jeu ;",
+            "clique sur un chiffre pour voir son graphique."
+          ]
+        },
+        {
+          "t": "p",
+          "texto": "En dessous, **Conseguidos** (Obtenus) regroupe les objectifs que tu as atteints en les suivant dans Alfa Wars, avec la date et le nombre de jours qu'il t'a fallu. Ils y restent même si tu ne les suis plus."
+        },
+        {
+          "t": "nota",
+          "texto": "Le premier écart s'affiche le lendemain de ton premier jour (d'ici là, la carte te le dit). Si tu changes de clé d'API, chaque compte est gardé à part : rien ne se mélange."
+        },
+        {
+          "t": "h",
           "texto": "Pilas repartidas (Piles éparpillées)"
         },
         {
@@ -948,7 +975,7 @@
         {
           "t": "img",
           "img": "oro-resumen",
-          "pie": "Resumen (Résumé) : la valeur de ton compte et « Cómo ganar oro hoy » (gagner de l'or aujourd'hui)."
+          "pie": "Resumen (Résumé) : la valeur de ton compte, « Cómo ganar oro hoy » (gagner de l'or aujourd'hui) et ta valeur jour après jour."
         },
         {
           "t": "tarjetas",
@@ -1014,6 +1041,20 @@
         },
         {
           "t": "h",
+          "texto": "Tu valor día a día (Ta valeur jour après jour)"
+        },
+        {
+          "t": "lista",
+          "titulo": "Dans **Resumen** (Résumé), la carte **Tu valor día a día** (Ta valeur jour après jour) trace ce que vaut ton compte sur **7 días**, **30 días**, **90 días** ou **1 año** (7, 30 ou 90 jours, ou 1 an) :",
+          "items": [
+            "en dessous, ton meilleur et ton pire jour et le total de la période (il n'additionne que des jours consécutifs comptés de la même façon) ;",
+            "passe la souris sur le graphique pour voir ce que valait ton compte chaque jour ;",
+            "une ligne en pointillés marque les jours où la façon de compter (ou le compte) a changé : cet écart n'est ni de l'or gagné ni de l'or perdu ;",
+            "plus bas, les 7 derniers jours restent listés, chacun avec sa variation."
+          ]
+        },
+        {
+          "t": "h",
           "texto": "Sesión de farmeo (Session de farm)"
         },
         {
@@ -1029,6 +1070,10 @@
             "Joue. Alfa Wars compare ton compte avec celui du début : l'or, les objets entrés et sortis (estimés « si vendes ya », si tu vends tout de suite, sans les 15 %, et « si lo pones a la venta », si tu les mets en vente), les monnaies du portefeuille et l'or par heure. La ligne de session du panneau en jeu te dit où tu en es.",
             "À la fin, **Terminar y guardar** (Terminer et enregistrer) la range dans **Tus sesiones** (Tes sessions), où celle qui rapporte le plus d'or par heure est marquée « la que más rinde » (la plus rentable). **Descartar** (Abandonner) la supprime sans l'enregistrer."
           ]
+        },
+        {
+          "t": "p",
+          "texto": "Les sessions qui portent le même nom sont regroupées dans **Por farmeo** (Par farm) : leur vraie moyenne d'or par heure (tout l'or divisé par toutes les heures), la meilleure session et le total d'heures. Tu vois ainsi quel farm rapporte le plus, pas seulement une session chanceuse."
         },
         {
           "t": "nota",
@@ -1152,6 +1197,8 @@
           "titulo": "Chaque objectif t'indique aussi :",
           "items": [
             "les **jours minimum** : ce qu'on ne fabrique qu'une fois par jour et par compte (les matériaux élevés) fixe le délai, même si tu as tout l'or ;",
+            "un **graphique** de sa progression et, d'après ton rythme des 30 derniers jours, quand tu l'aurais : « a este ritmo, lo tendrías en ~3 semanas » (à ce rythme, tu l'aurais dans 3 semaines environ) ;",
+            "l'historique de sa progression garde un an : chaque jour pour les 60 derniers jours, puis une fois par semaine ;",
             "ce qui ne s'achète pas avec de l'or et qu'il faut jouer : le **Don d'exploration** (finir la carte du monde ; 2 par personnage à 100 %), le **Don de bataille** (pistes de récompense McM), les collections et les autres étapes liées au compte."
           ]
         },

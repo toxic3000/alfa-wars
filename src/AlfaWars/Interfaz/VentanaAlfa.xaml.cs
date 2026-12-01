@@ -1142,6 +1142,14 @@ public partial class VentanaAlfa : Window
         int llenas = (int)Math.Round(av * 10);
         ObjPatitas.Text = string.Concat(Enumerable.Range(0, 10).Select(i => i < llenas ? "🐾 " : "·  "));
         ObjHistorial.Text = TextoHistorial(o.Id, av);
+        // 1.7: su avance día a día
+        if (A.Historial.TryGetValue(o.Id, out var hist) && hist.Count >= 2)
+        {
+            ObjGrafica.Puntos = hist.Select(x => (Datos.Fechas.Dia(x.Key), x.Value)).ToList();
+            ObjGrafica.Minimo = 0; ObjGrafica.Maximo = 1; ObjGrafica.Formato = v => v.ToString("P0");
+            ObjGrafica.Visibility = Visibility.Visible; ObjGrafica.InvalidateVisual();
+        }
+        else ObjGrafica.Visibility = Visibility.Collapsed;
         PintarPasos();
         PintarMonedas(ruta);
         var cmp = Estado.CompararModos(o.Id);
@@ -1213,10 +1221,10 @@ public partial class VentanaAlfa : Window
         if (A.Añadidos.TryGetValue(id, out var desde)) partes.Add($"Lo sigues desde el {desde:dd/MM/yyyy}");
         if (A.Historial.TryGetValue(id, out var h) && h.Count > 1)
         {
-            var semana = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
-            var antes = h.Where(x => string.CompareOrdinal(x.Key, semana) >= 0).Select(x => x.Value).DefaultIfEmpty(h.First().Value).First();
-            double dif = hoy - antes;
-            partes.Add(dif > 0.0005 ? $"+{dif:P0} esta semana" : "sin avance esta semana");
+            // 1.7: frente a hace una semana (o al primer día guardado); antes comparaba hoy con hoy si solo había un día de esta semana
+            var (cambio, dias, fin) = Datos.Seguimiento.Ritmo(h, DateTime.Now, hoy);
+            if (dias > 0) partes.Add((cambio > 0.0005 ? $"+{cambio:P0}" : "sin avance") + (dias == 7 ? " esta semana" : dias == 1 ? " desde ayer" : $" en {dias} días"));
+            if (fin is int f) partes.Add($"a este ritmo, lo tendrías en ~{Datos.Seguimiento.Plazo(f)}");
         }
         return string.Join(" · ", partes);
     }
@@ -1525,7 +1533,7 @@ public partial class VentanaAlfa : Window
         A.Notas.Remove(o.Id);
         A.PasosManuales.RemoveWhere(k => k.StartsWith(o.Id + ":"));
         // 0.9.14: y su cantidad, modo e historial (antes, al volver a seguirlo, pedía la cantidad y el modo de la otra vez)
-        A.Cantidades.Remove(o.Id); A.Modos.Remove(o.Id); A.Historial.Remove(o.Id); A.Añadidos.Remove(o.Id);
+        A.Cantidades.Remove(o.Id); A.Modos.Remove(o.Id); A.Historial.Remove(o.Id); A.Añadidos.Remove(o.Id); A.Conseguidos.Remove(o.Id);
         A.Objetivos.Remove(o.Id);
         if (A.ObjetivoActivo == o.Id) A.ObjetivoActivo = A.Objetivos.Count > 0 ? A.Objetivos[0] : null;
         A.Guardar();
@@ -1961,6 +1969,8 @@ public partial class VentanaAlfa : Window
         donde.Children.Add(_buscarDonde);
         donde.Children.Add(_resultadosDonde);
         p.Children.Add(Tarjeta("¿DÓNDE LO TENGO?", donde));
+        p.Children.Add(TarjetaProgreso());   // 1.7
+        if (TarjetaLogrados() is { } logrados) p.Children.Add(logrados);
         if (TarjetaPilas(c) is { } pilas) p.Children.Add(pilas);   // 1.3
         p.Children.Add(TarjetaJcJ(c));
         BuscarDonde();

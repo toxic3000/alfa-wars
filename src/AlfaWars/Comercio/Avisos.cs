@@ -29,7 +29,7 @@ public static class Avisos
         // 0.9.11: no desde una lectura en la que falló la cartera (el oro sería 0 o el de otro día)
         if (Estado.Cuenta is { } c && !c.Errores.Any(e => e.StartsWith("account/wallet"))) OroInicial ??= c.Oro;
         string Nombre(int id) => cat?.Buscar(id)?.Nombre ?? $"objeto {id}";
-        void Nuevo(string clave, string texto) { if (_yaAvisados.Add(DateTime.Now.ToString("yyyy-MM-dd") + clave)) nuevos.Add(texto); }
+        void Nuevo(string clave, string texto) { if (_yaAvisados.Add(DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + clave)) nuevos.Add(texto); }
 
         try
         {

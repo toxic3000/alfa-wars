@@ -133,7 +133,7 @@ public partial class VentanaAlfa
         cifras.Children.Add(Cifra("VALOR DE TU CUENTA", M(v.Total), v.EnBazar > 0 ? $"oro + objetos si vendes ya + {M(v.EnBazar)} en el Bazar" : "oro + objetos si vendes ya", "#E0B04B"));
         cifras.Children.Add(Cifra("ORO", M(v.Oro), Avisos.OroSesion is long s && s != 0 ? $"{(s > 0 ? "+" : "−")}{M(Math.Abs(s))} en esta sesión" : "en la cartera", "#E0B04B"));
         cifras.Children.Add(Cifra("SI VENDES YA", M(v.Rapido), $"a la venta: {M(v.Venta)} (ya sin el 15 %)", "#8BE04E"));
-        cifras.Children.Add(Cifra("ESTA SEMANA", semana is long d ? (d >= 0 ? "+" : "−") + M(Math.Abs(d)) : "—", semana is null ? "se ve cuando haya 7 días apuntados" : "cambio del valor total", "#62A4DA"));
+        cifras.Children.Add(Cifra("ESTA SEMANA", semana is long d ? (d >= 0 ? "+" : "−") + M(Math.Abs(d)) : "—", semana is null ? "se ve cuando tengas apuntado un día de hace una semana o más" : "cambio del valor total", "#62A4DA"));
         p.Children.Add(cifras);
 
         // «Cómo ganar oro hoy» se rellena cuando esté: el resto del resumen se ve ya (antes esperaba ~2,5 s a todo)
@@ -150,10 +150,38 @@ public partial class VentanaAlfa
         dos.Children.Add(Tarjeta("VALOR POR LUGAR (SI VENDES YA)", lugares));
 
         var serie = new StackPanel();
+        // 1.7: la gráfica de tu valor en 7, 30, 90 o 365 días, con tu mejor y tu peor día (solo entre días contados igual)
+        var rangoOro = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+        foreach (var n in new[] { 7, 30, 90, 365 })
+        {
+            var b = new RadioButton { Content = n == 365 ? "1 año" : $"{n} días", GroupName = "DiasOro", Style = (Style)FindResource("Pestana"), IsChecked = _diasOro == n, Margin = new Thickness(0, 0, 6, 0) };
+            b.Click += (_, _) => { _diasOro = n; _ = PintarOro(); };
+            rangoOro.Children.Add(b);
+        }
+        serie.Children.Add(rangoOro);
+        var desdeOro = DateTime.Now.Date.AddDays(-_diasOro).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var enRango = Historial.D.ValorCuenta.Where(x => string.CompareOrdinal(x.Key, desdeOro) >= 0).ToList();
+        var metodosG = Historial.Metodos;
+        var grafica = new Grafica
+        {
+            Puntos = enRango.Select(x => (Datos.Fechas.Dia(x.Key), (double)x.Value)).ToList(),
+            Cortes = enRango.Zip(enRango.Skip(1)).Where(z => metodosG.GetValueOrDefault(z.First.Key) != metodosG.GetValueOrDefault(z.Second.Key)).Select(z => Datos.Fechas.Dia(z.Second.Key)).ToList(),
+            Formato = x => M((long)x), Color = Textos.Pincel("#E0B04B"),
+        };
+        serie.Children.Add(grafica);
+        var cambios = Comercio.Historial.CambiosDiarios(enRango, metodosG, Historial.MetodoActual);
+        if (cambios.Count > 0)
+        {
+            var mejorDia = cambios.MaxBy(x => x.cambio); var peorDia = cambios.MinBy(x => x.cambio);
+            long totalRango = cambios.Sum(x => x.cambio);
+            serie.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 8),
+                Text = $"En el periodo: {(totalRango >= 0 ? "+" : "−")}{M(Math.Abs(totalRango))} (sumando los días seguidos que abriste Alfa Wars) · mejor día {Datos.Fechas.Dia(mejorDia.dia):dd/MM} ({(mejorDia.cambio >= 0 ? "+" : "−")}{M(Math.Abs(mejorDia.cambio))})"
+                     + $" · peor día {Datos.Fechas.Dia(peorDia.dia):dd/MM} ({(peorDia.cambio >= 0 ? "+" : "−")}{M(Math.Abs(peorDia.cambio))})" });
+        }
         // 0.9.5: el cambio de cada día y una raya donde cambió la forma de contar (la bajada de ese día no fue oro perdido)
-        var dias = Historial.D.ValorCuenta.Reverse().Take(11).ToList();
+        var dias = Historial.D.ValorCuenta.Reverse().Take(8).ToList();
         var metodos = Historial.Metodos;   // 0.9.16: los días de otra cuenta, como contados de otra forma
-        for (int i = 0; i < Math.Min(10, dias.Count); i++)
+        for (int i = 0; i < Math.Min(7, dias.Count); i++)
         {
             var (fecha, valor) = dias[i];
             int metodo = metodos.GetValueOrDefault(fecha);
@@ -161,7 +189,7 @@ public partial class VentanaAlfa
             int metodoAntes = antes is { } a0 ? metodos.GetValueOrDefault(a0.Key) : metodo;
             string cambio = antes is { } a1 && metodo == metodoAntes && metodo == Historial.MetodoActual && valor != a1.Value
                 ? $"  ({(valor > a1.Value ? "+" : "−")}{M(Math.Abs(valor - a1.Value))})" : "";
-            serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(valor) + cambio));
+            serie.Children.Add(FilaDoble(Datos.Fechas.Dia(fecha).ToString("ddd dd/MM"), M(valor) + cambio));
             if (antes is not null && metodo != metodoAntes)
                 serie.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6),
                     Text = "─── Desde aquí el valor se cuenta de otra forma (o es de otra cuenta): la diferencia con los días de abajo no es oro ganado ni perdido." });
@@ -651,12 +679,12 @@ public partial class VentanaAlfa
             if (serie is { Count: > 1 })
             {
                 // 0.9.11: por fechas (antes, los 7 últimos días apuntados, aunque fueran de hace un mes)
-                var haceSemana = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd");
+                var haceSemana = DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
                 var semana = serie.Where(x => string.CompareOrdinal(x.Key, haceSemana) > 0).Select(x => x.Value[1]).Where(x => x > 0).ToList();
                 // Sin nadie vendiendo en toda la semana no hay media (antes: error y la lista de vigilados entera desaparecía)
                 if (semana.Count > 0) tendencia = $" · media de la semana {M((long)semana.Average())}";
                 // «Desde ayer» solo con el precio de ayer (antes, el último día apuntado, aunque fuera de hace semanas); en long: no se desborda
-                long ayer = serie.TryGetValue(DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd"), out var dAyer) ? dAyer[1] : 0;
+                long ayer = serie.TryGetValue(DateTime.Now.AddDays(-1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), out var dAyer) ? dAyer[1] : 0;
                 if (pr is not null && pr.Venta > 0 && ayer > 0 && Math.Abs(pr.Venta - ayer) > ayer * 0.15)
                     tendencia += pr.Venta > ayer ? $" · 📈 sube {(pr.Venta - ayer) * 100 / ayer} % desde ayer" : $" · 📉 baja {(ayer - pr.Venta) * 100 / ayer} % desde ayer";
             }
@@ -741,7 +769,7 @@ public partial class VentanaAlfa
         p.Children.Add(Tarjeta("AVISO DE GEMAS", aviso));
 
         var serie = new StackPanel();
-        foreach (var (fecha, cobre) in Historial.D.Gemas.Reverse().Take(10)) serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(cobre)));
+        foreach (var (fecha, cobre) in Historial.D.Gemas.Reverse().Take(10)) serie.Children.Add(FilaDoble(Datos.Fechas.Dia(fecha).ToString("ddd dd/MM"), M(cobre)));
         if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras esta vista se guarda el precio de la gema.", Style = (Style)FindResource("TextoTenue") });
         p.Children.Add(Tarjeta("PRECIO DE LA GEMA DÍA A DÍA", serie));
         if (c is null) { p.Children.Add(AvisoClave("Conecta tu clave de API para ver cuánto oro valen las monedas de tu cartera.")); return; }
@@ -753,6 +781,8 @@ public partial class VentanaAlfa
         cobre >= 10 ? $"{M((long)Math.Round(cobre))} por cada {moneda}" : $"{M((long)Math.Round(cobre * 1000))} por cada 1.000 {moneda}";
 
     /// <summary>Tu cartera en oro: con qué objeto convertir cada moneda, cuánto da por unidad y cuánto admite el Bazar sin hundir el precio.</summary>
+    private int _diasOro = 30;   // 1.7: el rango de la gráfica de tu valor
+
     private async Task OroMonedas(StackPanel p)
     {
         var valores = await Analisis.ValorMonedas();
