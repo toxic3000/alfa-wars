@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.1-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.2-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.1](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.2](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,30 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.1
+## 🆕 Nuevo en la 1.2
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🗓 Temporada de la Bóveda
+Cuándo acaba la temporada, cuánta aclamación astral puedes ganar aún y si te alcanza para lo que te queda por comprar antes de que cambie la tienda. Avisa cerca del tope de 1.300, y la aclamación ya sale en tus monedas en oro.
+
+<img src="docs/capturas/hoy-temporada.png" width="420" alt="Hoy: temporada de la Bóveda">
+
+</td>
+<td width="50%" valign="top">
+
+### ⚔ Incursiones por alas
+Las 8 alas con lo hecho esta semana, tu magnetita (límite de 800 por semana), tus cristales de Gaets y tus pruebas para grupos. Y cada objetivo te dice sus **días mínimos** y lo que no se compra con oro.
+
+<img src="docs/capturas/hoy-incursiones.png" width="420" alt="Hoy: incursiones por alas">
+
+</td>
+</tr>
+</table>
+
+## Nuevo en la 1.1
 
 <table>
 <tr>

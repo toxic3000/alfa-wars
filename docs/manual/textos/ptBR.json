@@ -199,7 +199,14 @@
         {"t": "h", "texto": "Fractales de hoy (Fractals de hoje)"},
         {"t": "img", "img": "hoy-fractales", "pie": "O cartão «Fractales de hoy», mais abaixo em Hoy."},
         {"t": "lista", "titulo": "Mais abaixo em **Hoy**, o cartão **Fractales de hoy** (Fractals de hoje) mostra:", "items": ["os 3 fractals T4 do dia, cada um na sua escala de T4, e os 3 recomendados;", "a Agony Resistance que o jogo recomenda para cada escala;", "seu fractal level (o da conta) e quantos níveis faltam para os T4, que pedem 76;", "quando mudam: às 00:00 UTC, mostrado na sua hora local."]},
-        {"t": "nota", "texto": "Passe o mouse sobre um fractal para ver as instabilities que **podem** aparecer nele: as exatas de cada dia não são publicadas. Os fractals do dia vêm da wiki oficial do Guild Wars 2, não da API."}
+        {"t": "nota", "texto": "Passe o mouse sobre um fractal para ver as instabilities que **podem** aparecer nele: as exatas de cada dia não são publicadas. Os fractals do dia vêm da wiki oficial do Guild Wars 2, não da API."},
+        {"t": "h", "texto": "Raids por ala"},
+        {"t": "img", "img": "hoy-incursiones", "pie": "O cartão «Incursiones» (Raids), em Hoy."},
+        {"t": "lista", "titulo": "O cartão **Incursiones** (Raids) de **Hoy** agora:", "items": ["segue as 8 alas, da ala 1 (Spirit Vale) à ala 8 (Mount Balrior), com o que você já fez de cada uma nesta semana;", "mostra quantos **Magnetite Shards** e **Gaeting Crystals** você tem;", "lembra que a Magnetite tem um limite de 800 por semana: a API não diz quanto você já ganhou nesta semana;", "conta suas kill proofs: **Legendary Insight** e **Legendary Divination** das raids, e **Unstable Fractal Essence** dos fractals em Challenge Mode."]},
+        {"t": "h", "texto": "Temporada de la Bóveda (Temporada da Vault)"},
+        {"t": "img", "img": "hoy-temporada", "pie": "O cartão «Temporada de la Bóveda» (Temporada da Vault), em Hoy."},
+        {"t": "lista", "titulo": "O cartão **Temporada de la Bóveda** (Temporada da Vault) mostra:", "items": ["quando a temporada acaba, na sua hora local (a data vem da API oficial);", "quanto Astral Acclaim você ainda pode ganhar: as tarefas de hoje e desta semana não resgatadas, as diárias e semanais que faltam e as especiais;", "quanto custa o que você ainda tem para comprar nesta temporada (as ofertas com limite de compra) e se dá; se não, quanto faltaria;", "um aviso quando você está perto do teto de 1.300: acima dele, o Acclaim não acumula;", "o que vale comprar antes que a loja mude, com os destaques (★) primeiro."]},
+        {"t": "nota", "texto": "O Acclaim que você ainda pode ganhar é uma estimativa: conta com o que as tarefas de hoje e desta semana dão. Quando a temporada muda, os destaques saem (alguns voltam depois em **Legacy**) e os limites de compra são reiniciados."}
       ]
     },
     {
@@ -271,7 +278,7 @@
           {"icono": "flecha", "titulo": "Revender", "texto": "Comprar com uma ordem e vender mais caro: um plano com a parte do seu ouro que você escolher, nunca mais de 20 % num mesmo item. O que não vende fica de fora."},
           {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Suas ordens de compra e venda abertas, e o que você comprou e vendeu nos últimos 90 dias."},
           {"icono": "campana", "titulo": "Precios que vigilas", "texto": "Vigie um preço na ficha do item e o painel do jogo avisa quando chegar ao valor que você definir."},
-          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Quanto ouro custa uma gema e como varia (com aviso se cair abaixo do seu preço), e quais moedas da sua wallet podem virar ouro."},
+          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Quanto ouro custa uma gema e como varia (com aviso se cair abaixo do seu preço), e quais moedas da sua wallet podem virar ouro. O Astral Acclaim também aparece ali, avaliado com a loja da Wizard's Vault e contando só o que você ainda pode comprar de cada oferta."},
           {"icono": "teclado", "titulo": "Mais rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro a partir do jogo. Na janela, [[Ctrl]]+[[PgDn]] e [[Ctrl]]+[[PgUp]] passam de uma seção a outra."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
@@ -312,6 +319,7 @@
           {"icono": "carrito", "titulo": "Lista de compras", "texto": "Tudo o que é preciso comprar no Trading Post, com o custo total. **Copiar** coloca na área de transferência."},
           {"icono": "ajustes", "titulo": "Três modos", "texto": "**Lo más barato** (o mais barato) escolhe passo a passo; **Fabricar todo** e **Comprar todo** forçam um caminho. O modo dos objetivos novos fica em Ajustes."}
         ]},
+        {"t": "lista", "titulo": "Cada objetivo também mostra:", "items": ["os **dias mínimos**: o que só se fabrica uma vez por dia por conta (os materiais ascended) define o prazo, mesmo que você tenha todo o ouro;", "o que não se compra com ouro e precisa ser jogado: o **Gift of Exploration** (completar o mapa do mundo; 2 por personagem a 100%), o **Gift of Battle** (reward tracks de WvW), as coleções e os outros passos account bound."]},
         {"t": "p", "texto": "Com vários objetivos, seu inventário é dividido por prioridade para não contar duas vezes o mesmo material, e ao conseguir o objetivo do painel ele passa sozinho para o próximo (as duas coisas mudam em **Ajustes → Rutas y objetivos**)."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», buscando «ecto».", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},

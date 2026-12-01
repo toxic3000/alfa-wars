@@ -46,8 +46,8 @@ public class PruebasVender071
     public void Las_incursiones_salen_con_su_nombre_oficial_en_espanol()
     {
         var nombres = AlfaWars.Datos.Diarios.Incursiones.Select(i => i.nombre).ToList();
-        Assert.Contains("Espesura Abandonada", nombres);
-        Assert.Contains("Sala de las Cadenas", nombres);
+        Assert.Contains("Ala 1 · Valle Espiritual", nombres);   // 1.2: por alas
+        Assert.Contains("Ala 5 · Sala de las Cadenas", nombres);
         Assert.DoesNotContain("Hall of Chains", nombres);
     }
 }

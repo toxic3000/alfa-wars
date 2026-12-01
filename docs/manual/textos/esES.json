@@ -199,7 +199,14 @@
         {"t": "h", "texto": "Fractales de hoy"},
         {"t": "img", "img": "hoy-fractales", "pie": "La tarjeta «Fractales de hoy», más abajo en Hoy."},
         {"t": "lista", "titulo": "Más abajo en **Hoy**, la tarjeta **Fractales de hoy** te dice:", "items": ["los 3 fractales T4 del día, cada uno con su escala de T4, y los 3 recomendados;", "la resistencia a la agonía que el juego aconseja para cada escala;", "tu nivel de fractales (el de la cuenta) y cuántos niveles te faltan para los T4, que piden el 76;", "cuándo cambian: a las 00:00 UTC, que sale en tu hora local."]},
-        {"t": "nota", "texto": "Pasa el ratón por un fractal para ver las inestabilidades que **pueden** salir en él: las exactas de cada día no se publican. Los fractales del día salen de la wiki oficial de Guild Wars 2, no de la API."}
+        {"t": "nota", "texto": "Pasa el ratón por un fractal para ver las inestabilidades que **pueden** salir en él: las exactas de cada día no se publican. Los fractales del día salen de la wiki oficial de Guild Wars 2, no de la API."},
+        {"t": "h", "texto": "Incursiones por alas"},
+        {"t": "img", "img": "hoy-incursiones", "pie": "La tarjeta «Incursiones», en Hoy."},
+        {"t": "lista", "titulo": "La tarjeta **Incursiones** de **Hoy** ahora:", "items": ["va por las 8 alas, del ala 1 (Valle Espiritual) al ala 8 (Monte Balrior), con lo que llevas hecho de cada una esta semana;", "te dice cuántas **Esquirlas de magnetita** y cuántos **cristales de Gaets** tienes;", "te recuerda que la magnetita tiene un límite de 800 por semana: la API no dice cuánta llevas esta semana;", "cuenta tus pruebas: **Conocimiento legendario** y **Adivinación legendaria** de las incursiones, y **Esencia de fractal inestable** de los fractales en modo desafío."]},
+        {"t": "h", "texto": "Temporada de la Bóveda"},
+        {"t": "img", "img": "hoy-temporada", "pie": "La tarjeta «Temporada de la Bóveda», en Hoy."},
+        {"t": "lista", "titulo": "La tarjeta **Temporada de la Bóveda** te dice:", "items": ["cuándo acaba la temporada, en tu hora local (la fecha sale de la API oficial);", "cuánta aclamación astral puedes ganar aún: lo de hoy y de esta semana sin reclamar, las diarias y semanales que quedan y las especiales;", "cuánto cuesta lo que te queda por comprar de esta temporada (las ofertas con límite de compras) y si te alcanza; si no, cuánto te faltaría;", "un aviso si estás cerca del tope de 1.300: por encima, la aclamación no se acumula;", "lo que conviene comprar antes de que cambie la tienda, con las destacadas (★) primero."]},
+        {"t": "nota", "texto": "La aclamación que puedes ganar es una estimación: cuenta con lo que dan las tareas de hoy y de esta semana. Al cambiar de temporada, las destacadas se van (algunas vuelven más tarde en **Legado**) y los límites de compra se reinician."}
       ]
     },
     {
@@ -271,7 +278,7 @@
           {"icono": "flecha", "titulo": "Revender", "texto": "Comprar con una orden y vender más caro: un plan con la parte de tu oro que elijas, nunca más de un 20 % en un mismo objeto. Lo que no se vende no entra."},
           {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Tus órdenes de compra y de venta abiertas, y lo que compraste y vendiste en los últimos 90 días."},
           {"icono": "campana", "titulo": "Precios que vigilas", "texto": "Vigila un precio desde la ficha del objeto y el panel del juego te avisa cuando llegue al que pongas."},
-          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Cuánto oro cuesta una gema y cómo cambia (con aviso si baja de tu precio), y qué monedas de tu cartera se pueden convertir en oro."},
+          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Cuánto oro cuesta una gema y cómo cambia (con aviso si baja de tu precio), y qué monedas de tu cartera se pueden convertir en oro. También la aclamación astral, valorada con la tienda de la Bóveda del Brujo y contando solo lo que aún puedes comprar de cada oferta."},
           {"icono": "teclado", "titulo": "Más rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro desde el juego. En la ventana, [[Ctrl]]+[[AvPág]] y [[Ctrl]]+[[RePág]] pasan de una sección a otra."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
@@ -312,6 +319,7 @@
           {"icono": "carrito", "titulo": "Lista de compras", "texto": "Todo lo que hay que comprar en el Bazar, con su coste total. **Copiar** la deja en el portapapeles."},
           {"icono": "ajustes", "titulo": "Tres modos", "texto": "**Lo más barato** elige paso a paso; **Fabricar todo** y **Comprar todo** fuerzan un camino. El modo de los objetivos nuevos se elige en Ajustes."}
         ]},
+        {"t": "lista", "titulo": "Cada objetivo te dice también:", "items": ["los **días mínimos**: lo que solo se fabrica una vez al día por cuenta (los materiales ascendidos) marca el plazo, aunque tengas todo el oro;", "lo que no se compra con oro y hay que jugar: el **Don de la exploración** (completar el mapa del mundo; da 2 por personaje al 100 %), el **Don de la batalla** (los circuitos de recompensas de McM), las colecciones y los demás pasos ligados a la cuenta."]},
         {"t": "p", "texto": "Con varios objetivos, tu inventario se reparte por prioridad para no contar dos veces el mismo material, y al conseguir el objetivo del panel pasa solo al siguiente (las dos cosas se cambian en **Ajustes → Rutas y objetivos**)."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», buscando «ecto».", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
@@ -361,10 +369,10 @@
         {"t": "h", "texto": "Modo para retransmitir"},
         {"t": "p", "texto": "Si juegas en directo o compartes pantalla, activa el **Modo para retransmitir** (Ajustes → Cuenta): tu cuenta, tus personajes («Personaje 1», «Personaje 2»…) y tu gremio no se enseñan ni en la ventana ni en el panel, y la clave se pega oculta. Las capturas de este manual están hechas así."},
         {"t": "h", "texto": "Copias de seguridad"},
-        {"t": "p", "texto": "Cada día se guarda sola una copia de tus ajustes, objetivos, historial y guías (las 7 últimas). Con **Guardar una copia…** haces una tuya (un .zip) y con **Restaurar una copia…** la recuperas, por ejemplo en otra ordenador. La clave de API nunca se copia. Además, tus archivos se guardan a prueba de cortes: si uno se daña, se recupera de su copia."},
+        {"t": "p", "texto": "Cada día se guarda sola una copia de tus ajustes, objetivos, historial y guías (las 7 últimas). Con **Guardar una copia…** haces una tuya (un .zip) y con **Restaurar una copia…** la recuperas, por ejemplo en otro ordenador. La clave de API nunca se copia. Además, tus archivos se guardan a prueba de cortes: si uno se daña, se recupera de su copia."},
         {"t": "h", "texto": "Privacidad"},
         {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "candado", "titulo": "Tu clave, cifrada", "texto": "Se guarda cifrada con tu usuario de Windows (DPAPI): otro usuario u otra ordenador no pueden leerla."},
+          {"icono": "candado", "titulo": "Tu clave, cifrada", "texto": "Se guarda cifrada con tu usuario de Windows (DPAPI): otro usuario u otro ordenador no pueden leerla."},
           {"icono": "carpeta", "titulo": "Tus datos, en tu PC", "texto": "Todo vive en `%APPDATA%\\AlfaWars`. **Abrir la carpeta de datos** está en Ajustes → Diagnóstico."},
           {"icono": "nube", "titulo": "Solo fuentes oficiales", "texto": "Se conecta a la API oficial de GW2 y a la wiki oficial de Guild Wars 2 (para la Forja Mística, los vendedores, el horario de eventos y los fractales del día)."},
           {"icono": "copia", "titulo": "También sin conexión", "texto": "Guarda la última lectura buena: al abrirlo ves tu cuenta al momento y, si la API no responde, sigue con esos datos y te dice de qué hora son."}
@@ -387,7 +395,7 @@
           {"q": "Un atajo de teclado no funciona.", "a": "Mira el aviso del panel al arrancar: dice si otro programa ya usa ese atajo o si con tu teclado escribe un carácter ([[AltGr]]). Mientras escribes en el chat del juego, los atajos no se usan."},
           {"q": "¿Cómo cierro Alfa Wars?", "a": "La **×** del panel solo lo oculta. Para salir: clic derecho en su icono junto al reloj → **Salir**, o **Salir de Alfa Wars** en el menú del panel (clic derecho en la cabecera)."},
           {"q": "¿Dónde guarda mis datos?", "a": "En `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Antes de tocar nada, guarda una copia en Ajustes → Copias de seguridad. Si algo falla, **Copiar informe** (en Diagnóstico) junta lo necesario para pedir ayuda."},
-          {"q": "¿Usarlo va en contra las reglas del juego?", "a": "Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial; no modifica el juego ni automatiza nada, como piden las reglas de ArenaNet para herramientas de terceros. Es un proyecto de fans sin relación oficial con ArenaNet."}
+          {"q": "¿Usarlo va en contra de las reglas del juego?", "a": "Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial; no modifica el juego ni automatiza nada, como piden las reglas de ArenaNet para herramientas de terceros. Es un proyecto de fans sin relación oficial con ArenaNet."}
         ]}
       ]
     }

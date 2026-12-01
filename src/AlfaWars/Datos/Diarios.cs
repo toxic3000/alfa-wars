@@ -63,17 +63,20 @@ public static class Diarios
         ("Ruinas de la Ciudad de Arah", new[] { ("arah_story", "Historia"), ("jotun", "Jotun"), ("mursaat", "Mursaat"), ("forgotten", "Olvidados"), ("seer", "Vidente") }),
     };
 
-    /// <summary>Incursiones y sus encuentros (se reinician cada semana). Nombres como en el juego.</summary>
+    /// <summary>
+    /// Incursiones por alas, como las organizan los grupos (y /v2/raids): cada ala con sus encuentros. Se reinician cada semana.
+    /// 1.2: las alas 1 a 3 iban juntas como «Espesura Abandonada» (el mapa que las contiene).
+    /// </summary>
     public static readonly (string nombre, (string id, string nombre)[] encuentros)[] Incursiones =
     {
-        ("Espesura Abandonada", new[] { ("vale_guardian", "Guardián del Valle"), ("spirit_woods", "Bosque de los espíritus"), ("gorseval", "Gorseval"), ("sabetha", "Sabetha"),
-            ("slothasor", "Slothasor"), ("bandit_trio", "Trío de bandidos"), ("matthias", "Matthias"),
-            ("escort", "Escolta"), ("keep_construct", "Constructo de la fortaleza"), ("twisted_castle", "Castillo retorcido"), ("xera", "Xera") }),
-        ("Bastión del Penitente", new[] { ("cairn", "Cairn"), ("mursaat_overseer", "Supervisor mursaat"), ("samarog", "Samarog"), ("deimos", "Deimos") }),
-        ("Sala de las Cadenas", new[] { ("soulless_horror", "Horror desalmado"), ("river_of_souls", "Río de almas"), ("statues_of_grenth", "Estatuas de Grenth"), ("voice_in_the_void", "Voz en el vacío") }),
-        ("Táctica del Forjador de Mitos", new[] { ("conjured_amalgamate", "Amalgama conjurada"), ("twin_largos", "Largos gemelos"), ("qadim", "Qadim") }),
-        ("La Llave de Ahdashim", new[] { ("gate", "Puerta"), ("adina", "Adina"), ("sabir", "Sabir"), ("qadim_the_peerless", "Qadim el Inigualable") }),
-        ("Monte Balrior", new[] { ("camp", "Campamento"), ("greer", "Greer"), ("decima", "Decima"), ("ura", "Ura") }),
+        ("Ala 1 · Valle Espiritual", new[] { ("vale_guardian", "Guardián del Valle"), ("spirit_woods", "Bosque de los espíritus"), ("gorseval", "Gorseval"), ("sabetha", "Sabetha") }),
+        ("Ala 2 · Paso de la Salvación", new[] { ("slothasor", "Slothasor"), ("bandit_trio", "Trío de bandidos"), ("matthias", "Matthias") }),
+        ("Ala 3 · Fortaleza de los Fieles", new[] { ("escort", "Escolta"), ("keep_construct", "Constructo de la fortaleza"), ("twisted_castle", "Castillo retorcido"), ("xera", "Xera") }),
+        ("Ala 4 · Bastión del Penitente", new[] { ("cairn", "Cairn"), ("mursaat_overseer", "Supervisor mursaat"), ("samarog", "Samarog"), ("deimos", "Deimos") }),
+        ("Ala 5 · Sala de las Cadenas", new[] { ("soulless_horror", "Horror desalmado"), ("river_of_souls", "Río de almas"), ("statues_of_grenth", "Estatuas de Grenth"), ("voice_in_the_void", "Voz en el vacío") }),
+        ("Ala 6 · Táctica del Forjador de Mitos", new[] { ("conjured_amalgamate", "Amalgama conjurada"), ("twin_largos", "Largos gemelos"), ("qadim", "Qadim") }),
+        ("Ala 7 · La Llave de Ahdashim", new[] { ("gate", "Puerta"), ("adina", "Adina"), ("sabir", "Sabir"), ("qadim_the_peerless", "Qadim el Inigualable") }),
+        ("Ala 8 · Monte Balrior", new[] { ("camp", "Campamento"), ("greer", "Greer"), ("decima", "Decima"), ("ura", "Ura") }),
     };
 
     /// <summary>
@@ -87,6 +90,16 @@ public static class Diarios
     /// <summary>Lo hecho que no está en la lista (p. ej. un jefe nuevo): se enseña con el nombre de la API para no perderlo.</summary>
     public static IEnumerable<string> Desconocidos(IEnumerable<string> hechos, IEnumerable<string> ids) =>
         hechos.Where(h => !ids.Any(i => Igual(h, i)));
+
+    /// <summary>1.2: lo que se gana en incursiones y lo que piden los grupos (kill proofs): moneda o objeto, id y nombre en el juego.</summary>
+    public static readonly (bool moneda, int id, string nombre)[] RecompensasIncursion =
+    {
+        (true, 28, "Esquirla de magnetita"), (true, 39, "Cristal de Gaets"), (true, 77, "Cristal de Gaets (Janthir)"),
+        (false, 77302, "Conocimiento legendario"), (false, 88485, "Adivinación legendaria"), (false, 94020, "Esencia de fractal inestable"),
+    };
+
+    /// <summary>La magnetita tiene un límite semanal (la API solo da cuánta tienes, no cuánta llevas esta semana).</summary>
+    public const int LimiteMagnetitaSemana = 800;
 
     public static int TotalRutas => Mazmorras.Sum(m => m.rutas.Length);
     public static int TotalEncuentros => Incursiones.Sum(i => i.encuentros.Length);

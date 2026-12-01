@@ -199,7 +199,14 @@
         {"t": "h", "texto": "Fractales de hoy (Fraktale von heute)"},
         {"t": "img", "img": "hoy-fractales", "pie": "Die Karte «Fractales de hoy», weiter unten in Hoy."},
         {"t": "lista", "titulo": "Weiter unten in **Hoy** zeigt dir die Karte **Fractales de hoy** (Fraktale von heute):", "items": ["die 3 T4-Fraktale des Tages, jedes mit seiner T4-Skala, und die 3 empfohlenen;", "den Qual-Widerstand, den das Spiel für jede Skala empfiehlt;", "deine Fraktalstufe (die des Accounts) und wie viele Stufen dir für T4 fehlen, das 76 verlangt;", "wann sie wechseln: um 00:00 UTC, angezeigt in deiner Ortszeit."]},
-        {"t": "nota", "texto": "Fahr mit der Maus über ein Fraktal, um die Instabilitäten zu sehen, die dort vorkommen **können**: die genauen des Tages werden nicht veröffentlicht. Die Tagesfraktale stammen aus dem offiziellen Guild-Wars-2-Wiki, nicht aus der API."}
+        {"t": "nota", "texto": "Fahr mit der Maus über ein Fraktal, um die Instabilitäten zu sehen, die dort vorkommen **können**: die genauen des Tages werden nicht veröffentlicht. Die Tagesfraktale stammen aus dem offiziellen Guild-Wars-2-Wiki, nicht aus der API."},
+        {"t": "h", "texto": "Schlachtzüge nach Flügeln"},
+        {"t": "img", "img": "hoy-incursiones", "pie": "Die Karte «Incursiones» (Schlachtzüge) in Hoy."},
+        {"t": "lista", "titulo": "Die Karte **Incursiones** (Schlachtzüge) in **Hoy**:", "items": ["geht jetzt nach den 8 Flügeln, von Flügel 1 (Geistertal) bis Flügel 8 (Berg Balrior), mit dem, was du diese Woche von jedem geschafft hast;", "zeigt dir, wie viele **Magnetit-Scherben** und **Gaeting-Kristalle** du hast;", "erinnert dich daran, dass Magnetit ein Wochenlimit von 800 hat: Die API sagt nicht, wie viel du diese Woche schon bekommen hast;", "zählt deine Kill-Proofs: **Legendäre Einsicht** und **Legendäre Weissagung** aus Schlachtzügen und **Instabile Fraktal-Essenz** aus Fraktalen im Herausforderungsmodus."]},
+        {"t": "h", "texto": "Temporada de la Bóveda (Saison des Gewölbes)"},
+        {"t": "img", "img": "hoy-temporada", "pie": "Die Karte «Temporada de la Bóveda» (Saison des Gewölbes) in Hoy."},
+        {"t": "lista", "titulo": "Die Karte **Temporada de la Bóveda** (Saison des Gewölbes) zeigt dir:", "items": ["wann die Saison endet, in deiner Ortszeit (das Datum kommt aus der offiziellen API);", "wie viel Astrale Anerkennung du noch bekommen kannst: nicht abgeholte Aufgaben von heute und dieser Woche, die restlichen täglichen und wöchentlichen und die Spezialaufgaben;", "was das kostet, was du in dieser Saison noch kaufen kannst (Angebote mit Kauflimit), und ob es reicht; wenn nicht, wie viel dir fehlt;", "eine Warnung, wenn du nah an der Obergrenze von 1.300 bist: Darüber sammelt sich keine Anerkennung mehr an;", "was du kaufen solltest, bevor der Laden wechselt, die hervorgehobenen (★) zuerst."]},
+        {"t": "nota", "texto": "Die Anerkennung, die du noch bekommen kannst, ist eine Schätzung: Sie rechnet mit dem, was die Aufgaben von heute und dieser Woche geben. Wenn die Saison wechselt, verschwinden die hervorgehobenen Angebote (manche kommen später unter **Vermächtnis** zurück), und die Kauflimits werden zurückgesetzt."}
       ]
     },
     {
@@ -271,7 +278,7 @@
           {"icono": "flecha", "titulo": "Revender (Weiterverkaufen)", "texto": "Per Auftrag kaufen und teurer verkaufen: ein Plan mit dem Anteil deines Golds, den du wählst, nie mehr als 20 % in einem Gegenstand. Was sich nicht verkauft, kommt nicht hinein."},
           {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Deine offenen Kauf- und Verkaufsaufträge und was du in den letzten 90 Tagen gekauft und verkauft hast."},
           {"icono": "campana", "titulo": "Precios que vigilas (Preisalarme)", "texto": "Beobachte einen Preis aus der Gegenstandskarte, und das Panel im Spiel meldet sich, wenn er deinen Wert erreicht."},
-          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Edelsteine und Währungen: wie viel Gold ein Edelstein kostet und wie er sich ändert (mit Hinweis, wenn er unter deinen Preis fällt), und welche Währungen deiner Geldbörse zu Gold werden können."},
+          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Edelsteine und Währungen: wie viel Gold ein Edelstein kostet und wie er sich ändert (mit Hinweis, wenn er unter deinen Preis fällt), und welche Währungen deiner Geldbörse zu Gold werden können. Auch die Astrale Anerkennung steht dort, bewertet mit dem Laden des Hexenmeistergewölbes, und es zählt nur, was du von jedem Angebot noch kaufen kannst."},
           {"icono": "teclado", "titulo": "Schneller", "texto": "[[Ctrl]]+[[Alt]]+[[G]] öffnet Oro aus dem Spiel. Im Fenster wechseln [[Ctrl]]+[[Bild↓]] und [[Ctrl]]+[[Bild↑]] zwischen den Bereichen."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
@@ -312,6 +319,7 @@
           {"icono": "carrito", "titulo": "Lista de compras (Einkaufsliste)", "texto": "Alles, was im Handelsposten zu kaufen ist, mit Gesamtkosten. **Copiar** (Kopieren) legt sie in die Zwischenablage."},
           {"icono": "ajustes", "titulo": "Drei Modi", "texto": "**Lo más barato** (Am günstigsten) wählt Schritt für Schritt; **Fabricar todo** und **Comprar todo** (Alles herstellen/kaufen) erzwingen einen Weg. Der Modus neuer Ziele wird in Ajustes gewählt."}
         ]},
+        {"t": "lista", "titulo": "Jedes Ziel zeigt dir außerdem:", "items": ["die **Mindestzahl an Tagen**: Was man pro Account nur einmal am Tag herstellen kann (die aufgestiegenen Materialien), gibt das Tempo vor, auch wenn du das ganze Gold hast;", "was man nicht mit Gold kaufen kann und erspielen muss: das **Geschenk der Erkundung** (die Weltkarte abschließen; 2 pro Charakter bei 100 %), das **Geschenk der Schlacht** (WvW-Belohnungspfade), Sammlungen und die anderen accountgebundenen Schritte."]},
         {"t": "p", "texto": "Bei mehreren Zielen wird dein Inventar nach Priorität aufgeteilt, damit kein Material doppelt zählt, und hast du das Ziel im Panel erreicht, geht es von selbst zum nächsten (beides änderst du unter **Ajustes → Rutas y objetivos**)."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», Suche nach „ecto“.", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},

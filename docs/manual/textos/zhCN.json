@@ -199,7 +199,14 @@
         {"t": "h", "texto": "Fractales de hoy（今日碎层）"},
         {"t": "img", "img": "hoy-fractales", "pie": "Hoy 页面下方的「Fractales de hoy」卡片。"},
         {"t": "lista", "titulo": "在 **Hoy** 页面下方，**Fractales de hoy**（今日碎层）卡片会告诉你：", "items": ["今日的 3 个 T4 碎层（各自按其 T4 难度等级），以及 3 个推荐碎层；", "游戏为每个难度等级建议的痛苦抗性；", "你账号的碎层等级，以及距离 T4（需要 76 级）还差几级；", "何时更换：UTC 00:00，按你的本地时间显示。"]},
-        {"t": "nota", "texto": "把鼠标悬停在某个碎层上，可以看到其中**可能**出现的不稳定词缀：每天的确切词缀并不公开。今日碎层的数据来自 Guild Wars 2 官方 Wiki，而不是 API。"}
+        {"t": "nota", "texto": "把鼠标悬停在某个碎层上，可以看到其中**可能**出现的不稳定词缀：每天的确切词缀并不公开。今日碎层的数据来自 Guild Wars 2 官方 Wiki，而不是 API。"},
+        {"t": "h", "texto": "按翼划分的团队副本"},
+        {"t": "img", "img": "hoy-incursiones", "pie": "Hoy 中的「Incursiones」（团队副本）卡片。"},
+        {"t": "lista", "titulo": "**Hoy** 中的 **Incursiones**（团队副本）卡片现在：", "items": ["按 8 个翼显示，从第 1 翼（Spirit Vale）到第 8 翼（Mount Balrior），以及你本周在每个翼完成的内容；", "告诉你有多少**磁铁石碎片**（Magnetite Shard）和**盖丁水晶**（Gaeting Crystal）；", "提醒你磁铁石每周上限为 800：API 不会告诉你本周已经获得了多少；", "统计你的击杀证明：团队副本的**传奇洞察**（Legendary Insight）和**传奇占卜**（Legendary Divination），以及挑战模式碎层的**不稳定的碎层精华**（Unstable Fractal Essence）。"]},
+        {"t": "h", "texto": "Temporada de la Bóveda（宝库赛季）"},
+        {"t": "img", "img": "hoy-temporada", "pie": "Hoy 中的「Temporada de la Bóveda」（宝库赛季）卡片。"},
+        {"t": "lista", "titulo": "**Temporada de la Bóveda**（宝库赛季）卡片会告诉你：", "items": ["赛季何时结束，按你的本地时间显示（日期来自官方 API）；", "你还能获得多少星界赞誉：今天和本周尚未领取的任务、剩余的每日和每周任务，以及特别任务；", "本赛季你还没买完的东西（有购买次数限制的商品）要花多少，赞誉够不够；不够的话还差多少；", "接近 1,300 上限时的提醒：超过上限后，赞誉不会再累积；", "商店更换前值得买的东西，精选商品（★）排在前面。"]},
+        {"t": "nota", "texto": "你还能获得的赞誉是估算值：按今天和本周任务给的数量计算。赛季更换时，精选商品会下架（有些之后会在**传承**（Legacy）中回归），购买次数限制也会重置。"}
       ]
     },
     {
@@ -271,7 +278,7 @@
           {"icono": "flecha", "titulo": "Revender（倒卖）", "texto": "挂求购单买入，再以更高价卖出：用你选定的部分金币制定计划，单个物品最多占 20 %。卖不动的物品不计入。"},
           {"icono": "nota", "titulo": "Tus órdenes e historial（订单与记录）", "texto": "你未成交的买单和卖单，以及最近 90 天的买卖记录。"},
           {"icono": "campana", "titulo": "Precios que vigilas（价格监控）", "texto": "在物品详情中监控价格，达到你设定的价格时游戏面板会提醒你。"},
-          {"icono": "gema", "titulo": "Gemas y monedas（宝石与货币）", "texto": "一颗宝石要多少金币及其走势（低于你设定的价格时提醒），以及你钱包中哪些货币可以换成金币。"},
+          {"icono": "gema", "titulo": "Gemas y monedas（宝石与货币）", "texto": "一颗宝石要多少金币及其走势（低于你设定的价格时提醒），以及你钱包中哪些货币可以换成金币。 星界赞誉也会显示在这里，按巫师宝库商店估价，并且只计算每件商品你还能购买的部分。"},
           {"icono": "teclado", "titulo": "更快捷", "texto": "[[Ctrl]]+[[Alt]]+[[G]] 可在游戏中打开 Oro。在主窗口中，[[Ctrl]]+[[PgDn]] 和 [[Ctrl]]+[[PgUp]] 在各部分之间切换。"}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
@@ -312,6 +319,7 @@
           {"icono": "carrito", "titulo": "Lista de compras（购物清单）", "texto": "所有需要在交易所购买的东西及总价。**Copiar**（复制）把它放到剪贴板。"},
           {"icono": "ajustes", "titulo": "三种模式", "texto": "**Lo más barato**（最便宜）逐步选择；**Fabricar todo**（全部制作）和 **Comprar todo**（全部购买）强制一种路线。新目标的模式在 Ajustes 中选择。"}
         ]},
+        {"t": "lista", "titulo": "每个目标还会告诉你：", "items": ["**最少天数**：每个账号每天只能制作一次的东西（升华材料）决定了期限，即使你金币全都够了；", "金币买不到、必须亲自去玩的部分：**探索之礼**（Gift of Exploration，完成世界地图，每个 100% 探索的角色可得 2 个）、**战斗之礼**（Gift of Battle，WvW 奖励轨道）、收藏，以及其他账号绑定的步骤。"]},
         {"t": "p", "texto": "有多个目标时，你的库存按优先级分配，避免同一份材料被计算两次；完成面板上的目标后会自动切换到下一个（这两项都可在 **Ajustes → Rutas y objetivos**（路线与目标）中更改）。"},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "「¿Qué quieres hacer?」，正在搜索「ecto」。", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer?（[[Ctrl]]+[[K]]）"},

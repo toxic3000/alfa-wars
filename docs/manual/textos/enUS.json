@@ -199,7 +199,14 @@
         {"t": "h", "texto": "Fractales de hoy (Today's fractals)"},
         {"t": "img", "img": "hoy-fractales", "pie": "The «Fractales de hoy» card, further down in Hoy."},
         {"t": "lista", "titulo": "Further down in **Hoy**, the **Fractales de hoy** (Today's fractals) card tells you:", "items": ["today's 3 Tier 4 fractals, each at its T4 scale, and the 3 recommended ones;", "the Agony Resistance the game recommends for each scale;", "your account fractal level and how many levels you're missing for T4, which needs 76;", "when they change: at 00:00 UTC, shown in your local time."]},
-        {"t": "nota", "texto": "Hover over a fractal to see the instabilities that **can** appear in it: the exact daily ones aren't published. Today's fractals come from the official Guild Wars 2 wiki, not from the API."}
+        {"t": "nota", "texto": "Hover over a fractal to see the instabilities that **can** appear in it: the exact daily ones aren't published. Today's fractals come from the official Guild Wars 2 wiki, not from the API."},
+        {"t": "h", "texto": "Raids by wing"},
+        {"t": "img", "img": "hoy-incursiones", "pie": "The «Incursiones» (Raids) card in Hoy."},
+        {"t": "lista", "titulo": "The **Incursiones** (Raids) card in **Hoy** now:", "items": ["goes by the 8 wings, from Wing 1 (Spirit Vale) to Wing 8 (Mount Balrior), with what you've done of each this week;", "tells you how many **Magnetite Shards** and **Gaeting Crystals** you have;", "reminds you that Magnetite has a weekly cap of 800: the API doesn't say how much you've earned this week;", "counts your kill proofs: **Legendary Insight** and **Legendary Divination** for raids, and **Unstable Fractal Essence** for Challenge Mode fractals."]},
+        {"t": "h", "texto": "Temporada de la Bóveda (Vault season)"},
+        {"t": "img", "img": "hoy-temporada", "pie": "The «Temporada de la Bóveda» (Vault season) card in Hoy."},
+        {"t": "lista", "titulo": "The **Temporada de la Bóveda** (Vault season) card tells you:", "items": ["when the season ends, in your local time (the date comes from the official API);", "how much Astral Acclaim you can still earn: today's and this week's unclaimed objectives, the remaining dailies and weeklies, and the specials;", "how much what you still have to buy this season costs (the offers with purchase limits) and whether you have enough; if not, how much you'd be short;", "a warning when you're close to the 1,300 cap: above it, Acclaim doesn't build up;", "what to buy before the shop changes, with featured items (★) first."]},
+        {"t": "nota", "texto": "The Acclaim you can still earn is an estimate: it's based on what today's and this week's objectives give. When the season changes, featured items leave (some come back later in **Legacy**) and purchase limits reset."}
       ]
     },
     {
@@ -271,7 +278,7 @@
           {"icono": "flecha", "titulo": "Revender (Flip)", "texto": "Buy with an order and sell higher: a plan with the share of your gold you choose, never more than 20 % on a single item. What doesn't sell is left out."},
           {"icono": "nota", "titulo": "Tus órdenes e historial (Orders and history)", "texto": "Your open buy and sell orders, and what you bought and sold in the last 90 days."},
           {"icono": "campana", "titulo": "Precios que vigilas (Watched prices)", "texto": "Watch a price from the item's page and the in-game panel alerts you when it hits the one you set."},
-          {"icono": "gema", "titulo": "Gemas y monedas (Gems and currencies)", "texto": "How much gold a gem costs and how it changes (with an alert if it drops below your price), and which wallet currencies can be turned into gold."},
+          {"icono": "gema", "titulo": "Gemas y monedas (Gems and currencies)", "texto": "How much gold a gem costs and how it changes (with an alert if it drops below your price), and which wallet currencies can be turned into gold. Astral Acclaim shows up there too, valued with the Wizard's Vault shop and counting only what you can still buy of each offer."},
           {"icono": "teclado", "titulo": "Faster", "texto": "[[Ctrl]]+[[Alt]]+[[G]] opens Oro from the game. In the window, [[Ctrl]]+[[PgDn]] and [[Ctrl]]+[[PgUp]] switch between sections."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
@@ -312,6 +319,7 @@
           {"icono": "carrito", "titulo": "Lista de compras (Shopping list)", "texto": "Everything to buy on the Trading Post, with its total cost. **Copiar** (Copy) puts it on the clipboard."},
           {"icono": "ajustes", "titulo": "Three modes", "texto": "**Lo más barato** (Cheapest) chooses step by step; **Fabricar todo** (Craft all) and **Comprar todo** (Buy all) force one path. The mode for new goals is set in Ajustes."}
         ]},
+        {"t": "lista", "titulo": "Each goal also tells you:", "items": ["the **minimum days**: things that can only be crafted once a day per account (the ascended materials) set the pace, even if you have all the gold;", "what gold can't buy and you have to play for: the **Gift of Exploration** (complete the world map; 2 per character at 100%), the **Gift of Battle** (WvW reward tracks), collections and the other account-bound steps."]},
         {"t": "p", "texto": "With several goals, your inventory is split by priority so the same material isn't counted twice, and when you get the panel's goal it moves on to the next one by itself (both can be changed in **Ajustes → Rutas y objetivos** (Routes and goals))."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», searching «ecto».", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},

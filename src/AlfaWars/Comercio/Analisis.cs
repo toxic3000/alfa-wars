@@ -64,7 +64,10 @@ public sealed record ValorMoneda(int Moneda, string Nombre, string Icono, long T
 public sealed record Conversion(int Id, string Nombre, int Moneda, int Oro, int Cantidad, double CobrePorUnidad, int Demanda)
 {
     /// <summary>Cuántas compras puedes hacer con lo que tienes, sin vender más de 1 de cada 10 que se piden en el Bazar (para no hundir el precio).</summary>
-    public long Compras(long tienes) => Math.Min(tienes / Math.Max(1, Moneda), Math.Max(1, Demanda / 10) / Math.Max(1, Cantidad));
+    public long Compras(long tienes) => Math.Min(Math.Min(tienes / Math.Max(1, Moneda), Math.Max(1, Demanda / 10) / Math.Max(1, Cantidad)), Limite ?? long.MaxValue);
+
+    /// <summary>1.2: las veces que aún se puede comprar (las ofertas de la Bóveda tienen límite); null si no tiene.</summary>
+    public int? Limite { get; init; }
 }
 
 /// <summary>
@@ -432,20 +435,65 @@ public static class Analisis
                     v.Coste.FirstOrDefault(p => p.Moneda == 1)?.Valor ?? 0, Math.Max(1, v.Cantidad)))))
             .Where(x => x.Valor > 0 && cat.Buscar(x.Id) is { Ligado: false } && c.Cartera.Any(w => w.id == x.Moneda))
             .Distinct().ToList();
+        // 1.2: la aclamación astral (63) se convierte en la tienda de la Bóveda, con lo que te queda por comprar de cada oferta
+        // (solo tu tienda de verdad: las ofertas de aclamación de la wiki pueden ser de otras temporadas)
+        var boveda = AclamacionComoOfertas(cat, c);
+        candidatos.RemoveAll(x => x.Moneda == AclamacionAstral);
+        candidatos.AddRange(boveda.Keys);
         var precios = await Bazar.Precios(candidatos.Select(x => x.Id), avance);
         var r = new List<ValorMoneda>();
         // Sin oro ni gemas (el cambio de gemas tiene su propia sección)
         foreach (var (id, tienes) in c.Cartera.Where(w => w.id is not 1 and not 4 && w.valor > 0))
         {
             var opciones = OpcionesMoneda(candidatos.Where(x => x.Moneda == id), precios, i => cat.Buscar(i)?.Nombre ?? "");
+            var m = monedas.GetValueOrDefault(id);
+            if (id == AclamacionAstral)
+            {
+                // Con lo que te queda por comprar de cada oferta; el valor es lo que sacarías de verdad con tu aclamación, de mejor a
+                // peor (una oferta de 1 compra no puede dar valor a 1.300 puntos)
+                opciones = opciones.Select(o => o with { Limite = boveda.Where(b => b.Key.Id == o.Id && b.Key.Valor == o.Moneda && b.Key.Cantidad == o.Cantidad).Sum(b => b.Value) })
+                    .Where(o => o.Limite > 0).ToList();
+                var (cobre, usada) = ValorAclamacion(opciones, tienes);
+                r.Add(new ValorMoneda(id, m?.Nombre ?? $"Moneda {id}", m?.Icono ?? "", tienes, usada > 0 ? cobre / usada : 0, opciones.FirstOrDefault()?.Nombre ?? "")
+                    { Opciones = opciones.Take(10).ToList() });
+                continue;
+            }
             // El valor de referencia es la mediana de las 5 mejores: un solo objeto con datos raros no dispara el valor
             var top = opciones.DistinctBy(o => o.Id).Take(5).ToList();
             var mediana = top.Count == 0 ? null : top[top.Count / 2];
-            var m = monedas.GetValueOrDefault(id);
             r.Add(new ValorMoneda(id, m?.Nombre ?? $"Moneda {id}", m?.Icono ?? "", tienes, mediana?.CobrePorUnidad ?? 0, mediana?.Nombre ?? "")
                 { Opciones = opciones.DistinctBy(o => o.Id).Take(10).ToList() });
         }
         return r.OrderByDescending(x => x.CobrePorUnidad * x.Tienes).ToList();
+    }
+
+    public const int AclamacionAstral = 63;
+
+    /// <summary>1.2: el cobre que sacarías gastando «tienes» de mejor a peor oferta (con sus límites) y la aclamación que usarías.</summary>
+    internal static (double cobre, long usada) ValorAclamacion(IEnumerable<Conversion> opciones, long tienes)
+    {
+        double cobre = 0; long usada = 0;
+        foreach (var o in opciones.OrderByDescending(x => x.CobrePorUnidad))
+        {
+            long veces = o.Compras(tienes - usada);
+            if (veces <= 0) continue;
+            usada += veces * o.Moneda; cobre += veces * o.Moneda * o.CobrePorUnidad;
+        }
+        return (cobre, usada);
+    }
+
+    /// <summary>
+    /// 1.2: las ofertas de la Bóveda que aún puedes comprar y no quedan ligadas, como ofertas de la moneda 63, con las veces que quedan.
+    /// </summary>
+    internal static Dictionary<TiendasMonedas.Oferta, int> AclamacionComoOfertas(Catalogo cat, DatosCuenta c)
+    {
+        var r = new Dictionary<TiendasMonedas.Oferta, int>();
+        foreach (var o in c.TiendaBoveda.Where(o => o.Quedan > 0 && o.Coste > 0 && o.Cantidad > 0 && cat.Buscar(o.Objeto) is { Ligado: false }))
+        {
+            var k = new TiendasMonedas.Oferta(AclamacionAstral, o.Objeto, o.Coste, 0, o.Cantidad);
+            r[k] = r.GetValueOrDefault(k) + Math.Min(o.Quedan, 1_000);   // sin límite: Quedan es enorme; con 1.000 basta
+        }
+        return r;
     }
 
     /// <summary>Una forma de ganar oro hoy (Oro → Resumen): cuánto da, cuándo lo cobras y en qué sección se hace.</summary>

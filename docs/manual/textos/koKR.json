@@ -199,7 +199,14 @@
         {"t": "h", "texto": "Fractales de hoy (오늘의 프랙탈)"},
         {"t": "img", "img": "hoy-fractales", "pie": "Hoy 아래쪽의 «Fractales de hoy» 카드."},
         {"t": "lista", "titulo": "**Hoy** 아래쪽의 **Fractales de hoy**(오늘의 프랙탈) 카드가 알려 줘요:", "items": ["오늘의 T4 프랙탈 3개(각각 T4 단계 기준)와 추천 프랙탈 3개;", "게임이 각 단계에 권장하는 고뇌 저항;", "계정의 프랙탈 레벨과 T4(76 필요)까지 남은 레벨;", "바뀌는 시간: 00:00 UTC, 내 현지 시간으로 표시."]},
-        {"t": "nota", "texto": "프랙탈에 마우스를 올리면 그곳에 나올 **수 있는** 불안정성이 보여요. 그날의 정확한 불안정성은 공개되지 않아요. 오늘의 프랙탈은 API가 아니라 Guild Wars 2 공식 위키에서 가져와요."}
+        {"t": "nota", "texto": "프랙탈에 마우스를 올리면 그곳에 나올 **수 있는** 불안정성이 보여요. 그날의 정확한 불안정성은 공개되지 않아요. 오늘의 프랙탈은 API가 아니라 Guild Wars 2 공식 위키에서 가져와요."},
+        {"t": "h", "texto": "윙별 레이드"},
+        {"t": "img", "img": "hoy-incursiones", "pie": "Hoy의 «Incursiones»(레이드) 카드."},
+        {"t": "lista", "titulo": "**Hoy**의 **Incursiones**(레이드) 카드는 이제:", "items": ["8개 윙별로, 1윙(Spirit Vale)부터 8윙(Mount Balrior)까지 이번 주에 각 윙에서 한 것을 보여 줘요;", "가진 **자철석 조각**(Magnetite Shard)과 **게이팅 수정**(Gaeting Crystal) 수를 알려 줘요;", "자철석은 주간 한도가 800이라는 걸 알려 줘요. 이번 주에 얼마나 얻었는지는 API가 알려 주지 않아요;", "킬 프루프를 세어 줘요: 레이드의 **전설의 통찰**(Legendary Insight)과 **전설의 예언**(Legendary Divination), 도전 모드 프랙탈의 **불안정한 프랙탈 정수**(Unstable Fractal Essence)."]},
+        {"t": "h", "texto": "Temporada de la Bóveda (금고 시즌)"},
+        {"t": "img", "img": "hoy-temporada", "pie": "Hoy의 «Temporada de la Bóveda»(금고 시즌) 카드."},
+        {"t": "lista", "titulo": "**Temporada de la Bóveda**(금고 시즌) 카드가 알려 줘요:", "items": ["시즌이 끝나는 때, 내 현지 시간으로 (날짜는 공식 API에서 가져와요);", "아직 얻을 수 있는 아스트랄 찬사: 오늘과 이번 주에 받지 않은 과제, 남은 일일·주간 과제, 특별 과제;", "이번 시즌에 아직 살 게 남은 것(구매 제한이 있는 상품)의 가격과 찬사가 충분한지, 부족하면 얼마나 모자란지;", "상한 1,300에 가까우면 경고: 그 위로는 찬사가 쌓이지 않아요;", "상점이 바뀌기 전에 사 두면 좋은 것 목록, 추천 상품(★)이 먼저."]},
+        {"t": "nota", "texto": "아직 얻을 수 있는 찬사는 추정치예요: 오늘과 이번 주 과제가 주는 양을 기준으로 계산해요. 시즌이 바뀌면 추천 상품은 사라지고(일부는 나중에 **레거시**(Legacy)로 돌아와요) 구매 제한도 초기화돼요."}
       ]
     },
     {
@@ -271,7 +278,7 @@
           {"icono": "flecha", "titulo": "Revender (되팔기)", "texto": "구매 주문으로 사서 더 비싸게 팔기: 내가 정한 골드 비율로 짠 계획, 한 아이템에 20 % 넘게는 안 넣어요. 안 팔리는 건 제외해요."},
           {"icono": "nota", "titulo": "Tus órdenes e historial (주문과 기록)", "texto": "열려 있는 구매·판매 주문, 그리고 최근 90일 동안 사고판 것."},
           {"icono": "campana", "titulo": "Precios que vigilas (가격 감시)", "texto": "아이템 정보에서 가격을 감시하면, 정한 가격에 닿을 때 게임 패널이 알려 줘요."},
-          {"icono": "gema", "titulo": "Gemas y monedas (보석과 화폐)", "texto": "보석 하나가 골드로 얼마인지와 변화 (내 가격 아래로 내려가면 알림), 지갑의 어떤 화폐를 골드로 바꿀 수 있는지."},
+          {"icono": "gema", "titulo": "Gemas y monedas (보석과 화폐)", "texto": "보석 하나가 골드로 얼마인지와 변화 (내 가격 아래로 내려가면 알림), 지갑의 어떤 화폐를 골드로 바꿀 수 있는지. 아스트랄 찬사도 여기 나와요. 마법사의 금고 상점 기준으로, 각 상품에서 아직 살 수 있는 만큼만 계산해요."},
           {"icono": "teclado", "titulo": "더 빠르게", "texto": "[[Ctrl]]+[[Alt]]+[[G]]로 게임에서 Oro를 열어요. 창에서는 [[Ctrl]]+[[PgDn]]과 [[Ctrl]]+[[PgUp]]으로 구역을 넘겨요."}
         ]},
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
@@ -312,6 +319,7 @@
           {"icono": "carrito", "titulo": "Lista de compras (구매 목록)", "texto": "거래소에서 사야 할 모든 것과 총비용. **Copiar**(복사)로 클립보드에 담아요."},
           {"icono": "ajustes", "titulo": "세 가지 모드", "texto": "**Lo más barato**(최저가)는 단계마다 골라요. **Fabricar todo**(모두 제작)와 **Comprar todo**(모두 구매)는 한 길로 고정해요. 새 목표의 모드는 Ajustes에서 골라요."}
         ]},
+        {"t": "lista", "titulo": "각 목표는 이것도 알려 줘요:", "items": ["**최소 일수**: 계정당 하루 한 번만 만들 수 있는 것(승천 재료)이 기간을 정해요. 골드가 다 있어도요;", "골드로 살 수 없고 직접 플레이해야 하는 것: **탐험의 선물**(Gift of Exploration, 월드 맵 완성, 100%를 달성한 캐릭터당 2개), **전투의 선물**(Gift of Battle, WvW 보상 트랙), 컬렉션, 그리고 그 밖의 계정 귀속 단계."]},
         {"t": "p", "texto": "목표가 여러 개면 같은 재료를 두 번 세지 않도록 인벤토리를 우선순위대로 나눠요. 패널의 목표를 달성하면 자동으로 다음 목표로 넘어가요 (둘 다 **Ajustes → Rutas y objetivos**(경로와 목표)에서 바꿔요)."},
         {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?»에서 «ecto» 검색.", "bloques": [
           {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},

@@ -8,7 +8,8 @@ namespace AlfaWars.Api;
 public sealed record Disciplina(string Nombre, int Nivel, bool Activa);
 public sealed record Personaje(string Nombre, string Profesion, string Raza, int Nivel, int Horas, List<Disciplina> Disciplinas);
 public sealed record TareaBoveda(string Titulo, string Pista, int Actual, int Total, int Aclamacion, bool Reclamada);
-public sealed record Boveda(int MetaActual, int MetaTotal, bool MetaReclamada, List<TareaBoveda> Tareas);
+/// <summary>MetaAclamacion (1.2): la aclamación astral del premio final (0 si no tiene o se guardó con una versión anterior).</summary>
+public sealed record Boveda(int MetaActual, int MetaTotal, bool MetaReclamada, List<TareaBoveda> Tareas, int MetaAclamacion = 0);
 
 /// <summary>
 /// Una oferta de la tienda de la Bóveda del Brujo. <see cref="Limite"/> null = sin límite de compras.
@@ -290,6 +291,24 @@ public sealed class ClienteGw2
     }
 
     /// <summary>Nombres e iconos de todas las monedas (público, se pide una vez).</summary>
+    private static (DateTime leida, string titulo, DateTime fin)? _temporada;
+
+    /// <summary>1.2: la temporada de la Bóveda del Brujo (pública, sin clave): su nombre y cuándo acaba (UTC). Se lee como mucho cada 6 h.</summary>
+    public static async Task<(string titulo, DateTime fin)?> Temporada()
+    {
+        if (_temporada is { } t && DateTime.UtcNow - t.leida < TimeSpan.FromHours(6) && t.fin > DateTime.UtcNow) return (t.titulo, t.fin);
+        try
+        {
+            using var doc = await Pedir("wizardsvault", null);
+            var r = doc.RootElement;
+            if (!r.TryGetProperty("end", out var fin) || !DateTime.TryParse(fin.GetString(), System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var f)) return null;
+            _temporada = (DateTime.UtcNow, r.TryGetProperty("title", out var ti) ? ti.GetString() ?? "" : "", f);
+            return (_temporada.Value.titulo, f);
+        }
+        catch (Exception ex) { Registro.Escribir("wizardsvault: " + ex.Message); return _temporada is { } v ? (v.titulo, v.fin) : null; }
+    }
+
     public static async Task<Dictionary<int, Moneda>> Monedas()
     {
         if (_monedas is not null && _monedasDeLaApi) return _monedas;
@@ -548,7 +567,8 @@ public sealed class ClienteGw2
                 if (!r.TryGetProperty("meta_progress_current", out var actual))
                     return new Boveda(tareas.Count(t => t.Reclamada || t.Actual >= t.Total), tareas.Count, true, tareas);
                 return new Boveda(actual.GetInt32(), r.GetProperty("meta_progress_complete").GetInt32(),
-                    r.GetProperty("meta_reward_claimed").GetBoolean(), tareas);
+                    r.GetProperty("meta_reward_claimed").GetBoolean(), tareas,
+                    r.TryGetProperty("meta_reward_astral", out var astral) && astral.ValueKind == JsonValueKind.Number ? astral.GetInt32() : 0);
             }
         }
 

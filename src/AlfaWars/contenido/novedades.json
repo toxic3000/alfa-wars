@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.0",
+    "titulo": "Incursiones por alas, temporada de la Bóveda y plazos de tus legendarias",
+    "puntos": [
+      "Hoy → Incursiones va por sus 8 alas, como las organizan los grupos, y te dice cuánta magnetita, cristales de Gaets y pruebas (conocimiento, adivinación, esencias) llevas.",
+      "Hoy → Temporada de la Bóveda: cuándo acaba, cuánta aclamación astral puedes ganar aún y si te alcanza para lo que te queda por comprar antes de que cambie la tienda. La aclamación también sale en Oro → Tus monedas en oro.",
+      "Cada objetivo te dice los días mínimos (lo que solo se fabrica 1 vez al día) y lo que no se compra con oro, como el Don de la exploración."
+    ]
+  },
+  {
     "version": "1.1.0",
     "titulo": "Sesión de farmeo, «en este mapa» y fractales del día",
     "puntos": [

@@ -751,6 +751,39 @@ public sealed class GeneradorRuta
         return ListaCompra(raiz).Sum(x => (long)(x.precio ?? 0) * x.faltan);
     }
 
+    /// <summary>1.2: pasos que no se compran con oro y piden jugar algo concreto, con lo que hay que hacer.</summary>
+    public static readonly Dictionary<int, string> Jugando = new()
+    {
+        [19677] = "completa el mapa del mundo (2 por cada personaje que llega al 100 %)",
+        [19678] = "pistas de recompensas de McM",
+    };
+
+    /// <summary>
+    /// 1.2: lo que pone plazo a una ruta. «Dias»: lo mínimo por lo que solo se fabrica 1 vez al día por cuenta (cada objeto
+    /// cuenta aparte: se pueden hacer el mismo día). «Bloqueos»: lo que falta, está ligado a la cuenta y no se compra ni se fabrica
+    /// (hay que jugarlo: mapas, colecciones, McM…).
+    /// </summary>
+    public static (int dias, string? porQue, List<(string nombre, string como)> bloqueos) Plazos(NodoRuta raiz)
+    {
+        var diarios = Recorrer(raiz).Where(n => n.Faltan > 0 && n.Receta is { Forja: false } && UnaVezAlDia.Contains(n.Id))
+            .GroupBy(n => n.Id).Select(g => (nombre: g.First().Nombre, veces: g.Sum(n => (int)Math.Ceiling(n.Faltan / (double)Math.Max(1, n.Receta!.Cantidad)))))
+            .OrderByDescending(x => x.veces).ToList();
+        var bloqueos = new Dictionary<int, (NodoRuta nodo, int faltan, string como)>();   // el mismo en varias ramas: se suman
+        var pila = new Stack<NodoRuta>(raiz.Hijos);
+        while (pila.Count > 0)
+        {
+            var n = pila.Pop();
+            if (n.Faltan <= 0 || n.Registrado || n.PorRegistrar) continue;
+            string? como = Jugando.GetValueOrDefault(n.Id);
+            if (como is null && n.Objeto is { Ligado: true } && n.Fuente is Fuente.Nota or Fuente.Desconocida or Fuente.Coleccion)
+                como = n.Fuente == Fuente.Coleccion ? "una colección (logro) del juego" : n.Fuente == Fuente.Nota ? "jugando: mira «Cómo se consigue» en la ruta" : "no se sabe de dónde sale";
+            if (como is not null) { bloqueos[n.Id] = (n, (bloqueos.TryGetValue(n.Id, out var ya) ? ya.faltan : 0) + n.Faltan, como); continue; }   // lo de debajo ya va incluido
+            foreach (var h in n.Hijos) pila.Push(h);
+        }
+        return (diarios.Count == 0 ? 0 : diarios[0].veces, diarios.Count == 0 ? null : diarios[0].nombre,
+            bloqueos.Values.Select(b => ($"{(b.faltan > 1 ? $"{b.faltan} × " : "")}{b.nodo.Nombre}", b.como)).ToList());
+    }
+
     /// <summary>Todos los nodos del árbol (recorrido con pila: rápido aunque el árbol sea muy hondo).</summary>
     public static IEnumerable<NodoRuta> Recorrer(NodoRuta raiz)
     {

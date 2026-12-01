@@ -1084,6 +1084,12 @@ public partial class VentanaAlfa : Window
             foreach (var x in bov)
                 ObjCoste.Text += $"\n💡 Tienda de la Bóveda: {x.Unidades:N0} × {Estado.Catalogo?.Buscar(x.Id)?.Nombre} por {x.Aclamacion:N0} de aclamación astral (ahorras ~{GeneradorRuta.Moneda(x.Ahorro)} del Bazar)";
         }
+        // 1.2: lo que el oro no acelera: días mínimos y pasos que hay que jugar
+        var (dias, porQue, bloqueos) = GeneradorRuta.Plazos(ruta);
+        if (dias > 1) ObjCoste.Text += $"\n⏳ Como mínimo {Textos.N(dias, "día", "días")}: {porQue} solo se fabrica 1 vez al día por cuenta";
+        if (bloqueos.Count > 0)
+            ObjCoste.Text += "\n🔒 No se compra con oro: " + string.Join(" · ", bloqueos.Take(4).Select(b => $"{b.nombre} ({b.como})"))
+                + (bloqueos.Count > 4 ? $" · y {bloqueos.Count - 4} más (en los pasos)" : "");
         PintarPasos();
     }
 
@@ -1467,6 +1473,7 @@ public partial class VentanaAlfa : Window
             if (TarjetaFractales(c) is { } fractales) p.Children.Add(fractales);   // 1.1: los fractales del día, a la vista
             if (c.BovedaEspecial is { Tareas.Count: > 0 } esp) p.Children.Add(TarjetaEspecial(esp));
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTienda(c));
+            if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTemporada(c));   // 1.2
 
             var hecho = new RejillaAdaptable { Columnas = 2 };
             var art = new StackPanel();
@@ -1492,6 +1499,14 @@ public partial class VentanaAlfa : Window
                 inc.Children.Add(Linea($"{(es.All(e => Diarios.Hecho(c.IncursionesSemana, e.id)) ? "✔" : "○")} {nombre} ({es.Count(e => Diarios.Hecho(c.IncursionesSemana, e.id))}/{es.Length}): " +
                     string.Join(" · ", es.Select(e => (Diarios.Hecho(c.IncursionesSemana, e.id) ? "✔ " : "") + e.nombre))));
             foreach (var x in Diarios.Desconocidos(c.IncursionesSemana, Diarios.Incursiones.SelectMany(i => i.encuentros.Select(e => e.id)))) inc.Children.Add(Linea("✔ " + x));
+            // 1.2: lo que llevas para incursiones (monedas y kill proofs que piden los grupos)
+            var botin = Diarios.RecompensasIncursion
+                .Select(r => (r.nombre, n: r.moneda ? c.Cartera.FirstOrDefault(x => x.id == r.id).valor : c.Cantidad(r.id), r.moneda))
+                .Where(r => r.n > 0 || r.nombre == "Esquirla de magnetita").ToList();
+            if (!c.SinCartera || botin.Any(b => !b.moneda))
+                inc.Children.Add(new TextBlock { Text = "Llevas: " + string.Join(" · ", botin.Where(b => !(b.moneda && c.SinCartera)).Select(b => $"{b.n:N0} {b.nombre}")) +
+                    $". La magnetita tiene un límite de {Diarios.LimiteMagnetitaSemana:N0} por semana (la API no dice cuánta llevas esta semana). Conocimiento y adivinación son las pruebas (kill proof) que piden los grupos de incursión; las esencias, los de fractales con desafío.",
+                    Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
             var dosMas = new StackPanel();
             dosMas.Children.Add(Tarjeta($"MAZMORRAS · {rutas} de {Textos.N(Diarios.TotalRutas, "ruta", "rutas")} hoy", maz));
             dosMas.Children.Add(Tarjeta($"INCURSIONES · {encuentros} de {Textos.N(Diarios.TotalEncuentros, "encuentro", "encuentros")} esta semana", inc));
@@ -1593,6 +1608,54 @@ public partial class VentanaAlfa : Window
         dos.Children.Add(dest);
         s.Children.Add(dos);
         return Tarjeta("TIENDA DE LA BÓVEDA DEL BRUJO", s);
+    }
+
+    /// <summary>
+    /// 1.2: la temporada de la Bóveda: cuándo acaba, la aclamación que aún puedes ganar y si te alcanza para lo que te queda por comprar.
+    /// La fecha se pide a la API (pública) y la tarjeta se rellena al llegar.
+    /// </summary>
+    private Border TarjetaTemporada(DatosCuenta c)
+    {
+        var s = new StackPanel();
+        var esperando = Linea("Consultando cuándo acaba la temporada…");
+        s.Children.Add(esperando);
+        _ = Api.ClienteGw2.Temporada().ContinueWith(t => Dispatcher.Invoke(() =>
+        {
+          try
+          {
+            s.Children.Remove(esperando);
+            if (!t.IsCompletedSuccessfully || t.Result is not { } temp || TemporadaBoveda.Calcular(DateTime.UtcNow, temp.fin, c) is not { } plan)
+            { s.Children.Add(Linea("No se pudo leer la temporada de la API ahora mismo (o acaba de terminar: vuelve a mirar en un rato).")); return; }
+            var fin = temp.fin.ToLocalTime();
+            s.Children.Add(new TextBlock { Text = $"Acaba el {fin.ToString("dddd d 'de' MMMM, HH:mm", Textos.Es)} (faltan {Textos.N(plan.Dias, "día", "días")})" + (temp.titulo != "" ? $" · «{temp.titulo}»" : ""),
+                FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            if (c.SinCartera) s.Children.Add(Linea("Tu clave no tiene el permiso «wallet»: se cuenta como si no tuvieras aclamación."));
+            s.Children.Add(FilaDoble("Tienes", $"{plan.Tienes:N0}"));
+            s.Children.Add(FilaDoble($"Aún puedes ganar (lo de hoy y esta semana sin reclamar, {Textos.N(plan.Diarias, "diaria", "diarias")} y {Textos.N(plan.Semanales, "semanal", "semanales")} más y las especiales)", $"≈ {plan.PorGanar:N0}",
+                "Con lo que dan las tareas de hoy y de esta semana; las de otros días pueden dar algo distinto."));
+            s.Children.Add(FilaDoble($"Lo que te queda por comprar de esta temporada ({Textos.N(plan.PorComprar.Count, "oferta", "ofertas")})", $"{plan.CosteQueda:N0}"));
+            s.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 6), FontWeight = FontWeights.SemiBold,
+                Foreground = (Brush)FindResource(plan.Faltan == 0 ? "Acento" : "Oro"),
+                Text = plan.CosteQueda == 0 ? "✔ Ya compraste todo lo de esta temporada con límite."
+                    : plan.Faltan == 0 ? "✔ Te alcanza para comprarlo todo si haces las tareas que quedan."
+                    : $"No te alcanza para todo: te faltarían ≈ {plan.Faltan:N0}. Compra primero lo que más quieras de la lista." });
+            if (plan.Tienes >= TemporadaBoveda.Tope * 9 / 10)
+                s.Children.Add(new TextBlock { Text = $"⚠ Estás cerca del tope de {TemporadaBoveda.Tope:N0} de aclamación: por encima no se acumula. Gasta antes de reclamar más.",
+                    Foreground = Textos.Pincel("#E0B04B"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+            if (plan.PorComprar.Count > 0)
+            {
+                s.Children.Add(new TextBlock { Text = "ANTES DE QUE CAMBIE LA TIENDA", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 4, 0, 6) });
+                foreach (var o in plan.PorComprar.Take(8))
+                    s.Children.Add(FilaDoble($"{(o.Tipo == "Featured" ? "★ " : "")}{Estado.Catalogo?.Buscar(o.Objeto)?.Nombre ?? "Objeto " + o.Objeto}{(o.Cantidad > 1 ? $" ×{o.Cantidad}" : "")} · quedan {o.Quedan}",
+                        $"{o.Coste * o.Quedan:N0}"));
+                if (plan.PorComprar.Count > 8) s.Children.Add(Linea($"…y {plan.PorComprar.Count - 8} más."));
+            }
+            s.Children.Add(new TextBlock { Text = "★ destacada. Al cambiar de temporada la tienda se renueva: las destacadas se van (algunas vuelven luego en «Legado») y los límites de compra vuelven a empezar.",
+                Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) });
+          }
+          catch (Exception ex) { Registro.Escribir("Temporada de la Bóveda: " + ex.Message); s.Children.Clear(); s.Children.Add(Linea("No se pudo calcular el plan de la temporada.")); }
+        }));
+        return Tarjeta("TEMPORADA DE LA BÓVEDA", s);
     }
 
     /// <summary>0.9.17: el modo como lo llama el juego en español (la API da «PvE», «PvP», «WvW»).</summary>

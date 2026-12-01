@@ -585,6 +585,49 @@
         {
           "t": "nota",
           "texto": "Survole une fractale pour voir les instabilités qui **peuvent** y apparaître : celles du jour exact ne sont pas publiées. Les fractales du jour viennent du wiki officiel de Guild Wars 2, pas de l'API."
+        },
+        {
+          "t": "h",
+          "texto": "Raids par aile"
+        },
+        {
+          "t": "img",
+          "img": "hoy-incursiones",
+          "pie": "La carte « Incursiones » (Raids), dans Hoy."
+        },
+        {
+          "t": "lista",
+          "titulo": "La carte **Incursiones** (Raids) de **Hoy** :",
+          "items": [
+            "suit maintenant les 8 ailes, de l'aile 1 (Vallée des esprits) à l'aile 8 (Mont Balrior), avec ce que tu as fait de chacune cette semaine ;",
+            "t'indique combien d'**Éclats de magnétite** et de **Cristaux de Gaeting** tu as ;",
+            "te rappelle que la magnétite a une limite de 800 par semaine : l'API ne dit pas combien tu en as gagné cette semaine ;",
+            "compte tes preuves (kill proofs) : **Perspicacité légendaire** et **Divination légendaire** pour les raids, et **Essence fractale instable** pour les fractales en mode défi."
+          ]
+        },
+        {
+          "t": "h",
+          "texto": "Temporada de la Bóveda (Saison de la Chambre forte)"
+        },
+        {
+          "t": "img",
+          "img": "hoy-temporada",
+          "pie": "La carte « Temporada de la Bóveda » (Saison de la Chambre forte), dans Hoy."
+        },
+        {
+          "t": "lista",
+          "titulo": "La carte **Temporada de la Bóveda** (Saison de la Chambre forte) t'indique :",
+          "items": [
+            "quand la saison se termine, à ton heure locale (la date vient de l'API officielle) ;",
+            "combien d'acclamation astrale tu peux encore gagner : les tâches du jour et de la semaine non récupérées, les quotidiennes et hebdo restantes, et les spéciales ;",
+            "combien coûte ce qu'il te reste à acheter cette saison (les offres à achats limités) et si ça suffit ; sinon, combien il te manquerait ;",
+            "une alerte quand tu approches du plafond de 1 300 : au-delà, l'acclamation ne s'accumule plus ;",
+            "ce qu'il vaut mieux acheter avant que la boutique change, les vedettes (★) d'abord."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "L'acclamation que tu peux encore gagner est une estimation : elle se base sur ce que donnent les tâches du jour et de la semaine. Au changement de saison, les vedettes s'en vont (certaines reviennent plus tard dans **Héritage**) et les limites d'achat sont remises à zéro."
         }
       ]
     },
@@ -767,7 +810,7 @@
             {
               "icono": "gema",
               "titulo": "Gemas y monedas",
-              "texto": "Prix d'une gemme en or et son évolution (alerte sous ton prix), et monnaies du portefeuille convertibles en or."
+              "texto": "Prix d'une gemme en or et son évolution (alerte sous ton prix), et monnaies du portefeuille convertibles en or. L'acclamation astrale y figure aussi, estimée avec la boutique de la Chambre forte du sorcier, en ne comptant que ce que tu peux encore acheter de chaque offre."
             },
             {
               "icono": "teclado",
@@ -881,6 +924,14 @@
               "titulo": "Trois modes",
               "texto": "**Lo más barato** (le moins cher) choisit étape par étape ; **Fabricar todo** et **Comprar todo** imposent un chemin. Mode par défaut : dans Ajustes."
             }
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "Chaque objectif t'indique aussi :",
+          "items": [
+            "les **jours minimum** : ce qu'on ne fabrique qu'une fois par jour et par compte (les matériaux élevés) fixe le délai, même si tu as tout l'or ;",
+            "ce qui ne s'achète pas avec de l'or et qu'il faut jouer : le **Don d'exploration** (finir la carte du monde ; 2 par personnage à 100 %), le **Don de bataille** (pistes de récompense McM), les collections et les autres étapes liées au compte."
           ]
         },
         {
