@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.0.0",
+    "titulo": "Alfa Wars 2.0 🐺",
+    "puntos": [
+      "Tu plan de hoy a tu medida, buscar en todo sin cambiar de pestaña, seguimiento con gráficas, Hoy completo (fractales, incursiones por alas, temporada de la Bóveda, esta semana, McM, rutina…), sesión de farmeo y tu build frente a la de una guía: todo lo que llegó de la 1.1 a la 1.9.",
+      "El asistente te pregunta qué juegas (mundo abierto, McM, JcJ, incursiones y fractales) y pliega en Hoy y Cuenta lo que no: ábrelo cuando quieras con Ctrl+K → «asistente».",
+      "Revisada a fondo: cada versión con su revisión independiente y más de 760 pruebas. Gracias por jugar con La Jauría."
+    ]
+  },
+  {
     "version": "1.9.0",
     "titulo": "Más estable: revisión de todo lo nuevo",
     "puntos": [

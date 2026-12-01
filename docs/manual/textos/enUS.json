@@ -20,7 +20,7 @@
     "titulo": "Alfa Wars in three steps",
     "items": [
       {"titulo": "Install it", "texto": "Open **Instalar-AlfaWars.exe** and leave «Iniciar Alfa Wars con Windows» (Start with Windows) checked."},
-      {"titulo": "Answer the wizard", "texto": "Four steps: your API key (optional), the encyclopedia, how much you play and how it works with the game."},
+      {"titulo": "Answer the wizard", "texto": "Five steps: your API key (optional), the encyclopedia, how much you play, what you play and how it works with the game."},
       {"titulo": "Open Guild Wars 2", "texto": "In Windowed Fullscreen. The panel goes on top by itself; [[Ctrl]]+[[Alt]]+[[A]] opens the window."}
     ]
   },
@@ -40,6 +40,7 @@
           "anet": "ArenaNet", "anet_tx": "The official Guild Wars 2 API",
           "nunca": "Alfa Wars only reads: it never writes to the game or presses keys for you."
         }, "pie": "Where Alfa Wars gets what it knows."},
+        {"t": "nota", "texto": "**What's new up to 2.0.** Since 1.0: **plans** (Tu plan de hoy, Your plan for today, fitted to your time, and Esta semana, This week), **searches** (search everywhere and typed filters), **tracking** (charts, your progress and the pace toward your goals), a fuller **Hoy** (fractals, raids by wing, Vault season, Pact Supply Network Agents, your routine and WvW), the **farming session**, your **build vs. a guide's**, **foldable cards** and **undo**."},
         {"t": "h", "texto": "What it does and doesn't do"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "juego", "titulo": "It's a separate program", "texto": "It isn't installed inside GW2 and doesn't get into the game. The game doesn't open it either: open it yourself before playing or let it start with Windows."},
@@ -72,7 +73,7 @@
       "lema": "From download to panel on top of the game in minutes.",
       "icono": "instalar",
       "bloques": [
-        {"t": "intro", "texto": "You need Windows and Guild Wars 2. The installer doesn't ask for administrator rights and takes a few seconds; afterwards, a four-step wizard gets everything ready."},
+        {"t": "intro", "texto": "You need Windows and Guild Wars 2. The installer doesn't ask for administrator rights and takes a few seconds; afterwards, a five-step wizard gets everything ready."},
         {"t": "pasos", "items": [
           "Download **Instalar-AlfaWars.exe** from the project's *Releases* page on GitHub.",
           "Open it and follow its four screens. It installs for your user and creates shortcuts on the desktop and in the Start menu.",
@@ -86,15 +87,17 @@
         ]},
         {"t": "importante", "texto": "Set Guild Wars 2 to **Windowed Fullscreen** (in the game: *Options → Graphics Options*). In fullscreen mode, the Alfa Wars panel can't be shown on top of the game."},
         {"t": "h", "texto": "The welcome wizard"},
-        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "The first time: four steps and you're done.", "bloques": [
+        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "The first time: five steps and you're done.", "bloques": [
           {"t": "p", "texto": "The first time you open Alfa Wars, a wizard greets you. Everything you choose can be changed later in **Ajustes** (Settings)."},
           {"t": "pasos", "items": [
             "**Connect your account** (optional): paste your API key.",
             "**Download the encyclopedia**: every item, recipe and collection. About 3 minutes, just once.",
             "**How much do you play?** «Estoy empezando» (I'm just starting) explains each tab when you open it; «Ya juego bastante» (I play a lot) gets to the point.",
+            "**What do you play?** Tick yours, as many as you like: open world (world bosses, meta events, chests and exploration), WvW, PvP, and raids, fractals and dungeons. Whatever you don't tick shows folded in **Hoy** and **Cuenta**: one click on its title unfolds it.",
             "**How it works with the game**: check **Iniciar Alfa Wars con Windows** (recommended)."
           ]}
         ]},
+        {"t": "consejo", "texto": "Changed your mind? Open the wizard again whenever you like: [[Ctrl]]+[[K]] and type «asistente». If you come from an older version, what you already had unfolded shows ticked, and only what you change is changed."},
         {"t": "h", "texto": "Your API key"},
         {"t": "pasos", "items": [
           "Go to https://account.arena.net/applications with your Guild Wars 2 account and create a *New Key*.",

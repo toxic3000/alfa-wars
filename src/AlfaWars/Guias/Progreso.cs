@@ -132,6 +132,7 @@ public sealed class Progreso
     public int PlanMinutos { get; set; }                                   // 1.6: el tiempo que tienes para el plan (0 = sin límite)
     public bool PanelVerPlan { get; set; } = true;                         // 1.6: lo siguiente del plan en el panel del juego
     public HashSet<string> TarjetasPlegadas { get; set; } = new();          // 1.8: tarjetas que plegaste (por su título, sin las cifras)
+    public List<string>? Juegas { get; set; }                                // 2.0: lo que marcaste en «¿Qué juegas?» (null: aún no)
     public bool PanelVerMapa { get; set; } = true;                 // 1.1: «en este mapa» (y los fractales del día en su vestíbulo)
     public string? PerfilActivo { get; set; }
     /// <summary>0.9.10: tu perfil de antes de entrar en PvP/McM, guardado en disco (antes solo en memoria: si cerrabas en McM se perdía).</summary>

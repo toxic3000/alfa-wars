@@ -39,7 +39,7 @@ public static class Paleta
         new("♻", "Restaurar una copia de seguridad", "Hacer", "accion:restaurar", "restore recuperar"),
         new("✨", "Ver las novedades de esta versión", "Hacer", "accion:novedades", "changelog cambios version"),
         new("📄", "Abrir el registro de errores", "Hacer", "accion:registro", "log errores"),
-        new("🎓", "Volver a ver el asistente de bienvenida", "Hacer", "accion:asistente", "tutorial ayuda empezar novato"),
+        new("🎓", "Volver a ver el asistente de bienvenida (y qué juegas)", "Hacer", "accion:asistente", "tutorial ayuda empezar novato asistente que juegas modo mcm jcj plegar"),
         // 0.9.15: lo de cómo funciona con el juego también se encuentra aquí
         new("⌨", "Atajos de teclado del juego (Ctrl+Alt+…)", "Ir a", "accion:atajos", "hotkeys teclas atajos ctrl alt"),
         new("▣", "Mostrar u ocultar el panel del juego (Ctrl+Alt+O)", "Hacer", "accion:panel", "overlay panel ocultar mostrar"),

@@ -25,7 +25,7 @@
       },
       {
         "titulo": "Réponds à l'assistant",
-        "texto": "Quatre étapes : ta clé d'API (facultative), l'encyclopédie, ton rythme de jeu et le fonctionnement avec le jeu."
+        "texto": "Cinq étapes : ta clé d'API (facultative), l'encyclopédie, ton rythme de jeu, ce à quoi tu joues et le fonctionnement avec le jeu."
       },
       {
         "titulo": "Ouvre Guild Wars 2",
@@ -59,6 +59,10 @@
             "nunca": "Alfa Wars ne fait que lire : il n'écrit jamais dans le jeu et n'appuie sur aucune touche à ta place."
           },
           "pie": "D'où Alfa Wars tire ce qu'il sait."
+        },
+        {
+          "t": "nota",
+          "texto": "**Les nouveautés jusqu'à la 2.0.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**."
         },
         {
           "t": "h",
@@ -237,7 +241,7 @@
       "bloques": [
         {
           "t": "intro",
-          "texto": "Il te faut Windows et Guild Wars 2. L'installeur ne demande pas de droits d'administrateur et prend quelques secondes ; puis un assistant en quatre étapes règle tout."
+          "texto": "Il te faut Windows et Guild Wars 2. L'installeur ne demande pas de droits d'administrateur et prend quelques secondes ; puis un assistant en cinq étapes règle tout."
         },
         {
           "t": "pasos",
@@ -276,7 +280,7 @@
           "img": "asistente",
           "lado": "izq",
           "prop": "50",
-          "pie": "La première fois : quatre étapes et c'est prêt.",
+          "pie": "La première fois : cinq étapes et c'est prêt.",
           "bloques": [
             {
               "t": "p",
@@ -288,10 +292,15 @@
                 "**Connecte ton compte** (facultatif) : colle ta clé d'API.",
                 "**Télécharge l'encyclopédie** : objets, recettes et collections. Environ 3 minutes, une seule fois.",
                 "**Ton rythme ?** « Estoy empezando » (je débute) explique chaque onglet ; « Ya juego bastante » (j'ai l'habitude) va droit au but.",
+                "**À quoi joues-tu ?** Coche ce qui te concerne, plusieurs choix possibles : monde ouvert (boss du monde, méta-événements, coffres et exploration), McM, JcJ, et raids, fractales et donjons. Ce que tu ne coches pas apparaît replié dans **Hoy** et **Cuenta** : un clic sur son titre le déplie.",
                 "**Fonctionnement avec le jeu** : coche **Iniciar Alfa Wars con Windows** (recommandé)."
               ]
             }
           ]
+        },
+        {
+          "t": "consejo",
+          "texto": "Tu as changé d'avis ? Rouvre l'assistant quand tu veux : [[Ctrl]]+[[K]] puis tape « asistente ». Si tu viens d'une version précédente, ce que tu avais déjà déplié est coché, et seul ce que tu modifies change."
         },
         {
           "t": "h",

@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.9-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-2.0-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.9](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 2.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,152 +24,70 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.9
+## 🆕 Alfa Wars 2.0
 
-### 🛡 Más estable
-Una revisión independiente de todo lo añadido desde la 1.0 encontró y arregló 20 fallos. Entre ellos: «Buscar en la Enciclopedia» desde Ctrl+K, que Hoy se rehiciera cada minuto, y una orden del Bazar recién puesta que contaba como oro ganado en la sesión de farmeo. Hace menos consultas a la API, y con todo lo nuevo gasta la misma memoria que antes.
-
-## Nuevo en la 1.8
-
-### 🧩 Más cómoda: tarjetas plegables y deshacer
-- **Pliega lo que no usas** con un clic en el título de cada tarjeta, y se queda así. ¿Solo haces McM? Pliega las incursiones.
-- **Deshacer (Ctrl+Z):** lo que quitas sin querer (un pendiente, algo de tu rutina, una sesión de farmeo, algo del plan) vuelve durante 10 segundos.
-- **F1** te enseña los atajos, y cada pestaña dice para qué sirve.
-
-<img src="docs/capturas/hoy-plegadas.png" width="720" alt="Hoy con tarjetas plegadas">
-
-## Nuevo en la 1.7
-
-### 📈 Seguimiento: cuánto avanzas y a qué ritmo
-- **Cuenta → Tu progreso:** una foto al día de tu cuenta y cuánto has avanzado en 7, 30 o 90 días (puntos de logro, oro, karma, laureles, aclamación astral, rango de McM…), con su gráfica. Y **Conseguidos**: lo que lograste con Alfa Wars y cuánto tardaste.
-- **Mis objetivos:** la gráfica de su avance y «a este ritmo, lo tendrías en ~N semanas». El historial guarda un año.
-- **Oro:** tu valor en 7, 30, 90 días o un año, con tu mejor y tu peor día. Y la media de cada farmeo.
-
-<img src="docs/capturas/oro-resumen.png" width="720" alt="Oro: tu valor día a día">
-
-## Nuevo en la 1.6
+Desde la 1.0, nueve versiones salidas de un estudio de qué usan y piden los mejores jugadores de Guild Wars 2, y una revisión independiente de cada una. Lo más importante:
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
 ### 🗒 Tu plan de hoy, a tu medida
-Dile cuánto tiempo tienes y elige lo que cabe. Cada cosa dice cuánto tarda, **Ir →** te lleva justo a ella y **✕** la quita hasta mañana. Cuenta tu rutina, tus pendientes y tus eventos favoritos.
+Dile cuánto tiempo tienes y elige lo que cabe. Cada cosa dice cuánto tarda, **Ir →** te lleva justo a ella y **✕** la quita hasta el reinicio. Cuenta tu rutina, tus pendientes, tus eventos favoritos y lo que piden tus objetivos.
 
-<img src="docs/capturas/inicio.png" width="420" alt="Inicio: tu plan de hoy">
-
-</td>
-<td width="50%" valign="top">
-
-### 📅 Esta semana
-La Bóveda semanal frente a los días que quedan, las alas de incursión que te faltan y lo que tus objetivos tienen que esperar. Y el panel del juego enseña lo siguiente de tu plan.
-
-<img src="docs/capturas/hoy-semana.png" width="420" alt="Hoy: esta semana">
+<img src="docs/capturas/inicio.png" width="420" alt="Tu plan de hoy">
 
 </td>
-</tr>
-</table>
-
-## Nuevo en la 1.5
-
-<table>
-<tr>
 <td width="50%" valign="top">
 
 ### 🔎 Buscar en todo
-La caja de arriba busca objetos, logros, mapas, eventos, tus personajes y tu cartera **sin sacarte de donde estás**. Los objetos te dicen cuántos tienes.
+La caja de arriba busca objetos, logros, mapas, eventos, tus personajes y tu cartera **sin sacarte de donde estás**. En la Enciclopedia, filtros escritos: `r:exótico t:arma n:80 #tengo #fab`.
 
 <img src="docs/capturas/buscar-en-todo.png" width="420" alt="Buscar en todo">
 
 </td>
-<td width="50%" valign="top">
-
-### 🧪 Filtros escritos
-En la Enciclopedia: `r:exótico t:arma n:80 #tengo #fab #fav #bazar`. Lo tuyo sale primero, guarda tus búsquedas recientes y, si no hay nada, te propone qué probar.
-
-<img src="docs/capturas/enciclopedia-filtros.png" width="420" alt="Enciclopedia con filtros escritos">
-
-</td>
 </tr>
-</table>
-
-## Nuevo en la 1.4
-
-### 🧬 Tu build frente a la de una guía
-En **Personajes**, pega el código de build de Snow Crows, MetaBattle o Hardstuck y te dice qué especialización, rasgo, habilidad, leyenda o mascota cambiar. Se recuerda para cada personaje, y también copia el código de tu build para pegarlo en el juego.
-
-<img src="docs/capturas/personajes-guia.png" width="720" alt="Personajes: comparar con la build de una guía">
-
-## Nuevo en la 1.3
-
-<table>
 <tr>
 <td width="50%" valign="top">
 
-### ☀ Rutina diaria
-Dónde están hoy los 6 agentes de suministros del Pacto (con su punto para copiar), los nodos de tu residencia y tu propia lista de lo aburrido que da oro, que se desmarca sola con el reinicio.
+### 📈 Seguimiento
+Tu valor día a día en gráfica, **tu progreso** en 7, 30 o 90 días (puntos de logro, oro, karma, laureles…), tus objetivos con «a este ritmo, lo tendrías en ~N semanas» y lo que has conseguido.
 
-<img src="docs/capturas/hoy-rutina.png" width="420" alt="Hoy: rutina diaria">
-
-</td>
-<td width="50%" valign="top">
-
-### ⚔ Mundo contra Mundo y JcJ
-Tu equipo, cómo vais esta semana, la escaramuza en curso y cuándo se rehacen los equipos. En Cuenta, tu JcJ y las **pilas repartidas** que juntar para liberar huecos. Y en Eventos, el botón **LFG** para buscar grupo.
-
-<img src="docs/capturas/hoy-mcm.png" width="420" alt="Hoy: Mundo contra Mundo">
+<img src="docs/capturas/oro-resumen.png" width="420" alt="Tu valor día a día">
 
 </td>
-</tr>
-</table>
-
-## Nuevo en la 1.2
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🗓 Temporada de la Bóveda
-Cuándo acaba la temporada, cuánta aclamación astral puedes ganar aún y si te alcanza para lo que te queda por comprar antes de que cambie la tienda. Avisa cerca del tope de 1.300, y la aclamación ya sale en tus monedas en oro.
-
-<img src="docs/capturas/hoy-temporada.png" width="420" alt="Hoy: temporada de la Bóveda">
-
-</td>
-<td width="50%" valign="top">
-
-### ⚔ Incursiones por alas
-Las 8 alas con lo hecho esta semana, tu magnetita (límite de 800 por semana), tus cristales de Gaets y tus pruebas para grupos. Y cada objetivo te dice sus **días mínimos** y lo que no se compra con oro.
-
-<img src="docs/capturas/hoy-incursiones.png" width="420" alt="Hoy: incursiones por alas">
-
-</td>
-</tr>
-</table>
-
-## Nuevo en la 1.1
-
-<table>
-<tr>
 <td width="50%" valign="top">
 
 ### ⏱ Sesión de farmeo
-Empieza una sesión, juega y mira cuánto ganas por hora: oro, objetos (ya sin el 15 %) y monedas que han entrado y salido. Cuenta solo el tiempo con el juego abierto, se guarda aunque cierres todo y tu historial te dice qué farmeo rinde más.
+Empieza, juega y mira **cuánto ganas por hora**: oro, objetos (ya sin el 15 %) y monedas. Se guarda aunque cierres todo, y te dice qué farmeo rinde más de media.
 
-<img src="docs/capturas/oro-sesion.png" width="420" alt="Oro: sesión de farmeo">
+<img src="docs/capturas/oro-sesion.png" width="420" alt="Sesión de farmeo">
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### ☀ Hoy, completo
+Fractales del día con su agonía, incursiones por alas, temporada de la Bóveda, **esta semana**, los agentes del Pacto, tu rutina y Mundo contra Mundo. **Pliega lo que no juegas** con un clic.
+
+<img src="docs/capturas/hoy-temporada.png" width="420" alt="Temporada de la Bóveda">
 
 </td>
 <td width="50%" valign="top">
 
-### 🌀 Fractales de hoy
-Los T4 y los recomendados del día, con la agonía que necesitas para cada escala y tu nivel de fractales. En el vestíbulo de los fractales, el panel te los enseña solo.
+### 🧬 Tu build frente a la de una guía
+Pega el código de build de Snow Crows, MetaBattle o Hardstuck y te dice qué especialización, rasgo, habilidad, leyenda o mascota cambiar. También copia el código de la tuya.
 
-<img src="docs/capturas/hoy-fractales.png" width="420" alt="Hoy: fractales del día">
+<img src="docs/capturas/personajes-guia.png" width="420" alt="Comparar con la build de una guía">
 
 </td>
 </tr>
 </table>
 
-**🗺 En este mapa:** el panel del juego te dice, en el mapa donde estás, la próxima meta, los desafíos de héroe que te faltan con ese personaje y lo que te queda por explorar. Cambia solo al entrar en otro mapa.
+**Y además:** «en este mapa» en el panel del juego, JcJ, pilas repartidas que liberan huecos, la aclamación astral en oro, los días mínimos de tus legendarias, botón LFG, obs.txt para OBS, deshacer con Ctrl+Z y un asistente que pregunta **qué juegas**. Cada versión, con sus detalles, en **[Novedades](../../releases)**.
+
+---
 
 ## ✨ Lo que vas a ver
 
@@ -440,7 +358,7 @@ La actualización semanal de la enciclopedia usa solo la API oficial.
 dotnet test pruebas\AlfaWars.Pruebas
 ```
 
-Comprueban las cuentas importantes (rutas y costes, Bazar, flecha de exploración, lectura de personajes, guardado seguro, horario de eventos, reglas del panel) con datos de ejemplo, sin internet ni tu cuenta. `construir.ps1` las pasa antes de generar el instalador y se detiene si alguna falla.
+Más de 760 pruebas comprueban las cuentas importantes (rutas y costes, Bazar, flecha de exploración, lectura de personajes, guardado seguro, horario de eventos, reglas del panel, fractales, sesiones de farmeo, planes, búsquedas, códigos de build y seguimiento) con datos de ejemplo, sin internet ni tu cuenta. `construir.ps1` las pasa antes de generar el instalador y se detiene si alguna falla.
 
 ## Construir
 

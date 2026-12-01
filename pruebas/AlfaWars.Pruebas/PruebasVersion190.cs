@@ -41,3 +41,37 @@ public class PruebasVersion190
         Assert.NotEqual(VentanaAlfa.ClaveTarjeta("BÓVEDA DEL BRUJO · DIARIA"), VentanaAlfa.ClaveTarjeta("BÓVEDA DEL BRUJO · SEMANAL"));
     }
 }
+
+/// <summary>Pruebas de la 2.0: «¿Qué juegas?» pliega lo que no juegas y despliega lo que sí, sin tocar lo que plegaste tú.</summary>
+public class PruebasVersion200
+{
+    [Fact]
+    public void Lo_que_no_juegas_sale_plegado()
+    {
+        var plegadas = new HashSet<string> { "RUTINA DIARIA", "MUNDO CONTRA MUNDO" };
+        AlfaWars.Datos.QueJuegas.Aplicar(plegadas, new[] { "abierto", "jcj", "grupo" }, new[] { "mcm", "abierto" });
+        Assert.DoesNotContain("MUNDO CONTRA MUNDO", plegadas);   // juegas McM: se despliega
+        Assert.Contains("INCURSIONES", plegadas);                // no juegas en grupo: plegadas
+        Assert.Contains("FRACTALES DE HOY", plegadas);
+        Assert.Contains("JcJ", plegadas);
+        Assert.DoesNotContain("JEFES DEL MUNDO", plegadas);
+        Assert.Contains("RUTINA DIARIA", plegadas);              // la que plegaste tú, se queda
+        Assert.All(AlfaWars.Datos.QueJuegas.Modos.SelectMany(m => m.Tarjetas), t => Assert.Equal(t, AlfaWars.Interfaz.VentanaAlfa.ClaveTarjeta(t)));
+    }
+
+    [Fact]
+    public void Solo_cambia_los_modos_que_cambias()
+    {
+        // Juegas en grupo pero plegaste Mazmorras a mano: marcar JcJ no te la despliega
+        var plegadas = new HashSet<string> { "MAZMORRAS", "JcJ" };
+        AlfaWars.Datos.QueJuegas.Aplicar(plegadas, new[] { "grupo" }, new[] { "grupo", "jcj" });
+        Assert.Contains("MAZMORRAS", plegadas);
+        Assert.DoesNotContain("JcJ", plegadas);
+        // Quien viene de la 1.9 sin contestar: lo que juega sale de lo que tiene plegado (abrir y cerrar no despliega nada)
+        var deAntes = new HashSet<string> { "INCURSIONES", "FRACTALES DE HOY", "MAZMORRAS" };
+        var deducido = AlfaWars.Datos.QueJuegas.Deducir(deAntes);
+        Assert.DoesNotContain("grupo", deducido);
+        AlfaWars.Datos.QueJuegas.Aplicar(deAntes, deducido, deducido);
+        Assert.Equal(3, deAntes.Count);
+    }
+}

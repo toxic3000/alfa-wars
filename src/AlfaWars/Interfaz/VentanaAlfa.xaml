@@ -847,7 +847,7 @@
             <StackPanel>
                 <Image Source="{StaticResource Logo}" Width="56" Height="56" HorizontalAlignment="Left"/>
                 <TextBlock x:Name="AsisTitulo" Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,8,0,4"/>
-                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Cuatro pasos y listo. Todo se puede cambiar luego en Ajustes."/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Cinco pasos y listo. Todo se puede cambiar luego en Ajustes."/>
 
                 <Border Style="{StaticResource TarjetaAlfa}" Margin="0,18,0,8">
                     <DockPanel>
@@ -879,7 +879,15 @@
                 </Border>
                 <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
                     <StackPanel>
-                        <TextBlock Text="4 · Cómo funciona con el juego" FontWeight="SemiBold"/>
+                        <TextBlock Text="4 · ¿Qué juegas?" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,2,0,4"
+                                   Text="Lo que no marques sale plegado en Hoy y en Cuenta (un clic en su título lo despliega). Puedes marcar varios."/>
+                        <StackPanel x:Name="AsisJuegas"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
+                    <StackPanel>
+                        <TextBlock Text="5 · Cómo funciona con el juego" FontWeight="SemiBold"/>
                         <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,2,0,6"
                                    Text="Alfa Wars es un programa aparte: no se mete dentro de GW2 y el juego no lo abre. Ábrelo antes de jugar (o marca la casilla) y su panel se pondrá encima del juego. Pon GW2 en «Ventana sin bordes» (Opciones → Gráficos) para verlo. Ctrl+Alt+A abre esta ventana; Ctrl+Alt+O muestra u oculta el panel."/>
                         <CheckBox x:Name="AsisWindows" Content="Iniciar Alfa Wars con Windows (recomendado)" Foreground="{DynamicResource Texto}" Click="AsisWindows_Click"/>

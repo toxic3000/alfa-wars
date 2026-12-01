@@ -20,7 +20,7 @@
     "titulo": "三步上手 Alfa Wars",
     "items": [
       {"titulo": "安装", "texto": "打开 **Instalar-AlfaWars.exe**，保持勾选「Iniciar Alfa Wars con Windows」（随 Windows 启动）。"},
-      {"titulo": "完成向导", "texto": "共四步：你的 API 密钥（可选）、百科、你玩得多不多，以及它如何与游戏配合。"},
+      {"titulo": "完成向导", "texto": "共五步：你的 API 密钥（可选）、百科、你玩得多不多、你玩什么，以及它如何与游戏配合。"},
       {"titulo": "打开 Guild Wars 2", "texto": "使用无边框窗口模式。面板会自动叠加在游戏上；[[Ctrl]]+[[Alt]]+[[A]] 打开主窗口。"}
     ]
   },
@@ -40,6 +40,7 @@
           "anet": "ArenaNet", "anet_tx": "Guild Wars 2 官方 API",
           "nunca": "Alfa Wars 只读取：从不写入游戏，也不替你按键。"
         }, "pie": "Alfa Wars 的信息从哪里来。"},
+        {"t": "nota", "texto": "**截至 2.0 的新功能。** 自 1.0 以来新增：**计划**（按你的时间安排的 Tu plan de hoy（今日计划）和 Esta semana（本周））、**搜索**（全局搜索和输入式筛选）、**追踪**（图表、你的进度和达成目标的速度）、更完整的 **Hoy**（碎层、按翼划分的团队副本、宝库赛季、协约补给网络代理人、每日例行和 WvW）、**刷金记录**、**你的配置与攻略配置对比**、**可折叠的卡片**和**撤销**。"},
         {"t": "h", "texto": "能做什么，不做什么"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "juego", "titulo": "独立的程序", "texto": "它不安装在 GW2 里，也不进入游戏。游戏也不会打开它：请在游戏前自己打开，或让它随 Windows 启动。"},
@@ -72,7 +73,7 @@
       "lema": "从下载到面板出现在游戏上方，只需几分钟。",
       "icono": "instalar",
       "bloques": [
-        {"t": "intro", "texto": "你需要 Windows 和 Guild Wars 2。安装程序不需要管理员权限，几秒钟就能完成；之后，一个四步向导会帮你把一切准备好。"},
+        {"t": "intro", "texto": "你需要 Windows 和 Guild Wars 2。安装程序不需要管理员权限，几秒钟就能完成；之后，一个五步向导会帮你把一切准备好。"},
         {"t": "pasos", "items": [
           "从 GitHub 项目的版本发布页（*Releases*）下载 **Instalar-AlfaWars.exe**。",
           "打开它，按照四个界面操作。程序安装在你的用户目录下，并在桌面和开始菜单创建快捷方式。",
@@ -86,15 +87,17 @@
         ]},
         {"t": "importante", "texto": "请把 Guild Wars 2 设为**无边框窗口**（全屏窗口化）模式（在游戏的图形选项中设置）。在全屏模式下，Alfa Wars 的面板无法显示在游戏上方。"},
         {"t": "h", "texto": "欢迎向导"},
-        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "首次启动：四步就好。", "bloques": [
+        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "首次启动：五步就好。", "bloques": [
           {"t": "p", "texto": "第一次打开 Alfa Wars 时会出现一个向导。你在这里的所有选择之后都能在 **Ajustes**（设置）中修改。"},
           {"t": "pasos", "items": [
             "**连接你的账号**（可选）：粘贴你的 API 密钥。",
             "**下载百科**：所有物品、配方和收藏。约 3 分钟，只需一次。",
             "**你玩得多吗？**「Estoy empezando」（刚开始玩）会在打开每个标签页时讲解；「Ya juego bastante」（已经玩很多了）直奔主题。",
+            "**你玩什么？** 勾选你玩的内容，可以多选：开放世界（世界首领、元事件、宝箱和探索）、WvW、PvP，以及团队副本、碎层和地下城。没勾选的内容在 **Hoy** 和 **Cuenta** 中会折叠显示：点一下标题就能展开。",
             "**它如何与游戏配合**：勾选 **Iniciar Alfa Wars con Windows**（推荐）。"
           ]}
         ]},
+        {"t": "consejo", "texto": "改主意了？随时可以重新打开向导：按 [[Ctrl]]+[[K]]，输入「asistente」。如果你是从旧版本升级的，已经展开的内容会显示为已勾选，只有你改动的才会改变。"},
         {"t": "h", "texto": "你的 API 密钥"},
         {"t": "pasos", "items": [
           "用你的 Guild Wars 2 账号登录 https://account.arena.net/applications，创建新密钥（*New Key*）。",

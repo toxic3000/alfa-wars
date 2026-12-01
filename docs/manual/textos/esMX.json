@@ -20,7 +20,7 @@
     "titulo": "Alfa Wars en tres pasos",
     "items": [
       {"titulo": "Instálalo", "texto": "Abre **Instalar-AlfaWars.exe** y deja marcado «Iniciar Alfa Wars con Windows»."},
-      {"titulo": "Contesta el asistente", "texto": "Cuatro pasos: tu clave de API (opcional), la enciclopedia, cuánto juegas y cómo funciona con el juego."},
+      {"titulo": "Contesta el asistente", "texto": "Cinco pasos: tu clave de API (opcional), la enciclopedia, cuánto juegas, qué juegas y cómo funciona con el juego."},
       {"titulo": "Abre Guild Wars 2", "texto": "En «Ventana sin bordes». El panel se pone encima solo; [[Ctrl]]+[[Alt]]+[[A]] abre la ventana."}
     ]
   },
@@ -40,6 +40,7 @@
           "anet": "ArenaNet", "anet_tx": "La API oficial de Guild Wars 2",
           "nunca": "Alfa Wars solo lee: nunca escribe en el juego ni pulsa teclas por ti."
         }, "pie": "De dónde saca Alfa Wars lo que sabe."},
+        {"t": "nota", "texto": "**Lo nuevo hasta la 2.0.** Desde la 1.0 llegaron: **planes** (Tu plan de hoy a la medida de tu tiempo y Esta semana), **búsquedas** (buscar en todo y filtros escritos), **seguimiento** (gráficas, tu progreso y a qué ritmo vas a tus objetivos), un **Hoy** más completo (fractales, incursiones por alas, temporada de la Bóveda, Agentes de suministros del Pacto, tu rutina y McM), la **sesión de farmeo**, tu **build frente a la de una guía**, **tarjetas plegables** y **deshacer**."},
         {"t": "h", "texto": "Lo que hace y lo que no"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "juego", "titulo": "Es un programa aparte", "texto": "No se instala dentro de GW2 ni se mete en el juego. Tampoco lo abre el juego: ábrelo tú antes de jugar o deja que arranque con Windows."},
@@ -72,7 +73,7 @@
       "lema": "De la descarga al panel encima del juego en unos minutos.",
       "icono": "instalar",
       "bloques": [
-        {"t": "intro", "texto": "Necesitas Windows y Guild Wars 2. El instalador no pide permisos de administrador y tarda unos segundos; después, un asistente de cuatro pasos deja todo listo."},
+        {"t": "intro", "texto": "Necesitas Windows y Guild Wars 2. El instalador no pide permisos de administrador y tarda unos segundos; después, un asistente de cinco pasos deja todo listo."},
         {"t": "pasos", "items": [
           "Descarga **Instalar-AlfaWars.exe** de la página de versiones (*Releases*) del proyecto en GitHub.",
           "Ábrelo y sigue sus cuatro pantallas. Se instala en tu usuario y crea accesos en el escritorio y en el menú Inicio.",
@@ -86,15 +87,17 @@
         ]},
         {"t": "importante", "texto": "Pon Guild Wars 2 en **Ventana sin bordes** (en el juego: *Opciones → Gráficos*). En pantalla completa, el panel de Alfa Wars no se puede ver encima del juego."},
         {"t": "h", "texto": "El asistente de bienvenida"},
-        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "La primera vez: cuatro pasos y listo.", "bloques": [
+        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "La primera vez: cinco pasos y listo.", "bloques": [
           {"t": "p", "texto": "La primera vez que abres Alfa Wars te recibe un asistente. Todo lo que elijas se cambia después en **Ajustes**."},
           {"t": "pasos", "items": [
             "**Conecta tu cuenta** (opcional): pega tu clave de API.",
             "**Descarga la enciclopedia**: todos los objetos, recetas y colecciones. Unos 3 minutos, una sola vez.",
             "**¿Cuánto juegas?** «Estoy empezando» explica cada pestaña al abrirla; «Ya juego bastante» va al grano.",
+            "**¿Qué juegas?** Marca lo tuyo, puedes marcar varios: mundo abierto (jefes del mundo, metaeventos, cofres y exploración), McM, JcJ, e incursiones, fractales y mazmorras. Lo que no marques sale plegado en **Hoy** y **Cuenta**: un clic en su título lo despliega.",
             "**Cómo funciona con el juego**: marca **Iniciar Alfa Wars con Windows** (recomendado)."
           ]}
         ]},
+        {"t": "consejo", "texto": "¿Cambiaste de idea? Abre el asistente cuando quieras: [[Ctrl]]+[[K]] y escribe «asistente». Si vienes de una versión anterior, sale marcado lo que ya tenías desplegado, y solo cambia lo que tú cambies."},
         {"t": "h", "texto": "Tu clave de API"},
         {"t": "pasos", "items": [
           "Entra en https://account.arena.net/applications con tu cuenta de Guild Wars 2 y crea una clave nueva (*New Key*).",

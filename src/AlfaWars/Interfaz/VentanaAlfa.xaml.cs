@@ -309,8 +309,16 @@ public partial class VentanaAlfa : Window
     }
 
     /// <summary>El foco entra en el asistente y lo de detrás no se puede alcanzar con Tab (0.9.7).</summary>
+    private List<string>? _juegasAlAbrir;
+
     private void MostrarAsistente()
     {
+        // 2.0: «¿Qué juegas?»: una casilla por modo, con lo que marcaste la otra vez (todas, la primera)
+        AsisJuegas.Children.Clear();
+        // Quien viene de una versión anterior: lo que juega, según lo que tiene plegado (no se le despliega nada por abrir y cerrar)
+        _juegasAlAbrir = A.Juegas ?? Datos.QueJuegas.Deducir(A.TarjetasPlegadas);
+        foreach (var m in Datos.QueJuegas.Modos)
+            AsisJuegas.Children.Add(new CheckBox { Content = m.Texto, Tag = m.Clave, IsChecked = _juegasAlAbrir.Contains(m.Clave), Foreground = (Brush)FindResource("Texto"), Margin = new Thickness(0, 4, 0, 0) });
         Contenido.IsEnabled = Pestanas.IsEnabled = false;
         Dispatcher.BeginInvoke(() => (Estado.Cuenta is null ? AsisClave : AsisEmpezar).Focus(), System.Windows.Threading.DispatcherPriority.Input);
     }
@@ -327,6 +335,14 @@ public partial class VentanaAlfa : Window
             A.Experiencia = elegida;
             A.Explicaciones = null;
             if (!antes && Ayuda.Mostrar(A.Experiencia, null)) A.AyudaVista.Clear();
+        }
+        // 2.0: lo que no juegas, plegado en Hoy
+        var juegas = AsisJuegas.Children.OfType<CheckBox>().Where(c => c.IsChecked == true).Select(c => (string)c.Tag).ToList();
+        if (AsisJuegas.Children.Count > 0)
+        {
+            Datos.QueJuegas.Aplicar(A.TarjetasPlegadas, _juegasAlAbrir ?? juegas, juegas);   // solo los modos que cambiaste
+            A.Juegas = juegas;
+            if (PagHoy.Visibility == Visibility.Visible) PintarHoy();
         }
         A.Guardar();
         Asistente.Visibility = Visibility.Collapsed;
