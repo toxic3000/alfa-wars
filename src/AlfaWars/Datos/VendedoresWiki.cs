@@ -95,7 +95,9 @@ public static class VendedoresWiki
 
     /// <summary>¿Hace falta preguntar por este objeto? (no lo sabemos, o lo que sabemos es viejo).</summary>
     public static bool HaceFalta(int id) =>
-        id > 0 && !_fallidosHoy.Contains(id) && (!Leer(id, out var e) || e!.Version < VersionDatos || DateTime.Now - e.Fecha > Validez);
+        id > 0 && !FalloHoy(id) && (!Leer(id, out var e) || e!.Version < VersionDatos || DateTime.Now - e.Fecha > Validez);
+
+    private static bool FalloHoy(int id) { lock (_fallidosHoy) return _fallidosHoy.Contains(id); }
 
     private static bool Leer(int id, out Entrada? e) { lock (Cache) return Cache.TryGetValue(id, out e); }
 

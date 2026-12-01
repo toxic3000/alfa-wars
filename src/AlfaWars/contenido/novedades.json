@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.5.0",
+    "titulo": "Rutas de legendarias sin huecos",
+    "puntos": [
+      "Las rutas de las 205 legendarias ya no tienen pasos «no se sabe de dónde sale» (con la wiki consultada): 50 notas nuevas, revisadas en la wiki, para la armadura de JcJ, las piedras rúnicas de Aurora, los diarios de meditación, el conocimiento legendario y más.",
+      "La consulta a la wiki de los vendedores pregunta por hasta 160 objetos de una vez (antes 40): tus rutas se completan antes.",
+      "«Las que tienes más cerca» (Armería legendaria) también pregunta a la wiki por lo que no se sabe, así que dice mejor lo que se compra y lo que se consigue jugando."
+    ]
+  },
+  {
     "version": "2.4.0",
     "titulo": "Tus personajes, a punto",
     "puntos": [

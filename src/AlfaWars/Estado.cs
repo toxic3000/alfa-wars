@@ -226,19 +226,25 @@ public static class Estado
             var ids = Ajustes.Objetivos.Select(Ruta).OfType<NodoRuta>()
                 .SelectMany(GeneradorRuta.Recorrer).Where(n => n.Faltan > 0 && n.Id > 0).Select(n => n.Id);
             if (extra is not null) ids = extra.Concat(ids);
-            if (await VendedoresWiki.Consultar(Catalogo, ids.ToList()) > 0) AvisarLuego();
+            // 2.5: hasta 160 de una vez (antes 40: el resto esperaba a la siguiente vez). Una sola llamada: si la API o la wiki
+            // fallan, no se reintenta en bucle (revisión de la 2.5)
+            if (await VendedoresWiki.Consultar(Catalogo, ids.Distinct().ToList(), MaximoWiki) > 0) AvisarLuego();
             // 0.9.16: lo que se pidió mientras tanto, aquí dentro (antes justo después, y podía empezar otra consulta a la vez)
             while (true)
             {
                 List<int> pendientes;
                 lock (_vendedoresPendientes) { pendientes = _vendedoresPendientes.ToList(); _vendedoresPendientes.Clear(); }
                 if (pendientes.Count == 0) break;
-                if (await VendedoresWiki.Consultar(Catalogo, pendientes) > 0) AvisarLuego();
+                if (await VendedoresWiki.Consultar(Catalogo, pendientes, MaximoWiki) > 0) AvisarLuego();
             }
         }
         finally { _consultandoVendedores = false; }
     }
     private static readonly HashSet<int> _vendedoresPendientes = new();
+    private const int MaximoWiki = 160;
+
+    /// <summary>2.5: ¿hay una consulta de vendedores a la wiki en marcha? (para esperar a que acabe y volver a calcular)</summary>
+    public static bool ConsultandoVendedores => _consultandoVendedores;
 
     /// <summary>Guarda una foto diaria del avance de cada objetivo (para el historial).</summary>
     public static void AnotarHistorial()

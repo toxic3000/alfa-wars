@@ -187,14 +187,27 @@ public partial class VentanaAlfa
         var t = Task.Run(async () =>
         {
             var faltan = new HashSet<int>();
-            var r = Calcular(cat, c, candidatas, faltan, tuyas);
+            var sinFuente = new HashSet<int>();
+            var r = Calcular(cat, c, candidatas, faltan, tuyas, sinFuente);
+            bool otraVez = false;
             if (faltan.Count > 0)
             {
                 // Los precios se piden desde la ventana (lo ya pedido no es para varios hilos). Si ya iban de camino, se espera un poco
                 bool nuevos = disp is null ? await Estado.PedirPrecios(faltan) : await disp.InvokeAsync(() => Estado.PedirPrecios(faltan)).Task.Unwrap();
                 if (!nuevos) await Task.Delay(TimeSpan.FromSeconds(8));
-                r = Calcular(cat, c, candidatas, new HashSet<int>(), tuyas);
+                otraVez = true;
             }
+            if (otraVez) r = Calcular(cat, c, candidatas, new HashSet<int>(), tuyas);
+            // 2.5: lo que «no se sabe de dónde sale», a la wiki (vendedores y cajas), como hacen tus objetivos. Sin esperar (revisión):
+            // cuando acaba, lo calculado se olvida y la tarjeta se recalcula en la siguiente vuelta, ya con lo que dijo la wiki
+            if (disp is not null && sinFuente.Count > 0)
+                _ = disp.InvokeAsync(async () =>
+                {
+                    if (!sinFuente.Any(VendedoresWiki.HaceFalta)) return;
+                    await Estado.CompletarVendedores(sinFuente);
+                    for (int i = 0; i < 120 && Estado.ConsultandoVendedores; i++) await Task.Delay(5000);   // si ya había una en marcha, lo nuestro va en su cola
+                    if (_cercanas is { } ya && ya.firma == firma) _cercanas = null;
+                });
             return (List<Armeria.Cercania>?)r;
         });
         _cercanas = (firma, t);
@@ -254,7 +267,8 @@ public partial class VentanaAlfa
         });
     }
 
-    internal static List<Armeria.Cercania> Calcular(Catalogo cat, DatosCuenta? c, IEnumerable<PiezaLegendaria> candidatas, HashSet<int> faltanPrecios, IReadOnlyDictionary<int, int>? tuyas = null)
+    internal static List<Armeria.Cercania> Calcular(Catalogo cat, DatosCuenta? c, IEnumerable<PiezaLegendaria> candidatas, HashSet<int> faltanPrecios,
+        IReadOnlyDictionary<int, int>? tuyas = null, HashSet<int>? sinFuente = null)
     {
         var r = new List<Armeria.Cercania>();
         foreach (var p in candidatas)
@@ -266,6 +280,7 @@ public partial class VentanaAlfa
                 // Revisión 2.2: las copias que ya tienes en la armería son tuyas: se pide una más (antes, el segundo anillo salía «ya lo tienes»)
                 var raiz = g.Generar(p.Id, (tuyas?.GetValueOrDefault(p.Id) ?? 0) + 1);
                 faltanPrecios.UnionWith(g.PreciosQueFaltan);
+                sinFuente?.UnionWith(GeneradorRuta.Recorrer(raiz).Where(n => n.Id > 0 && n.Faltan > 0 && n.Fuente == Fuente.Desconocida).Select(n => n.Id));
                 // Sin forma conocida de hacerla (ni receta, ni forja, ni colección), no se compara
                 if (raiz.Hijos.Count == 0) continue;
                 var (dias, _, bloqueos) = GeneradorRuta.Plazos(raiz);

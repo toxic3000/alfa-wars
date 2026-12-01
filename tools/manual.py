@@ -4,8 +4,8 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt240/
-                                                e inst240/ dentro) a docs/manual/imagenes/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt250/
+                                                e inst250/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
 
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "2.4.0"
+PUBLICACION = "2.5.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,33 +68,34 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt240/00-panel.png", "inicio": "capt240/01-inicio.png", "hoy": "capt240/02-hoy.png",
-    "hoy-fractales": "capt240/02b-hoy-fractales.png",
-    "hoy-temporada": "capt240/02c-hoy-temporada.png", "hoy-incursiones": "capt240/02d-hoy-incursiones.png",
-    "hoy-rutina": "capt240/02e-hoy-rutina.png", "hoy-mcm": "capt240/02f-hoy-mcm.png",
-    "cuenta-pilas": "capt240/04b-cuenta-pilas.png", "cuenta-jcj": "capt240/04c-cuenta-jcj.png",
-    "personajes-guia": "capt240/05b-personajes-guia.png", "personajes-revisar": "capt240/05c-personajes-revisar.png",
-    "enciclopedia-filtros": "capt240/21-enciclopedia-filtros.png", "buscar-en-todo": "capt240/22-buscar-en-todo.png",
-    "hoy-semana": "capt240/02g-hoy-semana.png",
-    "cuenta-progreso": "capt240/04d-cuenta-progreso.png",
-    "cuenta-maestrias": "capt240/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt240/04b-cuenta-maestrias-pistas.png",
-    "cuenta-maestrias-logros": "capt240/04b-cuenta-maestrias-pistas.png",
-    "paleta-maestria": "capt240/05-paleta-maestria.png",
-    "cuenta-armeria": "capt240/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt240/04b-cuenta-armeria-huecos.png",
-    "paleta-armeria": "capt240/05-paleta-armeria.png",
+    "panel": "capt250/00-panel.png", "inicio": "capt250/01-inicio.png", "hoy": "capt250/02-hoy.png",
+    "hoy-fractales": "capt250/02b-hoy-fractales.png",
+    "hoy-temporada": "capt250/02c-hoy-temporada.png", "hoy-incursiones": "capt250/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt250/02e-hoy-rutina.png", "hoy-mcm": "capt250/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt250/04b-cuenta-pilas.png", "cuenta-jcj": "capt250/04c-cuenta-jcj.png",
+    "personajes-guia": "capt250/05b-personajes-guia.png", "personajes-revisar": "capt250/05c-personajes-revisar.png",
+    "enciclopedia-filtros": "capt250/21-enciclopedia-filtros.png", "buscar-en-todo": "capt250/22-buscar-en-todo.png",
+    "hoy-semana": "capt250/02g-hoy-semana.png",
+    "cuenta-progreso": "capt250/04d-cuenta-progreso.png",
+    "cuenta-maestrias": "capt250/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt250/04b-cuenta-maestrias-pistas.png",
+    "cuenta-maestrias-logros": "capt250/04b-cuenta-maestrias-pistas.png",
+    "paleta-maestria": "capt250/05-paleta-maestria.png",
+    "cuenta-armeria": "capt250/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt250/04b-cuenta-armeria-huecos.png",
+    "paleta-armeria": "capt250/05-paleta-armeria.png",
     "hoy-plegadas": "capt180/02d-hoy-incursiones.png",
-    "eventos": "capt240/03-eventos.png", "cuenta": "capt240/04-cuenta.png",
-    "personajes": "capt240/05-personajes.png", "logros": "capt240/06-logros.png",
-    "objetivos": "capt240/07-objetivos.png", "guias": "capt240/08-guias.png", "ajustes": "capt240/09-ajustes.png",
-    "oro-resumen": "capt240/10-oro-resumen.png", "oro-vender": "capt240/11-oro-vender.png",
-    "oro-fabricar": "capt240/12-oro-fabricar.png", "oro-reventa": "capt240/13-oro-reventa.png",
-    "oro-bazar": "capt240/14-oro-bazar.png", "oro-seguimiento": "capt240/15-oro-seguimiento.png",
-    "oro-gemas": "capt240/16-oro-gemas.png", "oro-sesion": "capt240/17-oro-sesion.png",
-    "ficha-ecto": "capt240/18-ficha-ecto.png", "ficha-legendaria": "capt240/19-ficha-legendaria.png",
-    "paleta": "capt240/20-paleta.png",
-    "instalador-1": "inst240/instalador-1.png", "instalador-2": "inst240/instalador-2.png",
-    "instalador-3": "inst240/instalador-3.png", "instalador-4": "inst240/instalador-4.png",
-    "asistente": "capt240/asistente-1220x780.png",
+    "eventos": "capt250/03-eventos.png", "cuenta": "capt250/04-cuenta.png",
+    "personajes": "capt250/05-personajes.png", "logros": "capt250/06-logros.png",
+    "objetivos": "capt250/07-objetivos.png", "guias": "capt250/08-guias.png", "ajustes": "capt250/09-ajustes.png",
+    "oro-resumen": "capt250/10-oro-resumen.png", "oro-vender": "capt250/11-oro-vender.png",
+    "oro-fabricar": "capt250/12-oro-fabricar.png", "oro-reventa": "capt250/13-oro-reventa.png",
+    "oro-bazar": "capt250/14-oro-bazar.png", "oro-seguimiento": "capt250/15-oro-seguimiento.png",
+    "oro-gemas": "capt250/16-oro-gemas.png", "oro-sesion": "capt250/17-oro-sesion.png",
+    "ficha-ecto": "capt250/18-ficha-ecto.png", "ficha-legendaria": "capt250/19-ficha-legendaria.png",
+    "ficha-nota": "capt250/06b-ficha-nota.png",
+    "paleta": "capt250/20-paleta.png",
+    "instalador-1": "inst250/instalador-1.png", "instalador-2": "inst250/instalador-2.png",
+    "instalador-3": "inst250/instalador-3.png", "instalador-4": "inst250/instalador-4.png",
+    "asistente": "capt250/asistente-1220x780.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -113,6 +114,7 @@ RECORTES = {
     "buscar-en-todo": (360, 97, 1000, 570),
     "personajes-guia": (284, 120, 1320, 496),
     "personajes-revisar": (802, 381, 1321, 676),     # 2.4: la tarjeta «Revisar el equipo»
+    "ficha-nota": (470, 128, 1125, 505),             # 2.5: la ficha con su nota de «Cómo se consigue»
     "instalador-1": INSTALADOR, "instalador-2": INSTALADOR, "instalador-3": INSTALADOR, "instalador-4": INSTALADOR,
     "inicio": (0, 0, 1360, 676),
     "hoy": (0, 90, 1360, 530),

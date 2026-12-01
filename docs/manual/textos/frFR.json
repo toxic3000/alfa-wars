@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.4.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires."
+          "texto": "**Les nouveautés jusqu'à la 2.5.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir)."
         },
         {
           "t": "h",
@@ -1472,6 +1472,36 @@
         {
           "t": "p",
           "texto": "Avec plusieurs objectifs, l'inventaire est réparti par priorité pour ne pas compter deux fois un matériau, et l'objectif du panneau atteint, il passe seul au suivant (réglable dans **Ajustes → Rutas y objetivos**)."
+        },
+        {
+          "t": "h",
+          "texto": "Les notes du wiki dans les routes"
+        },
+        {
+          "t": "dos",
+          "img": "ficha-nota",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Une pièce de l'armure légendaire JcJ : la note dit d'où elle vient et que, pour la plupart, elle est hors de portée.",
+          "bloques": [
+            {
+              "t": "p",
+              "texto": "Depuis la 2.5, une fois le wiki consulté, les routes des légendaires n'ont plus d'étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient). 50 nouvelles notes, vérifiées sur le wiki, te disent d'où vient chaque chose ; tu les vois dans l'arbre **Cómo se consigue** (comment l'obtenir) et dans la route de ton objectif."
+            },
+            {
+              "t": "lista",
+              "titulo": "Par exemple :",
+              "items": [
+                "l'armure légendaire JcJ (les pièces « du héros glorieux ») : elle vient d'une caisse d'armure qui s'achète avec des tickets de tournoi JcJ ;",
+                "les pierres runiques d'Aurora et les journaux de méditation de Vision (où t'asseoir sur chaque carte et à qui remettre le livre) ;",
+                "Legendary Insight, Gift of the Warclaw, les objets des collections de fractales, Legendary Spike (noms anglais) et plus encore."
+              ]
+            }
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Les notes te préviennent aussi quand quelque chose est hors de portée ou ne s'obtient plus : par exemple, les tickets de tournoi JcJ ne se gagnent que dans les tournois automatiques mensuels ou lors d'événements spéciaux. En plus, Alfa Wars interroge le wiki sur jusqu'à 160 objets à la fois (40 avant), donc tes routes se complètent plus vite, et **Las que tienes más cerca** (Les plus proches), dans la carte **Armería legendaria** (Arsenal légendaire), interroge aussi le wiki sur ce qui n'est pas connu et se recalcule quand la réponse arrive. La première fois, tant que le wiki n'a pas répondu, un « no se sabe de dónde sale » peut encore apparaître."
         },
         {
           "t": "dos",

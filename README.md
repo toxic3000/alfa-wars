@@ -24,6 +24,12 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
+## 🧭 Nuevo en la 2.5: rutas de legendarias sin huecos
+
+Con la wiki consultada, las rutas de las 205 legendarias ya no tienen pasos «no se sabe de dónde sale». Hay 50 notas nuevas, revisadas en la wiki: la armadura de JcJ, las piedras rúnicas de Aurora, los diarios de meditación de Visión, el conocimiento legendario y más. Cada nota dice también cuándo algo está fuera de alcance o ya no se consigue. Además, Alfa Wars pregunta a la wiki por más objetos a la vez, y «Las que tienes más cerca» también lo hace.
+
+<img src="docs/capturas/ficha-nota.png" width="720" alt="Cómo se consigue una pieza de la armadura de JcJ">
+
 ## 🛡 Nuevo en la 2.4: tus personajes, a punto
 
 En **Personajes**, la tarjeta **Revisar el equipo** dice qué mejorar en lo que lleva puesto cada personaje de nivel 80: huecos sin pieza, armadura sin runa, armas sin sello, huecos de infusión vacíos y piezas sin ascender. La lista dice cuántas piezas tiene cada uno por mejorar y, el día de su cumpleaños, tu plan de hoy te recuerda entrar con él para recibir su regalo.
