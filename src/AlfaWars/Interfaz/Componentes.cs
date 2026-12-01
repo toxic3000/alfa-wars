@@ -28,8 +28,71 @@ public static class Anunciar
     }
 }
 
+/// <summary>
+/// 0.9.8: una fila o tarjeta que se pulsa, envuelta para que el lector de pantalla la presente como botón con su nombre (y la pueda
+/// pulsar). Un Border o un panel no existen para el lector: antes se llegaba con Tab y no se oía nada.
+/// </summary>
+public sealed class Pulsable : ContentControl
+{
+    private readonly Action _accion;
+
+    public Pulsable(FrameworkElement contenido, Action accion, string nombre)
+    {
+        _accion = accion;
+        // Lo que colocaba al contenido en su panel pasa al envoltorio
+        DockPanel.SetDock(this, DockPanel.GetDock(contenido));
+        Grid.SetRow(this, Grid.GetRow(contenido)); Grid.SetColumn(this, Grid.GetColumn(contenido));
+        Content = contenido;
+        contenido.Focusable = false;
+        Focusable = true; IsTabStop = true;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch; VerticalContentAlignment = VerticalAlignment.Stretch;
+        Cursor = System.Windows.Input.Cursors.Hand;
+        ToolTip = contenido.ToolTip; contenido.ToolTip = null;
+        if (Application.Current?.TryFindResource("FocoVisible") is Style foco) FocusVisualStyle = foco;
+        System.Windows.Automation.AutomationProperties.SetName(this, nombre);
+        MouseLeftButtonUp += (_, _) => _accion();
+        KeyDown += (_, e) => { if (e.Key is System.Windows.Input.Key.Enter or System.Windows.Input.Key.Space) { _accion(); e.Handled = true; } };
+    }
+
+    internal void Pulsar() => _accion();
+
+    protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+
+    private sealed class Peer(Pulsable p) : System.Windows.Automation.Peers.FrameworkElementAutomationPeer(p), System.Windows.Automation.Provider.IInvokeProvider
+    {
+        protected override System.Windows.Automation.Peers.AutomationControlType GetAutomationControlTypeCore() => System.Windows.Automation.Peers.AutomationControlType.Button;
+        protected override string GetClassNameCore() => "Pulsable";
+        public override object? GetPattern(System.Windows.Automation.Peers.PatternInterface i) => i == System.Windows.Automation.Peers.PatternInterface.Invoke ? this : base.GetPattern(i);
+        public void Invoke() => p.Pulsar();
+    }
+}
+
+/// <summary>
+/// 0.9.8: el nombre de un botón para el lector de pantalla. Antes era siempre su globo de ayuda: «⧉ Código de chat» se oía como
+/// «Copia el enlace…» y decir «pulsa Código de chat» con el control por voz no funcionaba. Ahora, su texto (sin el icono del
+/// principio); si solo tiene un icono (⧉, ✕, ▲), su ayuda.
+/// </summary>
+public sealed class NombreBoton : System.Windows.Data.IMultiValueConverter
+{
+    public object Convert(object[] v, Type t, object p, System.Globalization.CultureInfo c) => Nombre(v.ElementAtOrDefault(0), v.ElementAtOrDefault(1));
+
+    public static string Nombre(object? contenido, object? ayuda)
+    {
+        var texto = contenido switch { string s => s, TextBlock tb => tb.Text, _ => "" };
+        int i = 0;
+        while (i < texto.Length && !char.IsLetterOrDigit(texto[i])) i++;
+        if (i < texto.Length) return texto[i..].Trim();
+        return ayuda as string ?? texto.Trim();
+    }
+
+    public object[] ConvertBack(object v, Type[] t, object p, System.Globalization.CultureInfo c) => throw new NotSupportedException();
+}
+
 public static class Clic
 {
+    /// <summary>Envuelve una fila o tarjeta para que se pulse con ratón, teclado y lector de pantalla (0.9.8). Añade al panel lo que devuelve.</summary>
+    public static Pulsable Boton(FrameworkElement el, Action accion, string nombre) => new(el, accion, nombre);
+
     public static T Hacer<T>(T el, Action accion) where T : FrameworkElement
     {
         el.Focusable = true;

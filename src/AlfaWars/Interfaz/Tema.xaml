@@ -1,5 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:i="clr-namespace:AlfaWars.Interfaz">
+    <!-- 0.9.8: el nombre que oye el lector de pantalla en un botón: su texto; si solo tiene un icono, su ayuda -->
+    <i:NombreBoton x:Key="NombreBoton"/>
     <!-- Paleta de La Jauría (misma familia visual que Alfa Forever) -->
     <Color x:Key="CFondo">#151A16</Color>
     <SolidColorBrush x:Key="Fondo" Color="#151A16"/>
@@ -40,8 +43,16 @@
 
     <Style x:Key="BotonPrincipal" TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
-        <!-- Para lectores de pantalla: un botón de solo icono (⧉, 👁, 🎯…) se llama como su ayuda -->
-        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+        <!-- Para lectores de pantalla: un botón de solo icono (⧉, 👁, 🎯…) se llama como su ayuda; con texto, como su texto -->
+        <Setter Property="AutomationProperties.Name">
+            <Setter.Value>
+                <MultiBinding Converter="{StaticResource NombreBoton}">
+                    <Binding Path="Content" RelativeSource="{RelativeSource Self}"/>
+                    <Binding Path="ToolTip" RelativeSource="{RelativeSource Self}"/>
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Foreground" Value="{DynamicResource SobreAcento}"/>
         <Setter Property="Background" Value="{DynamicResource Acento}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -65,7 +76,15 @@
     <!-- Botón secundario (borde) -->
     <Style TargetType="Button">
         <Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/>
-        <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+        <Setter Property="AutomationProperties.Name">
+            <Setter.Value>
+                <MultiBinding Converter="{StaticResource NombreBoton}">
+                    <Binding Path="Content" RelativeSource="{RelativeSource Self}"/>
+                    <Binding Path="ToolTip" RelativeSource="{RelativeSource Self}"/>
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="AutomationProperties.HelpText" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
         <Setter Property="Background" Value="{DynamicResource Tarjeta}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Borde}"/>
@@ -358,6 +377,13 @@
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Margin" Value="10,16,0,8"/>
+    </Style>
+    <!-- 0.9.8: las cajas de búsqueda sin borde propio: su marco se ilumina con el foco (antes solo se veía el cursor) -->
+    <Style x:Key="CajaBuscar" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{DynamicResource Borde}"/>
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Acento}"/></Trigger>
+        </Style.Triggers>
     </Style>
     <!-- 0.9.7: el foco del teclado se ve también en estos (antes, el rectángulo negro de Windows: invisible sobre fondo oscuro) -->
     <Style TargetType="RadioButton"><Setter Property="FocusVisualStyle" Value="{StaticResource FocoVisible}"/></Style>

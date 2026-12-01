@@ -300,8 +300,7 @@ public partial class VentanaAlfa
             var previo = cat.LogroPorId.GetValueOrDefault(pid);
             var t = new TextBlock { Text = (previo is not null && Hecho(previo) ? "✔ " : "○ ") + (previo?.Nombre ?? $"Logro {pid}"), Margin = new Thickness(0, 0, 0, 4),
                 Cursor = Cursors.Hand, TextDecorations = TextDecorations.Underline, Foreground = (Brush)FindResource("Texto") };
-            Clic.Hacer(t, () => AbrirLogro(pid));
-            LogroPrevios.Children.Add(t);
+            LogroPrevios.Children.Add(Clic.Boton(t, () => AbrirLogro(pid), $"{t.Text}: abrir el logro"));
         }
         LogroTituloPrevios.Visibility = LogroPrevios.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -333,14 +332,13 @@ public partial class VentanaAlfa
                 DockPanel.SetDock(img, Dock.Left);
                 f.Children.Add(img);
                 f.Cursor = Cursors.Hand; f.Background = Brushes.Transparent; f.ToolTip = "Abrir su ficha";
-                Clic.Hacer(f, () => AbrirFicha(o.Id));
             }
             var textos = new StackPanel();
             textos.Children.Add(new TextBlock { Text = nombrePaso ?? o?.Nombre ?? (p.Texto.Length > 0 ? Catalogo.SinMarcas(p.Texto) : $"Paso {i + 1}"), TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource(ok ? "Tenue" : "Texto") });
             var sub = comoPaso ?? (o is not null && p.Texto.Length > 0 ? Catalogo.SinMarcas(p.Texto) : null);
             if (sub is not null) textos.Children.Add(new TextBlock { Text = sub, FontSize = 11, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("Tenue") });
             f.Children.Add(textos);
-            LogroPasos.Children.Add(f);
+            LogroPasos.Children.Add(o is { } oPaso ? Clic.Boton(f, () => AbrirFicha(oPaso.Id), $"{(ok ? "Hecho" : "Pendiente")}: {oPaso.Nombre}. Abrir su ficha") : f);
         }
         LogroTituloPasos.Text = l.Pedidos.Length == 0 ? "" : $"PASOS ({(hechos?.Count ?? 0) + (Hecho(l) ? l.Pedidos.Length - (hechos?.Count ?? 0) : 0)} de {l.Pedidos.Length})";
         LogroTituloPasos.Visibility = l.Pedidos.Length > 0 ? Visibility.Visible : Visibility.Collapsed;

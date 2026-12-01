@@ -119,6 +119,17 @@ public static class Mapas
         try { return _puntos[id] = JsonSerializer.Deserialize<List<Punto>>(File.ReadAllText(f)) ?? new(); } catch { return null; }
     }
 
+    /// <summary>
+    /// El id estable de un desafío de héroe a partir del de la API («0-7» → 1 000 007). Empieza en un millón para no confundirse nunca
+    /// con los de antes (su orden: 1, 2, 3…). Null si no tiene la forma esperada.
+    /// </summary>
+    public static int? IdDesafio(string? api)
+    {
+        var partes = (api ?? "").Split('-');
+        return partes.Length == 2 && int.TryParse(partes[0], out var a) && int.TryParse(partes[1], out var b) && a is >= 0 and < 1000 && b is >= 0 and < 1000
+            ? 1_000_000 + a * 1000 + b : null;
+    }
+
     /// <summary>Los puntos de un mapa (se piden a la API la primera vez y se guardan).</summary>
     public static async Task<List<Punto>> Puntos(MapaInfo m)
     {
@@ -148,12 +159,19 @@ public static class Mapas
                 lista.Add(new Punto(TipoPunto.Corazon, t.GetProperty("id").GetInt32(), t.GetProperty("objective").GetString() ?? "", x, y, t.GetProperty("level").GetInt32(),
                     t.TryGetProperty("chat_link", out var cl) ? cl.GetString() : null));
             }
+            // 0.9.8: los desafíos de héroe por su id de la API («0-7»), no por su orden en la lista (si la API la reordenaba, tu
+            // progreso pasaba a otro desafío). El progreso guardado por orden se pasa al id con el orden de ahora (el mismo que ves hoy).
             int i = 0;
+            var deOrdenAId = new Dictionary<int, int>();
             foreach (var d in r.GetProperty("skill_challenges").EnumerateArray())
             {
                 var (x, y) = Xy(d);
-                lista.Add(new Punto(TipoPunto.Desafio, ++i, "Desafío de héroe", x, y));
+                int orden = ++i;
+                int id = d.TryGetProperty("id", out var did) && IdDesafio(did.GetString()) is int estable ? estable : orden;
+                if (id != orden) deOrdenAId[orden] = id;
+                lista.Add(new Punto(TipoPunto.Desafio, id, "Desafío de héroe", x, y));
             }
+            if (deOrdenAId.Count > 0 && Explorador.MigrarDesafios(Estado.Ajustes.Explorados, m.Id, deOrdenAId)) Estado.Ajustes.Guardar();
             if (r.TryGetProperty("mastery_points", out var mp))
                 foreach (var d in mp.EnumerateArray())
                 {

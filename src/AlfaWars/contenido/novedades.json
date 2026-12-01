@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.8",
+    "titulo": "Accesible de punta a punta",
+    "puntos": [
+      "Con lector de pantalla, las filas y tarjetas que se pulsan (qué vender, ¿dónde lo tengo?, tu equipo, eventos, pasos de logros…) se presentan como botones con su nombre, y cada botón se llama como su texto.",
+      "En el horario de Eventos, «ahora», «próxima» y «pasada» también se dicen con texto, no solo con el color; y las cajas de búsqueda se iluminan al tener el foco.",
+      "Los desafíos de héroe que marcas en Guías se guardan por su id: aunque la API cambie el orden, tu progreso sigue en el desafío correcto."
+    ]
+  },
+  {
     "version": "0.9.7",
     "titulo": "Para todos: teclado, lector de pantalla y descargas que no se pierden",
     "puntos": [

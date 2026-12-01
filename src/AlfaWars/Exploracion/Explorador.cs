@@ -33,6 +33,20 @@ public static class Explorador
 
     public static bool Incluido(TipoPunto t) => !A.TiposOcultos.Contains(t.ToString());
 
+    /// <summary>
+    /// 0.9.8: pasa los desafíos de héroe marcados por su orden («4:3») a su id estable («4:1000009») en todos tus personajes para ese
+    /// mapa. Lo ya pasado no se toca. Devuelve si cambió algo.
+    /// </summary>
+    public static bool MigrarDesafios(Dictionary<string, HashSet<string>> explorados, int mapa, IReadOnlyDictionary<int, int> deOrdenAId)
+    {
+        bool cambio = false;
+        var fin = $"|{mapa}";
+        foreach (var (k, hechos) in explorados.Where(x => x.Key.EndsWith(fin, StringComparison.Ordinal)))
+            foreach (var (orden, id) in deOrdenAId)
+                if (hechos.Remove($"{(int)TipoPunto.Desafio}:{orden}")) { hechos.Add($"{(int)TipoPunto.Desafio}:{id}"); cambio = true; }
+        return cambio;
+    }
+
     // El panel pregunta esto 10 veces por segundo mientras exploras: los hechos se buscan una vez por pregunta, no una por punto
     // (antes se montaba el texto «personaje|mapa» y se buscaba para cada uno de los 100–200 puntos, miles de veces por segundo)
     // Lo que dejaste para el final vuelve cuando no queda nada más (antes no volvía nunca y el mapa salía como «¡explorado!» con puntos sin hacer)

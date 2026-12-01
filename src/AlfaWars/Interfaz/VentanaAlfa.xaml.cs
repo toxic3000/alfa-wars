@@ -764,8 +764,7 @@ public partial class VentanaAlfa : Window
             var l = dan.OrderByDescending(x => x.Pedidos.Length).First();
             var chip = Chip.Crear($"Premio de «{l.Nombre}» ›", "#E0B04B");
             chip.Cursor = Cursors.Hand; chip.ToolTip = "Abrir el logro";
-            Clic.Hacer(chip, () => AbrirLogro(l.Id));
-            FichaChips.Children.Add(chip);
+            FichaChips.Children.Add(Clic.Boton(chip, () => AbrirLogro(l.Id), $"Premio de «{l.Nombre}»: abrir el logro"));
         }
         if (cat.Vendedores.ContainsKey(f.Id)) FichaChips.Children.Add(Chip.Crear("Lo vende un vendedor", "#4BC0C0"));
         FichaVendedores.Text = cat.Vendedores.TryGetValue(f.Id, out var ventas)
@@ -1312,14 +1311,13 @@ public partial class VentanaAlfa : Window
         foreach (var (o, av) in top)
         {
             var f = new DockPanel { Margin = new Thickness(0, 6, 0, 0), Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Abrir su ficha" };
-            Clic.Hacer(f, () => AbrirFicha(o.Id));
             var img = new Image { Source = Imagen(o.Icono), Width = 26, Height = 26, Margin = new Thickness(0, 0, 8, 0) };
             DockPanel.SetDock(img, Dock.Left);
             var pct = new TextBlock { Text = $"{av:P0}", Foreground = (Brush)FindResource("Acento"), VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(pct, Dock.Right);
             f.Children.Add(img); f.Children.Add(pct);
             f.Children.Add(new TextBlock { Text = o.Nombre, Foreground = Textos.Pincel("#B57BFF"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-            Sugerencias.Children.Add(f);
+            Sugerencias.Children.Add(Clic.Boton(f, () => AbrirFicha(o.Id), $"{o.Nombre}, {av:P0}: abrir su ficha"));
         }
     }
 
@@ -1661,8 +1659,7 @@ public partial class VentanaAlfa : Window
             var tarjetaPj = new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(col), BorderThickness = new Thickness(0, 3, 0, 0), Child = s,
                 Cursor = Cursors.Hand, ToolTip = "Ver su equipo y su build" };
             var nombrePj = pj.Nombre;
-            Clic.Hacer(tarjetaPj, () => AbrirPersonaje(nombrePj));
-            pjs.Children.Add(tarjetaPj);
+            pjs.Children.Add(Clic.Boton(tarjetaPj, () => AbrirPersonaje(nombrePj), Datos.Privacidad.Texto(pj.Nombre) + ": ver su equipo y su build"));
         }
         p.Children.Add(Titulo("PERSONAJES"));
         p.Children.Add(pjs);
@@ -1857,12 +1854,11 @@ public partial class VentanaAlfa : Window
         foreach (var (id, lugares, o) in encontrados)
         {
             var f = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Cursor = Cursors.Hand, Background = Brushes.Transparent };
-            Clic.Hacer(f, () => AbrirFicha(id));
             var img = new Image { Source = Imagen(o!.Icono), Width = 24, Height = 24, Margin = new Thickness(0, 0, 8, 0) };
             DockPanel.SetDock(img, Dock.Left);
             f.Children.Add(img);
             f.Children.Add(new TextBlock { Text = $"{o.Nombre}  —  " + Datos.Privacidad.Texto(string.Join(" · ", lugares.Select(l => $"{l.lugar} ×{l.n:N0}"))), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
-            _resultadosDonde.Children.Add(f);
+            _resultadosDonde.Children.Add(Clic.Boton(f, () => AbrirFicha(id), Datos.Privacidad.Texto($"{o.Nombre}: " + string.Join(", ", lugares.Select(l => $"{l.lugar} {l.n:N0}"))) + ". Abrir su ficha"));
         }
         if (_resultadosDonde.Children.Count == 0) _resultadosDonde.Children.Add(Linea("No tienes nada con ese nombre."));
     }

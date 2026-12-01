@@ -67,7 +67,7 @@
                         <TextBlock Text="A L F A   W A R S" FontSize="17" FontWeight="Bold"/>
                         <TextBlock Text="La Jauría · Guild Wars 2" FontSize="10" Foreground="{DynamicResource Tenue}"/>
                     </StackPanel>
-                    <Border DockPanel.Dock="Right" Width="300" Height="34" Background="{DynamicResource Fondo}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="3" Margin="0,0,16,0"
+                    <Border DockPanel.Dock="Right" Width="300" Height="34" Background="{DynamicResource Fondo}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Margin="0,0,16,0"
                             WindowChrome.IsHitTestVisibleInChrome="True">
                         <Grid>
                             <TextBlock x:Name="PistaBuscar" Text="🔍  Buscar cualquier objeto…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
@@ -281,7 +281,7 @@
                     </Border>
                     <!-- Lista de logros -->
                     <DockPanel Grid.Column="2">
-                        <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,6">
+                        <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,6">
                             <Grid>
                                 <TextBlock x:Name="PistaLogro" Text="🔍  Buscar logro…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 <TextBox x:Name="BuscarLogro" AutomationProperties.Name="Buscar un logro" Background="Transparent" BorderThickness="0" TextChanged="BuscarLogro_Cambio"/>
@@ -370,7 +370,7 @@
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,8">
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,8">
                         <Grid>
                             <TextBlock x:Name="PistaBuscar2" Text="🔍  Nombre del objeto…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                             <TextBox x:Name="Buscar" AutomationProperties.Name="Nombre del objeto" TextChanged="Buscar_Cambio" FontSize="14" Background="Transparent" BorderThickness="0"/>
@@ -634,7 +634,7 @@
                     <TextBlock DockPanel.Dock="Top" Text="Explorar mapas" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextoTenue}" Margin="0,0,0,8"
                                Text="Elige un mapa y el panel del juego te lleva punto por punto: puntos de ruta, de interés, vistas, corazones, desafíos y maestrías."/>
-                    <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,8">
+                    <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,8">
                         <Grid>
                             <TextBlock x:Name="PistaMapa" Text="🔍  Buscar mapa…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                             <TextBox x:Name="BuscarMapa" AutomationProperties.Name="Buscar un mapa" Background="Transparent" BorderThickness="0" TextChanged="BuscarMapa_Cambio"/>
@@ -877,7 +877,7 @@
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" MouseLeftButtonDown="PaletaCaja_Clic"
                 KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="PaletaCaja_Tecla">
             <StackPanel>
-                <Border Background="{DynamicResource Fondo}" BorderBrush="{DynamicResource Borde}" BorderThickness="1" CornerRadius="3" Height="40">
+                <Border Background="{DynamicResource Fondo}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Height="40">
                     <Grid>
                         <TextBlock x:Name="PaletaPista" Text="✦  Escribe lo que buscas: «vender», «jefes», «karma», «copia»…" Foreground="{DynamicResource Tenue}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                         <TextBox x:Name="PaletaTexto" AutomationProperties.Name="Qué quieres hacer" Background="Transparent" BorderThickness="0" FontSize="15" Padding="8,0"

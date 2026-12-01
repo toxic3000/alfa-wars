@@ -184,12 +184,12 @@ public partial class VentanaAlfa
             f.Children.Add(copiar);
         }
         var t = new StackPanel { Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Ver su horario de hoy" };
-        Clic.Hacer(t, () => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); });
+
         t.Children.Add(new TextBlock { Text = (hecho ? "✔ " : "") + Traducir(o.Fase.Nombre), ToolTip = $"{o.Fase.Nombre} · {o.Grupo.Nombre}", FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource(hecho ? "Tenue" : "Texto"), TextTrimming = TextTrimming.CharacterEllipsis });
         var lugar = Calendario.Lugar(o.Fase.Chat);
         string donde = TextoDonde(Traducir(o.Fase.Nombre), lugar, Calendario.Nombre(o.Grupo.Nombre, A.NombresEnIngles));
         t.Children.Add(new TextBlock { Text = (donde.Length > 0 ? donde + " · " : "") + Calendario.Categoria(o.Grupo.Categoria) + (hecho ? " · ya lo hiciste hoy" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextTrimming = TextTrimming.CharacterEllipsis });
-        f.Children.Add(t);
+        f.Children.Add(Clic.Boton(t, () => { _faseHorario = o.Fase; _grupoHorario = o.Grupo; _ = PintarEventos(); }, $"{Traducir(o.Fase.Nombre)}: ver su horario de hoy"));
         return f;
     }
 
@@ -256,14 +256,20 @@ public partial class VentanaAlfa
             .Concat(Calendario.Dia(ahora.ToLocalTime().Date.ToUniversalTime().AddDays(1), new[] { _grupoHorario })))
             .Where(o => o.Fase.Clave == _faseHorario.Clave && o.InicioUtc.ToLocalTime().Date == ahora.ToLocalTime().Date).ToList();
         var w = new WrapPanel { Margin = new Thickness(0, 8, 0, 0) };
+        // 0.9.8: «ahora», «próxima» y «pasada» también con texto (antes solo con el color del borde: no se distinguía sin verlo)
+        var proxima = horas.FirstOrDefault(x => x.InicioUtc > ahora);
         foreach (var o in horas)
         {
             bool pasada = o.FinUtc < ahora;
-            w.Children.Add(new Border
+            string estado = o.EnCurso(ahora) ? "ahora" : o == proxima ? "próxima" : pasada ? "pasada" : "";
+            var chip = new Border
             {
                 BorderBrush = Textos.Pincel(o.EnCurso(ahora) ? "#8BE04E" : pasada ? "#323B33" : "#E0B04B"), BorderThickness = new Thickness(1), Padding = new Thickness(6, 2, 6, 2), Margin = new Thickness(0, 0, 6, 6),
-                Child = new TextBlock { Text = o.InicioUtc.ToLocalTime().ToString("HH:mm"), Foreground = (Brush)FindResource(pasada ? "Tenue" : "Texto") },
-            });
+                Child = new TextBlock { Text = o.InicioUtc.ToLocalTime().ToString("HH:mm") + (estado is "ahora" or "próxima" ? $" · {estado}" : ""),
+                    Foreground = (Brush)FindResource(pasada ? "Tenue" : "Texto"), TextDecorations = pasada ? TextDecorations.Strikethrough : null },
+            };
+            System.Windows.Automation.AutomationProperties.SetName(chip.Child, o.InicioUtc.ToLocalTime().ToString("HH:mm") + (estado.Length > 0 ? $", {estado}" : ""));
+            w.Children.Add(chip);
         }
         s.Children.Add(w);
         s.Children.Add(new TextBlock { Text = $"{Textos.N(horas.Count, "vez", "veces")} hoy (hora local)", Style = (Style)FindResource("TextoTenue") });

@@ -161,7 +161,6 @@ public partial class VentanaAlfa
             if (pz.Ubicacion.Contains("Legendary")) partes.Add("armería legendaria");
             var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
             var id = pz.Id;
-            Clic.Hacer(fila, () => AbrirFicha(id));
             var img = new Image { Source = Imagen(o.ValueKind == JsonValueKind.Object && o.TryGetProperty("icon", out var ic) ? ic.GetString() ?? "" : ""), Width = 30, Height = 30, Margin = new Thickness(0, 0, 10, 0) };
             DockPanel.SetDock(img, Dock.Left);
             fila.Children.Add(img);
@@ -169,7 +168,7 @@ public partial class VentanaAlfa
             t.Children.Add(new TextBlock { Text = nombre, Foreground = (Brush)new ColorRareza().Convert(rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
             t.Children.Add(new TextBlock { Text = string.Join(" · ", partes), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });   // las armas con dos sellos e infusiones no cabían
             fila.Children.Add(t);
-            s.Children.Add(fila);
+            s.Children.Add(Clic.Boton(fila, () => AbrirFicha(id), $"{Fichas.NombreRanura(ranura)}: {nombre}. Abrir su ficha"));
         }
         if (s.Children.Count == 0) s.Children.Add(new TextBlock { Text = "No lleva nada puesto.", Style = (Style)FindResource("TextoTenue") });
         return s;

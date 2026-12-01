@@ -789,9 +789,8 @@ public partial class VentanaAlfa
         DockPanel.SetDock(der, Dock.Right);
         f.Children.Add(der);
         var img = new Image { Source = Imagen(o?.Icono ?? ""), Width = 28, Height = 28, Margin = new Thickness(0, 0, 10, 0), Cursor = Cursors.Hand, ToolTip = "Abrir su ficha" };
-        Clic.Hacer(img, () => AbrirFicha(id));
         DockPanel.SetDock(img, Dock.Left);
-        f.Children.Add(img);
+        f.Children.Add(Clic.Boton(img, () => AbrirFicha(id), $"{Datos.Privacidad.Texto(titulo)}: abrir su ficha"));
         var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         titulo = Datos.Privacidad.Texto(titulo); detalle = Datos.Privacidad.Texto(detalle);   // modo para retransmitir
         textos.Children.Add(new TextBlock { Text = titulo, Foreground = o is null ? (Brush)FindResource("Texto") : (Brush)new ColorRareza().Convert(o.Rareza, null!, null!, null!), TextTrimming = TextTrimming.CharacterEllipsis });
