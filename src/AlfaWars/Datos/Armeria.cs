@@ -148,6 +148,64 @@ public static class Armeria
     public static List<PiezaLegendaria> Candidatas(IEnumerable<GrupoArmeria> grupos, IReadOnlyDictionary<int, int> tuyas) =>
         grupos.Where(g => !g.Lleno && g.Seccion != Acuatico).SelectMany(g => g.Piezas).Where(p => tuyas.GetValueOrDefault(p.Id) < p.Max).DistinctBy(p => p.Id).ToList();
 
+    // ---- 2.8: lo que más te sirve (según tus personajes) ----
+
+    /// <summary>El peso de armadura de cada profesión («Light», «Medium», «Heavy»).</summary>
+    public static readonly IReadOnlyDictionary<string, string> PesoDe = new Dictionary<string, string>
+    {
+        ["Guardian"] = "Heavy", ["Warrior"] = "Heavy", ["Revenant"] = "Heavy",
+        ["Engineer"] = "Medium", ["Ranger"] = "Medium", ["Thief"] = "Medium",
+        ["Elementalist"] = "Light", ["Mesmer"] = "Light", ["Necromancer"] = "Light",
+    };
+
+    /// <summary>Un personaje, para ver qué huecos de la armería aprovecharía: su profesión, su nivel y los tipos de arma que lleva (en cualquier plantilla).</summary>
+    public sealed record UsoPersonaje(string Profesion, int Nivel, IReadOnlyCollection<string> Armas);
+
+    /// <summary>
+    /// 2.8: cuántos de tus personajes de nivel 80 aprovecharían cada hueco (grupo): la armadura, los de su peso; los abalorios,
+    /// las runas, los sellos y la reliquia, todos; cada arma, los que llevan ese tipo en alguna plantilla de equipo.
+    /// </summary>
+    public static Dictionary<string, int> Uso(IEnumerable<GrupoArmeria> grupos, IEnumerable<UsoPersonaje> personajes)
+    {
+        var pjs = personajes.Where(p => p.Nivel >= 80).ToList();
+        var r = new Dictionary<string, int>();
+        foreach (var g in grupos)
+        {
+            var p = g.Grupo.Split(':');
+            r[g.Grupo] = p[0] switch
+            {
+                "Armor" when p.Length == 3 => pjs.Count(x => PesoDe.GetValueOrDefault(x.Profesion) == p[1]),
+                "Weapon" when p.Length == 2 => pjs.Count(x => x.Armas.Contains(p[1])),
+                _ => pjs.Count,
+            };
+        }
+        return r;
+    }
+
+    /// <summary>Una recomendación: qué (un peso de armadura entero, o un tipo de arma), cuántos personajes lo usarían y lo que te falta de ello.</summary>
+    public sealed record Util(string Nombre, int Personajes, string Falta, List<string> Grupos);
+
+    /// <summary>
+    /// 2.8: lo que más te sirve de lo que te falta: cada peso de armadura (como un bloque de 6 piezas) y cada tipo de arma, por
+    /// cuántos de tus personajes lo usarían. Sin lo de bajo el agua ni lo que ya tienes lleno, y sin lo que no usaría nadie.
+    /// </summary>
+    public static List<Util> MasUtil(IReadOnlyList<GrupoArmeria> grupos, IReadOnlyDictionary<int, int> tuyas, IReadOnlyDictionary<string, int> uso, int n = 4)
+    {
+        var r = new List<Util>();
+        foreach (var (peso, nombre) in Pesos)
+        {
+            var piezas = grupos.Where(g => g.Seccion == Armadura && g.Grupo.StartsWith($"Armor:{peso}:")).ToList();
+            var faltan = piezas.Where(g => !g.Lleno).ToList();
+            if (faltan.Count == 0) continue;
+            int u = uso.GetValueOrDefault(faltan[0].Grupo);
+            if (u > 0) r.Add(new Util("Armadura " + nombre, u, faltan.Count == piezas.Count ? $"{piezas.Count} piezas" : $"te faltan {faltan.Count} de {piezas.Count} piezas", faltan.Select(g => g.Grupo).ToList()));
+        }
+        foreach (var g in grupos.Where(g => g.Seccion == Armas && !g.Lleno))
+            if (uso.GetValueOrDefault(g.Grupo) is int u and > 0)
+                r.Add(new Util(g.Nombre, u, g.Tienes > 0 ? $"tienes {g.Cubiertos} de {g.Huecos}" : "", new() { g.Grupo }));
+        return r.OrderByDescending(x => x.Personajes).ThenBy(x => x.Nombre.StartsWith("Armadura") ? 0 : 1).ThenBy(x => x.Nombre).Take(n).ToList();
+    }
+
     /// <summary>Lo que te queda para una legendaria (calculado con su ruta): cuánto llevas hecho, el oro que falta y los días mínimos.</summary>
     /// <param name="Bloqueos">Lo que no se compra: se consigue jugando (colecciones, mapas, modos…).</param>
     /// <param name="Comprable">Nada se consigue jugando y tu cartera cubre las monedas que piden los vendedores (esquirlas, karma…): solo falta el oro.</param>
@@ -164,8 +222,11 @@ public static class Armeria
     /// Las más cercanas, la mejor de cada sección (armadura, abalorios, mejoras, armas): antes salían tres piezas de la misma
     /// armadura, que cuestan lo mismo. Primero lo que más llevas hecho; a igualdad, lo que menos pide jugando, oro y días.
     /// </summary>
-    public static List<Cercania> MasCerca(IEnumerable<Cercania> todas, int n = 4) =>
-        Ordenar(Ordenar(todas).GroupBy(c => Nombre(c.Pieza.Grupo).seccion).Select(g => g.First())).Take(n).ToList();
+    /// <param name="uso">2.8: cuántos de tus personajes usarían cada hueco (si se sabe): de cada tipo, primero las que alguno usaría
+    /// (antes salía de arma un arco corto que no lleva ninguno de tus personajes).</param>
+    public static List<Cercania> MasCerca(IEnumerable<Cercania> todas, int n = 4, IReadOnlyDictionary<string, int>? uso = null) =>
+        Ordenar(Ordenar(todas).GroupBy(c => Nombre(c.Pieza.Grupo).seccion)
+            .Select(g => g.OrderByDescending(c => uso is not null && uso.TryGetValue(c.Pieza.Grupo, out var u) && u == 0 ? 0 : 1).First())).Take(n).ToList();
 
     /// <summary>
     /// Para el plan de hoy: una legendaria que se termina comprando (con tu oro y las monedas de tu cartera) y para la que ya te llega el oro (la que más

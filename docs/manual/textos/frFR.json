@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.7.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir). **Nouveau en 2.6 :** des routes plus réalistes : 17 légendaires de deuxième génération ne demandent plus des centaines de coffres de choix quotidiens, mais ce qu'il faut vraiment et où le récolter. **Nouveau en 2.7 :** plus de stabilité : une revue à part de tout ce qui est arrivé de la 2.1 à la 2.6 a trouvé 14 problèmes, tous corrigés ; les routes comptent désormais l'or des marchands que le wiki écrit « Gold » ou « Silver » et reconnaissent les lauriers, les contrats commerciaux, les récits de donjon et les éclats de gloire."
+          "texto": "**Les nouveautés jusqu'à la 2.8.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir). **Nouveau en 2.6 :** des routes plus réalistes : 17 légendaires de deuxième génération ne demandent plus des centaines de coffres de choix quotidiens, mais ce qu'il faut vraiment et où le récolter. **Nouveau en 2.7 :** plus de stabilité : une revue à part de tout ce qui est arrivé de la 2.1 à la 2.6 a trouvé 14 problèmes, tous corrigés ; les routes comptent désormais l'or des marchands que le wiki écrit « Gold » ou « Silver » et reconnaissent les lauriers, les contrats commerciaux, les récits de donjon et les éclats de gloire. **Nouveau en 2.8 :** dans **Armería legendaria**, **Lo que más te sirve** (Ce qui te sert le plus) : quels poids d'armure et quelles armes serviraient le plus à tes personnages de niveau 80 ; et **Las que tienes más cerca** (Les plus proches) dit combien utiliseraient chacune et propose d'abord celles que l'un d'eux utiliserait."
         },
         {
           "t": "h",
@@ -1001,9 +1001,22 @@
         },
         {
           "t": "lista",
-          "titulo": "En dessous, **Las que tienes más cerca** (Les plus proches) : la légendaire la plus proche de chaque type (armure, colifichets, améliorations et armes) pour les emplacements qui te manquent, d'après ce que tu as déjà. Pour chacune, elle t'indique :",
+          "titulo": "Entre les blocs et les plus proches, **Lo que más te sirve** (Ce qui te sert le plus) : parmi ce qui te manque, les poids d'armure (chacun comme un bloc de 6 pièces) et les types d'arme que tes personnages de niveau 80 utiliseraient le plus, du plus au moins (jusqu'à 4 lignes) :",
+          "items": [
+            "l'armure, selon la profession : guerriers, gardiens et revenants portent de la lourde ; ingénieurs, rôdeurs et voleurs, de l'intermédiaire ; élémentalistes, envoûteurs et nécromants, de la légère ;",
+            "les armes, selon celles qu'ils portent dans leurs modèles d'équipement (sans celles sous l'eau) ;",
+            "chaque ligne dit à combien elle servirait, par exemple **Armadura ligera · 6 piezas** (Armure légère · 6 pièces), « la usarían 3 de tus 7 personajes » (3 de tes 7 personnages l'utiliseraient), ou **Mandoble** (Espadon), « lo usarían 3 de tus 7 personajes » ;",
+            "passe la souris sur une ligne pour voir les légendaires de cet emplacement ;",
+            "les colifichets, les runes, les cachets et la relique servent à tous, ils ne sont donc pas dans la liste ;",
+            "pour les armes, ta clé d'API a besoin de l'autorisation `builds` : sans elle, les armes n'apparaissent pas ici et ne disent pas combien les utiliseraient, et la carte te dit quelle autorisation manque."
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "En dessous, **Las que tienes más cerca** (Les plus proches) : la légendaire la plus proche de chaque type (armure, colifichets, améliorations et armes) pour les emplacements qui te manquent, d'après ce que tu as déjà ; pour chaque type, elle propose d'abord celles qu'utiliserait un de tes personnages de niveau 80 (avant, un arc court qu'aucun d'eux ne porte pouvait apparaître). Pour chacune, elle t'indique :",
           "items": [
             "quelle part de ce qu'elle demande tu as déjà (**tienes el 45 % de lo que pide**, tu as 45 % de ce qu'elle demande) ;",
+            "combien de tes personnages de niveau 80 l'utiliseraient (**la usarían 3 de tus personajes de nivel 80**, 3 de tes personnages de niveau 80 l'utiliseraient) ;",
             "combien d'or il te manque en achats et, si besoin, le nombre minimum de jours ;",
             "les choses qui ne s'obtiennent qu'en jouant ;",
             "**Ver ruta** (Voir l'itinéraire) ouvre son itinéraire et **Seguir** (Suivre) l'ajoute à tes objectifs."
@@ -1012,7 +1025,7 @@
         {
           "t": "img",
           "img": "cuenta-armeria",
-          "pie": "La carte « Armería legendaria » (Arsenal légendaire), dans Cuenta : les emplacements et les plus proches."
+          "pie": "La carte « Armería legendaria » (Arsenal légendaire), dans Cuenta : les emplacements, ce qui te sert le plus et les plus proches."
         },
         {
           "t": "nota",

@@ -1,5 +1,14 @@
 [
   {
+    "version": "2.8.0",
+    "titulo": "La legendaria que más te sirve",
+    "puntos": [
+      "En la Armería legendaria (Cuenta), «Lo que más te sirve»: qué pesos de armadura y qué armas aprovecharían más de tus personajes de nivel 80, según su profesión y las armas que llevan en sus plantillas de equipo.",
+      "«Las que tienes más cerca» dice también cuántos de tus personajes usarían cada una y, de cada tipo, propone primero las que alguno usaría (antes podía salir un arco corto que no lleva ninguno).",
+      "Pasa el ratón por una fila para ver las legendarias de ese hueco."
+    ]
+  },
+  {
     "version": "2.7.0",
     "titulo": "Más estable: revisión de la 2.1 a la 2.6",
     "puntos": [

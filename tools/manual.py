@@ -4,8 +4,8 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt270/
-                                                e inst270/ dentro) a docs/manual/imagenes/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt280/
+                                                e inst280/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
 
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "2.7.0"
+PUBLICACION = "2.8.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,34 +68,34 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt270/00-panel.png", "inicio": "capt270/01-inicio.png", "hoy": "capt270/02-hoy.png",
-    "hoy-fractales": "capt270/02b-hoy-fractales.png",
-    "hoy-temporada": "capt270/02c-hoy-temporada.png", "hoy-incursiones": "capt270/02d-hoy-incursiones.png",
-    "hoy-rutina": "capt270/02e-hoy-rutina.png", "hoy-mcm": "capt270/02f-hoy-mcm.png",
-    "cuenta-pilas": "capt270/04b-cuenta-pilas.png", "cuenta-jcj": "capt270/04c-cuenta-jcj.png",
-    "personajes-guia": "capt270/05b-personajes-guia.png", "personajes-revisar": "capt270/05c-personajes-revisar.png",
-    "enciclopedia-filtros": "capt270/21-enciclopedia-filtros.png", "buscar-en-todo": "capt270/22-buscar-en-todo.png",
-    "hoy-semana": "capt270/02g-hoy-semana.png",
-    "cuenta-progreso": "capt270/04d-cuenta-progreso.png",
-    "cuenta-maestrias": "capt270/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt270/04b-cuenta-maestrias-pistas.png",
-    "cuenta-maestrias-logros": "capt270/04b-cuenta-maestrias-pistas.png",
-    "paleta-maestria": "capt270/05-paleta-maestria.png",
-    "cuenta-armeria": "capt270/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt270/04b-cuenta-armeria-huecos.png",
-    "paleta-armeria": "capt270/05-paleta-armeria.png",
+    "panel": "capt280/00-panel.png", "inicio": "capt280/01-inicio.png", "hoy": "capt280/02-hoy.png",
+    "hoy-fractales": "capt280/02b-hoy-fractales.png",
+    "hoy-temporada": "capt280/02c-hoy-temporada.png", "hoy-incursiones": "capt280/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt280/02e-hoy-rutina.png", "hoy-mcm": "capt280/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt280/04b-cuenta-pilas.png", "cuenta-jcj": "capt280/04c-cuenta-jcj.png",
+    "personajes-guia": "capt280/05b-personajes-guia.png", "personajes-revisar": "capt280/05c-personajes-revisar.png",
+    "enciclopedia-filtros": "capt280/21-enciclopedia-filtros.png", "buscar-en-todo": "capt280/22-buscar-en-todo.png",
+    "hoy-semana": "capt280/02g-hoy-semana.png",
+    "cuenta-progreso": "capt280/04d-cuenta-progreso.png",
+    "cuenta-maestrias": "capt280/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt280/04b-cuenta-maestrias-pistas.png",
+    "cuenta-maestrias-logros": "capt280/04b-cuenta-maestrias-pistas.png",
+    "paleta-maestria": "capt280/05-paleta-maestria.png",
+    "cuenta-armeria": "capt280/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt280/04b-cuenta-armeria-huecos.png",
+    "paleta-armeria": "capt280/05-paleta-armeria.png",
     "hoy-plegadas": "capt180/02d-hoy-incursiones.png",
-    "eventos": "capt270/03-eventos.png", "cuenta": "capt270/04-cuenta.png",
-    "personajes": "capt270/05-personajes.png", "logros": "capt270/06-logros.png",
-    "objetivos": "capt270/07-objetivos.png", "guias": "capt270/08-guias.png", "ajustes": "capt270/09-ajustes.png",
-    "oro-resumen": "capt270/10-oro-resumen.png", "oro-vender": "capt270/11-oro-vender.png",
-    "oro-fabricar": "capt270/12-oro-fabricar.png", "oro-reventa": "capt270/13-oro-reventa.png",
-    "oro-bazar": "capt270/14-oro-bazar.png", "oro-seguimiento": "capt270/15-oro-seguimiento.png",
-    "oro-gemas": "capt270/16-oro-gemas.png", "oro-sesion": "capt270/17-oro-sesion.png",
-    "ficha-ecto": "capt270/18-ficha-ecto.png", "ficha-legendaria": "capt270/19-ficha-legendaria.png",
-    "ficha-nota": "capt270/06b-ficha-nota.png",
-    "paleta": "capt270/20-paleta.png",
-    "instalador-1": "inst270/instalador-1.png", "instalador-2": "inst270/instalador-2.png",
-    "instalador-3": "inst270/instalador-3.png", "instalador-4": "inst270/instalador-4.png",
-    "asistente": "capt270/asistente-1220x780.png",
+    "eventos": "capt280/03-eventos.png", "cuenta": "capt280/04-cuenta.png",
+    "personajes": "capt280/05-personajes.png", "logros": "capt280/06-logros.png",
+    "objetivos": "capt280/07-objetivos.png", "guias": "capt280/08-guias.png", "ajustes": "capt280/09-ajustes.png",
+    "oro-resumen": "capt280/10-oro-resumen.png", "oro-vender": "capt280/11-oro-vender.png",
+    "oro-fabricar": "capt280/12-oro-fabricar.png", "oro-reventa": "capt280/13-oro-reventa.png",
+    "oro-bazar": "capt280/14-oro-bazar.png", "oro-seguimiento": "capt280/15-oro-seguimiento.png",
+    "oro-gemas": "capt280/16-oro-gemas.png", "oro-sesion": "capt280/17-oro-sesion.png",
+    "ficha-ecto": "capt280/18-ficha-ecto.png", "ficha-legendaria": "capt280/19-ficha-legendaria.png",
+    "ficha-nota": "capt280/06b-ficha-nota.png",
+    "paleta": "capt280/20-paleta.png",
+    "instalador-1": "inst280/instalador-1.png", "instalador-2": "inst280/instalador-2.png",
+    "instalador-3": "inst280/instalador-3.png", "instalador-4": "inst280/instalador-4.png",
+    "asistente": "capt280/asistente-1220x780.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -106,7 +106,7 @@ RECORTES = {
     "cuenta-maestrias-pistas": (20, 642, 1320, 792),   # 2.3: las pistas de Secrets of the Obscure desplegada
     "cuenta-maestrias-logros": (20, 466, 1320, 697),   # 2.3: SotO desplegada: los logros que dan punto más cerca
     "paleta-maestria": (360, 97, 1000, 322),           # 2.3: Ctrl+K con «puntos de maestria»
-    "cuenta-armeria": (20, 120, 1320, 605),            # 2.2: la tarjeta Armería legendaria entera
+    "cuenta-armeria": (20, 120, 1320, 738),            # 2.2: la tarjeta Armería legendaria entera (2.8: con «Lo que más te sirve»)
     "cuenta-armeria-huecos": (20, 160, 1320, 506),     # 2.2: ligera y runas desplegadas
     "paleta-armeria": (360, 97, 1000, 550),            # 2.2: Ctrl+K con «legendaria»
     "hoy-semana": (20, 120, 1320, 300),

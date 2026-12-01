@@ -24,6 +24,12 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
+## 🎯 Nuevo en la 2.8: la legendaria que más te sirve
+
+En la **Armería legendaria** (Cuenta), «Lo que más te sirve» dice qué pesos de armadura y qué armas aprovecharían más de tus personajes de nivel 80, según su profesión y las armas que llevan en sus plantillas. «Las que tienes más cerca» dice cuántos usarían cada una y, de cada tipo, propone primero las que alguno usaría.
+
+<img src="docs/capturas/cuenta-armeria.png" width="720" alt="Lo que más te sirve, en la Armería legendaria">
+
 ## 🔧 Nuevo en la 2.7: más estable
 
 Tres revisiones aparte de todo lo añadido de la 2.1 a la 2.6 encontraron 14 cosas, todas arregladas. La más importante: el oro de los vendedores que la wiki escribe como «Gold» o «Silver» ya cuenta en las rutas (en algunas legendarias faltaban cientos de oro).

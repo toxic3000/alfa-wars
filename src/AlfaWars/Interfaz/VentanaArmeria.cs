@@ -41,8 +41,10 @@ public partial class VentanaAlfa
         s.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8),
             Text = "Cada legendaria de la armería sirve a todos tus personajes y cambia de estadísticas gratis: con una de cada hueco ya no necesitas más equipo para ese hueco." });
         var huecos = new StackPanel();
+        var utiles = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };   // 2.8: lo que más te sirve, según tus personajes
         var cerca = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
         s.Children.Add(huecos);
+        s.Children.Add(utiles);
         s.Children.Add(cerca);
         huecos.Children.Add(Linea("Leyendo las legendarias que hay…"));
         _ = Personajes.Fichas.PiezasLegendarias().ContinueWith(t => Dispatcher.BeginInvoke(() =>
@@ -58,7 +60,23 @@ public partial class VentanaAlfa
                 var tuyas = Armeria.Tuyas(c);
                 var grupos = Armeria.Grupos(piezas, tuyas);
                 PintarHuecos(huecos, grupos, tuyas);
-                PintarCercanas(cerca, c, grupos, tuyas);
+                PintarCercanas(cerca, c, grupos, tuyas, null);   // revisión 2.8: sin esperar a tus personajes
+                _ = UsoDeTusPersonajes(c).ContinueWith(u => Dispatcher.BeginInvoke(() =>
+                {
+                    try
+                    {
+                        if (!u.IsCompletedSuccessfully || u.Result is not { } pjs) return;
+                        int de80 = pjs.Count(p => p.Nivel >= 80);
+                        if (de80 == 0) return;
+                        var uso = Armeria.Uso(grupos, pjs);
+                        // Sin el permiso «builds» (o sin armas leídas) no se sabe qué armas llevan: las armas, sin cifra (antes, «ninguno»)
+                        bool armas = c.PermisosClave.Contains("builds") && pjs.Any(p => p.Armas.Count > 0);
+                        if (!armas) foreach (var k in uso.Keys.Where(k => k.StartsWith("Weapon:")).ToList()) uso.Remove(k);
+                        PintarUtiles(utiles, grupos, tuyas, uso, de80, armas);
+                        PintarCercanas(cerca, c, grupos, tuyas, uso);
+                    }
+                    catch (Exception ex) { Registro.Escribir("Armería (lo que más te sirve): " + ex.Message); }
+                }));
             }
             catch (Exception ex) { Registro.Escribir("Armería (tarjeta): " + ex.Message); }
         }));
@@ -108,7 +126,52 @@ public partial class VentanaAlfa
         }
     }
 
-    private void PintarCercanas(StackPanel cerca, DatosCuenta c, List<GrupoArmeria> grupos, Dictionary<int, int> tuyas)
+    /// <summary>2.8: tus personajes, para saber qué huecos aprovecharían (guardado 10 minutos por cuenta).</summary>
+    private static (string cuenta, DateTime cuando, Task<List<Armeria.UsoPersonaje>?> t)? _usoPjs;
+
+    private static Task<List<Armeria.UsoPersonaje>?> UsoDeTusPersonajes(DatosCuenta c)
+    {
+        if (_usoPjs is { } u && u.cuenta == c.Cuenta && (!u.t.IsCompleted || (DateTime.UtcNow - u.cuando < TimeSpan.FromMinutes(10) && u.t.Result is not null))) return u.t;   // un fallo, no se guarda
+        var t = Leer();
+        _usoPjs = (c.Cuenta, DateTime.UtcNow, t);
+        return t;
+
+        static async Task<List<Armeria.UsoPersonaje>?> Leer()
+        {
+            try
+            {
+                var fichas = await Personajes.Fichas.Leer();
+                // El tipo de cada arma (de todas sus plantillas de equipo; sin las de bajo el agua)
+                var armas = fichas.SelectMany(f => f.Equipo).Where(p => p.Ranura.StartsWith("Weapon") && !p.Ranura.Contains("Aquatic")).Select(p => p.Id).Distinct();
+                var obj = await Personajes.Fichas.Detalles("items", armas);
+                string? Tipo(int id) => obj.TryGetValue(id, out var o) && o.TryGetProperty("details", out var d) && d.TryGetProperty("type", out var t) ? t.GetString() : null;
+                return fichas.Select(f => new Armeria.UsoPersonaje(f.Profesion, f.Nivel,
+                    f.Equipo.Where(p => p.Ranura.StartsWith("Weapon") && !p.Ranura.Contains("Aquatic")).Select(p => Tipo(p.Id)).OfType<string>().ToHashSet())).ToList();
+            }
+            catch (Exception ex) { Registro.Escribir("Armería (personajes): " + ex.Message); return null; }
+        }
+    }
+
+    private void PintarUtiles(StackPanel utiles, List<GrupoArmeria> grupos, Dictionary<int, int> tuyas, Dictionary<string, int> uso, int de80, bool armas)
+    {
+        utiles.Children.Clear();
+        var lista = Armeria.MasUtil(grupos, tuyas, uso);
+        if (de80 == 0 || lista.Count == 0) return;
+        utiles.Children.Add(new TextBlock { Text = "LO QUE MÁS TE SIRVE", Style = (Style)FindResource("TextoTenue"), FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
+        foreach (var u in lista)
+        {
+            var pr = u.Nombre.StartsWith("Armadura") ? "la" : "lo";   // la armadura; el mandoble, el rifle…
+            var fila = FilaDoble(u.Nombre + (u.Falta.Length > 0 ? $" · {u.Falta}" : ""), u.Personajes == de80 ? (de80 == 1 ? $"{pr} usaría tu personaje" : $"{pr} usarían tus {de80} personajes")
+                : u.Personajes == 1 ? $"{pr} usaría 1 de tus {de80} personajes" : $"{pr} usarían {u.Personajes} de tus {de80} personajes");
+            fila.ToolTip = "Legendarias de este hueco: " + string.Join(", ", grupos.Where(g => u.Grupos.Contains(g.Grupo)).SelectMany(g => g.Piezas).Select(p => p.Nombre).Distinct().Take(12));
+            utiles.Children.Add(fila);
+        }
+        utiles.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0),
+            Text = $"Según tus personajes de nivel 80: la armadura, por su peso; las armas, por las que llevan en sus plantillas de equipo. Los abalorios, las runas, los sellos y la reliquia sirven a {(de80 == 1 ? "tu personaje" : $"tus {de80} personajes")}."
+                + (armas ? "" : " Para las armas hace falta el permiso «builds» en tu clave (🔑).") });
+    }
+
+    private void PintarCercanas(StackPanel cerca, DatosCuenta c, List<GrupoArmeria> grupos, Dictionary<int, int> tuyas, Dictionary<string, int>? uso)
     {
         cerca.Children.Clear();
         cerca.Children.Add(new TextBlock { Text = "LAS QUE TIENES MÁS CERCA", Style = (Style)FindResource("TextoTenue"), FontSize = 11, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
@@ -131,7 +194,7 @@ public partial class VentanaAlfa
                     cerca.Children.Add(Linea("No se pudieron calcular las rutas ahora mismo."));
                     return;
                 }
-                foreach (var x in Armeria.MasCerca(todas))
+                foreach (var x in Armeria.MasCerca(todas, 4, uso))
                 {
                     var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
                     var botones = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
@@ -155,7 +218,7 @@ public partial class VentanaAlfa
                     var (seccion, hueco) = Armeria.Nombre(x.Pieza.Grupo);
                     texto.Children.Add(new TextBlock { Text = $"{x.Pieza.Nombre} · {hueco}", FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis,
                         ToolTip = $"La más cercana de {seccion.ToLowerInvariant()}" });
-                    texto.Children.Add(new TextBlock { Text = TextoCercania(x), Style = (Style)FindResource("TextoTenue"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
+                    texto.Children.Add(new TextBlock { Text = TextoCercania(x, uso is not null && uso.TryGetValue(x.Pieza.Grupo, out var nUso) ? nUso : null), Style = (Style)FindResource("TextoTenue"), FontSize = 12, TextWrapping = TextWrapping.Wrap });
                     if (x.Bloqueos.Count > 0)
                         texto.Children.Add(new TextBlock { Text = "Se consigue jugando: " + string.Join("; ", x.Bloqueos.Take(3)) + (x.Bloqueos.Count > 3 ? $"; y {x.Bloqueos.Count - 3} más (en su ruta)" : "") + ".",
                             Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
@@ -163,15 +226,16 @@ public partial class VentanaAlfa
                     cerca.Children.Add(fila);
                 }
                 cerca.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), FontSize = 11, TextWrapping = TextWrapping.Wrap,
-                    Text = $"Se compararon {Textos.N(todas.Count, "legendaria", "legendarias")} de los huecos que te faltan, con lo que tienes y los precios del Bazar de ahora. Sale la más cercana de cada tipo: armadura, abalorios, mejoras y armas." });
+                    Text = $"Se compararon {Textos.N(todas.Count, "legendaria", "legendarias")} de los huecos que te faltan, con lo que tienes y los precios del Bazar de ahora. Sale la más cercana de cada tipo: armadura, abalorios, mejoras y armas" + (uso is not null ? ", de las que usarían tus personajes." : ".") });
             }
             catch (Exception ex) { Registro.Escribir("Armería (cercanas): " + ex.Message); }
         }));
     }
 
-    public static string TextoCercania(Armeria.Cercania x)
+    public static string TextoCercania(Armeria.Cercania x, int? personajes = null)
     {
         var partes = new List<string> { $"tienes el {x.Porcentaje} % de lo que pide" };
+        if (personajes is int n) partes.Add(n == 0 ? "no la usaría ninguno de tus personajes de nivel 80" : n == 1 ? "la usaría 1 de tus personajes de nivel 80" : $"la usarían {n} de tus personajes de nivel 80");   // 2.8
         if (x.Oro > 0) partes.Add($"faltan ~{GeneradorRuta.Moneda(x.Oro)} en compras");
         if (x.Dias > 1) partes.Add($"al menos {x.Dias} días");
         if (x.Bloqueos.Count > 0) partes.Add(x.Bloqueos.Count == 1 ? "1 cosa que se consigue jugando" : $"{x.Bloqueos.Count} cosas que se consiguen jugando");
