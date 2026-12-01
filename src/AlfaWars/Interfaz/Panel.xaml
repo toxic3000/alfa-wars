@@ -101,6 +101,13 @@
                     <Button Content="⟳ Desde aquí" Click="ExpRecalcular_Click" Margin="3,0" Padding="2,5" ToolTip="Reordenar desde donde estás (Ctrl+Alt+R)"/>
                     <Button Content="⧉ Chat" Click="ExpChat_Click" Margin="3,0,0,0" Padding="2,5" ToolTip="Copiar el código del punto de ruta más cercano"/>
                 </UniformGrid>
+                <!-- 1.1: en este mapa (o los fractales del día en su vestíbulo) -->
+                <Border x:Name="CajaMapa" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Acento}" BorderThickness="3,0,0,0" Padding="10,8" Margin="0,8,0,0" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock x:Name="TituloMapa" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Acento}" TextTrimming="CharacterEllipsis"/>
+                        <StackPanel x:Name="ListaMapa" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
                 <!-- Próximos eventos -->
                 <Border x:Name="CajaEventos" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Oro}" BorderThickness="3,0,0,0" Padding="10,8" Margin="0,8,0,0" Cursor="Hand"
                         MouseLeftButtonUp="Eventos_Click" ToolTip="Abrir la pestaña Eventos">

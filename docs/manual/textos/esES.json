@@ -119,7 +119,7 @@
       "lema": "Lo esencial, encima de Guild Wars 2.",
       "icono": "panel",
       "bloques": [
-        {"t": "intro", "texto": "Cuando abres GW2, el panel de Alfa Wars se pone encima del juego solo. Te muestra el siguiente paso de tu objetivo, la guía activa con su flecha, los próximos eventos, tu oro y el reinicio diario."},
+        {"t": "intro", "texto": "Cuando abres GW2, el panel de Alfa Wars se pone encima del juego solo. Te muestra el siguiente paso de tu objetivo, la guía activa con su flecha, los próximos eventos, lo que te queda en el mapa donde estás, tu oro y el reinicio diario."},
         {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
           "La cabecera: arrástrala para mover el panel; clic derecho abre su menú. Sus botones abren la ventana, pliegan el panel y lo ocultan.",
           "El estado: si GW2 está abierto, tu personaje y la última lectura de la API.",
@@ -137,6 +137,9 @@
           ]},
           {"t": "p", "texto": "Mientras el juego no está abierto, dice «Esperando a Guild Wars 2». Recuerda su sitio en cada monitor y puede seguir el tamaño de la interfaz del juego."}
         ]},
+        {"t": "h", "texto": "En este mapa"},
+        {"t": "lista", "titulo": "Una tarjeta del panel que cambia sola cuando entras en un mapa. Te dice lo que te queda en él:", "items": ["la próxima meta (metaevento) del mapa, o «ahora» si está en marcha y «ya hoy» si ya la hiciste;", "los desafíos de héroe de este mapa que ya hizo **el personaje que llevas** (necesita los permisos `characters` y `progression`);", "lo que ya marcaste explorando el mapa en **Guías**;", "cuántas percepciones de dominio tiene."]},
+        {"t": "p", "texto": "En el vestíbulo de los fractales (Fractales de la Niebla) enseña en su lugar los fractales del día. Para quitarla o volver a verla: clic derecho en la cabecera del panel → **Mostrar «en este mapa» y los fractales del día**; la misma opción está en **Ajustes → Panel del juego**."},
         {"t": "h", "texto": "A tu gusto"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "raton", "titulo": "Clic derecho en la cabecera", "texto": "Bloquear posición, atravesable, modo compacto, qué secciones ver, tamaño, ancho, llevarlo a una esquina, sonidos, cuándo ocultarse y **Salir de Alfa Wars**."},
@@ -192,7 +195,11 @@
           {"icono": "ruta", "titulo": "Mazmorras e incursiones", "texto": "Las 33 rutas de mazmorra del día y los 30 encuentros de incursión de la semana."},
           {"icono": "martillo", "titulo": "Artesanía diaria y pendientes", "texto": "Los materiales que solo se fabrican una vez al día, y tu lista de pendientes: los tres primeros salen también en el panel para marcarlos."}
         ]},
-        {"t": "nota", "texto": "Lo hecho se marca solo si tu clave tiene el permiso **progression**; sin él, Hoy lo dice y enseña las listas solo como referencia. Las horas de los reinicios salen en tu hora local."}
+        {"t": "nota", "texto": "Lo hecho se marca solo si tu clave tiene el permiso **progression**; sin él, Hoy lo dice y enseña las listas solo como referencia. Las horas de los reinicios salen en tu hora local."},
+        {"t": "h", "texto": "Fractales de hoy"},
+        {"t": "img", "img": "hoy-fractales", "pie": "La tarjeta «Fractales de hoy», más abajo en Hoy."},
+        {"t": "lista", "titulo": "Más abajo en **Hoy**, la tarjeta **Fractales de hoy** te dice:", "items": ["los 3 fractales T4 del día, cada uno con su escala de T4, y los 3 recomendados;", "la resistencia a la agonía que el juego aconseja para cada escala;", "tu nivel de fractales (el de la cuenta) y cuántos niveles te faltan para los T4, que piden el 76;", "cuándo cambian: a las 00:00 UTC, que sale en tu hora local."]},
+        {"t": "nota", "texto": "Pasa el ratón por un fractal para ver las inestabilidades que **pueden** salir en él: las exactas de cada día no se publican. Los fractales del día salen de la wiki oficial de Guild Wars 2, no de la API."}
       ]
     },
     {
@@ -254,7 +261,7 @@
       "lema": "Cuánto vale tu cuenta y cómo ganar más.",
       "icono": "oro",
       "bloques": [
-        {"t": "intro", "texto": "La pestaña **Oro** tiene siete secciones. Todas usan los precios del Bazar del León Negro, que se renuevan cada 5 minutos."},
+        {"t": "intro", "texto": "La pestaña **Oro** tiene ocho secciones. Todas usan los precios del Bazar del León Negro, que se renuevan cada 5 minutos."},
         {"t": "importante", "texto": "**El Bazar se queda un 15 % de cada venta** (un 5 % al ponerla y un 10 % al venderse), y todas las cifras de Alfa Wars ya lo descuentan. Son **estimaciones**: los precios cambian, y cuando la venta más barata está muy por encima de lo que de verdad se paga, Alfa Wars cuenta como mucho un 25 % sobre la mejor oferta de compra."},
         {"t": "img", "img": "oro-resumen", "pie": "Resumen: el valor de tu cuenta y «Cómo ganar oro hoy»."},
         {"t": "tarjetas", "cols": 2, "items": [
@@ -271,7 +278,11 @@
           "**Qué vender**: cada objeto con lo que te pagan y dónde lo tienes.",
           "**Revender**: tu presupuesto, lo que inviertes y lo que ganarías."
         ]},
-        {"t": "nota", "texto": "La API oficial no dice cuánto se vende de cada objeto, así que **Revender** lo mide comparando dos lecturas del Bazar con 10 minutos o más entre ellas. La primera vez lee el Bazar entero (unos 10–15 segundos)."}
+        {"t": "nota", "texto": "La API oficial no dice cuánto se vende de cada objeto, así que **Revender** lo mide comparando dos lecturas del Bazar con 10 minutos o más entre ellas. La primera vez lee el Bazar entero (unos 10–15 segundos)."},
+        {"t": "h", "texto": "Sesión de farmeo"},
+        {"t": "img", "img": "oro-sesion", "pie": "Sesión de farmeo antes de empezar: el nombre (opcional) y tus sesiones guardadas."},
+        {"t": "pasos", "items": ["Abre **Oro → Sesión de farmeo** y, si quieres, escribe qué vas a farmear: sirve para comparar tus sesiones después.", "Pulsa **Empezar sesión**. Antes, Alfa Wars vuelve a leer tu cuenta; si la lectura no sale completa, te pide que lo intentes otra vez en un minuto.", "Juega. Alfa Wars compara tu cuenta con la del principio: el oro, los objetos que entran y salen (lo que valen «si vendes ya», sin el 15 %, y «si lo pones a la venta»), las monedas de la cartera y el oro por hora. La línea de la sesión en el panel del juego te dice cómo va.", "Al acabar, **Terminar y guardar** la deja en **Tus sesiones**, donde la de más oro por hora sale como «la que más rinde». **Descartar** la tira sin guardarla."]},
+        {"t": "nota", "texto": "El tiempo solo cuenta con el juego abierto: dejar la sesión empezada toda la noche no estropea el oro por hora. La API tarda unos minutos en reflejar lo que consigues, así que las cifras cambian por tramos. Comprar o poner algo a la venta en el Bazar durante la sesión cuenta como si lo vendieras ya (con el 15 %). La sesión se guarda en tu PC aunque cierres el juego o Alfa Wars."}
       ]
     },
     {
@@ -355,7 +366,7 @@
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "candado", "titulo": "Tu clave, cifrada", "texto": "Se guarda cifrada con tu usuario de Windows (DPAPI): otro usuario u otra ordenador no pueden leerla."},
           {"icono": "carpeta", "titulo": "Tus datos, en tu PC", "texto": "Todo vive en `%APPDATA%\\AlfaWars`. **Abrir la carpeta de datos** está en Ajustes → Diagnóstico."},
-          {"icono": "nube", "titulo": "Solo fuentes oficiales", "texto": "Se conecta a la API oficial de GW2 y a la wiki oficial de Guild Wars 2 (para la Forja Mística, los vendedores y el horario de eventos)."},
+          {"icono": "nube", "titulo": "Solo fuentes oficiales", "texto": "Se conecta a la API oficial de GW2 y a la wiki oficial de Guild Wars 2 (para la Forja Mística, los vendedores, el horario de eventos y los fractales del día)."},
           {"icono": "copia", "titulo": "También sin conexión", "texto": "Guarda la última lectura buena: al abrirlo ves tu cuenta al momento y, si la API no responde, sigue con esos datos y te dice de qué hora son."}
         ]}
       ]
@@ -371,6 +382,8 @@
           {"q": "El panel dice «Esperando a Guild Wars 2».", "a": "Es normal hasta que el juego está abierto y con un personaje en el mapa. Abre GW2 y el panel se pondrá encima solo. Recuerda que el juego no abre Alfa Wars: ábrelo tú antes o deja marcado **Iniciar Alfa Wars con Windows**."},
           {"q": "Me dice que a mi clave le falta un permiso.", "a": "La clave se creó sin alguno de los ocho permisos. Crea otra en https://account.arena.net/applications con todos marcados y pégala en **Ajustes → Clave de API de Guild Wars 2**. Sin `progression` no se ve lo hecho hoy; sin `wallet`, tu oro; sin `builds`, el equipo; sin `tradingpost`, tus órdenes."},
           {"q": "Lo que acabo de hacer todavía no sale.", "a": "La API oficial se actualiza cada pocos minutos y Alfa Wars la lee una vez por minuto (los personajes, cada 5 minutos). Pulsa [[F5]] en la ventana para leer tu cuenta al momento."},
+          {"q": "¿Por qué no salen mis desafíos de héroe en «en este mapa»?", "a": "Tu clave necesita los permisos `characters` y `progression`. Si los tiene, puede que los puntos de ese mapa aún no estén descargados: ábrelo una vez en **Guías**. Además, cuentan los del personaje que llevas, no los de toda la cuenta."},
+          {"q": "Mi sesión de farmeo no se mueve.", "a": "La API tarda unos minutos en reflejar lo que consigues, así que las cifras suben por tramos; **Leer la cuenta ahora** pide una lectura nueva. El tiempo con el juego cerrado no cuenta para el oro por hora."},
           {"q": "Un atajo de teclado no funciona.", "a": "Mira el aviso del panel al arrancar: dice si otro programa ya usa ese atajo o si con tu teclado escribe un carácter ([[AltGr]]). Mientras escribes en el chat del juego, los atajos no se usan."},
           {"q": "¿Cómo cierro Alfa Wars?", "a": "La **×** del panel solo lo oculta. Para salir: clic derecho en su icono junto al reloj → **Salir**, o **Salir de Alfa Wars** en el menú del panel (clic derecho en la cabecera)."},
           {"q": "¿Dónde guarda mis datos?", "a": "En `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Antes de tocar nada, guarda una copia en Ajustes → Copias de seguridad. Si algo falla, **Copiar informe** (en Diagnóstico) junta lo necesario para pedir ayuda."},

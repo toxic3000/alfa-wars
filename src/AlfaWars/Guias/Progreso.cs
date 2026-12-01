@@ -120,6 +120,7 @@ public sealed class Progreso
     public bool PanelVerBoveda { get; set; } = true;
     public bool PanelVerPendientes { get; set; } = true;
     public bool PanelVerSesion { get; set; } = true;
+    public bool PanelVerMapa { get; set; } = true;                 // 1.1: «en este mapa» (y los fractales del día en su vestíbulo)
     public string? PerfilActivo { get; set; }
     /// <summary>0.9.10: tu perfil de antes de entrar en PvP/McM, guardado en disco (antes solo en memoria: si cerrabas en McM se perdía).</summary>
     public PerfilPanel? PerfilAntesCompetitivo { get; set; }
@@ -137,6 +138,7 @@ public sealed class Progreso
         public bool VerBoveda { get; set; } = true;
         public bool VerPendientes { get; set; } = true;
         public bool VerSesion { get; set; } = true;
+        public bool VerMapa { get; set; } = true;
         public bool Compacto { get; set; }
         public bool EventosArriba { get; set; }
         public double Escala { get; set; } = 1;
@@ -147,13 +149,13 @@ public sealed class Progreso
     public PerfilPanel PerfilActual() => new()
     {
         VerEstado = PanelVerEstado, VerObjetivo = PanelVerObjetivo, VerGuia = PanelVerGuia, VerEventos = PanelVerEventos, VerBoveda = PanelVerBoveda,
-        VerPendientes = PanelVerPendientes, VerSesion = PanelVerSesion, Compacto = PanelCompacto, EventosArriba = EventosArriba, Escala = PanelEscala, Ancho = PanelAncho, Opacidad = Opacidad,
+        VerPendientes = PanelVerPendientes, VerSesion = PanelVerSesion, VerMapa = PanelVerMapa, Compacto = PanelCompacto, EventosArriba = EventosArriba, Escala = PanelEscala, Ancho = PanelAncho, Opacidad = Opacidad,
     };
 
     public void AplicarPerfil(PerfilPanel p)
     {
         PanelVerEstado = p.VerEstado; PanelVerObjetivo = p.VerObjetivo; PanelVerGuia = p.VerGuia; PanelVerEventos = p.VerEventos; PanelVerBoveda = p.VerBoveda;
-        PanelVerPendientes = p.VerPendientes; PanelVerSesion = p.VerSesion; PanelCompacto = p.Compacto; EventosArriba = p.EventosArriba;
+        PanelVerPendientes = p.VerPendientes; PanelVerSesion = p.VerSesion; PanelVerMapa = p.VerMapa; PanelCompacto = p.Compacto; EventosArriba = p.EventosArriba;
         PanelEscala = p.Escala; PanelAncho = p.Ancho; Opacidad = p.Opacidad;
     }
 

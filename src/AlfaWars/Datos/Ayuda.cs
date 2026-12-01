@@ -28,6 +28,7 @@ public static class Ayuda
         ["Oro:Reventa"] = "Comprar barato con una orden y volver a vender más caro. El beneficio ya descuenta el 15 % del Bazar. Las órdenes tardan en llenarse: cuanto más se compra y se vende un objeto, antes.",
         ["Oro:Bazar"] = "Tus órdenes de compra y de venta que siguen abiertas, y lo que compraste y vendiste en el Bazar en los últimos 90 días.",
         ["Oro:Seguimiento"] = "Objetos cuyo precio vigilas. Añádelos desde su ficha (Enciclopedia → «👁 Vigilar precio») y el panel del juego te avisa cuando lleguen al precio que pongas.",
+        ["Oro:Sesion"] = "Mide lo que ganas farmeando: empieza una sesión, juega, y mira el oro, los objetos y las monedas que han entrado y salido, y cuánto sacas por hora. Guarda cada sesión para comparar tus farmeos con tus propios números.",
         ["Oro:Gemas"] = "Cuánto oro cuesta una gema y cómo cambia (con aviso si baja del precio que pongas), y qué monedas de tu cartera se pueden convertir en oro comprando en sus tiendas.",
     };
 

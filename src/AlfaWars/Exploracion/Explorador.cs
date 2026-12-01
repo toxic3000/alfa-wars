@@ -55,7 +55,8 @@ public static class Explorador
 
     public static (int hechos, int total) Cuenta(int mapa, IEnumerable<Punto> puntos)
     {
-        var h = Hechos(mapa);
+        // 1.1: solo mirar (antes creaba una entrada vacía por cada mapa: el panel lo pregunta en cada mapa que visitas)
+        var h = A.Explorados.TryGetValue($"{Personaje}|{mapa}", out var ya) ? ya : new HashSet<string>();
         var ocultos = A.TiposOcultos;
         int hechos = 0, total = 0;
         foreach (var p in puntos)

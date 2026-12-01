@@ -298,7 +298,7 @@
       "bloques": [
         {
           "t": "intro",
-          "texto": "Quand tu ouvres GW2, le panneau d'Alfa Wars se place seul par-dessus le jeu. Il affiche l'étape suivante de ton objectif, le guide actif avec sa flèche, les prochains événements, ton or et la réinitialisation quotidienne."
+          "texto": "Quand tu ouvres GW2, le panneau d'Alfa Wars se place seul par-dessus le jeu. Il affiche l'étape suivante de ton objectif, le guide actif avec sa flèche, les prochains événements, ce qu'il te reste sur la carte où tu es, ton or et la réinitialisation quotidienne."
         },
         {
           "t": "dos",
@@ -333,6 +333,24 @@
               "texto": "Tant que le jeu n'est pas ouvert, il affiche « Esperando a Guild Wars 2 » (en attente). Il retient sa place sur chaque écran et peut suivre la taille de l'interface du jeu."
             }
           ]
+        },
+        {
+          "t": "h",
+          "texto": "En este mapa (Sur cette carte)"
+        },
+        {
+          "t": "lista",
+          "titulo": "Une carte du panneau qui change seule quand tu entres sur une carte. Elle te dit ce qu'il te reste à y faire :",
+          "items": [
+            "le prochain méta-événement de la carte, ou « ahora » (maintenant) s'il est en cours et « ya hoy » (fait aujourd'hui) si tu l'as déjà fait ;",
+            "les défis de héros de cette carte déjà faits par **le personnage que tu joues** (il faut les autorisations `characters` et `progression`) ;",
+            "ce que tu as déjà coché en explorant la carte dans **Guías** (Guides) ;",
+            "combien d'aperçus de maîtrise elle contient."
+          ]
+        },
+        {
+          "t": "p",
+          "texto": "Dans le hall des fractales (Fractales des Brumes), elle affiche à la place les fractales du jour. Pour la masquer ou la réafficher : clic droit sur l'en-tête du panneau → **Mostrar «en este mapa» y los fractales del día** (afficher « sur cette carte » et les fractales du jour) ; la même option est dans **Ajustes → Panel del juego**."
         },
         {
           "t": "h",
@@ -544,6 +562,29 @@
         {
           "t": "nota",
           "texto": "Ce qui est fait se coche seul si ta clé a l'autorisation **progression** ; sinon, Hoy le signale et montre les listes à titre indicatif. Les heures de réinitialisation sont à ton heure locale."
+        },
+        {
+          "t": "h",
+          "texto": "Fractales de hoy (Fractales du jour)"
+        },
+        {
+          "t": "img",
+          "img": "hoy-fractales",
+          "pie": "La carte « Fractales de hoy », plus bas dans Hoy."
+        },
+        {
+          "t": "lista",
+          "titulo": "Plus bas dans **Hoy**, la carte **Fractales de hoy** (Fractales du jour) t'indique :",
+          "items": [
+            "les 3 fractales T4 du jour, chacune à son échelle T4, et les 3 recommandées ;",
+            "la résistance à l'agonie que le jeu conseille pour chaque échelle ;",
+            "ton niveau de fractale (celui du compte) et combien de niveaux il te manque pour les T4, qui demandent le 76 ;",
+            "quand elles changent : à 00:00 UTC, affiché à ton heure locale."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Survole une fractale pour voir les instabilités qui **peuvent** y apparaître : celles du jour exact ne sont pas publiées. Les fractales du jour viennent du wiki officiel de Guild Wars 2, pas de l'API."
         }
       ]
     },
@@ -678,7 +719,7 @@
       "bloques": [
         {
           "t": "intro",
-          "texto": "L'onglet **Oro** (Or) a sept sections. Toutes utilisent les prix du Comptoir de la Compagnie commerciale du Lion noir, mis à jour toutes les 5 minutes."
+          "texto": "L'onglet **Oro** (Or) a huit sections. Toutes utilisent les prix du Comptoir de la Compagnie commerciale du Lion noir, mis à jour toutes les 5 minutes."
         },
         {
           "t": "importante",
@@ -750,6 +791,28 @@
         {
           "t": "nota",
           "texto": "L'API officielle ne dit pas combien se vend chaque objet : **Revender** le mesure en comparant deux lectures du Comptoir à 10 minutes ou plus d'écart. La première fois, il lit tout le Comptoir (10–15 secondes)."
+        },
+        {
+          "t": "h",
+          "texto": "Sesión de farmeo (Session de farm)"
+        },
+        {
+          "t": "img",
+          "img": "oro-sesion",
+          "pie": "Sesión de farmeo avant de commencer : le nom (facultatif) et tes sessions enregistrées."
+        },
+        {
+          "t": "pasos",
+          "items": [
+            "Ouvre **Oro → Sesión de farmeo** (Or → Session de farm) et, si tu veux, écris ce que tu vas farmer : ça sert à comparer tes sessions ensuite.",
+            "Appuie sur **Empezar sesión** (Commencer la session). Avant, Alfa Wars relit ton compte ; si la lecture n'est pas complète, il te demande de réessayer dans une minute.",
+            "Joue. Alfa Wars compare ton compte avec celui du début : l'or, les objets entrés et sortis (estimés « si vendes ya », si tu vends tout de suite, sans les 15 %, et « si lo pones a la venta », si tu les mets en vente), les monnaies du portefeuille et l'or par heure. La ligne de session du panneau en jeu te dit où tu en es.",
+            "À la fin, **Terminar y guardar** (Terminer et enregistrer) la range dans **Tus sesiones** (Tes sessions), où celle qui rapporte le plus d'or par heure est marquée « la que más rinde » (la plus rentable). **Descartar** (Abandonner) la supprime sans l'enregistrer."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Le temps ne compte que jeu ouvert : laisser la session en cours toute la nuit ne fausse pas l'or par heure. L'API met quelques minutes à refléter ton butin, donc les chiffres changent par paliers. Acheter ou mettre en vente au Comptoir pendant la session compte comme une vente immédiate (avec les 15 %). La session est enregistrée sur ton PC même si tu fermes le jeu ou Alfa Wars."
         }
       ]
     },
@@ -958,7 +1021,7 @@
             {
               "icono": "nube",
               "titulo": "Sources officielles seules",
-              "texto": "API officielle de GW2 et wiki officiel de Guild Wars 2 (Forge mystique, marchands, horaires d'événements)."
+              "texto": "API officielle de GW2 et wiki officiel de Guild Wars 2 (Forge mystique, marchands, horaires d'événements, fractales du jour)."
             },
             {
               "icono": "copia",
@@ -995,6 +1058,14 @@
               "a": "L'API se met à jour toutes les quelques minutes ; Alfa Wars la lit chaque minute (personnages : toutes les 5 minutes). [[F5]] relit ton compte tout de suite."
             },
             {
+              "q": "Pourquoi mes défis de héros n'apparaissent pas dans « en este mapa » ?",
+              "a": "Ta clé doit avoir les autorisations `characters` et `progression`. Si elle les a, les points de cette carte ne sont peut-être pas encore téléchargés : ouvre-la une fois dans **Guías**. Et ce sont ceux du personnage que tu joues qui comptent, pas ceux de tout le compte."
+            },
+            {
+              "q": "Ma session de farm ne bouge pas.",
+              "a": "L'API met quelques minutes à refléter ton butin, donc les chiffres montent par paliers ; **Leer la cuenta ahora** (lire le compte maintenant) demande une nouvelle lecture. Le temps jeu fermé ne compte pas dans l'or par heure."
+            },
+            {
               "q": "Un raccourci ne marche pas.",
               "a": "Lis l'alerte du panneau au démarrage : raccourci déjà pris par un autre programme, ou qui tape un caractère ([[AltGr]]). Dans le chat du jeu, ils sont inactifs."
             },
@@ -1004,11 +1075,11 @@
             },
             {
               "q": "Où sont mes données ?",
-              "a": "Dans `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Fais d'abord une copie (Copias de seguridad). En cas de souci, **Copiar informe** réunit le nécessaire pour demander de l'aide."
+              "a": "Dans `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Avant de toucher à quoi que ce soit, fais une copie dans Ajustes → Copias de seguridad (sauvegardes). En cas de souci, **Copiar informe** (dans Diagnóstico) réunit le nécessaire pour demander de l'aide."
             },
             {
               "q": "Est-ce contraire aux règles du jeu ?",
-              "a": "Alfa Wars lit seulement ce que GW2 partage et l'API officielle ; il ne modifie pas le jeu et n'automatise rien, comme l'exigent les règles d'ArenaNet pour les outils tiers. Projet de fans sans lien officiel avec ArenaNet."
+              "a": "Alfa Wars lit seulement ce que GW2 partage avec les programmes externes et l'API officielle ; il ne modifie pas le jeu et n'automatise rien, comme l'exigent les règles d'ArenaNet pour les outils tiers. C'est un projet de fans sans lien officiel avec ArenaNet."
             }
           ]
         }

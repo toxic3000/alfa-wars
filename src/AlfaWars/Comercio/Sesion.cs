@@ -1,0 +1,204 @@
+using System.IO;
+using System.Text.Json;
+using AlfaWars.Api;
+using AlfaWars.Datos;
+using AlfaWars.Guias;
+
+namespace AlfaWars.Comercio;
+
+/// <summary>
+/// 1.1: una sesión de farmeo. Al empezar se guarda una foto de tu cuenta (objetos, cartera y lo que tienes en el Bazar); después, con
+/// cada lectura de la API, se compara con la de ahora: lo que ha entrado y salido, cuánto vale (ya sin el 15 %) y el oro por hora.
+/// Se guarda en el disco: si se cierra el juego o Alfa Wars, al volver sigue donde estaba. El tiempo solo cuenta con el juego abierto.
+/// </summary>
+public sealed class SesionFarmeo
+{
+    public string Nombre { get; set; } = "";
+    /// <summary>De qué cuenta es (no se compara con otra si cambias de clave). Solo en tu PC; no se enseña.</summary>
+    public string Cuenta { get; set; } = "";
+    public DateTime Inicio { get; set; }          // UTC
+    public DateTime? Fin { get; set; }            // UTC
+    /// <summary>Segundos jugados: solo con el juego abierto (dejarla abierta de noche no estropea el oro por hora).</summary>
+    public double Segundos { get; set; }
+    public DateTime? UltimoTic { get; set; }      // UTC
+    public Dictionary<int, int> Objetos0 { get; set; } = new();
+    public Dictionary<int, long> Cartera0 { get; set; } = new();
+    /// <summary>Lo que tenías en el Bazar al empezar (órdenes de compra y de venta, y oro por recoger).</summary>
+    public long Bazar0 { get; set; }
+    // Al terminar: el resultado, para el historial
+    public long? Total { get; set; }
+    public long? TotalListado { get; set; }
+    public long? Oro { get; set; }
+
+    public TimeSpan Duracion => TimeSpan.FromSeconds(Segundos);
+    public long? PorHora => Total is long t && Segundos >= 180 ? (long)(t / (Segundos / 3600)) : null;
+}
+
+/// <summary>Un objeto que entró (cantidad positiva) o salió (negativa) y lo que vale.</summary>
+public sealed record CambioObjeto(int Id, int Cantidad, long ValorYa, long ValorListado, bool SinPrecio);
+
+/// <summary>El balance de una sesión hasta ahora.</summary>
+public sealed record Balance(TimeSpan Duracion, long Oro, long ObjetosYa, long ObjetosListado, List<CambioObjeto> Objetos, List<(int id, long cantidad)> Monedas)
+{
+    /// <summary>Oro + objetos vendiéndolos ya a la mejor oferta (ya sin el 15 %).</summary>
+    public long Total => Oro + ObjetosYa;
+    public long TotalListado => Oro + ObjetosListado;
+    /// <summary>Por hora (null con menos de 3 minutos de juego: con tan poco la cifra no dice nada).</summary>
+    public long? PorHora => Duracion.TotalHours >= 0.05 ? (long)(Total / Duracion.TotalHours) : null;
+    public int SinPrecio => Objetos.Count(o => o.SinPrecio);
+}
+
+public static class Sesiones
+{
+    private sealed class Archivo
+    {
+        public SesionFarmeo? Activa { get; set; }
+        public List<SesionFarmeo> Hechas { get; set; } = new();
+    }
+
+    private static string Ruta => Path.Combine(Rutas.Datos, "sesiones.json");
+    private static Archivo? _a;
+    private static Archivo A
+    {
+        get
+        {
+            if (_a is not null) return _a;
+            _a = ArchivoSeguro.Leer(Ruta, t => JsonSerializer.Deserialize<Archivo>(t)) ?? new();
+            ClienteGw2.PersonajesAlDia = _a.Activa is not null;
+            return _a;
+        }
+    }
+
+    public static SesionFarmeo? Activa => A.Activa;
+    public static IReadOnlyList<SesionFarmeo> Hechas => A.Hechas;
+    /// <summary>El último balance fiable de la sesión activa (el panel lo enseña; se calcula con cada lectura de la cuenta).</summary>
+    public static Balance? Ultimo { get; private set; }
+    private static DateTime _guardada;
+
+    private static Dictionary<int, long> Cartera(DatosCuenta c) => c.Cartera.GroupBy(x => x.id).ToDictionary(g => g.Key, g => (long)g.Sum(x => x.valor));
+
+    /// <summary>
+    /// Una lectura con la que se puede comparar: de la API ahora (no la guardada en el PC, que puede ser de ayer), sin partes que hayan
+    /// fallado sin rellenar (saldrían como pérdidas enormes) y de la misma cuenta que la sesión.
+    /// </summary>
+    public static bool Fiable(DatosCuenta c, SesionFarmeo? s = null) =>
+        !c.Guardada && (c.Errores.Count == 0 || c.Completada) && (s is null || s.Cuenta.Length == 0 || s.Cuenta == c.Cuenta);
+
+    /// <summary>
+    /// Empieza con una lectura nueva de tu cuenta (con las bolsas de los personajes al día). Devuelve por qué no se pudo, o null.
+    /// </summary>
+    public static async Task<string?> Empezar(string nombre)
+    {
+        if (A.Activa is not null) return null;
+        ClienteGw2.PersonajesAlDia = true;   // durante la sesión, las bolsas se leen al día (si no, llegan hasta 5 min tarde)
+        try { await Estado.Actualizar(); } catch (Exception ex) { Registro.Escribir("Sesión de farmeo (leer): " + ex.Message); }
+        string? NoSe(string por) { ClienteGw2.PersonajesAlDia = false; return por; }
+        if (Estado.Cuenta is not { } c) return NoSe("Conecta tu clave de API para medir una sesión.");
+        if (!Fiable(c)) return NoSe("Aún no hay una lectura nueva y completa de tu cuenta: prueba otra vez en un minuto.");
+        var (bazar, leido) = await Analisis.EnElBazar(c);
+        if (!leido) return NoSe("No se pudieron leer tus órdenes del Bazar: prueba otra vez en un minuto.");
+        A.Activa = new SesionFarmeo
+        {
+            Nombre = nombre.Trim().Length > 0 ? nombre.Trim() : $"Sesión del {DateTime.Now:dd/MM HH:mm}",
+            Cuenta = c.Cuenta,
+            Inicio = DateTime.UtcNow,
+            UltimoTic = DateTime.UtcNow,
+            Objetos0 = new Dictionary<int, int>(c.Objetos),
+            Cartera0 = Cartera(c),
+            Bazar0 = bazar,
+        };
+        Ultimo = null;
+        Guardar();
+        return null;
+    }
+
+    /// <summary>Lo que cambió entre dos fotos de objetos (sin los que se quedaron igual).</summary>
+    public static Dictionary<int, int> Diferencia(IReadOnlyDictionary<int, int> antes, IReadOnlyDictionary<int, int> ahora)
+    {
+        var r = new Dictionary<int, int>();
+        foreach (var id in antes.Keys.Union(ahora.Keys))
+        {
+            int d = ahora.GetValueOrDefault(id) - antes.GetValueOrDefault(id);
+            if (d != 0) r[id] = d;
+        }
+        return r;
+    }
+
+    /// <summary>El valor de un cambio con un precio: lo ligado o sin precio cuenta 0 (y se marca).</summary>
+    public static CambioObjeto Valorar(int id, int cantidad, PrecioBazar? p, bool ligado)
+    {
+        if (ligado || p is null || (p.Compra <= 0 && p.Venta <= 0)) return new CambioObjeto(id, cantidad, 0, 0, true);
+        int n = Math.Abs(cantidad), signo = Math.Sign(cantidad);
+        // Por unidad (no con el tope de lo que piden): un botín pequeño se vende entero; uno enorme ya lo dice «Qué vender»
+        long ya = (long)Math.Floor(p.Compra * 0.85) * n, listado = (long)Math.Floor(p.VentaRealista * 0.85) * n;
+        return new CambioObjeto(id, cantidad, signo * ya, signo * listado, false);
+    }
+
+    /// <summary>El balance con la cuenta de ahora; null si esta lectura no es fiable (se sigue enseñando el último bueno).</summary>
+    public static async Task<Balance?> Calcular(SesionFarmeo s, DatosCuenta c, Catalogo? cat)
+    {
+        if (!Fiable(c, s)) return null;
+        var (bazar, leido) = await Analisis.EnElBazar(c);
+        if (!leido) return null;   // sin tus órdenes, faltaría lo que tienes en el Bazar y saldría como pérdida
+        var cartera = Cartera(c);
+        long oro = cartera.GetValueOrDefault(1) - s.Cartera0.GetValueOrDefault(1) + (bazar - s.Bazar0);
+        var cambios = Diferencia(s.Objetos0, c.Objetos);
+        var precios = cambios.Count > 0 ? await Bazar.Precios(cambios.Keys) : new Dictionary<int, PrecioBazar>();
+        var objetos = cambios.Select(x => Valorar(x.Key, x.Value, precios.GetValueOrDefault(x.Key), cat?.Buscar(x.Key) is { Ligado: true }))
+            .OrderByDescending(o => Math.Abs(o.ValorYa)).ThenByDescending(o => Math.Abs(o.Cantidad)).ToList();
+        var monedas = cartera.Keys.Union(s.Cartera0.Keys).Where(id => id != 1)
+            .Select(id => (id, cartera.GetValueOrDefault(id) - s.Cartera0.GetValueOrDefault(id))).Where(x => x.Item2 != 0)
+            .OrderByDescending(x => Math.Abs(x.Item2)).ToList();
+        var b = new Balance(s.Duracion, oro, objetos.Sum(o => o.ValorYa), objetos.Sum(o => o.ValorListado), objetos, monedas);
+        if (ReferenceEquals(s, A.Activa)) Ultimo = b;
+        return b;
+    }
+
+    /// <summary>Suma el tiempo jugado desde la vez anterior (como mucho 6 min por vez: los huecos con la app o el juego cerrados no cuentan).</summary>
+    internal static void Tic(SesionFarmeo s, DateTime ahora, bool jugando)
+    {
+        if (jugando && s.UltimoTic is DateTime t && ahora > t) s.Segundos += Math.Min((ahora - t).TotalSeconds, 360);
+        s.UltimoTic = ahora;
+    }
+
+    /// <summary>Tras cada lectura de la cuenta: el tiempo jugado y el balance de la sesión activa, para el panel.</summary>
+    public static async Task Refrescar(DatosCuenta? c, Catalogo? cat, bool jugando)
+    {
+        if (Activa is not { } s) return;
+        Tic(s, DateTime.UtcNow, jugando);
+        if (DateTime.UtcNow - _guardada > TimeSpan.FromMinutes(5)) Guardar();   // el tiempo jugado, de vez en cuando (no cada minuto)
+        if (c is null) return;
+        try { await Calcular(s, c, cat); }
+        catch (Exception ex) { Registro.Escribir("Sesión de farmeo: " + ex.Message); }
+    }
+
+    public static async Task Terminar(DatosCuenta? c, Catalogo? cat)
+    {
+        if (A.Activa is not { } s) return;
+        Balance? b = null;
+        if (c is not null)
+            try { b = await Calcular(s, c, cat); }
+            catch (Exception ex) { Registro.Escribir("Sesión de farmeo (terminar): " + ex.Message); }
+        b ??= Ultimo;   // si esta lectura no vale, la última buena
+        if (!ReferenceEquals(s, A.Activa)) return;   // la descartaron mientras tanto
+        if (b is not null) { s.Total = b.Total; s.TotalListado = b.TotalListado; s.Oro = b.Oro; }
+        s.Fin = DateTime.UtcNow;
+        s.Objetos0 = new(); s.Cartera0 = new();   // lo que ya no hace falta para el historial (era lo que más ocupaba)
+        A.Hechas.Insert(0, s);
+        while (A.Hechas.Count > 50) A.Hechas.RemoveAt(A.Hechas.Count - 1);
+        Cerrar();
+    }
+
+    public static void Descartar() => Cerrar();
+
+    private static void Cerrar() { A.Activa = null; Ultimo = null; ClienteGw2.PersonajesAlDia = false; Guardar(); }
+
+    public static void Borrar(SesionFarmeo s) { A.Hechas.Remove(s); Guardar(); }
+
+    private static void Guardar()
+    {
+        _guardada = DateTime.UtcNow;
+        try { ArchivoSeguro.Escribir(Ruta, JsonSerializer.Serialize(A)); }
+        catch (Exception ex) { Registro.Escribir("sesiones.json: " + ex.Message); }
+    }
+}

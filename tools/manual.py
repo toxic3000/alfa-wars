@@ -4,8 +4,8 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt100/,
-                                                inst0915b/ y capt0915/ dentro) a docs/manual/imagenes/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt110b/
+                                                e inst110/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
 
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "1.0.0"
+PUBLICACION = "1.1.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,18 +68,20 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt100w/00-panel.png", "inicio": "capt100w/01-inicio.png", "hoy": "capt100w/02-hoy.png",
-    "eventos": "capt100w/03-eventos.png", "cuenta": "capt100w/04-cuenta.png",
-    "personajes": "capt100w/05-personajes.png", "logros": "capt100w/06-logros.png",
-    "objetivos": "capt100w/07-objetivos.png", "guias": "capt100w/08-guias.png", "ajustes": "capt100w/09-ajustes.png",
-    "oro-resumen": "capt100w/10-oro-resumen.png", "oro-vender": "capt100w/11-oro-vender.png",
-    "oro-fabricar": "capt100w/12-oro-fabricar.png", "oro-reventa": "capt100w/13-oro-reventa.png",
-    "oro-bazar": "capt100w/14-oro-bazar.png", "oro-seguimiento": "capt100w/15-oro-seguimiento.png",
-    "oro-gemas": "capt100w/16-oro-gemas.png", "ficha-ecto": "capt100w/17-ficha-ecto.png",
-    "ficha-legendaria": "capt100w/18-ficha-legendaria.png", "paleta": "capt100w/19-paleta.png",
-    "instalador-1": "inst100c/instalador-1.png", "instalador-2": "inst100c/instalador-2.png",
-    "instalador-3": "inst100c/instalador-3.png", "instalador-4": "inst100c/instalador-4.png",
-    "asistente": "capt100w/asistente-1220x780.png",
+    "panel": "capt110b/00-panel.png", "inicio": "capt110b/01-inicio.png", "hoy": "capt110b/02-hoy.png",
+    "hoy-fractales": "capt110b/02b-hoy-fractales.png",
+    "eventos": "capt110b/03-eventos.png", "cuenta": "capt110b/04-cuenta.png",
+    "personajes": "capt110b/05-personajes.png", "logros": "capt110b/06-logros.png",
+    "objetivos": "capt110b/07-objetivos.png", "guias": "capt110b/08-guias.png", "ajustes": "capt110b/09-ajustes.png",
+    "oro-resumen": "capt110b/10-oro-resumen.png", "oro-vender": "capt110b/11-oro-vender.png",
+    "oro-fabricar": "capt110b/12-oro-fabricar.png", "oro-reventa": "capt110b/13-oro-reventa.png",
+    "oro-bazar": "capt110b/14-oro-bazar.png", "oro-seguimiento": "capt110b/15-oro-seguimiento.png",
+    "oro-gemas": "capt110b/16-oro-gemas.png", "oro-sesion": "capt110b/17-oro-sesion.png",
+    "ficha-ecto": "capt110b/18-ficha-ecto.png", "ficha-legendaria": "capt110b/19-ficha-legendaria.png",
+    "paleta": "capt110b/20-paleta.png",
+    "instalador-1": "inst110/instalador-1.png", "instalador-2": "inst110/instalador-2.png",
+    "instalador-3": "inst110/instalador-3.png", "instalador-4": "inst110/instalador-4.png",
+    "asistente": "capt110b/asistente-1220x780.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -87,6 +89,7 @@ RECORTES = {
     "instalador-1": INSTALADOR, "instalador-2": INSTALADOR, "instalador-3": INSTALADOR, "instalador-4": INSTALADOR,
     "inicio": (0, 0, 1360, 640),
     "hoy": (0, 90, 1360, 530),
+    "hoy-fractales": (0, 135, 1360, 410),
     "eventos": (0, 90, 1360, 600),
     "cuenta": (0, 320, 1360, 830),
     "personajes": (0, 90, 1360, 820),
@@ -96,6 +99,7 @@ RECORTES = {
     "oro-fabricar": (0, 85, 1360, 800),
     "oro-reventa": (0, 85, 1360, 700),
     "oro-gemas": (0, 85, 1360, 720),
+    "oro-sesion": (0, 85, 1360, 430),
     "ficha-legendaria": (440, 90, 1340, 820),
     "ficha-ecto": (440, 90, 1340, 600),
     "paleta": (340, 90, 1010, 560),

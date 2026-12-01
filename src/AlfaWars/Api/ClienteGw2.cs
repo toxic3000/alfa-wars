@@ -366,7 +366,9 @@ public sealed class ClienteGw2
         {
             try
             {
-                if (!Reutilizar.ContainsKey(ruta)) return await Pedir(ruta, clave);
+                // 1.1: con una sesión de farmeo en marcha, las bolsas de los personajes se leen al día (si no, llegaban hasta 5 min tarde
+                // y al depositar o vender algo contaba dos veces)
+                if (!Reutilizar.ContainsKey(ruta) || (ruta == RutaPersonajes && PersonajesAlDia)) return await Pedir(ruta, clave);
                 if (SirveLaGuardada(ruta, clave, DateTime.UtcNow, out var guardada)) return JsonDocument.Parse(guardada);
                 // Personajes (lo que más tarda: hasta 11 s en frío): si hay una copia, aunque sea vieja, se usa ya y la nueva se pide aparte
                 if (ruta == RutaPersonajes && CopiaVieja(clave, out var vieja))
@@ -700,6 +702,24 @@ public sealed class ClienteGw2
         if (res.IsSuccessStatusCode) return bytes;
         if ((int)res.StatusCode is 401 or 403) OlvidarPermisos();
         throw new InvalidOperationException($"API de GW2 ({(int)res.StatusCode})");
+    }
+
+    /// <summary>
+    /// 1.1: los desafíos de héroe que ya hizo un personaje (characters/:id/heropoints), con el mismo número estable que los puntos del
+    /// mapa (<see cref="Exploracion.Mapas.IdDesafio"/>). Null si no se pudo leer (sin clave, sin permiso, sin conexión).
+    /// </summary>
+    /// <summary>1.1: leer los personajes siempre al día (lo pide una sesión de farmeo en marcha).</summary>
+    public static bool PersonajesAlDia { get; set; }
+
+    public static async Task<HashSet<int>?> DesafiosHechos(string personaje)
+    {
+        if (personaje.Length == 0 || AlmacenClave.Cargar() is not { } clave) return null;
+        try
+        {
+            using var doc = await Pedir($"characters/{Uri.EscapeDataString(personaje)}/heropoints", clave);
+            return doc.RootElement.EnumerateArray().Select(x => Exploracion.Mapas.IdDesafio(x.GetString())).OfType<int>().ToHashSet();
+        }
+        catch (Exception ex) { Registro.Escribir("Desafíos de héroe: " + ex.Message); return null; }
     }
 
     private static async Task<JsonDocument> Pedir(string ruta, string? clave)

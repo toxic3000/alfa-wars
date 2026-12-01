@@ -119,7 +119,7 @@
       "lema": "最重要的信息，叠加在 Guild Wars 2 上方。",
       "icono": "panel",
       "bloques": [
-        {"t": "intro", "texto": "打开 GW2 后，Alfa Wars 的面板会自动叠加在游戏上方。它显示你目标的下一步、当前指南及其箭头、即将开始的事件、你的金币以及每日重置时间。"},
+        {"t": "intro", "texto": "打开 GW2 后，Alfa Wars 的面板会自动叠加在游戏上方。它显示你目标的下一步、当前指南及其箭头、即将开始的事件、你所在地图还剩什么、你的金币以及每日重置时间。"},
         {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
           "标题栏：拖动可移动面板；右键打开菜单。其按钮可打开主窗口、折叠面板和隐藏面板。",
           "状态：GW2 是否打开、你的角色以及最近一次 API 读取。",
@@ -137,6 +137,9 @@
           ]},
           {"t": "p", "texto": "游戏未打开时，它显示「Esperando a Guild Wars 2」（等待 Guild Wars 2）。它会记住在每台显示器上的位置，并可跟随游戏界面的大小。"}
         ]},
+        {"t": "h", "texto": "En este mapa（本地图）"},
+        {"t": "lista", "titulo": "面板上的一张卡片，进入地图时会自动切换，告诉你这张地图还剩什么：", "items": ["本地图的下一个大型事件（meta）；正在进行时显示「ahora」（现在），今天已完成时显示「ya hoy」（今日已完成）；", "**你当前角色**在本地图已完成的英雄挑战（需要 `characters` 和 `progression` 权限）；", "你在 **Guías**（指南）中探索本地图时已标记的内容；", "本地图有多少专精洞察。"]},
+        {"t": "p", "texto": "在碎层大厅（迷雾碎层）中，它会改为显示今日碎层。要隐藏或重新显示：右键点击面板标题栏 → **Mostrar «en este mapa» y los fractales del día**（显示「本地图」和今日碎层）；**Ajustes → Panel del juego** 中也有同一选项。"},
         {"t": "h", "texto": "随你调整"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "raton", "titulo": "右键点击标题栏", "texto": "锁定位置、点击穿透、紧凑模式、显示哪些区块、大小、宽度、移到角落、声音、何时隐藏，以及 **Salir de Alfa Wars**（退出 Alfa Wars）。"},
@@ -192,7 +195,11 @@
           {"icono": "ruta", "titulo": "地下城和团队副本", "texto": "当天的 33 条地下城路线，以及本周的 30 场团队副本战斗。"},
           {"icono": "martillo", "titulo": "每日制作和待办事项", "texto": "每天只能制作一次的材料，以及你的待办清单：前三项也会显示在面板上，方便勾选。"}
         ]},
-        {"t": "nota", "texto": "只有当你的密钥有 **progression** 权限时，已完成内容才会被自动标记；没有它，Hoy 会说明这一点，并只把清单作为参考显示。重置时间按你的本地时间显示。"}
+        {"t": "nota", "texto": "只有当你的密钥有 **progression** 权限时，已完成内容才会被自动标记；没有它，Hoy 会说明这一点，并只把清单作为参考显示。重置时间按你的本地时间显示。"},
+        {"t": "h", "texto": "Fractales de hoy（今日碎层）"},
+        {"t": "img", "img": "hoy-fractales", "pie": "Hoy 页面下方的「Fractales de hoy」卡片。"},
+        {"t": "lista", "titulo": "在 **Hoy** 页面下方，**Fractales de hoy**（今日碎层）卡片会告诉你：", "items": ["今日的 3 个 T4 碎层（各自按其 T4 难度等级），以及 3 个推荐碎层；", "游戏为每个难度等级建议的痛苦抗性；", "你账号的碎层等级，以及距离 T4（需要 76 级）还差几级；", "何时更换：UTC 00:00，按你的本地时间显示。"]},
+        {"t": "nota", "texto": "把鼠标悬停在某个碎层上，可以看到其中**可能**出现的不稳定词缀：每天的确切词缀并不公开。今日碎层的数据来自 Guild Wars 2 官方 Wiki，而不是 API。"}
       ]
     },
     {
@@ -254,7 +261,7 @@
       "lema": "你的账号值多少，以及如何赚更多。",
       "icono": "oro",
       "bloques": [
-        {"t": "intro", "texto": "**Oro**（金币）标签页有七个部分。全部使用黑狮交易所的价格，每 5 分钟更新一次。"},
+        {"t": "intro", "texto": "**Oro**（金币）标签页有八个部分。全部使用黑狮交易所的价格，每 5 分钟更新一次。"},
         {"t": "importante", "texto": "**交易所会从每笔销售中收取 15 %**（上架时 5 % 的挂单费，售出时 10 % 的交易费），Alfa Wars 的所有数字都已扣除这部分。这些都是**估算值**：价格会变动；当最低卖价远高于实际成交价时，Alfa Wars 最多按最高求购价加 25 % 计算。"},
         {"t": "img", "img": "oro-resumen", "pie": "Resumen（概览）：你的账号价值和「Cómo ganar oro hoy」（今天如何赚金币）。"},
         {"t": "tarjetas", "cols": 2, "items": [
@@ -271,7 +278,11 @@
           "**Qué vender**：每件物品能卖多少钱、放在哪里。",
           "**Revender**：你的预算、投入和预计收益。"
         ]},
-        {"t": "nota", "texto": "官方 API 不提供每种物品的成交量，所以 **Revender** 通过比较两次间隔 10 分钟或以上的交易所读取来估算。第一次会读取整个交易所（约 10–15 秒）。"}
+        {"t": "nota", "texto": "官方 API 不提供每种物品的成交量，所以 **Revender** 通过比较两次间隔 10 分钟或以上的交易所读取来估算。第一次会读取整个交易所（约 10–15 秒）。"},
+        {"t": "h", "texto": "Sesión de farmeo（刷金记录）"},
+        {"t": "img", "img": "oro-sesion", "pie": "开始前的 Sesión de farmeo：名称（可选）和已保存的记录。"},
+        {"t": "pasos", "items": ["打开 **Oro → Sesión de farmeo**（金币 → 刷金记录），如果愿意，写下你要刷什么：方便之后比较各次记录。", "点击 **Empezar sesión**（开始记录）。Alfa Wars 会先重新读取你的账号；如果读取不完整，会请你一分钟后再试。", "开始游戏。Alfa Wars 会把你的账号与开始时比较：金币、进出的物品（按「si vendes ya」即立即卖出、扣除 15 %，以及「si lo pones a la venta」即挂单出售来估值）、钱包货币和每小时金币。游戏面板上的记录一行会显示进度。", "结束时，**Terminar y guardar**（结束并保存）会把它存入 **Tus sesiones**（你的记录），每小时金币最多的一次会标为「la que más rinde」（最赚钱）。**Descartar**（放弃）则不保存直接丢弃。"]},
+        {"t": "nota", "texto": "只有游戏开着时才计时：让记录开一整晚也不会拉低每小时金币。API 需要几分钟才能反映你的收获，所以数字是分段更新的。记录期间在交易所购买或挂单，按立即卖出计算（含 15 %）。即使关闭游戏或 Alfa Wars，记录也会保存在你的电脑上。"}
       ]
     },
     {
@@ -355,7 +366,7 @@
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "candado", "titulo": "你的密钥已加密", "texto": "使用你的 Windows 用户加密保存（DPAPI）：其他用户或其他电脑无法读取。"},
           {"icono": "carpeta", "titulo": "你的数据在你的电脑上", "texto": "一切都在 `%APPDATA%\\AlfaWars` 中。**Abrir la carpeta de datos**（打开数据文件夹）位于 Ajustes → Diagnóstico。"},
-          {"icono": "nube", "titulo": "只用官方来源", "texto": "连接 GW2 官方 API 和 Guild Wars 2 官方 Wiki（用于神秘熔炉、商人和事件时间表）。"},
+          {"icono": "nube", "titulo": "只用官方来源", "texto": "连接 GW2 官方 API 和 Guild Wars 2 官方 Wiki（用于神秘熔炉、商人、事件时间表和每日碎层）。"},
           {"icono": "copia", "titulo": "离线也能用", "texto": "保存最近一次成功的读取：打开时立即显示你的账号；如果 API 无响应，就继续使用这些数据，并告诉你是几点的数据。"}
         ]}
       ]
@@ -371,6 +382,8 @@
           {"q": "面板显示「Esperando a Guild Wars 2」。", "a": "在游戏打开并且有角色进入地图之前，这是正常的。打开 GW2，面板会自动叠加上去。记住游戏不会打开 Alfa Wars：请提前自己打开，或保持勾选 **Iniciar Alfa Wars con Windows**。"},
           {"q": "提示我的密钥缺少某项权限。", "a": "创建密钥时漏选了八项权限中的某一项。请在 https://account.arena.net/applications 重新创建一个全部勾选的密钥，并粘贴到 **Ajustes → Clave de API de Guild Wars 2**。没有 `progression` 看不到今日已完成内容；没有 `wallet` 看不到金币；没有 `builds` 看不到装备；没有 `tradingpost` 看不到你的订单。"},
           {"q": "我刚完成的内容还没显示。", "a": "官方 API 每隔几分钟更新一次，Alfa Wars 每分钟读取一次（角色每 5 分钟一次）。在主窗口按 [[F5]] 可立即读取你的账号。"},
+          {"q": "为什么「en este mapa」（本地图）里没有显示我的英雄挑战？", "a": "你的密钥需要 `characters` 和 `progression` 权限。如果已有，可能是该地图的点位还没下载：在 **Guías** 中打开一次该地图。另外，统计的是你当前角色的进度，而不是整个账号。"},
+          {"q": "我的刷金记录数字不动。", "a": "API 需要几分钟才能反映你的收获，所以数字是分段上升的；**Leer la cuenta ahora**（立即读取账号）会请求一次新的读取。游戏关闭期间的时间不计入每小时金币。"},
           {"q": "某个快捷键不起作用。", "a": "查看面板启动时的提示：它会说明是否有其他程序已占用该快捷键，或在你的键盘上它会输入一个字符（[[AltGr]]）。在游戏聊天框中打字时，快捷键不生效。"},
           {"q": "怎么关闭 Alfa Wars？", "a": "面板上的 **×** 只是隐藏它。要退出：右键点击时钟旁的图标 → **Salir**，或在面板菜单（右键点击标题栏）中选 **Salir de Alfa Wars**。"},
           {"q": "我的数据保存在哪里？", "a": "在 `%APPDATA%\\AlfaWars`（Ajustes → Diagnóstico → **Abrir la carpeta de datos**）。动任何东西之前，先在 Ajustes → Copias de seguridad 中保存一份备份。如果出了问题，**Copiar informe**（复制报告，位于 Diagnóstico）会收集求助所需的信息。"},

@@ -119,7 +119,7 @@
       "lema": "最重要的資訊，疊在 Guild Wars 2 上方。",
       "icono": "panel",
       "bloques": [
-        {"t": "intro", "texto": "當你開啟 GW2，Alfa Wars 的面板會自動疊在遊戲上方。它會顯示目標的下一步、目前的指南與方向箭頭、即將到來的活動、你的金幣和每日重置時間。"},
+        {"t": "intro", "texto": "當你開啟 GW2，Alfa Wars 的面板會自動疊在遊戲上方。它會顯示目標的下一步、目前的指南與方向箭頭、即將到來的活動、你所在地圖還剩下什麼、你的金幣和每日重置時間。"},
         {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
           "標題列：拖曳可移動面板；按右鍵開啟選單。上面的按鈕可開啟主視窗、摺疊面板或隱藏面板。",
           "狀態：GW2 是否開啟、你的角色，以及最後一次讀取 API 的時間。",
@@ -137,6 +137,9 @@
           ]},
           {"t": "p", "texto": "遊戲尚未開啟時，它會顯示「Esperando a Guild Wars 2」（等待 Guild Wars 2）。它會記住在每個螢幕上的位置，也能跟著遊戲介面大小縮放。"}
         ]},
+        {"t": "h", "texto": "En este mapa（這張地圖）"},
+        {"t": "lista", "titulo": "面板上的一張卡片，進入地圖時會自動切換，告訴你這張地圖還剩下什麼：", "items": ["這張地圖的下一個大型活動（meta）；進行中時顯示「ahora」（現在），今天已完成時顯示「ya hoy」（今日已完成）；", "**你目前的角色**在這張地圖已完成的英雄挑戰（需要 `characters` 和 `progression` 權限）；", "你在 **Guías**（指南）探索這張地圖時已標記的內容；", "這張地圖有幾個專精洞察。"]},
+        {"t": "p", "texto": "在碎層大廳（迷霧碎層）裡，它會改為顯示今日碎層。要隱藏或重新顯示：在面板標題列按右鍵 → **Mostrar «en este mapa» y los fractales del día**（顯示「這張地圖」和今日碎層）；**Ajustes → Panel del juego** 裡也有同樣的選項。"},
         {"t": "h", "texto": "依你的喜好調整"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "raton", "titulo": "在標題列按右鍵", "texto": "鎖定位置、點擊穿透、精簡模式、要顯示的區塊、大小、寬度、移到角落、音效、何時隱藏，以及 **Salir de Alfa Wars**（結束 Alfa Wars）。"},
@@ -192,7 +195,11 @@
           {"icono": "ruta", "titulo": "地城與團隊副本", "texto": "當天的 33 條地城路線，以及本週的 30 場團隊副本戰鬥。"},
           {"icono": "martillo", "titulo": "每日製作與待辦事項", "texto": "每天只能製作一次的材料，以及你的待辦清單：前三項也會顯示在面板上，方便勾選。"}
         ]},
-        {"t": "nota", "texto": "只有在你的金鑰具備 **progression** 權限時，已完成的事項才會自動標記；沒有這個權限，Hoy 會告訴你，清單只作參考。重置時間以你的當地時間顯示。"}
+        {"t": "nota", "texto": "只有在你的金鑰具備 **progression** 權限時，已完成的事項才會自動標記；沒有這個權限，Hoy 會告訴你，清單只作參考。重置時間以你的當地時間顯示。"},
+        {"t": "h", "texto": "Fractales de hoy（今日碎層）"},
+        {"t": "img", "img": "hoy-fractales", "pie": "Hoy 頁面下方的「Fractales de hoy」卡片。"},
+        {"t": "lista", "titulo": "在 **Hoy** 頁面下方，**Fractales de hoy**（今日碎層）卡片會告訴你：", "items": ["今日的 3 個 T4 碎層（各自以其 T4 難度等級顯示），以及 3 個推薦碎層；", "遊戲為每個難度等級建議的痛苦抗性；", "你帳號的碎層等級，以及距離 T4（需要 76 級）還差幾級；", "何時更換：UTC 00:00，以你的當地時間顯示。"]},
+        {"t": "nota", "texto": "把滑鼠移到某個碎層上，就能看到裡面**可能**出現的不穩定詞綴：每天確切的詞綴不會公開。今日碎層的資料來自 Guild Wars 2 官方 wiki，而不是 API。"}
       ]
     },
     {
@@ -254,7 +261,7 @@
       "lema": "你的帳號值多少，以及如何賺更多。",
       "icono": "oro",
       "bloques": [
-        {"t": "intro", "texto": "**Oro**（金幣）分頁有七個區塊。全部都使用黑獅交易所（畫面上的 Bazar，即 Trading Post）的價格，每 5 分鐘更新一次。"},
+        {"t": "intro", "texto": "**Oro**（金幣）分頁有八個區塊。全部都使用黑獅交易所（畫面上的 Bazar，即 Trading Post）的價格，每 5 分鐘更新一次。"},
         {"t": "importante", "texto": "**交易所每筆交易會抽 15 %**（上架時 5 % 上架費，售出時 10 % 交易費），Alfa Wars 的所有數字都已扣除這筆費用。這些都是**估算值**：價格會變動，而且當最低賣價遠高於實際成交價時，Alfa Wars 最多只會以最高收購價再加 25 % 來計算。"},
         {"t": "img", "img": "oro-resumen", "pie": "Resumen（總覽）：你的帳號價值與「Cómo ganar oro hoy」（今天如何賺金幣）。"},
         {"t": "tarjetas", "cols": 2, "items": [
@@ -271,7 +278,11 @@
           "**Qué vender**：每個物品能賣多少，以及它放在哪。",
           "**Revender**：你的預算、投入的金額和預計獲利。"
         ]},
-        {"t": "nota", "texto": "官方 API 不會提供每個物品的成交量，所以 **Revender** 會比較兩次相隔 10 分鐘以上的交易所資料來估算。第一次會讀取整個交易所（大約 10 到 15 秒）。"}
+        {"t": "nota", "texto": "官方 API 不會提供每個物品的成交量，所以 **Revender** 會比較兩次相隔 10 分鐘以上的交易所資料來估算。第一次會讀取整個交易所（大約 10 到 15 秒）。"},
+        {"t": "h", "texto": "Sesión de farmeo（刷金紀錄）"},
+        {"t": "img", "img": "oro-sesion", "pie": "開始前的 Sesión de farmeo：名稱（可選）和已儲存的紀錄。"},
+        {"t": "pasos", "items": ["打開 **Oro → Sesión de farmeo**（金幣 → 刷金紀錄），想的話寫下你要刷什麼：方便之後比較各次紀錄。", "按 **Empezar sesión**（開始紀錄）。Alfa Wars 會先重新讀取你的帳號；如果讀取不完整，會請你一分鐘後再試。", "開始玩。Alfa Wars 會把你的帳號和開始時比較：金幣、進出的物品（以「si vendes ya」即立即賣出、扣掉 15 %，以及「si lo pones a la venta」即上架販售來估價）、錢包貨幣和每小時金幣。遊戲面板上的紀錄那一行會顯示進度。", "結束時，**Terminar y guardar**（結束並儲存）會把它存進 **Tus sesiones**（你的紀錄），每小時金幣最多的那次會標成「la que más rinde」（最賺錢）。**Descartar**（捨棄）則不儲存直接丟掉。"]},
+        {"t": "nota", "texto": "只有遊戲開著時才會計時：讓紀錄開一整晚也不會拉低每小時金幣。API 要幾分鐘才會反映你的收穫，所以數字是一段一段更新的。紀錄期間在交易所購買或上架，會當作立即賣出計算（含 15 %）。就算關掉遊戲或 Alfa Wars，紀錄也會存在你的電腦上。"}
       ]
     },
     {
@@ -355,7 +366,7 @@
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "candado", "titulo": "你的金鑰已加密", "texto": "以你的 Windows 使用者身分加密保存（DPAPI）：其他使用者或其他電腦都無法讀取。"},
           {"icono": "carpeta", "titulo": "你的資料留在你的電腦", "texto": "所有資料都在 `%APPDATA%\\AlfaWars`。**Abrir la carpeta de datos**（開啟資料夾）位於 Ajustes → Diagnóstico。"},
-          {"icono": "nube", "titulo": "只用官方來源", "texto": "它只連線到 GW2 官方 API 和 Guild Wars 2 官方 wiki（用於神秘熔爐、商人和活動時間表）。"},
+          {"icono": "nube", "titulo": "只用官方來源", "texto": "它只連線到 GW2 官方 API 和 Guild Wars 2 官方 wiki（用於神秘熔爐、商人、活動時間表和每日碎層）。"},
           {"icono": "copia", "titulo": "離線也能用", "texto": "它會保存最後一次成功讀取的資料：開啟時立刻看到你的帳號；如果 API 沒有回應，就繼續使用這些資料，並告訴你資料是幾點的。"}
         ]}
       ]
@@ -371,6 +382,8 @@
           {"q": "面板顯示「Esperando a Guild Wars 2」。", "a": "在遊戲開啟且角色進入地圖之前，這是正常的。開啟 GW2，面板就會自動疊上去。記得遊戲不會幫你開啟 Alfa Wars：請先自己開啟，或保持勾選 **Iniciar Alfa Wars con Windows**（隨 Windows 啟動）。"},
           {"q": "它說我的金鑰缺少某個權限。", "a": "建立金鑰時沒有勾選全部八個權限。到 https://account.arena.net/applications 重新建立一把全部勾選的金鑰，貼到 **Ajustes → Clave de API de Guild Wars 2**。沒有 `progression` 就看不到今日進度；沒有 `wallet` 看不到金幣；沒有 `builds` 看不到裝備；沒有 `tradingpost` 看不到你的訂單。"},
           {"q": "我剛做完的事還沒顯示出來。", "a": "官方 API 每隔幾分鐘才更新一次，Alfa Wars 每分鐘讀取一次（角色資料每 5 分鐘一次）。在主視窗按 [[F5]] 可立即讀取你的帳號。"},
+          {"q": "為什麼「en este mapa」（這張地圖）沒有顯示我的英雄挑戰？", "a": "你的金鑰需要 `characters` 和 `progression` 權限。如果已經有了，可能是那張地圖的點位還沒下載：在 **Guías** 打開那張地圖一次。另外，這裡算的是你目前角色的進度，不是整個帳號。"},
+          {"q": "我的刷金紀錄數字都不動。", "a": "API 要幾分鐘才會反映你的收穫，所以數字是一段一段往上加的；**Leer la cuenta ahora**（立即讀取帳號）會要求重新讀取。遊戲關閉期間的時間不算進每小時金幣。"},
           {"q": "某個快捷鍵沒有作用。", "a": "看看面板啟動時的提醒：它會告訴你是否有其他程式已經使用了這個快捷鍵，或在你的鍵盤上它會打出字元（[[AltGr]]）。你在遊戲聊天室打字時，快捷鍵不會作用。"},
           {"q": "怎麼關閉 Alfa Wars？", "a": "面板的 **×** 只會隱藏它。要結束：在時鐘旁的圖示按右鍵 → **Salir**（結束），或在面板選單（在標題列按右鍵）中選 **Salir de Alfa Wars**。"},
           {"q": "我的資料存在哪裡？", "a": "在 `%APPDATA%\\AlfaWars`（Ajustes → Diagnóstico → **Abrir la carpeta de datos**）。動任何東西之前，先在 Ajustes → Copias de seguridad 做一份備份。如果出了問題，**Copiar informe**（複製報告，在 Diagnóstico 中）會收集求助所需的資訊。"},

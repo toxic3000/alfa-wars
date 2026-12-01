@@ -355,6 +355,7 @@
                     <RadioButton x:Name="SecOroBazar" Tag="Bazar" GroupName="Oro" Style="{StaticResource Pestana}" Content="Tus órdenes e historial" Checked="OroSeccion_Cambio"/>
                     <RadioButton x:Name="SecOroSeguimiento" Tag="Seguimiento" GroupName="Oro" Style="{StaticResource Pestana}" Content="Precios que vigilas" Checked="OroSeccion_Cambio"/>
                     <RadioButton x:Name="SecOroGemas" Tag="Gemas" GroupName="Oro" Style="{StaticResource Pestana}" Content="Gemas y monedas" Checked="OroSeccion_Cambio"/>
+                    <RadioButton x:Name="SecOroSesion" Tag="Sesion" GroupName="Oro" Style="{StaticResource Pestana}" Content="Sesión de farmeo" Checked="OroSeccion_Cambio"/>
                 </WrapPanel>
                 <TextBlock DockPanel.Dock="Top" x:Name="OroEstado" Style="{StaticResource TextoTenue}" Margin="2,0,0,8"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

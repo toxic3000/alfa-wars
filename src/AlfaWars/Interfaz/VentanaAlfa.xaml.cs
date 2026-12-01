@@ -149,6 +149,7 @@ public partial class VentanaAlfa : Window
         Opcion("Mostrar la guía y la flecha", () => A.PanelVerGuia, v => A.PanelVerGuia = v);
         Opcion("Mostrar los próximos eventos", () => A.PanelVerEventos, v => A.PanelVerEventos = v);
         Opcion("Mostrar la Bóveda del Brujo", () => A.PanelVerBoveda, v => A.PanelVerBoveda = v);
+        Opcion("Mostrar «en este mapa» y los fractales del día", () => A.PanelVerMapa, v => A.PanelVerMapa = v);
         Opcion("Mostrar 3 de mis pendientes (se marcan desde el panel)", () => A.PanelVerPendientes, v => A.PanelVerPendientes = v);
         Opcion("Mostrar el tiempo de sesión y el oro ganado", () => A.PanelVerSesion, v => A.PanelVerSesion = v);
         Opcion("Eventos arriba del todo", () => A.EventosArriba, v => A.EventosArriba = v);
@@ -1455,6 +1456,7 @@ public partial class VentanaAlfa : Window
             cada.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Length} al día", Diarios.Jefes, Array.Empty<string>(), "En la pestaña Eventos ves a qué hora sale cada uno."));
             cada.Children.Add(TarjetaLista($"COFRES DE MAPA · {Diarios.Cofres.Length} al día", Diarios.Cofres, Array.Empty<string>(), "El cofre «A elección del héroe» de cada mapa, una vez al día."));
             p.Children.Add(cada);
+            if (TarjetaFractales(c) is { } fractales) p.Children.Add(fractales);   // 1.1: también sin clave
         }
         else
         {
@@ -1462,6 +1464,7 @@ public partial class VentanaAlfa : Window
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · DIARIA", c.BovedaDiaria));
             dos.Children.Add(TarjetaBoveda("BÓVEDA DEL BRUJO · SEMANAL", c.BovedaSemanal));
             p.Children.Add(dos);
+            if (TarjetaFractales(c) is { } fractales) p.Children.Add(fractales);   // 1.1: los fractales del día, a la vista
             if (c.BovedaEspecial is { Tareas.Count: > 0 } esp) p.Children.Add(TarjetaEspecial(esp));
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTienda(c));
 

@@ -119,7 +119,7 @@
       "lema": "Das Wichtigste, über Guild Wars 2.",
       "icono": "panel",
       "bloques": [
-        {"t": "intro", "texto": "Wenn du GW2 öffnest, legt sich das Panel von Alfa Wars von selbst über das Spiel. Es zeigt den nächsten Schritt deines Ziels, den aktiven Führer mit Pfeil, die nächsten Events, dein Gold und den täglichen Reset."},
+        {"t": "intro", "texto": "Wenn du GW2 öffnest, legt sich das Panel von Alfa Wars von selbst über das Spiel. Es zeigt den nächsten Schritt deines Ziels, den aktiven Führer mit Pfeil, die nächsten Events, was dir auf deiner aktuellen Karte noch fehlt, dein Gold und den täglichen Reset."},
         {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
           "Die Kopfzeile: Ziehen verschiebt das Panel, Rechtsklick öffnet sein Menü. Ihre Knöpfe öffnen das Fenster, klappen das Panel ein und blenden es aus.",
           "Der Status: ob GW2 läuft, dein Charakter und der letzte API-Abruf.",
@@ -137,6 +137,9 @@
           ]},
           {"t": "p", "texto": "Solange das Spiel nicht läuft, steht dort «Esperando a Guild Wars 2» (Warte auf Guild Wars 2). Es merkt sich seinen Platz auf jedem Monitor und kann der Interface-Größe des Spiels folgen."}
         ]},
+        {"t": "h", "texto": "En este mapa (Auf dieser Karte)"},
+        {"t": "lista", "titulo": "Eine Karte im Panel, die sich von selbst ändert, wenn du eine Karte betrittst. Sie zeigt, was dir dort noch fehlt:", "items": ["das nächste Meta-Event der Karte, oder «ahora» (jetzt), wenn es läuft, und «ya hoy» (heute erledigt), wenn du es schon gemacht hast;", "die Heldenherausforderungen dieser Karte, die **dein aktueller Charakter** schon erledigt hat (braucht die Berechtigungen `characters` und `progression`);", "was du beim Erkunden der Karte in **Guías** (Führer) schon markiert hast;", "wie viele Beherrschungs-Einsichten sie hat."]},
+        {"t": "p", "texto": "In der Fraktal-Lobby (Fraktale der Nebel) zeigt sie stattdessen die Tagesfraktale. Aus- oder wieder einblenden: Rechtsklick auf die Kopfzeile des Panels → **Mostrar «en este mapa» y los fractales del día** («Auf dieser Karte» und Tagesfraktale zeigen); dieselbe Option steht unter **Ajustes → Panel del juego**."},
         {"t": "h", "texto": "Nach deinem Geschmack"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "raton", "titulo": "Rechtsklick auf die Kopfzeile", "texto": "Position sperren, durchklickbar, Kompaktmodus, sichtbare Bereiche, Größe, Breite, in eine Ecke setzen, Töne, wann ausblenden und **Salir de Alfa Wars** (Beenden)."},
@@ -192,7 +195,11 @@
           {"icono": "ruta", "titulo": "Verliese und Schlachtzüge", "texto": "Die 33 Verlieswege des Tages und die 30 Schlachtzug-Begegnungen der Woche."},
           {"icono": "martillo", "titulo": "Tägliches Handwerk und To-dos", "texto": "Die Materialien, die man nur einmal am Tag herstellen kann, und deine To-do-Liste: Die ersten drei stehen auch im Panel zum Abhaken."}
         ]},
-        {"t": "nota", "texto": "Erledigtes wird nur automatisch markiert, wenn dein Schlüssel die Berechtigung **progression** hat; ohne sie sagt Hoy das und zeigt die Listen nur zur Orientierung. Die Reset-Zeiten stehen in deiner Ortszeit."}
+        {"t": "nota", "texto": "Erledigtes wird nur automatisch markiert, wenn dein Schlüssel die Berechtigung **progression** hat; ohne sie sagt Hoy das und zeigt die Listen nur zur Orientierung. Die Reset-Zeiten stehen in deiner Ortszeit."},
+        {"t": "h", "texto": "Fractales de hoy (Fraktale von heute)"},
+        {"t": "img", "img": "hoy-fractales", "pie": "Die Karte «Fractales de hoy», weiter unten in Hoy."},
+        {"t": "lista", "titulo": "Weiter unten in **Hoy** zeigt dir die Karte **Fractales de hoy** (Fraktale von heute):", "items": ["die 3 T4-Fraktale des Tages, jedes mit seiner T4-Skala, und die 3 empfohlenen;", "den Qual-Widerstand, den das Spiel für jede Skala empfiehlt;", "deine Fraktalstufe (die des Accounts) und wie viele Stufen dir für T4 fehlen, das 76 verlangt;", "wann sie wechseln: um 00:00 UTC, angezeigt in deiner Ortszeit."]},
+        {"t": "nota", "texto": "Fahr mit der Maus über ein Fraktal, um die Instabilitäten zu sehen, die dort vorkommen **können**: die genauen des Tages werden nicht veröffentlicht. Die Tagesfraktale stammen aus dem offiziellen Guild-Wars-2-Wiki, nicht aus der API."}
       ]
     },
     {
@@ -254,7 +261,7 @@
       "lema": "Was dein Account wert ist und wie du mehr verdienst.",
       "icono": "oro",
       "bloques": [
-        {"t": "intro", "texto": "Der Reiter **Oro** (Gold) hat sieben Bereiche. Alle nutzen die Preise des Handelspostens der Schwarzlöwen-Handelsgesellschaft, die alle 5 Minuten erneuert werden."},
+        {"t": "intro", "texto": "Der Reiter **Oro** (Gold) hat acht Bereiche. Alle nutzen die Preise des Handelspostens der Schwarzlöwen-Handelsgesellschaft, die alle 5 Minuten erneuert werden."},
         {"t": "importante", "texto": "**Der Handelsposten behält 15 % jedes Verkaufs** (5 % beim Einstellen und 10 % beim Verkauf), und alle Zahlen in Alfa Wars ziehen das schon ab. Es sind **Schätzungen**: Preise ändern sich, und liegt das günstigste Angebot weit über dem, was wirklich gezahlt wird, rechnet Alfa Wars höchstens 25 % über dem besten Kaufgebot."},
         {"t": "img", "img": "oro-resumen", "pie": "Resumen: dein Accountwert und «Cómo ganar oro hoy»."},
         {"t": "tarjetas", "cols": 2, "items": [
@@ -271,7 +278,11 @@
           "**Qué vender**: jeder Gegenstand mit Erlös und Lagerort.",
           "**Revender**: dein Budget, dein Einsatz und dein möglicher Gewinn."
         ]},
-        {"t": "nota", "texto": "Die offizielle API sagt nicht, wie viel von einem Gegenstand verkauft wird, daher misst **Revender** es durch zwei Abrufe des Handelspostens mit mindestens 10 Minuten Abstand. Beim ersten Mal liest es den ganzen Handelsposten (etwa 10–15 Sekunden)."}
+        {"t": "nota", "texto": "Die offizielle API sagt nicht, wie viel von einem Gegenstand verkauft wird, daher misst **Revender** es durch zwei Abrufe des Handelspostens mit mindestens 10 Minuten Abstand. Beim ersten Mal liest es den ganzen Handelsposten (etwa 10–15 Sekunden)."},
+        {"t": "h", "texto": "Sesión de farmeo (Farm-Sitzung)"},
+        {"t": "img", "img": "oro-sesion", "pie": "Sesión de farmeo vor dem Start: der (optionale) Name und deine gespeicherten Sitzungen."},
+        {"t": "pasos", "items": ["Öffne **Oro → Sesión de farmeo** (Gold → Farm-Sitzung) und schreib, wenn du willst, was du farmen willst: so kannst du deine Sitzungen später vergleichen.", "Drück **Empezar sesión** (Sitzung starten). Vorher liest Alfa Wars deinen Account neu; ist der Abruf unvollständig, bittet es dich, es in einer Minute noch mal zu versuchen.", "Spiel. Alfa Wars vergleicht deinen Account mit dem Stand zu Beginn: Gold, Gegenstände rein und raus (bewertet mit «si vendes ya», bei Sofortverkauf, abzüglich 15 %, und «si lo pones a la venta», beim Einstellen), Währungen der Geldbörse und Gold pro Stunde. Die Sitzungszeile im Panel zeigt dir, wie es läuft.", "Am Ende legt **Terminar y guardar** (Beenden und speichern) sie unter **Tus sesiones** (Deine Sitzungen) ab; die mit dem meisten Gold pro Stunde heißt «la que más rinde» (die ertragreichste). **Descartar** (Verwerfen) wirft sie ohne Speichern weg."]},
+        {"t": "nota", "texto": "Die Zeit zählt nur bei offenem Spiel: Lässt du die Sitzung über Nacht laufen, verdirbt das dein Gold pro Stunde nicht. Die API braucht ein paar Minuten, um deine Beute zu zeigen, daher ändern sich die Zahlen in Schritten. Kaufen oder Einstellen im Handelsposten während der Sitzung zählt wie ein Sofortverkauf (mit 15 %). Die Sitzung wird auf deinem PC gespeichert, auch wenn du das Spiel oder Alfa Wars schließt."}
       ]
     },
     {
@@ -355,7 +366,7 @@
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "candado", "titulo": "Dein Schlüssel, verschlüsselt", "texto": "Er wird mit deinem Windows-Benutzer verschlüsselt (DPAPI): Andere Benutzer oder PCs können ihn nicht lesen."},
           {"icono": "carpeta", "titulo": "Deine Daten, auf deinem PC", "texto": "Alles liegt in `%APPDATA%\\AlfaWars`. **Abrir la carpeta de datos** (Datenordner öffnen) steht unter Ajustes → Diagnóstico."},
-          {"icono": "nube", "titulo": "Nur offizielle Quellen", "texto": "Es verbindet sich mit der offiziellen GW2-API und dem offiziellen Guild-Wars-2-Wiki (für Mystische Schmiede, Händler und Event-Zeiten)."},
+          {"icono": "nube", "titulo": "Nur offizielle Quellen", "texto": "Es verbindet sich mit der offiziellen GW2-API und dem offiziellen Guild-Wars-2-Wiki (für Mystische Schmiede, Händler, Event-Zeiten und die Tagesfraktale)."},
           {"icono": "copia", "titulo": "Auch offline", "texto": "Es speichert den letzten guten Abruf: Beim Öffnen siehst du deinen Account sofort, und antwortet die API nicht, arbeitet es mit diesen Daten weiter und sagt dir, von wann sie sind."}
         ]}
       ]
@@ -371,6 +382,8 @@
           {"q": "Das Panel zeigt «Esperando a Guild Wars 2».", "a": "Normal, bis das Spiel läuft und ein Charakter auf der Karte ist. Öffne GW2, und das Panel legt sich von selbst darüber. Das Spiel öffnet Alfa Wars nicht: Öffne es vorher oder lass **Iniciar Alfa Wars con Windows** aktiviert."},
           {"q": "Meinem Schlüssel fehlt eine Berechtigung.", "a": "Der Schlüssel wurde ohne eine der acht Berechtigungen erstellt. Erstelle auf https://account.arena.net/applications einen neuen mit allen und füge ihn unter **Ajustes → Clave de API de Guild Wars 2** ein. Ohne `progression` siehst du nicht, was heute erledigt ist; ohne `wallet` dein Gold; ohne `builds` die Ausrüstung; ohne `tradingpost` deine Aufträge."},
           {"q": "Was ich gerade gemacht habe, erscheint noch nicht.", "a": "Die offizielle API aktualisiert sich alle paar Minuten, und Alfa Wars liest sie einmal pro Minute (Charaktere alle 5 Minuten). Drück [[F5]] im Fenster, um deinen Account sofort zu lesen."},
+          {"q": "Warum erscheinen meine Heldenherausforderungen nicht in «en este mapa» (Auf dieser Karte)?", "a": "Dein Schlüssel braucht die Berechtigungen `characters` und `progression`. Hat er sie, sind die Punkte dieser Karte vielleicht noch nicht geladen: öffne sie einmal in **Guías** (Führer). Außerdem zählen die deines aktuellen Charakters, nicht die des ganzen Accounts."},
+          {"q": "Meine Farm-Sitzung bewegt sich nicht.", "a": "Die API braucht ein paar Minuten, um deine Beute zu zeigen, daher steigen die Zahlen in Schritten; **Leer la cuenta ahora** (Account jetzt lesen) fordert einen neuen Abruf an. Zeit bei geschlossenem Spiel zählt nicht für Gold pro Stunde."},
           {"q": "Ein Tastenkürzel funktioniert nicht.", "a": "Der Hinweis im Panel beim Start sagt, ob ein anderes Programm das Kürzel schon nutzt oder ob es auf deiner Tastatur ein Zeichen schreibt ([[AltGr]]). Während du im Spielchat schreibst, sind die Kürzel aus."},
           {"q": "Wie beende ich Alfa Wars?", "a": "Das **×** des Panels blendet es nur aus. Zum Beenden: Rechtsklick auf das Symbol neben der Uhr → **Salir**, oder **Salir de Alfa Wars** im Panelmenü (Rechtsklick auf die Kopfzeile)."},
           {"q": "Wo werden meine Daten gespeichert?", "a": "In `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Speichere vorher eine Kopie unter Ajustes → Copias de seguridad. Klappt etwas nicht, sammelt **Copiar informe** (Bericht kopieren, in Diagnóstico) alles für eine Hilfeanfrage."},

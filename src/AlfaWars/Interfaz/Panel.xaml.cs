@@ -337,6 +337,7 @@ public partial class Panel : Window
             AlfaWars.Estado.RevisarConseguidos();
             foreach (var nombre in AlfaWars.Estado.ParaElPanel()) { Avisar($"🏆 ¡Conseguiste {nombre}!"); Sonar(true); }
             foreach (var aviso in await Comercio.Avisos.Revisar()) { Avisar(aviso); Sonar(); }
+            await Comercio.Sesiones.Refrescar(AlfaWars.Estado.Cuenta, AlfaWars.Estado.Catalogo, _jugador is not null);   // 1.1: el balance de la sesión de farmeo
             if (_primeraLectura) Diagnostico.Marca("api: avisos del Bazar");
             _primeraLectura = false;
             var despues = ObjetivoPasosPendientes();

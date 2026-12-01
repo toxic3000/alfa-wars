@@ -67,12 +67,13 @@ public partial class VentanaAlfa
             p.Children.Add(bajar);
             return;
         }
-        bool necesitaCuenta = _seccionOro is "Resumen" or "Vender" or "Bazar";
+        bool necesitaCuenta = _seccionOro is "Resumen" or "Vender" or "Bazar" or "Sesion";
         if (necesitaCuenta && Estado.Cuenta is null)
         {
             p.Children.Add(AvisoClave(_seccionOro switch
             {
                 "Vender" => "Conecta tu clave de API para saber qué te sobra y cuánto te dan por ello.",
+                "Sesion" => "Conecta tu clave de API para medir lo que ganas en una sesión de farmeo.",
                 "Bazar" => "Conecta tu clave de API (con el permiso «tradingpost») para ver tus órdenes y tu historial del Bazar.",
                 _ => "Conecta tu clave de API para ver tu oro, lo que vale tu cuenta y cómo ganar oro hoy con lo que tienes.",
             }));
@@ -104,6 +105,7 @@ public partial class VentanaAlfa
                 case "Bazar": await OroBazar(p); break;
                 case "Seguimiento": await OroSeguimiento(p); break;
                 case "Gemas": await OroGemas(p); break;
+                case "Sesion": await OroSesion(p); break;
             }
             if (version != _versionOro) return;
             OroEstado.Text = Bazar.UltimaActualizacion is DateTime f

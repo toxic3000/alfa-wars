@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.0-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.1-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.1](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -23,6 +23,31 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 </div>
 
 ---
+
+## 🆕 Nuevo en la 1.1
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⏱ Sesión de farmeo
+Empieza una sesión, juega y mira cuánto ganas por hora: oro, objetos (ya sin el 15 %) y monedas que han entrado y salido. Cuenta solo el tiempo con el juego abierto, se guarda aunque cierres todo y tu historial te dice qué farmeo rinde más.
+
+<img src="docs/capturas/oro-sesion.png" width="420" alt="Oro: sesión de farmeo">
+
+</td>
+<td width="50%" valign="top">
+
+### 🌀 Fractales de hoy
+Los T4 y los recomendados del día, con la agonía que necesitas para cada escala y tu nivel de fractales. En el vestíbulo de los fractales, el panel te los enseña solo.
+
+<img src="docs/capturas/hoy-fractales.png" width="420" alt="Hoy: fractales del día">
+
+</td>
+</tr>
+</table>
+
+**🗺 En este mapa:** el panel del juego te dice, en el mapa donde estás, la próxima meta, los desafíos de héroe que te faltan con ese personaje y lo que te queda por explorar. Cambia solo al entrar en otro mapa.
 
 ## ✨ Lo que vas a ver
 

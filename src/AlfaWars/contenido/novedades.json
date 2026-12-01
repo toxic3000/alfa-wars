@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.0",
+    "titulo": "Sesión de farmeo, «en este mapa» y fractales del día",
+    "puntos": [
+      "Oro → Sesión de farmeo: empieza una sesión, juega y mira cuánto ganas por hora, qué ha entrado y salido y tus monedas. Se guarda aunque cierres el juego, y tu historial te dice qué farmeo te rinde más.",
+      "El panel del juego tiene «en este mapa»: la próxima meta del mapa donde estás, tus desafíos de héroe con este personaje y lo que te queda por explorar. En el vestíbulo de los fractales, los fractales del día.",
+      "Hoy enseña los fractales del día (los T4 y los recomendados) con la agonía que necesitas y tu nivel de fractales."
+    ]
+  },
+  {
     "version": "1.0.0",
     "titulo": "Alfa Wars 1.0 🐺",
     "puntos": [

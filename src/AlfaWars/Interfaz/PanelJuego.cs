@@ -109,6 +109,7 @@ public partial class Panel
             if (_ajustes.NotificarWindows && _bandeja is not null && (Visibility != Visibility.Visible || !JuegoDelante())) Notificar("Alfa Wars · evento", texto + (o.Fase.Chat is null ? "" : $"\nPunto de ruta: {o.Fase.Chat} (Ctrl+Alt+C lo copia)"));
         }
         PintarExtras();
+        PintarMapa(ahora);
         if (CajaEventos.Visibility != Visibility.Visible) return;
 
         var grupos = Calendario.Grupos.Where(g => hayFav || g.Id is "core-wb" or "core-hwb");
@@ -239,6 +240,7 @@ public partial class Panel
         m.Items.Add(Opcion("Mostrar la guía y la flecha", _ajustes.PanelVerGuia, () => _ajustes.PanelVerGuia = !_ajustes.PanelVerGuia));
         m.Items.Add(Opcion("Mostrar los próximos eventos", _ajustes.PanelVerEventos, () => _ajustes.PanelVerEventos = !_ajustes.PanelVerEventos));
         m.Items.Add(Opcion("Mostrar la Bóveda del Brujo", _ajustes.PanelVerBoveda, () => _ajustes.PanelVerBoveda = !_ajustes.PanelVerBoveda));
+        m.Items.Add(Opcion("Mostrar «en este mapa» y los fractales del día", _ajustes.PanelVerMapa, () => _ajustes.PanelVerMapa = !_ajustes.PanelVerMapa));
         m.Items.Add(Opcion("Mostrar mis pendientes", _ajustes.PanelVerPendientes, () => _ajustes.PanelVerPendientes = !_ajustes.PanelVerPendientes));
         m.Items.Add(Opcion("Mostrar el tiempo de sesión", _ajustes.PanelVerSesion, () => _ajustes.PanelVerSesion = !_ajustes.PanelVerSesion));
         m.Items.Add(Opcion("Eventos arriba del todo", _ajustes.EventosArriba, () => _ajustes.EventosArriba = !_ajustes.EventosArriba));
@@ -298,6 +300,15 @@ public partial class Panel
         LineaSesion.Visibility = _ajustes.PanelVerSesion && !compacto ? Visibility.Visible : Visibility.Collapsed;
         BotonGrabar.IsEnabled = _jugador is not null;
         ActualizarBandeja();   // oro y reinicio al pasar el ratón por el icono
+        // 1.1: con una sesión de farmeo en marcha, su balance y el oro por hora (se calcula con cada lectura de la cuenta)
+        if (Comercio.Sesiones.Activa is { } farmeo)
+        {
+            var b = Comercio.Sesiones.Ultimo;
+            string Sg(long v) => (v >= 0 ? "+" : "−") + Objetivos.GeneradorRuta.Moneda(Math.Abs(v));
+            LineaSesion.Text = $"⏱ {farmeo.Nombre} · {AlfaWars.Estado.Duracion(farmeo.Duracion)}"
+                + (b is null ? " · calculando…" : $" · {Sg(b.Total)}" + (b.PorHora is long ph ? $" ({Sg(ph)}/h)" : ""));
+        }
+        else
         LineaSesion.Text = (DateTime.UtcNow - InicioSesion < TimeSpan.FromMinutes(1) ? "⏱ Sesión recién empezada" : $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.UtcNow - InicioSesion)}")
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
         LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal, AlfaWars.Estado.Reinicios().semanal);

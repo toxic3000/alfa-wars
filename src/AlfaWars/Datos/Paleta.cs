@@ -26,6 +26,7 @@ public static class Paleta
         new("📋", "Oro: tus órdenes e historial", "Ir a", "oro:Bazar", "orders trading post tp ordenes historial"),
         new("👁", "Oro: precios que vigilas", "Ir a", "oro:Seguimiento", "watch alerta aviso precio"),
         new("💎", "Oro: gemas y monedas", "Ir a", "oro:Gemas", "gems cambio de gemas"),
+        new("⏱", "Oro: sesión de farmeo (oro por hora)", "Ir a", "oro:Sesion", "farm session gold per hour tracker sesion farmeo"),
         new("📖", "Enciclopedia: buscar un objeto", "Ir a", "tab:Enciclopedia", "items objetos recetas wiki"),
         new("🎯", "Mis objetivos", "Ir a", "tab:Objetivos", "goals ruta legendaria"),
         new("🧭", "Guías de mapas y exploración", "Ir a", "tab:Guias", "guides map completion exploracion mapa vistas"),

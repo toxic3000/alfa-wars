@@ -1,0 +1,880 @@
+{
+ "fuente": "wiki.guildwars2.com (Daily Fractals, plantillas Daily Fractal Schedule, Daily Recommended Fractal Schedule, Fractal info, Mistlock instability iteration table; Agony). Leído el 2026-12-01. Licencia GNU FDL 1.2.",
+ "diarios": [
+  [
+   "Nightmare",
+   "Snowblind",
+   "Volcanic"
+  ],
+  [
+   "Aetherblade",
+   "Thaumanova Reactor",
+   "Uncategorized"
+  ],
+  [
+   "Chaos",
+   "Cliffside",
+   "Twilight Oasis"
+  ],
+  [
+   "Captain Mai Trin Boss",
+   "Deepstone",
+   "Silent Surf"
+  ],
+  [
+   "Nightmare",
+   "Solitary Throne",
+   "Solid Ocean"
+  ],
+  [
+   "Chaos",
+   "Uncategorized",
+   "Urban Battleground"
+  ],
+  [
+   "Deepstone",
+   "Molten Furnace",
+   "Siren's Reef"
+  ],
+  [
+   "Molten Boss",
+   "Twilight Oasis",
+   "Underground Facility"
+  ],
+  [
+   "Silent Surf",
+   "Swampland",
+   "Volcanic"
+  ],
+  [
+   "Aquatic Ruins",
+   "Lonely Tower",
+   "Thaumanova Reactor"
+  ],
+  [
+   "Sunqua Peak",
+   "Underground Facility",
+   "Urban Battleground"
+  ],
+  [
+   "Aetherblade",
+   "Chaos",
+   "Nightmare"
+  ],
+  [
+   "Cliffside",
+   "Lonely Tower",
+   "Kinfall"
+  ],
+  [
+   "Deepstone",
+   "Solid Ocean",
+   "Swampland"
+  ],
+  [
+   "Captain Mai Trin Boss",
+   "Molten Boss",
+   "Shattered Observatory"
+  ]
+ ],
+ "recomendados": [
+  [
+   2,
+   37,
+   53
+  ],
+  [
+   6,
+   28,
+   61
+  ],
+  [
+   10,
+   32,
+   65
+  ],
+  [
+   14,
+   34,
+   74
+  ],
+  [
+   1,
+   50,
+   70
+  ],
+  [
+   15,
+   48,
+   60
+  ],
+  [
+   24,
+   35,
+   66
+  ],
+  [
+   21,
+   36,
+   75
+  ],
+  [
+   7,
+   40,
+   67
+  ],
+  [
+   8,
+   31,
+   54
+  ],
+  [
+   11,
+   39,
+   59
+  ],
+  [
+   18,
+   27,
+   64
+  ],
+  [
+   4,
+   30,
+   58
+  ],
+  [
+   16,
+   42,
+   62
+  ],
+  [
+   5,
+   47,
+   68
+  ]
+ ],
+ "fractales": {
+  "Aetherblade": {
+   "es": "Fractal Filoetéreo",
+   "escalas": [
+    14,
+    45,
+    65,
+    92
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Aquatic Ruins": {
+   "es": "Fractal de las Ruinas Acuáticas",
+   "escalas": [
+    7,
+    26,
+    61,
+    76
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "No Pain, No Gain",
+    "Sugar Rush",
+    "Vengeance"
+   ]
+  },
+  "Captain Mai Trin Boss": {
+   "es": "Fractal de la jefa Capitana Mai Trin",
+   "escalas": [
+    18,
+    42,
+    71,
+    90
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Chaos": {
+   "es": "Fractal del Caos",
+   "escalas": [
+    13,
+    30,
+    63,
+    88
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Cliffside": {
+   "es": "Fractal del Despeñadero",
+   "escalas": [
+    6,
+    46,
+    68,
+    93
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Vengeance"
+   ]
+  },
+  "Deepstone": {
+   "es": "Fractal de Rocahonda",
+   "escalas": [
+    11,
+    33,
+    67,
+    84
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Stick Together",
+    "Sugar Rush",
+    "Vengeance"
+   ]
+  },
+  "Kinfall": {
+   "es": "Fractal de Hecatombe Allegada",
+   "escalas": [
+    17,
+    38,
+    70,
+    95
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Sugar Rush",
+    "Vengeance"
+   ]
+  },
+  "Lonely Tower": {
+   "es": "Fractal de la Torre Solitaria",
+   "escalas": [
+    25,
+    50,
+    75,
+    100
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Hamstrung",
+    "Last Laugh",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Stick Together",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Molten Boss": {
+   "es": "Fractal de los Jefes Fundidos",
+   "escalas": [
+    10,
+    40,
+    69,
+    89
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Molten Furnace": {
+   "es": "Fractal de la Fragua Fundida",
+   "escalas": [
+    9,
+    39,
+    58,
+    83
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Nightmare": {
+   "es": "Fractal de la Pesadilla",
+   "escalas": [
+    22,
+    47,
+    72,
+    96
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Sugar Rush",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Shattered Observatory": {
+   "es": "Fractal del Observatorio Asolado",
+   "escalas": [
+    23,
+    48,
+    73,
+    97
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Silent Surf": {
+   "es": "Fractal del Oleaje Silencioso",
+   "escalas": [
+    21,
+    43,
+    66,
+    99
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Hamstrung",
+    "Last Laugh",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Stick Together",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Siren's Reef": {
+   "es": "Fractal del Arrecife de la Sirena",
+   "escalas": [
+    12,
+    37,
+    54,
+    78
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Boon Overload",
+    "Fractal Vindicators",
+    "Hamstrung",
+    "No Pain, No Gain",
+    "Social Awkwardness",
+    "Sugar Rush",
+    "Vengeance"
+   ]
+  },
+  "Snowblind": {
+   "es": "Fractal de la Ceguera de la Nieve",
+   "escalas": [
+    3,
+    27,
+    51,
+    86
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Solid Ocean": {
+   "es": "Fractal del Océano Sólido",
+   "escalas": [
+    20,
+    35,
+    60,
+    80
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Solitary Throne": {
+   "es": "Fractal de Trono solitario",
+   "escalas": [
+    19,
+    44,
+    64,
+    94
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Outflanked",
+    "Sugar Rush",
+    "Vengeance"
+   ]
+  },
+  "Sunqua Peak": {
+   "es": "Fractal del Pico de Sunqua",
+   "escalas": [
+    24,
+    49,
+    74,
+    98
+   ],
+   "inestabilidades": [
+    "Afflicted",
+    "Boon Overload",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "No Pain, No Gain",
+    "Stick Together",
+    "Toxic Sickness"
+   ]
+  },
+  "Swampland": {
+   "es": "Fractal del Cenagal",
+   "escalas": [
+    5,
+    32,
+    56,
+    77
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Thaumanova Reactor": {
+   "es": "Fractal del Reactor Taumanova",
+   "escalas": [
+    15,
+    34,
+    55,
+    82
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Vengeance"
+   ]
+  },
+  "Twilight Oasis": {
+   "es": "Fractal del Oasis del Crepúsculo",
+   "escalas": [
+    16,
+    41,
+    59,
+    87
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Uncategorized": {
+   "es": "Fractal Sin Clasificar",
+   "escalas": [
+    2,
+    36,
+    62,
+    79
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Fractal Vindicators",
+    "Frailty",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  },
+  "Underground Facility": {
+   "es": "Fractal de la Instalación Subterránea",
+   "escalas": [
+    8,
+    29,
+    53,
+    81
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Sugar Rush",
+    "Vengeance"
+   ]
+  },
+  "Urban Battleground": {
+   "es": "Fractal del Campo de Batalla Urbano",
+   "escalas": [
+    4,
+    31,
+    57,
+    85
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Vengeance"
+   ]
+  },
+  "Volcanic": {
+   "es": "Fractal Volcánico",
+   "escalas": [
+    1,
+    28,
+    52,
+    91
+   ],
+   "inestabilidades": [
+    "Adrenaline Rush",
+    "Afflicted",
+    "Boon Overload",
+    "Flux Bomb",
+    "Fractal Vindicators",
+    "Frailty",
+    "Hamstrung",
+    "Last Laugh",
+    "Mists Convergence",
+    "No Pain, No Gain",
+    "Outflanked",
+    "Social Awkwardness",
+    "Stick Together",
+    "Sugar Rush",
+    "Toxic Sickness",
+    "Toxic Trail",
+    "Vengeance"
+   ]
+  }
+ },
+ "inestabilidades": {
+  "Outflanked": "Flanco",
+  "Last Laugh": "Última risa",
+  "Social Awkwardness": "Ineptitud social",
+  "No Pain, No Gain": "Recompensa bien merecida",
+  "Afflicted": "Aflicción",
+  "Flux Bomb": "Bomba de flujo",
+  "Adrenaline Rush": "Descarga de adrenalina",
+  "Mists Convergence": "Convergencia de la Niebla",
+  "Toxic Trail": "Rastro tóxico",
+  "Hamstrung": "Tullido",
+  "Fractal Vindicators": "Vindicadores de los fractales",
+  "Boon Overload": "Sobrecarga de bendiciones",
+  "Frailty": "Flaqueza",
+  "Stick Together": "Vamos juntos",
+  "Sugar Rush": "Subida de azúcar",
+  "Vengeance": "Venganza",
+  "Toxic Sickness": "Enfermedad tóxica"
+ },
+ "agonia": {
+  "20": 8,
+  "21": 10,
+  "22": 11,
+  "23": 13,
+  "24": 15,
+  "25": 17,
+  "26": 18,
+  "27": 20,
+  "28": 22,
+  "29": 24,
+  "30": 26,
+  "31": 27,
+  "32": 29,
+  "33": 31,
+  "34": 33,
+  "35": 34,
+  "36": 36,
+  "37": 38,
+  "38": 40,
+  "39": 42,
+  "40": 43,
+  "41": 45,
+  "42": 47,
+  "43": 49,
+  "44": 50,
+  "45": 52,
+  "46": 54,
+  "47": 56,
+  "48": 58,
+  "49": 59,
+  "50": 61,
+  "51": 63,
+  "52": 65,
+  "53": 67,
+  "54": 68,
+  "55": 70,
+  "56": 72,
+  "57": 74,
+  "58": 75,
+  "59": 77,
+  "60": 79,
+  "61": 81,
+  "62": 83,
+  "63": 84,
+  "64": 86,
+  "65": 88,
+  "66": 90,
+  "67": 91,
+  "68": 93,
+  "69": 95,
+  "70": 97,
+  "71": 99,
+  "72": 100,
+  "73": 102,
+  "74": 104,
+  "75": 106,
+  "76": 107,
+  "77": 109,
+  "78": 111,
+  "79": 113,
+  "80": 115,
+  "81": 116,
+  "82": 118,
+  "83": 120,
+  "84": 122,
+  "85": 123,
+  "86": 125,
+  "87": 127,
+  "88": 129,
+  "89": 131,
+  "90": 132,
+  "91": 134,
+  "92": 136,
+  "93": 138,
+  "94": 139,
+  "95": 141,
+  "96": 143,
+  "97": 145,
+  "98": 147,
+  "99": 148,
+  "100": 150
+ }
+}
