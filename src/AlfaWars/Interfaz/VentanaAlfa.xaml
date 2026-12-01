@@ -185,10 +185,10 @@
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,18,0,8" Text="▍ Otras opciones"/>
                     <i:RejillaAdaptable Columnas="3">
-                        <i:Tesela Icono="⚔" Titulo="Personajes" Texto="Equipo, estadísticas, build y plantillas de cada uno." Click="IrPersonajes_Click"/>
+                        <i:Tesela Icono="⚔" Titulo="Personajes" Texto="Equipo, atributos, build y plantillas de cada uno." Click="IrPersonajes_Click"/>
                         <i:Tesela Icono="🏆" Titulo="Logros" Texto="Lo que tienes casi, colecciones y tus puntos." Click="IrLogros_Click"/>
                         <i:Tesela Icono="☀" Titulo="Hoy" Texto="Bóveda del Brujo, jefes, reinicios y tus pendientes." Click="IrHoy_Click"/>
-                        <i:Tesela Icono="🛡" Titulo="Cuenta" Texto="Cartera, personajes, maestrías y bazar." Click="IrCuenta_Click"/>
+                        <i:Tesela Icono="🛡" Titulo="Cuenta" Texto="Cartera, personajes, maestrías y Bazar." Click="IrCuenta_Click"/>
                         <i:Tesela Icono="📖" Titulo="Enciclopedia" Texto="Todos los objetos del juego, aunque no los tengas." Click="IrEnciclopedia_Click"/>
                         <i:Tesela Icono="🎯" Titulo="Mis objetivos" Texto="Lo que sigues y lo que te falta para conseguirlo." Click="IrObjetivos_Click"/>
                         <i:Tesela Icono="💰" Titulo="Oro" Texto="Cómo ganar oro hoy: vender, fabricar, monedas y reventa." Click="IrOro_Click"/>
@@ -433,7 +433,7 @@
                                     <WrapPanel x:Name="FichaUsos"/>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,14,0,6" Text="▍ Cómo se consigue   (doble clic en un paso para abrirlo)"/>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,14,0,6" Text="▍ Cómo se consigue · doble clic en un paso para abrirlo"/>
                             <!-- Virtualizado: la ruta de un legendario tiene cientos o miles de pasos y antes se creaban todos aunque no se vieran -->
                             <TreeView x:Name="Arbol" Background="Transparent" BorderThickness="0" ItemTemplate="{StaticResource NodoArbol}" MouseDoubleClick="Arbol_DobleClic"
                                       VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
@@ -696,7 +696,7 @@
                                 </StackPanel>
                             </DockPanel>
                             <WrapPanel DockPanel.Dock="Top" x:Name="MapaTipos" Margin="0,12,0,0"/>
-                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,12,0,6" Text="▍ Puntos, en el orden de la ruta   (marca los que ya hiciste)"/>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,12,0,6" Text="▍ Puntos, en el orden de la ruta · marca los que ya hiciste"/>
                             <ListBox x:Name="ListaPuntos" MouseDoubleClick="Punto_DobleClic">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
@@ -730,7 +730,7 @@
                               Content="Modo para retransmitir: cambiar los nombres de mi cuenta y de mis personajes («Personaje 1»…) y ocultar la clave al pegarla"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Rutas y objetivos"/>
-                    <CheckBox x:Name="ChkCompartir" Content="Repartir mi inventario entre objetivos por prioridad (no contar dos veces el mismo material)" Click="AjRutas_Click" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="ChkCompartir" Content="Repartir mi inventario entre objetivos por prioridad (sin contar dos veces)" Click="AjRutas_Click" Margin="0,0,0,8"/>
                     <CheckBox x:Name="ChkSiguiente" Content="Al conseguir el objetivo del panel, pasar solo al siguiente" Click="AjRutas_Click" Margin="0,0,0,8"/>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="Cómo conseguir los objetivos nuevos:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -765,7 +765,7 @@
                         <TextBlock DockPanel.Dock="Right" x:Name="OpacidadTexto" Width="50" TextAlignment="Right"/>
                         <Slider x:Name="Opacidad" Minimum="0.4" Maximum="1" SmallChange="0.05" LargeChange="0.1" ValueChanged="Opacidad_Cambio" AutomationProperties.Name="Opacidad del panel del juego"/>
                     </DockPanel>
-                    <CheckBox x:Name="OcultarMapa" Content="Ocultar el panel cuando abro el mapa del juego" Click="OcultarMapa_Click" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="OcultarMapa" Content="Ocultar el panel con el mapa del juego abierto" Click="OcultarMapa_Click" Margin="0,0,0,8"/>
                     <CheckBox x:Name="Compacto" Content="Modo compacto: solo la flecha y el paso" Click="Compacto_Click"/>
                     <StackPanel x:Name="AjustesPanel2" Margin="0,8,0,0"/>
 
@@ -776,21 +776,21 @@
 
                     <TextBlock x:Name="AjAtajos" Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Atajos de teclado"/>
                     <TextBlock Foreground="{DynamicResource Tenue}" LineHeight="22" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left">
-                        Ctrl + Alt + A   abrir o cerrar esta ventana<LineBreak/>
-                        Ctrl + Alt + O   mostrar u ocultar el panel del juego<LineBreak/>
-                        Ctrl + Alt + →   siguiente paso de la guía (explorando: saltar este punto)<LineBreak/>
-                        Ctrl + Alt + ←   paso anterior<LineBreak/>
-                        Ctrl + Alt + H   marcar como hecho el paso de tu objetivo<LineBreak/>
-                        Ctrl + Alt + J   marcar como hecho el corazón o desafío que exploras<LineBreak/>
-                        Ctrl + Alt + R   reordenar la exploración desde donde estás<LineBreak/>
-                        Ctrl + Alt + G   abrir la pestaña Oro<LineBreak/>
-                        Ctrl + Alt + E   abrir la pestaña Eventos<LineBreak/>
-                        Ctrl + Alt + C   copiar el punto de ruta del próximo evento<LineBreak/>
-                        Ctrl + Alt + T   panel atravesable (los clics van al juego)<LineBreak/>
-                        (Con teclado español, Ctrl + Alt + E es AltGr + E, el «€»: si ese atajo choca, Alfa Wars no lo usa)<LineBreak/>
+                        Ctrl+Alt+A   abrir o cerrar esta ventana<LineBreak/>
+                        Ctrl+Alt+O   mostrar u ocultar el panel del juego<LineBreak/>
+                        Ctrl+Alt+→   siguiente paso de la guía (explorando: saltar este punto)<LineBreak/>
+                        Ctrl+Alt+←   paso anterior<LineBreak/>
+                        Ctrl+Alt+H   marcar como hecho el paso de tu objetivo<LineBreak/>
+                        Ctrl+Alt+J   marcar como hecho el corazón o desafío que exploras<LineBreak/>
+                        Ctrl+Alt+R   reordenar la exploración desde donde estás<LineBreak/>
+                        Ctrl+Alt+G   abrir la pestaña Oro<LineBreak/>
+                        Ctrl+Alt+E   abrir la pestaña Eventos<LineBreak/>
+                        Ctrl+Alt+C   copiar el punto de ruta del próximo evento<LineBreak/>
+                        Ctrl+Alt+T   panel atravesable (los clics van al juego)<LineBreak/>
+                        (Con teclado español, Ctrl+Alt+E es AltGr + E, el «€»: si ese atajo choca, Alfa Wars no lo usa)<LineBreak/>
                         Mientras escribes en el chat del juego, estos atajos no se usan. Si alguno no funciona, mira el aviso del panel al arrancar.<LineBreak/>
-                        En esta ventana: Ctrl + F buscar (Esc la vacía) · Ctrl + 1…9 y Ctrl + 0 cambiar de pestaña · Ctrl + , ajustes<LineBreak/>
-                        Ctrl + Tab / Ctrl + Mayús + Tab pestaña siguiente o anterior · Ctrl + AvPág / RePág sección siguiente o anterior (Oro) · F5 o Ctrl + R actualizar
+                        En esta ventana: Ctrl+F buscar (Esc la vacía) · Ctrl+1…9 y Ctrl+0 cambiar de pestaña · Ctrl+, ajustes<LineBreak/>
+                        Ctrl+Tab / Ctrl+Mayús+Tab pestaña siguiente o anterior · Ctrl+AvPág / RePág sección siguiente o anterior (Oro) · F5 o Ctrl+R actualizar
                     </TextBlock>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Enciclopedia"/>
@@ -840,8 +840,8 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel>
                 <Image Source="{StaticResource Logo}" Width="56" Height="56" HorizontalAlignment="Left"/>
-                <TextBlock Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,8,0,4"/>
-                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Cuatro pasos y listo. Puedes cambiarlos cuando quieras en Ajustes."/>
+                <TextBlock x:Name="AsisTitulo" Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,8,0,4"/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Cuatro pasos y listo. Todo se puede cambiar luego en Ajustes."/>
 
                 <Border Style="{StaticResource TarjetaAlfa}" Margin="0,18,0,8">
                     <DockPanel>
@@ -919,7 +919,7 @@
                     </StackPanel>
                 </Border>
                 <TextBlock x:Name="PaletaNada" Style="{StaticResource TextoTenue}" Margin="4,10,0,0" Visibility="Collapsed"/>
-                <TextBlock Style="{StaticResource TextoTenue}" FontSize="11" Margin="4,10,0,0" Text="↑ ↓ elegir  ·  Enter hacerlo  ·  Esc cerrar  ·  «Qué es» explica palabras del juego"/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="11" Margin="4,10,0,0" Text="↑ ↓ elegir  ·  Intro hacerlo  ·  Esc cerrar  ·  «Qué es» explica palabras del juego"/>
             </StackPanel>
         </Border>
     </Grid>

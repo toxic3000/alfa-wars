@@ -291,7 +291,7 @@ public partial class Panel : Window
             for (int i = 0; i < 300 && _lecturasHechas < hasta; i++) await Task.Delay(200);
             // 0.9.16: no «✔ actualizada» antes de tiempo. 0.9.17: solo si la cuenta aún se está leyendo (si ya se leyó y sigue con precios
             // o vendedores, la cuenta está al día: antes se quedaba el aviso hasta la siguiente lectura)
-            if (_lecturasHechas < hasta && _leyendoApi) AlfaWars.Estado.ErrorApi = "la lectura de tu cuenta sigue en marcha; se verá en cuanto acabe";
+            if (_lecturasHechas < hasta && (_leyendoApi || _releer)) AlfaWars.Estado.ErrorApi = "la lectura de tu cuenta sigue en marcha; se verá en cuanto acabe";
             return;
         }
         _leyendoApi = true;
@@ -658,7 +658,7 @@ public partial class Panel : Window
 
     private void Grabar_Click(object s, RoutedEventArgs e)
     {
-        if (_jugador is null) { Avisar("Entra al juego con un personaje para grabar."); return; }
+        if (_jugador is null) { Avisar("Entra al juego con un personaje para copiar tu posición."); return; }
         var c = CultureInfo.InvariantCulture;
         Textos.Copiar($"{{ \"texto\": \"\", \"mapa\": {_jugador.MapaId}, \"destino\": [{_jugador.X.ToString("0.0", c)}, {_jugador.Y.ToString("0.0", c)}, {_jugador.Z.ToString("0.0", c)}], \"radio\": 8 }},");
         Avisar("📍 Punto copiado al portapapeles");

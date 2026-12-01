@@ -181,7 +181,7 @@ public partial class VentanaAlfa
             fila.Children.Add(t);
             s.Children.Add(Clic.Boton(fila, () => AbrirFicha(id), $"{Fichas.NombreRanura(ranura)}: {nombre}. Abrir su ficha"));
         }
-        if (s.Children.Count == 0) s.Children.Add(new TextBlock { Text = SinBuilds ? "Tu clave no tiene el permiso «builds»: no podemos ver su equipo ni su build." : "No lleva nada puesto.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
+        if (s.Children.Count == 0) s.Children.Add(new TextBlock { Text = SinBuilds ? "Tu clave no tiene el permiso «builds»: no se puede ver su equipo ni su build." : "No lleva nada puesto.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
         return s;
     }
 
@@ -328,7 +328,7 @@ public partial class VentanaAlfa
             if (combo.SelectedItem is not string otro || _fichas.FirstOrDefault(x => x.Nombre == otro) is not { } o) return;
             _compararCon = otro;
             // 0.9.17: de quién es cada número; y por debajo de 80 los atributos base no se comparan
-            resultado.Children.Add(new TextBlock { Text = $"{Nombre(f)} frente a {Datos.Privacidad.Personaje(otro, Estado.Ajustes.OcultarCuenta, _fichas.Select(x => x.Nombre).ToList())}", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
+            resultado.Children.Add(new TextBlock { Text = $"{Nombre(f)} frente a {Nombre(o)}", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             if (f.Nivel < 80 || o.Nivel < 80) resultado.Children.Add(new TextBlock { Text = "Uno de los dos no es nivel 80: sus atributos base son otros y la diferencia sale mayor.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
             var b = Fichas.AtributosTotales(o, _objPj); b["AgonyResistance"] = Fichas.AtributosEquipo(o, _objPj).GetValueOrDefault("AgonyResistance");
             atrib = Fichas.AtributosTotales(f, _objPj); atrib["AgonyResistance"] = Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance");

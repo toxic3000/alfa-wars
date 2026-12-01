@@ -1,0 +1,388 @@
+{
+  "idioma": "ptBR",
+  "nombre": "Português (Brasil)",
+  "ui": {
+    "titulo_manual": "Manual do usuário",
+    "lema": "Guia para Guild Wars 2 · La Jauría",
+    "portada_sub": "Seu plano do dia, eventos, ouro e a rota para conseguir qualquer item, com um painel por cima do jogo.",
+    "portada_version": "Versão {v}",
+    "hecho_por": "Feito por toxic3000 para La Jauría",
+    "fan": "Projeto de fãs sem vínculo oficial com a ArenaNet nem a NCSOFT.",
+    "indice": "Sumário",
+    "capitulo": "Capítulo",
+    "consejo": "Dica",
+    "nota": "Nota",
+    "importante": "Importante",
+    "pie": "Alfa Wars · Manual do usuário",
+    "nota_idioma": "O Alfa Wars está disponível apenas em espanhol, e as capturas mostram a interface em espanhol. Botões e abas aparecem com o nome exato da tela (em espanhol), seguido da tradução."
+  },
+  "rapido": {
+    "titulo": "Alfa Wars em três passos",
+    "items": [
+      {"titulo": "Instale", "texto": "Abra o **Instalar-AlfaWars.exe** e deixe marcado «Iniciar Alfa Wars con Windows» (iniciar com o Windows)."},
+      {"titulo": "Responda ao assistente", "texto": "Quatro passos: sua chave de API (opcional), a enciclopédia, quanto você joga e como ele funciona com o jogo."},
+      {"titulo": "Abra o Guild Wars 2", "texto": "Em janela sem bordas. O painel se coloca por cima sozinho; [[Ctrl]]+[[Alt]]+[[A]] abre a janela."}
+    ]
+  },
+  "capitulos": [
+    {
+      "id": "que",
+      "titulo": "O que é o Alfa Wars",
+      "lema": "Um companheiro para Guild Wars 2 que vive fora do jogo.",
+      "icono": "lobo",
+      "bloques": [
+        {"t": "intro", "texto": "O Alfa Wars é um programa para Windows que acompanha você enquanto joga Guild Wars 2: diz o que vale a pena fazer hoje, quando começa cada world boss, quanto vale o que você tem e qual caminho seguir para conseguir qualquer item, de um material até uma lendária. Um painel pequeno fica por cima do jogo com o essencial."},
+        {"t": "ilustracion", "id": "flujo", "e": {
+          "juego": "Guild Wars 2", "juego_tx": "Seu jogo, sem mexer nele",
+          "mumble": "MumbleLink: mapa, posição e personagem",
+          "alfa": "Alfa Wars", "alfa_tx": "A janela e o painel, no seu computador",
+          "api": "API oficial: sua conta (com sua chave)",
+          "anet": "ArenaNet", "anet_tx": "A API oficial do Guild Wars 2",
+          "nunca": "O Alfa Wars só lê: nunca escreve no jogo nem aperta teclas por você."
+        }, "pie": "De onde o Alfa Wars tira o que sabe."},
+        {"t": "h", "texto": "O que ele faz e o que não faz"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "juego", "titulo": "É um programa à parte", "texto": "Não se instala dentro do GW2 nem entra no jogo. O jogo também não o abre: abra você antes de jogar ou deixe que ele inicie com o Windows."},
+          {"icono": "ojo", "titulo": "Só lê", "texto": "O que o GW2 compartilha com programas externos (MumbleLink: mapa, posição, se você está em combate) e a API oficial da ArenaNet."},
+          {"icono": "check", "titulo": "Não automatiza nada", "texto": "Não joga por você, não aperta teclas e não mexe nos arquivos do jogo. Assim respeita as regras da ArenaNet para ferramentas de terceiros."},
+          {"icono": "llave", "titulo": "A chave de API é opcional", "texto": "Sem chave você já tem a Enciclopedia, Eventos, os guias de mapas e parte de Oro. Com chave, o Alfa Wars sabe o que você tem e desconta o que você já fez."}
+        ]},
+        {"t": "h", "texto": "As abas da janela"},
+        {"t": "ilustracion", "id": "pestanas", "e": {"items": [
+          {"icono": "inicio", "es": "Inicio", "texto": "Início: plano de hoje e objetivo"},
+          {"icono": "hoy", "es": "Hoy", "texto": "Hoje: dailies e semanais"},
+          {"icono": "eventos", "es": "Eventos", "texto": "Bosses e meta-eventos com horário"},
+          {"icono": "cuenta", "es": "Cuenta", "texto": "Conta: o que tem e onde está"},
+          {"icono": "personajes", "es": "Personajes", "texto": "Equipamento, atributos e build"},
+          {"icono": "logros", "es": "Logros", "texto": "Conquistas e coleções"},
+          {"icono": "oro", "es": "Oro", "texto": "Ouro: valor da conta e como ganhar"},
+          {"icono": "libro", "es": "Enciclopedia", "texto": "Todos os itens do jogo"},
+          {"icono": "objetivo", "es": "Mis objetivos", "texto": "A rota do que você segue"},
+          {"icono": "mapa", "es": "Guías", "texto": "Guias: explorar mapas ponto a ponto"},
+          {"icono": "ajustes", "es": "Ajustes", "texto": "Chave, painel, cores e cópias"},
+          {"icono": "paleta", "es": "¿Qué quieres hacer?", "texto": "Buscar ([[Ctrl]]+[[K]])"}
+        ]}, "pie": "Cada aba, com o nome exatamente como aparece na tela."},
+        {"t": "consejo", "texto": "Não sabe onde está algo? Aperte [[Ctrl]]+[[K]] na janela e digite o que procura em espanhol: «vender», «jefes», «karma», «copia»… Ele leva você à aba, à ação ou ao item. Com «qué es» (o que é) ele explica termos do jogo."}
+      ]
+    },
+    {
+      "id": "instalar",
+      "titulo": "Instalação e primeira execução",
+      "lema": "Do download ao painel por cima do jogo em poucos minutos.",
+      "icono": "instalar",
+      "bloques": [
+        {"t": "intro", "texto": "Você precisa de Windows e Guild Wars 2. O instalador não pede permissão de administrador e leva poucos segundos; depois, um assistente de quatro passos deixa tudo pronto."},
+        {"t": "pasos", "items": [
+          "Baixe o **Instalar-AlfaWars.exe** na página de versões (*Releases*) do projeto no GitHub.",
+          "Abra e siga as quatro telas. Ele se instala no seu usuário e cria atalhos na área de trabalho e no menu Iniciar.",
+          "Para desinstalar: *Configurações do Windows → Aplicativos → Alfa Wars*."
+        ]},
+        {"t": "galeria", "cols": 4, "imgs": ["instalador-1", "instalador-2", "instalador-3", "instalador-4"], "pies": [
+          "**Bienvenido** (Bem-vindo). Lembra que o Alfa Wars só lê o que o GW2 compartilha e a API oficial.",
+          "**Opciones** (Opções). A pasta, os atalhos e **Iniciar Alfa Wars con Windows**, que já vem marcado.",
+          "**Instalando…** Copia o programa; seus ajustes e a enciclopédia ficam à parte, na sua pasta de usuário.",
+          "**¡Listo!** (Pronto!) Deixe marcado **Abrir Alfa Wars ahora** (abrir agora) para ir ao assistente."
+        ]},
+        {"t": "importante", "texto": "Coloque o Guild Wars 2 em **Windowed Fullscreen** (janela sem bordas; no jogo: *Options → Graphics Options*). Em tela cheia, o painel do Alfa Wars não aparece por cima do jogo."},
+        {"t": "h", "texto": "O assistente de boas-vindas"},
+        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "Na primeira vez: quatro passos e pronto.", "bloques": [
+          {"t": "p", "texto": "Na primeira vez que você abre o Alfa Wars, um assistente recebe você. Tudo o que escolher pode ser mudado depois em **Ajustes**."},
+          {"t": "pasos", "items": [
+            "**Conecte sua conta** (opcional): cole sua chave de API.",
+            "**Baixe a enciclopédia**: todos os itens, receitas e coleções. Uns 3 minutos, uma vez só.",
+            "**Quanto você joga?** «Estoy empezando» (estou começando) explica cada aba ao abri-la; «Ya juego bastante» (já jogo bastante) vai direto ao ponto.",
+            "**Como funciona com o jogo**: marque **Iniciar Alfa Wars con Windows** (recomendado)."
+          ]}
+        ]},
+        {"t": "h", "texto": "Sua chave de API"},
+        {"t": "pasos", "items": [
+          "Entre em https://account.arena.net/applications com sua conta do Guild Wars 2 e crie uma chave nova (*New Key*).",
+          "Dê um nome (por exemplo «Alfa Wars») e marque as oito permissões abaixo.",
+          "Copie a chave e cole no assistente ou em **Ajustes → Clave de API de Guild Wars 2**."
+        ]},
+        {"t": "tarjetas", "cols": 4, "titulo": "As oito permissões", "items": [
+          {"titulo": "`account`", "texto": "Sua conta (obrigatória)."},
+          {"titulo": "`progression`", "texto": "Conquistas, Wizard's Vault e o que fez hoje."},
+          {"titulo": "`inventories`", "texto": "Banco, materiais e bolsas."},
+          {"titulo": "`characters`", "texto": "Seus personagens."},
+          {"titulo": "`builds`", "texto": "Equipamento e builds."},
+          {"titulo": "`wallet`", "texto": "Seu ouro e sua wallet."},
+          {"titulo": "`unlocks`", "texto": "Sua coleção e as receitas que você conhece."},
+          {"titulo": "`tradingpost`", "texto": "Suas ordens no Trading Post."}
+        ]},
+        {"t": "nota", "texto": "A chave só serve para **ler**: não permite entrar na sua conta nem mudar nada. Se faltar uma permissão, o Alfa Wars continua funcionando e diz o que não consegue ver (a aba Cuenta avisa). Se você colar algo que não é uma chave, ele avisa antes de consultar a API."}
+      ]
+    },
+    {
+      "id": "panel",
+      "titulo": "O painel do jogo",
+      "lema": "O essencial, por cima do Guild Wars 2.",
+      "icono": "panel",
+      "bloques": [
+        {"t": "intro", "texto": "Quando você abre o GW2, o painel do Alfa Wars se coloca por cima do jogo sozinho. Ele mostra o próximo passo do seu objetivo, o guia ativo com sua seta, os próximos eventos, seu ouro e o reset diário."},
+        {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
+          "O cabeçalho: arraste para mover o painel; clique direito abre o menu. Os botões abrem a janela, recolhem o painel e o ocultam.",
+          "O status: se o GW2 está aberto, seu personagem e a última leitura da API.",
+          "Seu ouro e o tempo até o reset diário.",
+          "Tempo de sessão e Wizard's Vault.",
+          "Seu guia ou objetivo, com a seta. Clique aqui para escolher um guia ou explorar um mapa.",
+          "Os próximos world bosses e seus favoritos."
+        ], "bloques": [
+          {"t": "p", "texto": "O painel se oculta sozinho quando não é necessário:"},
+          {"t": "lista", "items": [
+            "com o mapa do jogo aberto;",
+            "nas telas de carregamento;",
+            "se o Guild Wars 2 não está em primeiro plano;",
+            "em combate, se você ativar isso no menu."
+          ]},
+          {"t": "p", "texto": "Enquanto o jogo não está aberto, mostra «Esperando a Guild Wars 2». Lembra sua posição em cada monitor e pode seguir o tamanho da interface do jogo."}
+        ]},
+        {"t": "h", "texto": "Do seu jeito"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "raton", "titulo": "Clique direito no cabeçalho", "texto": "Travar posição, atravessável, modo compacto, quais seções ver, tamanho, largura, levar a um canto, sons, quando se ocultar e **Salir de Alfa Wars** (sair)."},
+          {"icono": "panel", "titulo": "Perfis", "texto": "Mudam de uma vez o que aparece: Completo, Raid, Explorar ou Mínimo. No PvP e no WvW o perfil muda sozinho."},
+          {"icono": "ojo", "titulo": "Atravessável", "texto": "Com [[Ctrl]]+[[Alt]]+[[T]] os cliques passam para o jogo e o painel não atrapalha; a borda muda de cor. O mesmo atalho volta ao normal."},
+          {"icono": "bandeja", "titulo": "Ícone perto do relógio", "texto": "Passando o mouse você vê seu ouro e o reset. O menu dele abre a janela, mostra o painel, alterna o atravessável e tem **Salir** (sair)."}
+        ]},
+        {"t": "nota", "texto": "O **×** do painel só o oculta: o Alfa Wars continua aberto perto do relógio e [[Ctrl]]+[[Alt]]+[[O]] mostra de novo. Para fechar de vez: clique direito no ícone perto do relógio → **Salir**, **Salir de Alfa Wars** no menu do painel, ou [[Shift]] + clique no **×**."},
+        {"t": "teclas", "titulo": "Atalhos de teclado (com o jogo em primeiro plano)", "items": [
+          {"teclas": ["Ctrl", "Alt", "A"], "texto": "Abrir ou fechar a janela do Alfa Wars."},
+          {"teclas": ["Ctrl", "Alt", "O"], "texto": "Mostrar ou ocultar o painel."},
+          {"teclas": ["Ctrl", "Alt", "→"], "texto": "Próximo passo do guia. Explorando um mapa: pular este ponto."},
+          {"teclas": ["Ctrl", "Alt", "←"], "texto": "Passo anterior do guia."},
+          {"teclas": ["Ctrl", "Alt", "H"], "texto": "Marcar como feito o passo do seu objetivo."},
+          {"teclas": ["Ctrl", "Alt", "J"], "texto": "Marcar como feito o coração ou desafio que você explora."},
+          {"teclas": ["Ctrl", "Alt", "R"], "texto": "Reordenar a exploração a partir de onde você está."},
+          {"teclas": ["Ctrl", "Alt", "G"], "texto": "Abrir a aba Oro (Ouro)."},
+          {"teclas": ["Ctrl", "Alt", "E"], "texto": "Abrir a aba Eventos."},
+          {"teclas": ["Ctrl", "Alt", "C"], "texto": "Copiar o waypoint do próximo evento, para colar no chat."},
+          {"teclas": ["Ctrl", "Alt", "T"], "texto": "Painel atravessável: os cliques vão para o jogo."}
+        ]},
+        {"t": "consejo", "texto": "Enquanto você digita no chat do jogo, os atalhos ficam livres para não atrapalhar. Com teclado espanhol ou latino-americano, [[AltGr]] equivale a [[Ctrl]]+[[Alt]]: se um atalho digitaria um caractere (como o «€» de [[AltGr]]+[[E]]), o Alfa Wars não o usa e avisa no painel ao iniciar."}
+      ]
+    },
+    {
+      "id": "hoy",
+      "titulo": "Inicio e Hoy",
+      "lema": "O que vale a pena fazer hoje, num relance.",
+      "icono": "hoy",
+      "bloques": [
+        {"t": "intro", "texto": "**Inicio** (Início) é seu ponto de partida: seu objetivo, seu plano de hoje e os números que importam. **Hoy** (Hoje) junta tudo o que reseta a cada dia e a cada semana."},
+        {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
+          "**¿Qué quieres hacer?** (O que você quer fazer?, [[Ctrl]]+[[K]]): abas, ações, itens e termos do jogo.",
+          "Buscar qualquer item da Enciclopedia ([[Ctrl]]+[[F]]).",
+          "As abas ([[Ctrl]]+[[1]]…[[0]], ou [[Ctrl]]+[[Tab]]).",
+          "**Tu objetivo** (Seu objetivo): o que você segue e como vai.",
+          "**Tu plan de hoy** (Seu plano de hoje): o mais útil agora, cada coisa com seu botão «Ir».",
+          "Seu ouro, o Vault diário, o reset e seus objetivos."
+        ]},
+        {"t": "h", "texto": "Seu plano de hoje"},
+        {"t": "lista", "titulo": "O Alfa Wars olha sua conta e a hora, e sugere o mais útil que você pode fazer agora. Por exemplo:", "items": [
+          "o próximo world boss que você ainda não fez, com seu mapa;",
+          "o que falta da Wizard's Vault (a semanal, quando falta menos de um dia);",
+          "a coleção ou a conquista que você quase tem;",
+          "o daily crafting, se algum personagem tem uma profissão no nível 400 ou mais;",
+          "o ouro que você tem em coisas de que não precisa."
+        ]},
+        {"t": "h", "texto": "Hoy"},
+        {"t": "img", "img": "hoy", "pie": "Hoy: os resets e a Wizard's Vault diária e semanal."},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "estrella", "titulo": "Wizard's Vault", "texto": "Tarefas diárias, semanais e de temporada, com seu Astral Acclaim. Se você fez uma tarefa mas não resgatou no jogo, aparece **«¡Reclámala!»** (resgate!). Também a loja: o que resta e o que rende mais ouro por ponto."},
+          {"icono": "eventos", "titulo": "Bosses e baús de mapa", "texto": "Os 15 world bosses e os 19 baús de meta-evento: o que você já fez hoje e o que falta."},
+          {"icono": "ruta", "titulo": "Dungeons e raids", "texto": "Os 33 caminhos de dungeon do dia e os 30 encontros de raid da semana."},
+          {"icono": "martillo", "titulo": "Daily crafting e pendências", "texto": "Os materiais que só se fabricam uma vez por dia, e sua lista de pendências: as três primeiras aparecem também no painel para marcar."}
+        ]},
+        {"t": "nota", "texto": "O que foi feito só é marcado se sua chave tiver a permissão **progression**; sem ela, Hoy avisa e mostra as listas só como referência. Os horários dos resets aparecem na sua hora local."}
+      ]
+    },
+    {
+      "id": "eventos",
+      "titulo": "Eventos",
+      "lema": "World bosses e meta-eventos, no seu horário.",
+      "icono": "eventos",
+      "bloques": [
+        {"t": "intro", "texto": "Todos os world bosses e meta-eventos de cada expansão, com o nome oficial em espanhol, a contagem regressiva e o horário no seu fuso (e em UTC). No topo você vê também se é dia ou noite em Tyria e em Cantha."},
+        {"t": "img", "img": "eventos", "pie": "Agora mesmo, os filtros e o trem de bosses que faltam hoje."},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "estrella", "titulo": "Favoritos e avisos", "texto": "Marque com a estrela os eventos que interessam: o painel avisa antes de começarem e, se o jogo não estiver em primeiro plano, com uma notificação do Windows."},
+          {"icono": "ruta", "titulo": "Trem de bosses", "texto": "Os bosses que faltam hoje, por ordem de horário. **Copiar la ruta entera** (copiar a rota inteira) copia todos os waypoints em sequência."},
+          {"icono": "flecha", "titulo": "Copiar o waypoint", "texto": "O botão de copiar de cada evento deixa o waypoint pronto para colar no chat do jogo. [[Ctrl]]+[[Alt]]+[[C]] copia o do próximo favorito (ou do próximo boss que falta) sem sair do jogo."},
+          {"icono": "buscar", "titulo": "Filtros e calendário", "texto": "Por expansão, só favoritos, ocultar o que já fez hoje, nomes em inglês e uma busca. **Exportar favoritos (.ics)** leva tudo para sua agenda."}
+        ]},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[E]] abre esta aba a partir do jogo. Clique num evento para ver todos os horários dele hoje."}
+      ]
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Cuenta, Personajes e Logros",
+      "lema": "Tudo o que você tem, quem carrega e o que falta.",
+      "icono": "cuenta",
+      "bloques": [
+        {"t": "intro", "texto": "Três abas para conhecer sua conta a fundo. Com sua chave de API elas se preenchem sozinhas e se atualizam a cada minuto; [[F5]] lê na hora."},
+        {"t": "h", "texto": "Cuenta (Conta)"},
+        {"t": "img", "img": "cuenta", "pie": "Cuenta: sua wallet completa e sua coleção."},
+        {"t": "lista", "items": [
+          "**Tu colección** (Sua coleção): skins, minis, tinturas, montarias, gliders, finishers, outfits, títulos, Legendary Armory… quantos você tem de quantos existem.",
+          "**O que você já pode desbloquear** com itens guardados, e as skins, minis e tinturas que faltam mais baratas no Trading Post.",
+          "**Sua wallet**, suas masteries e seus personagens com profissão e disciplinas de crafting.",
+          "**¿Dónde lo tengo?** (Onde está?): busque um item e ele diz quem o carrega ou onde está: banco, materiais, inventário compartilhado, o que você está usando ou a entrega do Trading Post."
+        ]},
+        {"t": "h", "texto": "Personajes (Personagens)"},
+        {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "Um personagem com equipamento, atributos e build.", "bloques": [
+          {"t": "lista", "titulo": "Escolha um personagem à esquerda e veja:", "items": [
+            "o equipamento com prefixos, runas, sigilos e infusões;",
+            "os atributos como no painel de herói, com crítico, vida e armadura;",
+            "a Agony Resistance e o que falta para ascended;",
+            "a build ativa com traits e habilidades, e os templates;",
+            "e compare dois personagens."
+          ]}
+        ]},
+        {"t": "h", "texto": "Logros (Conquistas)"},
+        {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros: os que você quase tem, com o progresso.", "bloques": [
+          {"t": "lista", "items": [
+          "**Casi completados** (Quase completas): as que estão em 75 % ou mais, sem as que não dá mais para fazer. Costumam ser as mais fáceis de fechar.",
+          "**Termínalas comprando** (Termine comprando): coleções que você fecha só com ouro, com as moedas que já tem ou subindo uma disciplina.",
+          "**Seus pontos de conquista** como o jogo conta, as coleções em andamento, todas as categorias e a ficha de cada conquista.",
+          "**Seguir**: qualquer conquista pode ser seguida como objetivo, e o próximo passo aparece no painel."
+        ]}
+        ]}
+      ]
+    },
+    {
+      "id": "oro",
+      "titulo": "Oro (Ouro)",
+      "lema": "Quanto vale sua conta e como ganhar mais.",
+      "icono": "oro",
+      "bloques": [
+        {"t": "intro", "texto": "A aba **Oro** (Ouro) tem sete seções. Todas usam os preços do Trading Post da Black Lion Trading Company, que se renovam a cada 5 minutos."},
+        {"t": "importante", "texto": "**O Trading Post fica com 15 % de cada venda** (5 % ao anunciar e 10 % ao vender), e todos os números do Alfa Wars já descontam isso. São **estimativas**: os preços mudam, e quando a venda mais barata está muito acima do que de fato se paga, o Alfa Wars conta no máximo 25 % sobre a melhor oferta de compra."},
+        {"t": "img", "img": "oro-resumen", "pie": "Resumen (Resumo): o valor da sua conta e «Cómo ganar oro hoy»."},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "oro", "titulo": "Resumen (Resumo)", "texto": "Quanto vale sua conta (ouro, itens e o que está no Trading Post) se vendesse agora, como muda dia a dia, onde está o mais valioso e **Cómo ganar oro hoy** (como ganhar ouro hoje), por ouro."},
+          {"icono": "carrito", "titulo": "Qué vender (O que vender)", "texto": "O que sobra, sem tocar no que seus objetivos pedem: «véndelo ya» (venda já, o que pagam na hora) ou «ponlo a la venta» (anuncie, se puder esperar). **No vender** guarda o que quiser."},
+          {"icono": "martillo", "titulo": "Fabricar para ganar", "texto": "Receitas que dão lucro: o que você recebe ao vender menos o custo dos ingredientes. Com sua chave, só as das disciplinas dos seus personagens."},
+          {"icono": "flecha", "titulo": "Revender", "texto": "Comprar com uma ordem e vender mais caro: um plano com a parte do seu ouro que você escolher, nunca mais de 20 % num mesmo item. O que não vende fica de fora."},
+          {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Suas ordens de compra e venda abertas, e o que você comprou e vendeu nos últimos 90 dias."},
+          {"icono": "campana", "titulo": "Precios que vigilas", "texto": "Vigie um preço na ficha do item e o painel do jogo avisa quando chegar ao valor que você definir."},
+          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Quanto ouro custa uma gema e como varia (com aviso se cair abaixo do seu preço), e quais moedas da sua wallet podem virar ouro."},
+          {"icono": "teclado", "titulo": "Mais rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro a partir do jogo. Na janela, [[Ctrl]]+[[PgDn]] e [[Ctrl]]+[[PgUp]] passam de uma seção a outra."}
+        ]},
+        {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
+          "**Qué vender**: cada item com o que pagam e onde você o tem.",
+          "**Revender**: seu orçamento, o que você investe e o que ganharia."
+        ]},
+        {"t": "nota", "texto": "A API oficial não diz quanto se vende de cada item, então **Revender** mede isso comparando duas leituras do Trading Post com 10 minutos ou mais entre elas. Na primeira vez lê o Trading Post inteiro (uns 10–15 segundos)."}
+      ]
+    },
+    {
+      "id": "enciclopedia",
+      "titulo": "Enciclopedia e Mis objetivos",
+      "lema": "Qualquer item do jogo e o caminho para consegui-lo.",
+      "icono": "libro",
+      "bloques": [
+        {"t": "intro", "texto": "A **Enciclopedia** tem todos os itens do jogo (mais de 74.000), mesmo os que você não tem. Escolha um, aperte **Seguir como objetivo** e o Alfa Wars monta a rota inteira para consegui-lo, já descontando o que você tem."},
+        {"t": "dos", "img": "ficha-legendaria", "lado": "der", "prop": "50", "pie": "A ficha de uma lendária: cada passo diz de onde vem.", "bloques": [
+          {"t": "lista", "titulo": "A busca entende acentos, palavras em qualquer ordem e erros de digitação, e também:", "items": [
+            "nomes em inglês («Glob of Ectoplasm»);",
+            "chat codes colados do jogo e IDs de item;",
+            "filtros por tipo e raridade, «Lo que puedo fabricar» (o que posso fabricar), «Lo que tengo» (o que tenho) e favoritos."
+          ]},
+          {"t": "lista", "titulo": "A ficha de cada item:", "items": [
+            "o preço no Trading Post e o que você recebe sem os 15 %;",
+            "onde você o tem e para que serve;",
+            "**Cómo se consigue** (como se consegue): a árvore de passos;",
+            "**Seguir como objetivo**, Favorito, Wiki, Código de chat e Vigilar precio (vigiar preço)."
+          ]}
+        ]},
+        {"t": "h", "texto": "Mis objetivos (Meus objetivos)"},
+        {"t": "p", "texto": "Em **Mis objetivos** você vê a rota do que segue, em ordem: o que comprar, o que fabricar e o que fazer, com o ouro que falta. O painel do jogo mostra o próximo passo. Se você ainda não segue nada, ele sugere as lendárias mais próximas com base no que você já tem."},
+        {"t": "tarjetas", "cols": 3, "items": [
+          {"icono": "ruta", "titulo": "De onde vem cada passo", "texto": "Receitas (e a recipe sheet a aprender antes), a Mystic Forge, vendedores com sua moeda, coleções e conquistas, baús, reciclagem e o Trading Post."},
+          {"icono": "carrito", "titulo": "Lista de compras", "texto": "Tudo o que é preciso comprar no Trading Post, com o custo total. **Copiar** coloca na área de transferência."},
+          {"icono": "ajustes", "titulo": "Três modos", "texto": "**Lo más barato** (o mais barato) escolhe passo a passo; **Fabricar todo** e **Comprar todo** forçam um caminho. O modo dos objetivos novos fica em Ajustes."}
+        ]},
+        {"t": "p", "texto": "Com vários objetivos, seu inventário é dividido por prioridade para não contar duas vezes o mesmo material, e ao conseguir o objetivo do painel ele passa sozinho para o próximo (as duas coisas mudam em **Ajustes → Rutas y objetivos**)."},
+        {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», buscando «ecto».", "bloques": [
+          {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
+          {"t": "p", "texto": "O atalho para tudo: digite e ele leva você a abas e ações, seus objetivos, itens, conquistas, mapas e eventos, seus personagens e suas moedas. O que você usou por último aparece primeiro."},
+          {"t": "p", "texto": "Com «qué es» (o que é) ele explica termos do jogo: karma, Mystic Forge, account bound… Ideal se você está começando."}
+        ]}
+      ]
+    },
+    {
+      "id": "guias",
+      "titulo": "Guías e exploração de mapas",
+      "lema": "Complete mapas ponto a ponto, com uma seta.",
+      "icono": "mapa",
+      "bloques": [
+        {"t": "intro", "texto": "Em **Guías** (Guias) você escolhe um mapa e o painel do jogo leva você de um ponto a outro pelo caminho mais curto: waypoints, points of interest, vistas, corações, hero challenges e masteries."},
+        {"t": "dos", "img": "guias", "lado": "izq", "prop": "34", "pie": "Os mapas, com seu progresso.", "bloques": [
+          {"t": "pasos", "items": [
+            "Abra **Guías** e escolha um mapa. Dá para filtrar por região ou marcar «Para mi nivel» (para meu nível).",
+            "Com o jogo aberto, o painel mostra o próximo ponto, a distância e uma seta até ele.",
+            "Waypoints, points of interest e vistas se marcam sozinhos ao chegar.",
+            "Corações, desafios e masteries precisam ser feitos: marque com **Hecho** (feito) no painel ou com [[Ctrl]]+[[Alt]]+[[J]].",
+            "Algum está difícil? **Saltar** (pular, [[Ctrl]]+[[Alt]]+[[→]]) deixa para o final e **Desde aquí** (daqui, [[Ctrl]]+[[Alt]]+[[R]]) reordena o que falta a partir de onde você está."
+          ]},
+          {"t": "nota", "texto": "O progresso é salvo por personagem e por mapa; se parar no meio, continua ao voltar. Em **Ajustes → Exploración** você escolhe o que acontece ao entrar num mapa novo: nada, perguntar ou iniciar o guia sem perguntar."}
+        ]},
+        {"t": "h", "texto": "Seus próprios guias"},
+        {"t": "p", "texto": "Os guias são arquivos `.json` que ficam em `%APPDATA%\\AlfaWars\\guias` e aparecem em **Tus guías** (seus guias), no fim da lista. Dentro do jogo, ande até um ponto e aperte **Copiar posición** no painel: é copiado um passo pronto para colar no seu guia. Um passo pode avançar ao chegar, com o botão Seguinte, ou quando a API disser que você já tem uma conquista ou um item. O formato está explicado no README do projeto."},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[→]] e [[Ctrl]]+[[Alt]]+[[←]] avançam e voltam num guia sem sair do jogo."}
+      ]
+    },
+    {
+      "id": "ajustes",
+      "titulo": "Ajustes, privacidade e cópias",
+      "lema": "Sua chave, suas cores e seus dados, em segurança.",
+      "icono": "ajustes",
+      "bloques": [
+        {"t": "dos", "img": "ajustes", "lado": "der", "prop": "40", "pie": "Ajustes: no topo, a chave e o modo para transmissão.", "bloques": [
+          {"t": "lista", "titulo": "Em Ajustes você encontra:", "items": [
+            "**Cuenta** (Conta): a chave de API, **Actualizar ahora** (atualizar agora) e o modo para transmissão.",
+            "**Rutas y objetivos** (Rotas e objetivos): dividir o inventário e o modo dos objetivos novos.",
+            "**Ayuda** (Ajuda): **Explicar cada pestaña al abrirla** (em duas frases, até você apertar «Entendido») e o glossário.",
+            "**Exploración**, **Colores** (8 temas, entre eles um claro e um de alto contraste, e a cor de destaque) e **Panel del juego**.",
+            "**Windows**: Iniciar Alfa Wars con Windows.",
+            "**Atajos de teclado**, **Enciclopedia**, **Tamaño del texto**, **Copias de seguridad** e **Diagnóstico**."
+          ]}
+        ]},
+        {"t": "h", "texto": "Modo para transmissão"},
+        {"t": "p", "texto": "Se você joga ao vivo ou compartilha a tela, ative o **Modo para retransmitir** (Ajustes → Cuenta): sua conta, seus personagens («Personaje 1», «Personaje 2»…) e sua guilda não aparecem nem na janela nem no painel, e a chave é colada oculta. As capturas deste manual foram feitas assim."},
+        {"t": "h", "texto": "Cópias de segurança"},
+        {"t": "p", "texto": "Todo dia é salva sozinha uma cópia dos seus ajustes, objetivos, histórico e guias (as 7 últimas). Com **Guardar una copia…** (salvar uma cópia) você faz a sua (um .zip) e com **Restaurar una copia…** você a recupera, por exemplo em outro computador. A chave de API nunca é copiada. Além disso, seus arquivos são salvos à prova de quedas: se um se corromper, é recuperado da cópia."},
+        {"t": "h", "texto": "Privacidade"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "candado", "titulo": "Sua chave, criptografada", "texto": "É salva criptografada com seu usuário do Windows (DPAPI): outro usuário ou outro computador não consegue lê-la."},
+          {"icono": "carpeta", "titulo": "Seus dados, no seu PC", "texto": "Tudo fica em `%APPDATA%\\AlfaWars`. **Abrir la carpeta de datos** (abrir a pasta de dados) está em Ajustes → Diagnóstico."},
+          {"icono": "nube", "titulo": "Só fontes oficiais", "texto": "Conecta-se à API oficial do GW2 e à wiki oficial do Guild Wars 2 (para a Mystic Forge, os vendedores e o horário dos eventos)."},
+          {"icono": "copia", "titulo": "Também offline", "texto": "Guarda a última leitura boa: ao abrir você vê sua conta na hora e, se a API não responder, segue com esses dados e diz de que horário são."}
+        ]}
+      ]
+    },
+    {
+      "id": "faq",
+      "titulo": "Perguntas frequentes",
+      "lema": "Se algo não sair como você espera.",
+      "icono": "ayuda",
+      "bloques": [
+        {"t": "faq", "items": [
+          {"q": "Não vejo o painel por cima do jogo.", "a": "Coloque o GW2 em **Windowed Fullscreen** (*Options → Graphics Options*): em tela cheia ele não aparece. Lembre que ele se oculta com o mapa aberto, nas telas de carregamento e se o jogo não estiver em primeiro plano. Se você o ocultou, [[Ctrl]]+[[Alt]]+[[O]] traz de volta; se ficou fora da tela, use **Volver a la posición inicial** (voltar à posição inicial) no menu dele."},
+          {"q": "O painel diz «Esperando a Guild Wars 2».", "a": "É normal até o jogo estar aberto e com um personagem no mapa. Abra o GW2 e o painel se colocará por cima sozinho. Lembre que o jogo não abre o Alfa Wars: abra você antes ou deixe marcado **Iniciar Alfa Wars con Windows**."},
+          {"q": "Diz que falta uma permissão na minha chave.", "a": "A chave foi criada sem alguma das oito permissões. Crie outra em https://account.arena.net/applications com todas marcadas e cole em **Ajustes → Clave de API de Guild Wars 2**. Sem `progression` não aparece o que fez hoje; sem `wallet`, seu ouro; sem `builds`, o equipamento; sem `tradingpost`, suas ordens."},
+          {"q": "O que acabei de fazer ainda não aparece.", "a": "A API oficial se atualiza a cada poucos minutos e o Alfa Wars a lê uma vez por minuto (os personagens, a cada 5 minutos). Aperte [[F5]] na janela para ler sua conta na hora."},
+          {"q": "Um atalho de teclado não funciona.", "a": "Veja o aviso do painel ao iniciar: ele diz se outro programa já usa esse atalho ou se no seu teclado ele digita um caractere ([[AltGr]]). Enquanto você digita no chat do jogo, os atalhos não são usados."},
+          {"q": "Como fecho o Alfa Wars?", "a": "O **×** do painel só o oculta. Para sair: clique direito no ícone perto do relógio → **Salir**, ou **Salir de Alfa Wars** no menu do painel (clique direito no cabeçalho)."},
+          {"q": "Onde ficam meus dados?", "a": "Em `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Antes de mexer em algo, salve uma cópia em Ajustes → Copias de seguridad. Se algo falhar, **Copiar informe** (copiar relatório, em Diagnóstico) junta o necessário para pedir ajuda."},
+          {"q": "Usar vai contra as regras do jogo?", "a": "O Alfa Wars só lê o que o GW2 compartilha com programas externos e a API oficial; não modifica o jogo nem automatiza nada, como pedem as regras da ArenaNet para ferramentas de terceiros. É um projeto de fãs sem vínculo oficial com a ArenaNet."}
+        ]}
+      ]
+    }
+  ],
+  "contraportada": {
+    "titulo": "Nos vemos em Tyria",
+    "texto": "O Alfa Wars é um projeto da La Jauría, feito do zero para Guild Wars 2. Obrigado por jogar com a gente.",
+    "enlace": "Downloads e novidades:",
+    "pie": "Alfa Wars {v} · Feito por toxic3000 para La Jauría\nGuild Wars 2 é uma marca da ArenaNet / NCSOFT. Alfa Wars é um projeto de fãs sem vínculo oficial com elas."
+  }
+}

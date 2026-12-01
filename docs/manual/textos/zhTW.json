@@ -1,0 +1,388 @@
+{
+  "idioma": "zhTW",
+  "nombre": "繁體中文",
+  "ui": {
+    "titulo_manual": "使用手冊",
+    "lema": "Guild Wars 2 指南 · La Jauría",
+    "portada_sub": "你的每日計畫、活動、金幣，以及取得任何物品的路線，還有一個疊在遊戲上方的面板。",
+    "portada_version": "版本 {v}",
+    "hecho_por": "由 toxic3000 為 La Jauría 製作",
+    "fan": "粉絲專案，與 ArenaNet 及 NCSOFT 無任何官方關係。",
+    "indice": "目錄",
+    "capitulo": "章節",
+    "consejo": "小提示",
+    "nota": "附註",
+    "importante": "重要",
+    "pie": "Alfa Wars · 使用手冊",
+    "nota_idioma": "Alfa Wars 本身只有西班牙文版本，本手冊的截圖也都是西班牙文介面。提到按鈕和分頁時，會先寫出畫面上的西班牙文名稱，再附上中文翻譯。"
+  },
+  "rapido": {
+    "titulo": "三步驟開始使用 Alfa Wars",
+    "items": [
+      {"titulo": "安裝", "texto": "開啟 **Instalar-AlfaWars.exe**，保持勾選「Iniciar Alfa Wars con Windows」（隨 Windows 啟動）。"},
+      {"titulo": "完成設定精靈", "texto": "四個步驟：你的 API 金鑰（可選）、百科全書、你玩得多頻繁，以及它如何搭配遊戲運作。"},
+      {"titulo": "開啟 Guild Wars 2", "texto": "使用無邊框視窗模式。面板會自動疊在遊戲上方；[[Ctrl]]+[[Alt]]+[[A]] 開啟主視窗。"}
+    ]
+  },
+  "capitulos": [
+    {
+      "id": "que",
+      "titulo": "什麼是 Alfa Wars",
+      "lema": "一個待在遊戲外面的 Guild Wars 2 好夥伴。",
+      "icono": "lobo",
+      "bloques": [
+        {"t": "intro", "texto": "Alfa Wars 是一款 Windows 程式，在你玩 Guild Wars 2 時陪著你：告訴你今天做什麼最划算、每個世界王何時開打、你的東西值多少錢，以及取得任何物品該走哪條路，從一個材料到一把傳奇武器都行。一個小面板會疊在遊戲上方，顯示最重要的資訊。"},
+        {"t": "ilustracion", "id": "flujo", "e": {
+          "juego": "Guild Wars 2", "juego_tx": "你的遊戲，完全不動它",
+          "mumble": "MumbleLink：地圖、位置和角色",
+          "alfa": "Alfa Wars", "alfa_tx": "主視窗和面板，在你的電腦上",
+          "api": "官方 API：你的帳號（用你的金鑰）",
+          "anet": "ArenaNet", "anet_tx": "Guild Wars 2 官方 API",
+          "nunca": "Alfa Wars 只會讀取：絕不寫入遊戲，也不會替你按鍵。"
+        }, "pie": "Alfa Wars 的資訊從哪裡來。"},
+        {"t": "h", "texto": "它會做什麼、不會做什麼"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "juego", "titulo": "它是獨立程式", "texto": "不會安裝進 GW2，也不會進入遊戲。遊戲也不會幫你開啟它：請在玩之前自己開啟，或讓它隨 Windows 啟動。"},
+          {"icono": "ojo", "titulo": "只會讀取", "texto": "讀取 GW2 分享給外部程式的資訊（MumbleLink：地圖、位置、是否在戰鬥中）以及 ArenaNet 官方 API。"},
+          {"icono": "check", "titulo": "不做任何自動化", "texto": "不會替你玩、不會按鍵，也不會碰遊戲檔案。因此符合 ArenaNet 對第三方工具的規範。"},
+          {"icono": "llave", "titulo": "API 金鑰是可選的", "texto": "沒有金鑰也能用百科全書、活動、地圖指南和部分金幣功能。有了金鑰，Alfa Wars 就知道你擁有什麼，並扣掉你已經做過的事。"}
+        ]},
+        {"t": "h", "texto": "主視窗的分頁"},
+        {"t": "ilustracion", "id": "pestanas", "e": {"items": [
+          {"icono": "inicio", "es": "Inicio", "texto": "首頁：今日計畫與目標"},
+          {"icono": "hoy", "es": "Hoy", "texto": "今日：每日與每週事項"},
+          {"icono": "eventos", "es": "Eventos", "texto": "活動：世界王與大型事件"},
+          {"icono": "cuenta", "es": "Cuenta", "texto": "帳號：擁有什麼、在哪裡"},
+          {"icono": "personajes", "es": "Personajes", "texto": "角色：裝備、屬性、配置"},
+          {"icono": "logros", "es": "Logros", "texto": "成就：成就與收藏"},
+          {"icono": "oro", "es": "Oro", "texto": "金幣：帳號價值、賺金"},
+          {"icono": "libro", "es": "Enciclopedia", "texto": "百科：遊戲所有物品"},
+          {"icono": "objetivo", "es": "Mis objetivos", "texto": "我的目標：目標路線"},
+          {"icono": "mapa", "es": "Guías", "texto": "指南：逐點探索地圖"},
+          {"icono": "ajustes", "es": "Ajustes", "texto": "設定：金鑰、面板、顏色、備份"},
+          {"icono": "paleta", "es": "¿Qué quieres hacer?", "texto": "搜尋一切（[[Ctrl]]+[[K]]）"}
+        ]}, "pie": "每個分頁，名稱與畫面上顯示的一致。"},
+        {"t": "consejo", "texto": "不知道某個功能在哪？在主視窗按 [[Ctrl]]+[[K]]，輸入你要找的東西（用西班牙文）：「vender」（賣）、「jefes」（王）、「karma」、「copia」（備份）……它會帶你到對應的分頁、動作或物品。輸入「qué es」（是什麼）還會解釋遊戲用語。"}
+      ]
+    },
+    {
+      "id": "instalar",
+      "titulo": "安裝與首次啟動",
+      "lema": "從下載到面板出現在遊戲上方，只要幾分鐘。",
+      "icono": "instalar",
+      "bloques": [
+        {"t": "intro", "texto": "你需要 Windows 和 Guild Wars 2。安裝程式不需要系統管理員權限，幾秒鐘就裝好；接著，四個步驟的設定精靈會幫你把一切準備好。"},
+        {"t": "pasos", "items": [
+          "從專案 GitHub 的版本頁面（*Releases*）下載 **Instalar-AlfaWars.exe**。",
+          "開啟它，跟著四個畫面走。它會安裝在你的使用者帳戶下，並在桌面和開始功能表建立捷徑。",
+          "要解除安裝：*Windows 設定 → 應用程式 → Alfa Wars*。"
+        ]},
+        {"t": "galeria", "cols": 4, "imgs": ["instalador-1", "instalador-2", "instalador-3", "instalador-4"], "pies": [
+          "**Bienvenido**（歡迎）：提醒你 Alfa Wars 只讀取 GW2 分享的資訊和官方 API。",
+          "**Opciones**（選項）：資料夾、捷徑，以及預設勾選的 **Iniciar Alfa Wars con Windows**（隨 Windows 啟動）。",
+          "**Instalando**（安裝中）：複製程式；你的設定和百科全書另外存放在使用者資料夾。",
+          "**¡Listo!**（完成）：保持勾選 **Abrir Alfa Wars ahora**（立即開啟），進入設定精靈。"
+        ]},
+        {"t": "importante", "texto": "請把 Guild Wars 2 設為**無邊框視窗**（在遊戲的圖形選項中設定顯示模式）。在全螢幕模式下，Alfa Wars 的面板無法顯示在遊戲上方。"},
+        {"t": "h", "texto": "歡迎設定精靈"},
+        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "第一次使用：四個步驟就完成。", "bloques": [
+          {"t": "p", "texto": "第一次開啟 Alfa Wars 時，會有設定精靈迎接你。你選的所有東西之後都能在 **Ajustes**（設定）中更改。"},
+          {"t": "pasos", "items": [
+            "**連結你的帳號**（可選）：貼上你的 API 金鑰。",
+            "**下載百科全書**：所有物品、配方和收藏。大約 3 分鐘，只需一次。",
+            "**你玩得多頻繁？**「Estoy empezando」（我剛開始）會在開啟每個分頁時加以說明；「Ya juego bastante」（我玩很久了）則直接切入重點。",
+            "**如何搭配遊戲運作**：勾選 **Iniciar Alfa Wars con Windows**（建議）。"
+          ]}
+        ]},
+        {"t": "h", "texto": "你的 API 金鑰"},
+        {"t": "pasos", "items": [
+          "用你的 Guild Wars 2 帳號登入 https://account.arena.net/applications，建立一把新金鑰（*New Key*）。",
+          "幫它取個名字（例如「Alfa Wars」），並勾選下面八個權限。",
+          "複製金鑰，貼到設定精靈或 **Ajustes → Clave de API de Guild Wars 2**（API 金鑰）。"
+        ]},
+        {"t": "tarjetas", "cols": 4, "titulo": "八個權限", "items": [
+          {"titulo": "`account`", "texto": "你的帳號（必要）。"},
+          {"titulo": "`progression`", "texto": "成就、巫師寶庫和今日進度。"},
+          {"titulo": "`inventories`", "texto": "銀行、材料和背包。"},
+          {"titulo": "`characters`", "texto": "你的角色。"},
+          {"titulo": "`builds`", "texto": "裝備和配置。"},
+          {"titulo": "`wallet`", "texto": "你的金幣和錢包。"},
+          {"titulo": "`unlocks`", "texto": "你的收藏和已學會的配方。"},
+          {"titulo": "`tradingpost`", "texto": "你在交易所的訂單。"}
+        ]},
+        {"t": "nota", "texto": "金鑰只能用來**讀取**：無法登入你的帳號，也無法更改任何東西。如果缺少某個權限，Alfa Wars 照樣能用，並會告訴你哪些資訊看不到（Cuenta 分頁會提醒你）。如果你貼上的不是金鑰，它會在查詢 API 之前就告訴你。"}
+      ]
+    },
+    {
+      "id": "panel",
+      "titulo": "遊戲面板",
+      "lema": "最重要的資訊，疊在 Guild Wars 2 上方。",
+      "icono": "panel",
+      "bloques": [
+        {"t": "intro", "texto": "當你開啟 GW2，Alfa Wars 的面板會自動疊在遊戲上方。它會顯示目標的下一步、目前的指南與方向箭頭、即將到來的活動、你的金幣和每日重置時間。"},
+        {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
+          "標題列：拖曳可移動面板；按右鍵開啟選單。上面的按鈕可開啟主視窗、摺疊面板或隱藏面板。",
+          "狀態：GW2 是否開啟、你的角色，以及最後一次讀取 API 的時間。",
+          "你的金幣，以及距離每日重置還有多久。",
+          "遊玩時間和巫師寶庫。",
+          "你的指南或目標，附方向箭頭。點這裡可選擇指南或探索地圖。",
+          "即將出現的世界王和你的最愛。"
+        ], "bloques": [
+          {"t": "p", "texto": "不需要時，面板會自動隱藏："},
+          {"t": "lista", "items": [
+            "開啟遊戲地圖時；",
+            "在載入畫面時；",
+            "Guild Wars 2 不在前景時；",
+            "戰鬥中（需在選單中開啟此選項）。"
+          ]},
+          {"t": "p", "texto": "遊戲尚未開啟時，它會顯示「Esperando a Guild Wars 2」（等待 Guild Wars 2）。它會記住在每個螢幕上的位置，也能跟著遊戲介面大小縮放。"}
+        ]},
+        {"t": "h", "texto": "依你的喜好調整"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "raton", "titulo": "在標題列按右鍵", "texto": "鎖定位置、點擊穿透、精簡模式、要顯示的區塊、大小、寬度、移到角落、音效、何時隱藏，以及 **Salir de Alfa Wars**（結束 Alfa Wars）。"},
+          {"icono": "panel", "titulo": "設定檔", "texto": "一次切換顯示內容：Completo（完整）、Raid（團隊副本）、Explorar（探索）或 Mínimo（最精簡）。在 PvP 和 WvW 中會自動切換。"},
+          {"icono": "ojo", "titulo": "點擊穿透", "texto": "按 [[Ctrl]]+[[Alt]]+[[T]] 後，點擊會穿過面板傳到遊戲，面板不再擋路；外框會變色。再按一次同樣的快捷鍵即可恢復。"},
+          {"icono": "bandeja", "titulo": "時鐘旁的圖示", "texto": "滑鼠移上去可看到你的金幣和重置時間。它的選單可開啟主視窗、顯示面板、切換點擊穿透，還有 **Salir**（結束）。"}
+        ]},
+        {"t": "nota", "texto": "面板的 **×** 只會隱藏它：Alfa Wars 仍在時鐘旁執行，按 [[Ctrl]]+[[Alt]]+[[O]] 就能再次顯示。要完全關閉：在時鐘旁的圖示按右鍵 → **Salir**、在面板選單中選 **Salir de Alfa Wars**，或按住 [[Shift]] 再點 **×**。"},
+        {"t": "teclas", "titulo": "鍵盤快捷鍵（遊戲在前景時）", "items": [
+          {"teclas": ["Ctrl", "Alt", "A"], "texto": "開啟或關閉 Alfa Wars 主視窗。"},
+          {"teclas": ["Ctrl", "Alt", "O"], "texto": "顯示或隱藏面板。"},
+          {"teclas": ["Ctrl", "Alt", "→"], "texto": "指南的下一步。探索地圖時：跳過這個點。"},
+          {"teclas": ["Ctrl", "Alt", "←"], "texto": "指南的上一步。"},
+          {"teclas": ["Ctrl", "Alt", "H"], "texto": "把目標的這一步標記為完成。"},
+          {"teclas": ["Ctrl", "Alt", "J"], "texto": "把正在探索的愛心任務或挑戰標記為完成。"},
+          {"teclas": ["Ctrl", "Alt", "R"], "texto": "從你目前的位置重新排序探索路線。"},
+          {"teclas": ["Ctrl", "Alt", "G"], "texto": "開啟 Oro（金幣）分頁。"},
+          {"teclas": ["Ctrl", "Alt", "E"], "texto": "開啟 Eventos（活動）分頁。"},
+          {"teclas": ["Ctrl", "Alt", "C"], "texto": "複製下一個活動的傳送點，方便貼到聊天室。"},
+          {"teclas": ["Ctrl", "Alt", "T"], "texto": "面板點擊穿透：點擊會傳到遊戲。"}
+        ]},
+        {"t": "consejo", "texto": "你在遊戲聊天室打字時，快捷鍵會暫時停用，以免干擾。使用西班牙文或拉丁美洲鍵盤時，[[AltGr]] 等於 [[Ctrl]]+[[Alt]]：如果某個快捷鍵會打出字元（例如 [[AltGr]]+[[E]] 的「€」），Alfa Wars 就不使用它，並在啟動時於面板上提醒你。"}
+      ]
+    },
+    {
+      "id": "hoy",
+      "titulo": "Inicio 與 Hoy",
+      "lema": "今天做什麼最划算，一眼看清。",
+      "icono": "hoy",
+      "bloques": [
+        {"t": "intro", "texto": "**Inicio**（首頁）是你的起點：你的目標、今日計畫和重要數字。**Hoy**（今日）則集合了每天和每週會重置的所有事項。"},
+        {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
+          "**¿Qué quieres hacer?**（你想做什麼？，[[Ctrl]]+[[K]]）：分頁、動作、物品和遊戲用語。",
+          "在百科全書中搜尋任何物品（[[Ctrl]]+[[F]]）。",
+          "各分頁（[[Ctrl]]+[[1]]…[[0]]，或 [[Ctrl]]+[[Tab]]）。",
+          "**你的目標**：正在追蹤的目標及進度。",
+          "**你的今日計畫**：現在最有用的事，每一項都有「Ir」（前往）按鈕。",
+          "你的金幣、每日寶庫、重置時間和你的目標。"
+        ]},
+        {"t": "h", "texto": "你的今日計畫"},
+        {"t": "lista", "titulo": "Alfa Wars 會查看你的帳號和現在的時間，推薦你此刻最有用的事。例如：", "items": [
+          "下一個你今天還沒打的世界王，以及它所在的地圖；",
+          "巫師寶庫還缺的部分（每週任務在剩不到一天時才提醒）；",
+          "快要完成的收藏或成就；",
+          "每日製作，前提是有角色的製作專業達到 400 級以上；",
+          "你用不到的東西裡藏著的金幣。"
+        ]},
+        {"t": "h", "texto": "Hoy（今日）"},
+        {"t": "img", "img": "hoy", "pie": "Hoy：各項重置，以及巫師寶庫的每日與每週任務。"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "estrella", "titulo": "巫師寶庫", "texto": "每日、每週和季節任務，以及對應的星界讚譽。如果你完成了任務但還沒在遊戲中領取，它會顯示 **「¡Reclámala!」**（快去領取！）。還有寶庫商店：你還能換什麼，以及哪樣東西每點換到的金幣最多。"},
+          {"icono": "eventos", "titulo": "世界王與地圖寶箱", "texto": "15 個世界王和 19 個大型事件寶箱：今天已經打過的和還沒打的。"},
+          {"icono": "ruta", "titulo": "地城與團隊副本", "texto": "當天的 33 條地城路線，以及本週的 30 場團隊副本戰鬥。"},
+          {"icono": "martillo", "titulo": "每日製作與待辦事項", "texto": "每天只能製作一次的材料，以及你的待辦清單：前三項也會顯示在面板上，方便勾選。"}
+        ]},
+        {"t": "nota", "texto": "只有在你的金鑰具備 **progression** 權限時，已完成的事項才會自動標記；沒有這個權限，Hoy 會告訴你，清單只作參考。重置時間以你的當地時間顯示。"}
+      ]
+    },
+    {
+      "id": "eventos",
+      "titulo": "Eventos（活動）",
+      "lema": "世界王和大型事件，以你的時區顯示。",
+      "icono": "eventos",
+      "bloques": [
+        {"t": "intro", "texto": "每個資料片的所有世界王和大型事件，附上官方西班牙文名稱、倒數計時，以及你所在時區（和 UTC）的時間。上方還會顯示泰瑞亞（Tyria）和坎薩（Cantha）現在是白天還是夜晚。"},
+        {"t": "img", "img": "eventos", "pie": "正在進行的活動、篩選器，以及你今天還沒打的世界王列車。"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "estrella", "titulo": "最愛與提醒", "texto": "用星星標記你感興趣的活動：面板會在開始前提醒你；如果遊戲不在前景，則會跳出 Windows 通知。"},
+          {"icono": "ruta", "titulo": "世界王列車", "texto": "你今天還沒打的世界王，依時間排序。**Copiar la ruta entera**（複製整條路線）會一次複製所有傳送點。"},
+          {"icono": "flecha", "titulo": "複製傳送點", "texto": "每個活動的複製按鈕會把它的傳送點準備好，可直接貼到遊戲聊天室。[[Ctrl]]+[[Alt]]+[[C]] 不用離開遊戲，就能複製下一個最愛活動（或下一個你還沒打的世界王）的傳送點。"},
+          {"icono": "buscar", "titulo": "篩選與行事曆", "texto": "可依資料片篩選、只看最愛、隱藏今天已完成的、顯示英文名稱，還有搜尋框。**Exportar favoritos (.ics)**（匯出最愛）可匯入你的行事曆。"}
+        ]},
+        {"t": "consejo", "texto": "在遊戲中按 [[Ctrl]]+[[Alt]]+[[E]] 就能開啟這個分頁。點一下活動，可查看它今天的所有時段。"}
+      ]
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Cuenta、Personajes 與 Logros",
+      "lema": "你擁有的一切、誰帶著它，以及還缺什麼。",
+      "icono": "cuenta",
+      "bloques": [
+        {"t": "intro", "texto": "三個分頁，讓你徹底了解自己的帳號。有了 API 金鑰，它們會自動填滿並每分鐘更新；按 [[F5]] 可立即讀取。"},
+        {"t": "h", "texto": "Cuenta（帳號）"},
+        {"t": "img", "img": "cuenta", "pie": "Cuenta：完整的錢包和你的收藏。"},
+        {"t": "lista", "items": [
+          "**你的收藏**：外觀、迷你寵物、染料、坐騎、滑翔翼、終結技、套裝、稱號、傳奇軍械庫……你擁有幾個、總共有幾個。",
+          "**現在就能解鎖的東西**（用你保存的物品），以及你缺少的外觀、迷你寵物和染料中，交易所最便宜的。",
+          "**你的錢包**、你的專精，以及你的角色與職業和製作專業。",
+          "**東西放在哪？**：搜尋一個物品，它會告訴你哪個角色帶著它或放在哪裡：銀行、材料庫、共享背包、身上穿的，或交易所的領取處。"
+        ]},
+        {"t": "h", "texto": "Personajes（角色）"},
+        {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "一個角色的裝備、屬性和配置。", "bloques": [
+          {"t": "lista", "titulo": "在左側選擇一個角色，就能看到：", "items": [
+            "身上的裝備，含字首、符文、印記和灌注；",
+            "與英雄面板相同的屬性，含暴擊、生命和護甲；",
+            "痛苦抗性，以及升到昇華還缺什麼；",
+            "目前的配置，含特性與技能，以及各個模板；",
+            "還能比較兩個角色。"
+          ]}
+        ]},
+        {"t": "h", "texto": "Logros（成就）"},
+        {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros：快要完成的成就及其進度。", "bloques": [
+          {"t": "lista", "items": [
+          "**Casi completados**（快完成）：完成度 75 % 以上的成就，不含已無法再完成的。通常最容易收尾。",
+          "**Termínalas comprando**（花錢完成）：只要用金幣、用你已有的貨幣或提升一個製作專業就能完成的收藏。",
+          "**你的成就點數**（與遊戲計算方式相同）、進行中的收藏、所有分類，以及每個成就的詳細資料。",
+          "**追蹤**：任何成就都能設為目標追蹤，下一步會顯示在面板上。"
+        ]}
+        ]}
+      ]
+    },
+    {
+      "id": "oro",
+      "titulo": "Oro（金幣）",
+      "lema": "你的帳號值多少，以及如何賺更多。",
+      "icono": "oro",
+      "bloques": [
+        {"t": "intro", "texto": "**Oro**（金幣）分頁有七個區塊。全部都使用黑獅交易所（畫面上的 Bazar，即 Trading Post）的價格，每 5 分鐘更新一次。"},
+        {"t": "importante", "texto": "**交易所每筆交易會抽 15 %**（上架時 5 % 上架費，售出時 10 % 交易費），Alfa Wars 的所有數字都已扣除這筆費用。這些都是**估算值**：價格會變動，而且當最低賣價遠高於實際成交價時，Alfa Wars 最多只會以最高收購價再加 25 % 來計算。"},
+        {"t": "img", "img": "oro-resumen", "pie": "Resumen（總覽）：你的帳號價值與「Cómo ganar oro hoy」（今天如何賺金幣）。"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "oro", "titulo": "Resumen（總覽）", "texto": "如果現在全部賣掉，你的帳號值多少（金幣、物品和你在交易所的東西）、每天的變化、最值錢的東西在哪，以及依金幣排序的 **Cómo ganar oro hoy**（今天如何賺金幣）。"},
+          {"icono": "carrito", "titulo": "Qué vender（賣什麼）", "texto": "你多出來的東西，不動到目標需要的材料：「véndelo ya」（立即賣出，馬上拿到的錢）或「ponlo a la venta」（上架販售，如果你願意等）。**No vender**（不要賣）可保留你想留的東西。"},
+          {"icono": "martillo", "titulo": "Fabricar para ganar（製作獲利）", "texto": "能賺錢的配方：賣出所得減去材料成本。有金鑰時，只列出你角色擁有的製作專業。"},
+          {"icono": "flecha", "titulo": "Revender（轉賣）", "texto": "下收購單買進，再以更高價賣出：用你選定比例的金幣制定計畫，單一物品絕不超過 20 %。賣不掉的東西不列入。"},
+          {"icono": "nota", "titulo": "Tus órdenes e historial（訂單與紀錄）", "texto": "你目前未成交的買單和賣單，以及過去 90 天的買賣紀錄。"},
+          {"icono": "campana", "titulo": "Precios que vigilas（價格監看）", "texto": "在物品資料頁監看價格，當價格到達你設定的數字時，遊戲面板會提醒你。"},
+          {"icono": "gema", "titulo": "Gemas y monedas（寶石與貨幣）", "texto": "一顆寶石要多少金幣及其變化（跌破你設定的價格時會提醒），以及你錢包裡哪些貨幣能換成金幣。"},
+          {"icono": "teclado", "titulo": "更快速", "texto": "在遊戲中按 [[Ctrl]]+[[Alt]]+[[G]] 開啟 Oro。在主視窗中，[[Ctrl]]+[[PgDn]] 和 [[Ctrl]]+[[PgUp]] 可切換區塊。"}
+        ]},
+        {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
+          "**Qué vender**：每個物品能賣多少，以及它放在哪。",
+          "**Revender**：你的預算、投入的金額和預計獲利。"
+        ]},
+        {"t": "nota", "texto": "官方 API 不會提供每個物品的成交量，所以 **Revender** 會比較兩次相隔 10 分鐘以上的交易所資料來估算。第一次會讀取整個交易所（大約 10 到 15 秒）。"}
+      ]
+    },
+    {
+      "id": "enciclopedia",
+      "titulo": "Enciclopedia 與 Mis objetivos",
+      "lema": "遊戲中的任何物品，以及取得它的路線。",
+      "icono": "libro",
+      "bloques": [
+        {"t": "intro", "texto": "**Enciclopedia**（百科全書）收錄了遊戲中所有物品（超過 74,000 件），就算你沒有也查得到。選一件物品，按 **Seguir como objetivo**（設為目標），Alfa Wars 就會規劃出取得它的完整路線，並扣掉你已經擁有的東西。"},
+        {"t": "dos", "img": "ficha-legendaria", "lado": "der", "prop": "50", "pie": "傳奇武器的資料頁：每一步都標明來源。", "bloques": [
+          {"t": "lista", "titulo": "搜尋功能能處理重音符號、任意順序的字詞和錯字，還支援：", "items": [
+            "英文名稱（「Glob of Ectoplasm」）；",
+            "從遊戲貼上的聊天代碼和物品編號；",
+            "依類型和稀有度篩選、「Lo que puedo fabricar」（我能製作的）、「Lo que tengo」（我擁有的）和最愛。"
+          ]},
+          {"t": "lista", "titulo": "每個物品的資料頁：", "items": [
+            "交易所價格，以及扣掉 15 % 後你實拿多少；",
+            "它放在哪裡、用途是什麼；",
+            "**Cómo se consigue**（如何取得）：步驟樹狀圖；",
+            "**Seguir como objetivo**、Favorito（最愛）、Wiki、Código de chat（聊天代碼）和 Vigilar precio（監看價格）。"
+          ]}
+        ]},
+        {"t": "h", "texto": "Mis objetivos（我的目標）"},
+        {"t": "p", "texto": "在 **Mis objetivos** 中，你會依序看到所追蹤目標的路線：要買什麼、要製作什麼、要做什麼，以及還缺多少金幣。遊戲面板會顯示下一步。如果你還沒追蹤任何目標，它會根據你已擁有的東西，推薦最接近完成的傳奇裝備。"},
+        {"t": "tarjetas", "cols": 3, "items": [
+          {"icono": "ruta", "titulo": "每一步的來源", "texto": "配方（以及需要先學的配方書）、神秘熔爐、商人及其貨幣、收藏和成就、寶箱、分解，以及交易所。"},
+          {"icono": "carrito", "titulo": "Lista de compras（購物清單）", "texto": "所有要在交易所買的東西及總成本。**Copiar**（複製）會把它複製到剪貼簿。"},
+          {"icono": "ajustes", "titulo": "三種模式", "texto": "**Lo más barato**（最便宜）逐步選擇；**Fabricar todo**（全部製作）和 **Comprar todo**（全部購買）強制走一種路線。新目標的模式在 Ajustes 中設定。"}
+        ]},
+        {"t": "p", "texto": "有多個目標時，你的庫存會依優先順序分配，避免同一份材料被重複計算；完成面板上的目標後，會自動跳到下一個（這兩項都能在 **Ajustes → Rutas y objetivos**（路線與目標）中更改）。"},
+        {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "「¿Qué quieres hacer?」，搜尋「ecto」。", "bloques": [
+          {"t": "h", "texto": "¿Qué quieres hacer?（[[Ctrl]]+[[K]]）"},
+          {"t": "p", "texto": "萬用捷徑：輸入文字，就能前往分頁和動作、你的目標、物品、成就、地圖和活動、你的角色和貨幣。最近用過的會排在最前面。"},
+          {"t": "p", "texto": "輸入「qué es」（是什麼）可解釋遊戲用語：業力（karma）、神秘熔爐、帳號綁定……很適合新手。"}
+        ]}
+      ]
+    },
+    {
+      "id": "guias",
+      "titulo": "Guías 與地圖探索",
+      "lema": "跟著箭頭，逐點完成地圖。",
+      "icono": "mapa",
+      "bloques": [
+        {"t": "intro", "texto": "在 **Guías**（指南）中選一張地圖，遊戲面板就會以最短路線帶你從一個點走到下一個點：傳送點、興趣點、景觀點、愛心任務、英雄挑戰和專精點。"},
+        {"t": "dos", "img": "guias", "lado": "izq", "prop": "34", "pie": "各張地圖及你的進度。", "bloques": [
+          {"t": "pasos", "items": [
+            "開啟 **Guías** 並選擇地圖。可依區域篩選，或勾選「Para mi nivel」（適合我的等級）。",
+            "遊戲開著時，面板會顯示下一個點、距離和指向它的箭頭。",
+            "傳送點、興趣點和景觀點在抵達時會自動標記。",
+            "愛心任務、挑戰和專精點需要實際完成：在面板按 **Hecho**（完成）或按 [[Ctrl]]+[[Alt]]+[[J]] 標記。",
+            "有一個點卡住了？**Saltar**（跳過，[[Ctrl]]+[[Alt]]+[[→]]）把它留到最後，**Desde aquí**（從這裡，[[Ctrl]]+[[Alt]]+[[R]]）會從你目前的位置重新排列剩下的點。"
+          ]},
+          {"t": "nota", "texto": "進度依角色和地圖分別保存；做到一半離開，回來時會接著繼續。在 **Ajustes → Exploración**（探索）中，可選擇進入新地圖時要怎麼做：什麼都不做、詢問你，或直接開始指南。"}
+        ]},
+        {"t": "h", "texto": "你自己的指南"},
+        {"t": "p", "texto": "指南是放在 `%APPDATA%\\AlfaWars\\guias` 中的 `.json` 檔，會出現在清單底部的 **Tus guías**（你的指南）。在遊戲中走到某個點，按面板上的 **Copiar posición**（複製位置）：就會複製一個可直接貼進指南的步驟。一個步驟可以在抵達時前進、按「下一步」按鈕前進，或在 API 顯示你已取得某個成就或物品時前進。格式說明請見專案的 README。"},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[→]] 和 [[Ctrl]]+[[Alt]]+[[←]] 可在指南中前進和後退，不必離開遊戲。"}
+      ]
+    },
+    {
+      "id": "ajustes",
+      "titulo": "Ajustes、隱私與備份",
+      "lema": "你的金鑰、你的顏色和你的資料，都安全無虞。",
+      "icono": "ajustes",
+      "bloques": [
+        {"t": "dos", "img": "ajustes", "lado": "der", "prop": "40", "pie": "Ajustes：上方是金鑰和直播模式。", "bloques": [
+          {"t": "lista", "titulo": "在 Ajustes（設定）中你會找到：", "items": [
+            "**Cuenta**（帳號）：API 金鑰、**Actualizar ahora**（立即更新）和直播模式。",
+            "**Rutas y objetivos**（路線與目標）：分配庫存和新目標的模式。",
+            "**Ayuda**（說明）：**Explicar cada pestaña al abrirla**（開啟分頁時說明，用兩句話，直到你按下「Entendido」（了解））和詞彙表。",
+            "**Exploración**（探索）、**Colores**（顏色，8 種主題，包括一種淺色和一種高對比，以及強調色）和 **Panel del juego**（遊戲面板）。",
+            "**Windows**：Iniciar Alfa Wars con Windows（隨 Windows 啟動）。",
+            "**Atajos de teclado**（快捷鍵）、**Enciclopedia**、**Tamaño del texto**（文字大小）、**Copias de seguridad**（備份）和 **Diagnóstico**（診斷）。"
+          ]}
+        ]},
+        {"t": "h", "texto": "直播模式"},
+        {"t": "p", "texto": "如果你在直播或分享螢幕，請開啟 **Modo para retransmitir**（直播模式，位於 Ajustes → Cuenta）：你的帳號、角色（顯示為「Personaje 1」、「Personaje 2」……）和公會都不會出現在主視窗或面板上，貼上的金鑰也會被隱藏。本手冊的截圖就是這樣拍的。"},
+        {"t": "h", "texto": "備份"},
+        {"t": "p", "texto": "每天會自動備份你的設定、目標、紀錄和指南（保留最近 7 份）。用 **Guardar una copia…**（儲存備份）可自己做一份備份（.zip 檔），用 **Restaurar una copia…**（還原備份）可以還原，例如在另一台電腦上。API 金鑰永遠不會被備份。此外，你的檔案存檔時能防止斷電損毀：如果某個檔案壞了，會從它的備份還原。"},
+        {"t": "h", "texto": "隱私"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "candado", "titulo": "你的金鑰已加密", "texto": "以你的 Windows 使用者身分加密保存（DPAPI）：其他使用者或其他電腦都無法讀取。"},
+          {"icono": "carpeta", "titulo": "你的資料留在你的電腦", "texto": "所有資料都在 `%APPDATA%\\AlfaWars`。**Abrir la carpeta de datos**（開啟資料夾）位於 Ajustes → Diagnóstico。"},
+          {"icono": "nube", "titulo": "只用官方來源", "texto": "它只連線到 GW2 官方 API 和 Guild Wars 2 官方 wiki（用於神秘熔爐、商人和活動時間表）。"},
+          {"icono": "copia", "titulo": "離線也能用", "texto": "它會保存最後一次成功讀取的資料：開啟時立刻看到你的帳號；如果 API 沒有回應，就繼續使用這些資料，並告訴你資料是幾點的。"}
+        ]}
+      ]
+    },
+    {
+      "id": "faq",
+      "titulo": "常見問題",
+      "lema": "如果事情不如預期。",
+      "icono": "ayuda",
+      "bloques": [
+        {"t": "faq", "items": [
+          {"q": "我在遊戲上方看不到面板。", "a": "請把 GW2 設為**無邊框視窗**（在遊戲的圖形選項中）：全螢幕模式下看不到面板。記得它在開啟地圖、載入畫面和遊戲不在前景時會隱藏。如果是你自己隱藏的，按 [[Ctrl]]+[[Alt]]+[[O]] 就會回來；如果它跑出畫面外，請在它的選單中使用 **Volver a la posición inicial**（回到初始位置）。"},
+          {"q": "面板顯示「Esperando a Guild Wars 2」。", "a": "在遊戲開啟且角色進入地圖之前，這是正常的。開啟 GW2，面板就會自動疊上去。記得遊戲不會幫你開啟 Alfa Wars：請先自己開啟，或保持勾選 **Iniciar Alfa Wars con Windows**（隨 Windows 啟動）。"},
+          {"q": "它說我的金鑰缺少某個權限。", "a": "建立金鑰時沒有勾選全部八個權限。到 https://account.arena.net/applications 重新建立一把全部勾選的金鑰，貼到 **Ajustes → Clave de API de Guild Wars 2**。沒有 `progression` 就看不到今日進度；沒有 `wallet` 看不到金幣；沒有 `builds` 看不到裝備；沒有 `tradingpost` 看不到你的訂單。"},
+          {"q": "我剛做完的事還沒顯示出來。", "a": "官方 API 每隔幾分鐘才更新一次，Alfa Wars 每分鐘讀取一次（角色資料每 5 分鐘一次）。在主視窗按 [[F5]] 可立即讀取你的帳號。"},
+          {"q": "某個快捷鍵沒有作用。", "a": "看看面板啟動時的提醒：它會告訴你是否有其他程式已經使用了這個快捷鍵，或在你的鍵盤上它會打出字元（[[AltGr]]）。你在遊戲聊天室打字時，快捷鍵不會作用。"},
+          {"q": "怎麼關閉 Alfa Wars？", "a": "面板的 **×** 只會隱藏它。要結束：在時鐘旁的圖示按右鍵 → **Salir**（結束），或在面板選單（在標題列按右鍵）中選 **Salir de Alfa Wars**。"},
+          {"q": "我的資料存在哪裡？", "a": "在 `%APPDATA%\\AlfaWars`（Ajustes → Diagnóstico → **Abrir la carpeta de datos**）。動任何東西之前，先在 Ajustes → Copias de seguridad 做一份備份。如果出了問題，**Copiar informe**（複製報告，在 Diagnóstico 中）會收集求助所需的資訊。"},
+          {"q": "使用它會違反遊戲規則嗎？", "a": "Alfa Wars 只讀取 GW2 分享給外部程式的資訊和官方 API；不修改遊戲，也不做任何自動化，符合 ArenaNet 對第三方工具的規範。這是一個與 ArenaNet 無官方關係的粉絲專案。"}
+        ]}
+      ]
+    }
+  ],
+  "contraportada": {
+    "titulo": "泰瑞亞見",
+    "texto": "Alfa Wars 是 La Jauría 的專案，專為 Guild Wars 2 從零打造。謝謝你和我們一起玩。",
+    "enlace": "下載與最新消息：",
+    "pie": "Alfa Wars {v} · 由 toxic3000 為 La Jauría 製作\nGuild Wars 2 是 ArenaNet / NCSOFT 的商標。Alfa Wars 是粉絲專案，與他們無任何官方關係。"
+  }
+}

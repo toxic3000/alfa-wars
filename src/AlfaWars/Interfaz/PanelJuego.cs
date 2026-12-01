@@ -231,16 +231,16 @@ public partial class Panel
             return i;
         }
         m.Items.Add(Opcion("Bloquear posición", _ajustes.PanelBloqueado, () => _ajustes.PanelBloqueado = !_ajustes.PanelBloqueado));
-        m.Items.Add(Opcion("Atravesable: los clics van al juego (Ctrl+Alt+T)", _ajustes.PanelAtravesable, () => _ajustes.PanelAtravesable = !_ajustes.PanelAtravesable));
+        m.Items.Add(Opcion("Panel atravesable: los clics pasan al juego (Ctrl+Alt+T)", _ajustes.PanelAtravesable, () => _ajustes.PanelAtravesable = !_ajustes.PanelAtravesable));
         m.Items.Add(Opcion("Modo compacto", _ajustes.PanelCompacto, () => _ajustes.PanelCompacto = !_ajustes.PanelCompacto));
         m.Items.Add(new Separator());
-        m.Items.Add(Opcion("Ver personaje, API y oro", _ajustes.PanelVerEstado, () => _ajustes.PanelVerEstado = !_ajustes.PanelVerEstado));
-        m.Items.Add(Opcion("Ver objetivo", _ajustes.PanelVerObjetivo, () => _ajustes.PanelVerObjetivo = !_ajustes.PanelVerObjetivo));
-        m.Items.Add(Opcion("Ver guía y flecha", _ajustes.PanelVerGuia, () => _ajustes.PanelVerGuia = !_ajustes.PanelVerGuia));
-        m.Items.Add(Opcion("Ver próximos eventos", _ajustes.PanelVerEventos, () => _ajustes.PanelVerEventos = !_ajustes.PanelVerEventos));
-        m.Items.Add(Opcion("Ver Bóveda del Brujo", _ajustes.PanelVerBoveda, () => _ajustes.PanelVerBoveda = !_ajustes.PanelVerBoveda));
-        m.Items.Add(Opcion("Ver mis pendientes", _ajustes.PanelVerPendientes, () => _ajustes.PanelVerPendientes = !_ajustes.PanelVerPendientes));
-        m.Items.Add(Opcion("Ver tiempo de sesión", _ajustes.PanelVerSesion, () => _ajustes.PanelVerSesion = !_ajustes.PanelVerSesion));
+        m.Items.Add(Opcion("Mostrar personaje, API y oro", _ajustes.PanelVerEstado, () => _ajustes.PanelVerEstado = !_ajustes.PanelVerEstado));
+        m.Items.Add(Opcion("Mostrar el objetivo", _ajustes.PanelVerObjetivo, () => _ajustes.PanelVerObjetivo = !_ajustes.PanelVerObjetivo));
+        m.Items.Add(Opcion("Mostrar la guía y la flecha", _ajustes.PanelVerGuia, () => _ajustes.PanelVerGuia = !_ajustes.PanelVerGuia));
+        m.Items.Add(Opcion("Mostrar los próximos eventos", _ajustes.PanelVerEventos, () => _ajustes.PanelVerEventos = !_ajustes.PanelVerEventos));
+        m.Items.Add(Opcion("Mostrar la Bóveda del Brujo", _ajustes.PanelVerBoveda, () => _ajustes.PanelVerBoveda = !_ajustes.PanelVerBoveda));
+        m.Items.Add(Opcion("Mostrar mis pendientes", _ajustes.PanelVerPendientes, () => _ajustes.PanelVerPendientes = !_ajustes.PanelVerPendientes));
+        m.Items.Add(Opcion("Mostrar el tiempo de sesión", _ajustes.PanelVerSesion, () => _ajustes.PanelVerSesion = !_ajustes.PanelVerSesion));
         m.Items.Add(Opcion("Eventos arriba del todo", _ajustes.EventosArriba, () => _ajustes.EventosArriba = !_ajustes.EventosArriba));
         m.Items.Add(new Separator());
         m.Items.Add(MenuPerfiles());
@@ -330,7 +330,7 @@ public partial class Panel
 
     internal static string TipoMapa(uint tipo) => tipo switch
     {
-        2 or 6 or 8 => " · PvP", 4 => " · instancia", 9 or 10 or 11 or 12 or 13 or 14 or 15 or 18 => " · McM", 7 => " · tutorial", _ => "",
+        2 or 6 or 8 => " · JcJ", 4 => " · instancia", 9 or 10 or 11 or 12 or 13 or 14 or 15 or 18 => " · McM", 7 => " · tutorial", _ => "",
     };
 
     internal static string Montura(byte m) => m switch
@@ -400,7 +400,7 @@ public partial class Panel
             _ajustes.Perfiles["Mío"] = _ajustes.PerfilActual(); _ajustes.PerfilActivo = "Mío"; _ajustes.Guardar(); Avisar("✔ Perfil «Mío» guardado");
         };
         m.Items.Add(guardar);
-        var auto = new MenuItem { Header = "Perfil automático en PvP y McM" };
+        var auto = new MenuItem { Header = "Perfil automático en JcJ y McM" };
         foreach (var n in new string?[] { null }.Concat(_ajustes.Perfiles.Keys))
         {
             var i = new MenuItem { Header = n ?? "Ninguno", IsCheckable = true, IsChecked = _ajustes.PerfilCompetitivo == n };
@@ -525,9 +525,10 @@ public partial class Panel
         panel.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () =>
         {
             if (_avisadoCierre || !panel.IsLoaded || Application.Current is null || Application.Current.Dispatcher.HasShutdownStarted) return;
+            if (panel._bandeja is null && !panel.IsVisible) return;   // 1.0: sin icono y con el panel oculto no se vería: se deja para otra vez
             _avisadoCierre = true;
             // 0.9.17: sin icono en la bandeja, se sale desde el menú del panel
-            panel.Notificar("Alfa Wars sigue abierto", "Ctrl+Alt+A vuelve a abrir la ventana. Para salir: " + (panel._bandeja is null ? "clic derecho en el panel → Salir de Alfa Wars." : "icono junto al reloj (en ^) → Salir."));
+            panel.Notificar("Alfa Wars sigue abierto", "Ctrl+Alt+A vuelve a abrir la ventana. Para salir: " + (panel._bandeja is null ? "clic derecho en el título del panel → Salir de Alfa Wars." : "icono junto al reloj (en ^) → Salir."));
         });
     }
 

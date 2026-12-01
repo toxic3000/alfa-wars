@@ -73,7 +73,7 @@ public partial class VentanaAlfa
             p.Children.Add(AvisoClave(_seccionOro switch
             {
                 "Vender" => "Conecta tu clave de API para saber qué te sobra y cuánto te dan por ello.",
-                "Bazar" => "Conecta tu clave de API (con el permiso tradingpost) para ver tus órdenes y tu historial del Bazar.",
+                "Bazar" => "Conecta tu clave de API (con el permiso «tradingpost») para ver tus órdenes y tu historial del Bazar.",
                 _ => "Conecta tu clave de API para ver tu oro, lo que vale tu cuenta y cómo ganar oro hoy con lo que tienes.",
             }));
             if (_seccionOro == "Resumen")
@@ -113,7 +113,7 @@ public partial class VentanaAlfa
         catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or TaskCanceledException or IOException)
         {
             // Sin conexión: un aviso claro en vez del mensaje técnico de Windows (que va al registro)
-            OroEstado.Text = $"⚠ No se pudo leer el Bazar ({Textos.Error(ex)}): se enseña lo que hay guardado en tu PC.";   // 0.9.11: el motivo de verdad
+            OroEstado.Text = $"⚠ No se pudo leer el Bazar ({Textos.Error(ex)}): se enseña lo que hay guardado en este equipo.";   // 0.9.11: el motivo de verdad
             Api.Registro.Escribir("Oro (sin conexión): " + ex.Message);
         }
         catch (Exception ex) { OroEstado.Text = "No se pudo consultar el Bazar: " + Textos.Error(ex) + "."; Api.Registro.Escribir("Oro: " + ex); }
@@ -162,7 +162,7 @@ public partial class VentanaAlfa
             serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(valor) + cambio));
             if (antes is not null && metodo != metodoAntes)
                 serie.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), FontSize = 11, Margin = new Thickness(0, 2, 0, 6),
-                    Text = "─── Desde aquí, lo ligado ya no cuenta como vendible: la diferencia con los días de abajo no es oro perdido." });
+                    Text = "─── Desde aquí el valor se cuenta de otra forma (o es de otra cuenta): la diferencia con los días de abajo no es oro ganado ni perdido." });
         }
         if (serie.Children.Count < 2) serie.Children.Add(new TextBlock { Text = "Cada día que abras Alfa Wars se guarda el valor de tu cuenta aquí.", Style = (Style)FindResource("TextoTenue") });
         dos.Children.Add(Tarjeta("TU VALOR DÍA A DÍA", serie));
@@ -500,7 +500,7 @@ public partial class VentanaAlfa
 
         var desde = Reventas.MovimientoDesde;
         p.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 8), Text = Bazar.SinConexion
-            ? "⚠ El Bazar no responde: son los precios guardados en tu PC y no se puede medir lo que se vende ahora. Vuelve a mirar cuando haya conexión."
+            ? "⚠ El Bazar no responde: son los precios guardados en este equipo y no se puede medir lo que se vende ahora. Vuelve a mirar cuando haya conexión."
             : desde is DateTime d
             ? $"📦 Vendidos: lo que bajó la oferta desde la lectura de las {d:HH:mm} del {d:dd/MM} (aproximado: también baja si alguien retira lo suyo; la API no da las ventas). Los que no vendieron ninguno no entran en el plan."
             : "📦 La API oficial no dice cuánto se vende. Alfa Wars lo mide comparando dos lecturas: vuelve en 10 minutos o más y verás cuántos se vendieron de cada uno." });

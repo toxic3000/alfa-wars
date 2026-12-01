@@ -14,11 +14,11 @@ public static class Ayuda
         ["Eventos"] = "Los jefes del mundo y los meta-eventos con su hora. Pulsa ☆ en los que te gusten y el panel del juego te avisa antes de que empiecen. ⧉ copia el punto de ruta para pegarlo en el chat del juego.",
         ["Cuenta"] = "Todo lo que tienes y dónde está (banco, materiales, personajes), con su valor en el Bazar. Busca un objeto para saber quién lo lleva.",
         ["Personajes"] = "Tus personajes con su nivel, profesión y equipo. Elige uno a la izquierda para ver más.",
-        ["Logros"] = "Tus logros y colecciones. Mira los que tienes casi terminados: suelen ser los más fáciles de rematar. «Seguir» los pone en el panel del juego.",
+        ["Logros"] = "Tus logros y colecciones. Mira los que tienes casi terminados: suelen ser los más fáciles de rematar. «Seguir como objetivo» los pone en el panel del juego.",
         ["Oro"] = "Cuánto vale lo que tienes y cómo ganar oro: qué vender, qué fabricar con beneficio, qué revender en el Bazar. Al vender, el Bazar se queda un 15 %: los precios de aquí ya lo descuentan.",
         ["Enciclopedia"] = "Todos los objetos del juego. Busca cualquier cosa y pulsa «Seguir como objetivo»: Alfa Wars arma la ruta entera, con lo que ya tienes descontado.",
         ["Objetivos"] = "La ruta de lo que quieres conseguir: qué comprar, qué fabricar y qué hacer, en orden, con el oro que falta. El panel del juego te enseña el siguiente paso.",
-        ["Guias"] = "Guías para completar mapas: puntos de ruta, vistas, corazones y desafíos, en el orden más corto. Ábrela con el juego abierto y el panel te lleva de uno a otro.",
+        ["Guias"] = "Guías para completar mapas: puntos de ruta, vistas, corazones y desafíos, en el orden más corto. Elige un mapa con el juego abierto y el panel te lleva de un punto a otro.",
         ["Ajustes"] = "Tu clave, colores, el panel del juego, copias de seguridad y el informe por si algo falla. Desde aquí puedes volver a ver estas explicaciones.",
 
         // 0.9.3: cada sección de Oro (salen después de entender la de Oro)

@@ -542,7 +542,7 @@ public sealed class GeneradorRuta
         {
             // «Umbral Verdeante: Cofre de elección del héroe»: el cofre diario del metaevento de ese mapa
             n.Fuente = Fuente.Nota;
-            n.Detalle = $"Completa el metaevento de {nc.Split(':')[0].Trim()}: da este cofre una vez al día (mira la hora en la pestaña Eventos)";
+            n.Detalle = $"Completa el meta-evento de {nc.Split(':')[0].Trim()}: da este cofre una vez al día (mira la hora en la pestaña Eventos)";
         }
         else if (CajaQueLoTrae(id, camino) is { } caja)
         {

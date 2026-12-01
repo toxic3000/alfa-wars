@@ -120,7 +120,7 @@ public class PruebasEventos2
     [InlineData(5u, "")]
     [InlineData(4u, " · instancia")]
     [InlineData(9u, " · McM")]
-    [InlineData(2u, " · PvP")]
+    [InlineData(2u, " · JcJ")]
     public void Tipo_de_mapa(uint tipo, string texto) => Assert.Equal(texto, Panel.TipoMapa(tipo));
 
     [Fact]

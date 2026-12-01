@@ -62,7 +62,7 @@ public partial class VentanaAlfa
         var cuenta = Estado.Cuenta;
         LogrosCifras.Children.Clear();
         if (cuenta is null)
-            LogrosCifras.Children.Add(Cifra("TU PROGRESO", "—", "Conecta la clave de API para ver tus logros", "#E0B04B"));
+            LogrosCifras.Children.Add(Cifra("TU PROGRESO", "—", "Conecta tu clave de API para ver tus logros", "#E0B04B"));
         else
         {
             // Los históricos que no hiciste ya no se pueden hacer: no cuentan en el total

@@ -63,6 +63,6 @@ public class PruebasCajas
     {
         var r = new GeneradorRuta(Nuevo(), null).Generar(Meta);
         Assert.Equal(Fuente.Nota, r.Fuente);
-        Assert.Contains("metaevento de Valle Áurico", r.Detalle);
+        Assert.Contains("meta-evento de Valle Áurico", r.Detalle);
     }
 }

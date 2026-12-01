@@ -320,6 +320,7 @@ public sealed class Asistente : Window
         Acento = Pincel("#8BE04E"), Texto = Pincel("#E8EDE6"), Tenue = Pincel("#8F998F"), Rojo = Pincel("#E0674B");
 
     private readonly ContentControl _pagina = new();
+    private ScrollViewer? _desplazar;
     private readonly Button _atras = Boton("Atrás", false), _siguiente = Boton("Siguiente", true), _cancelar = Boton("Cancelar", false);
     private readonly TextBlock _paso = new() { Foreground = Tenue, FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private readonly bool _desinstalar;
@@ -329,9 +330,9 @@ public sealed class Asistente : Window
     // del escritorio aunque lo hubieras quitado)
     private static readonly bool HabiaInstalacion = Motor.Instalada() is not null;
     private readonly CheckBox _escritorio = Casilla("Crear un acceso directo en el escritorio", !HabiaInstalacion || File.Exists(Motor.AccesoEscritorio));
-    private readonly CheckBox _menu = Casilla("Crear un acceso en el menú Inicio", !HabiaInstalacion || File.Exists(Motor.AccesoMenu));
+    private readonly CheckBox _menu = Casilla("Crear un acceso directo en el menú Inicio", !HabiaInstalacion || File.Exists(Motor.AccesoMenu));
     // 0.9.15: marcado en una instalación nueva: GW2 no abre Alfa Wars, y así está listo cuando juegues
-    private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows (así estará listo cuando abras GW2)", !HabiaInstalacion || Motor.ConWindowsAhora());
+    private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows (recomendado)", !HabiaInstalacion || Motor.ConWindowsAhora());
     private readonly CheckBox _abrir = Casilla("Abrir Alfa Wars ahora", true);
     private readonly CheckBox _borrarDatos = Casilla("Borrar también mis datos: ajustes, objetivos, la clave de API, la enciclopedia descargada, tus guías hechas a mano, el historial del oro y las copias de seguridad", false);
     private readonly ProgressBar _barra = new() { Height = 6, Maximum = 1, Foreground = Pincel("#8BE04E"), Background = Pincel("#323B33"), BorderThickness = new Thickness(0) };
@@ -376,7 +377,9 @@ public sealed class Asistente : Window
         DockPanel.SetDock(cabecera, Dock.Top); DockPanel.SetDock(linea, Dock.Top); DockPanel.SetDock(pie, Dock.Bottom);
         raiz.Children.Add(cabecera); raiz.Children.Add(linea); raiz.Children.Add(pie);
         _pagina.Margin = new Thickness(30, 22, 30, 10);
-        raiz.Children.Add(_pagina);
+        // 1.0: si una página tiene más avisos de la cuenta, se desplaza en vez de cortarse
+        _desplazar = new ScrollViewer { Content = _pagina, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
+        raiz.Children.Add(_desplazar);
         Content = raiz;
         Ir(0);
         Loaded += async (_, _) => { if (Capturas is not null) await HacerCapturas(); };
@@ -387,6 +390,7 @@ public sealed class Asistente : Window
     private void Ir(int n)
     {
         _actual = n;
+        _desplazar?.ScrollToTop();   // 1.0: cada página empieza arriba
         if (_desinstalar) { PaginaDesinstalar(n); return; }
         _atras.Visibility = n is 1 ? Visibility.Visible : Visibility.Hidden;
         _cancelar.Visibility = n < 2 ? Visibility.Visible : Visibility.Hidden;
@@ -409,11 +413,15 @@ public sealed class Asistente : Window
         if (_actual == 2) await InstalarAhora();
     }
 
+    /// <summary>«1.0» para 1.0.0, «1.2.3» para 1.2.3.</summary>
+    internal static string VersionCorta(string v) => v.EndsWith(".0") && v.Count(c => c == '.') == 2 ? v[..^2] : v;
+
     private UIElement Bienvenida()
     {
         var s = Pila();
-        s.Children.Add(Titulo("Bienvenido"));
-        s.Children.Add(Parrafo("Este asistente instala Alfa Wars en tu equipo. Solo tarda unos segundos y no pide permisos de administrador."));
+        // 1.0: qué es, de un vistazo (antes la pantalla quedaba medio vacía)
+        s.Children.Add(Titulo($"Bienvenido a Alfa Wars {VersionCorta(Motor.Version)}"));
+        s.Children.Add(Parrafo("Tu compañero para Guild Wars 2:\n◆  un panel encima del juego con eventos, tu guía y la Bóveda del Brujo\n◆  rutas completas para tus legendarias y lo que te falta\n◆  oro: qué vender, qué fabricar y qué revender en el Bazar"));
         var ya = Motor.Instalada();
         if (ya is { } y && Motor.EsMasNueva(y.version, Motor.Version))
             s.Children.Add(Aviso($"Ya tienes Alfa Wars {y.version}, más nueva que esta ({Motor.Version}). Si sigues, volverás a la {Motor.Version}; tus ajustes y objetivos se conservan.", Pincel("#E0B04B")));
@@ -421,7 +429,8 @@ public sealed class Asistente : Window
             s.Children.Add(Aviso(ya is null ? "Instalación nueva." : $"Ya tienes Alfa Wars {ya.Value.version}. Se actualizará a la {Motor.Version} y conservarás tus ajustes, objetivos y enciclopedia.", Acento));
         if (!Motor.HayGuildWars2())
             s.Children.Add(Aviso("No encontré Guild Wars 2 en este equipo. Alfa Wars se instala igual; su panel aparecerá encima del juego cuando abras GW2 con Alfa Wars abierto.", Pincel("#E0B04B")));
-        s.Children.Add(Parrafo("Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial. No toca el juego ni automatiza nada."));
+        s.Children.Add(Parrafo("Sin permisos de administrador. Solo lee lo que GW2 comparte y la API oficial: no toca el juego ni automatiza nada."));
+        // 1.0: si hay más avisos (GW2 no encontrado, versión más nueva), la página se desplaza en vez de cortarse
         return s;
     }
 
@@ -479,7 +488,7 @@ public sealed class Asistente : Window
         s.Children.Add(Titulo("¡Listo! 🐺"));
         s.Children.Add(Parrafo($"Alfa Wars {Motor.Version} quedó instalado."));
         s.Children.Add(Aviso("Para empezar: abre Alfa Wars, conecta tu clave de API y descarga la enciclopedia (el asistente te guía).", Acento));
-        s.Children.Add(Parrafo("· GW2 no abre Alfa Wars: ábrelo antes de jugar (o deja «Iniciar con Windows»).\n· GW2 en «ventana sin bordes» para ver el panel encima.\n· Ctrl+Alt+A abre la ventana; Ctrl+Alt+O muestra u oculta el panel."));
+        s.Children.Add(Parrafo("· GW2 no abre Alfa Wars: ábrelo antes de jugar (o deja marcado «Iniciar Alfa Wars con Windows»).\n· GW2 en «Ventana sin bordes» para ver el panel encima.\n· Ctrl+Alt+A abre la ventana; Ctrl+Alt+O muestra u oculta el panel."));
         s.Children.Add(Suelto(_abrir));
         return s;
     }
@@ -514,6 +523,7 @@ public sealed class Asistente : Window
 
     private void PaginaDesinstalar(int n)
     {
+        _desplazar?.ScrollToTop();
         _atras.Visibility = Visibility.Hidden;
         _paso.Text = "";
         var s = Pila();

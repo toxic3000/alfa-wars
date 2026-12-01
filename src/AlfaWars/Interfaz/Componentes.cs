@@ -252,7 +252,7 @@ public static class Textos
         System.IO.IOException e when e.HResult is unchecked((int)0x80070070) or unchecked((int)0x80070027) => "no queda sitio en el disco",
         System.IO.IOException => "el archivo está en uso por otro programa",
         // Lo demás no se enseña en crudo (a veces sale en inglés o con rutas de Windows): el detalle está en el registro
-        _ => "algo falló al leer los datos (el detalle está en Ajustes → Diagnóstico → Abrir el registro)",
+        _ => "algo falló al leer los datos (mira Ajustes → «Abrir el registro de errores»)",
     };
 
     /// <summary>«1 paso», «3 pasos»: el número con la palabra en singular o plural (antes salía «1 pasos», «1 órdenes»…).</summary>

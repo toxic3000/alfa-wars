@@ -1,0 +1,388 @@
+{
+  "idioma": "enUS",
+  "nombre": "English",
+  "ui": {
+    "titulo_manual": "User Manual",
+    "lema": "Guide for Guild Wars 2 · La Jauría",
+    "portada_sub": "Your daily plan, events, gold and the route to get any item, with a panel on top of the game.",
+    "portada_version": "Version {v}",
+    "hecho_por": "Made by toxic3000 for La Jauría",
+    "fan": "Fan project with no official affiliation with ArenaNet or NCSOFT.",
+    "indice": "Contents",
+    "capitulo": "Chapter",
+    "consejo": "Tip",
+    "nota": "Note",
+    "importante": "Important",
+    "pie": "Alfa Wars · User Manual",
+    "nota_idioma": "Alfa Wars itself is only available in Spanish, so the screenshots show the Spanish interface. Buttons and tabs are named as they appear on screen, in Spanish, followed by a translation: for example, the **Oro** (Gold) tab."
+  },
+  "rapido": {
+    "titulo": "Alfa Wars in three steps",
+    "items": [
+      {"titulo": "Install it", "texto": "Open **Instalar-AlfaWars.exe** and leave «Iniciar Alfa Wars con Windows» (Start with Windows) checked."},
+      {"titulo": "Answer the wizard", "texto": "Four steps: your API key (optional), the encyclopedia, how much you play and how it works with the game."},
+      {"titulo": "Open Guild Wars 2", "texto": "In Windowed Fullscreen. The panel goes on top by itself; [[Ctrl]]+[[Alt]]+[[A]] opens the window."}
+    ]
+  },
+  "capitulos": [
+    {
+      "id": "que",
+      "titulo": "What is Alfa Wars",
+      "lema": "A Guild Wars 2 companion that lives outside the game.",
+      "icono": "lobo",
+      "bloques": [
+        {"t": "intro", "texto": "Alfa Wars is a Windows program that keeps you company while you play Guild Wars 2: it tells you what's worth doing today, when each world boss starts, how much your stuff is worth and which path to follow to get any item, from a material to a legendary. A small panel sits on top of the game with the essentials."},
+        {"t": "ilustracion", "id": "flujo", "e": {
+          "juego": "Guild Wars 2", "juego_tx": "Your game, untouched",
+          "mumble": "MumbleLink: map, position and character",
+          "alfa": "Alfa Wars", "alfa_tx": "The window and the panel, on your computer",
+          "api": "Official API: your account (with your key)",
+          "anet": "ArenaNet", "anet_tx": "The official Guild Wars 2 API",
+          "nunca": "Alfa Wars only reads: it never writes to the game or presses keys for you."
+        }, "pie": "Where Alfa Wars gets what it knows."},
+        {"t": "h", "texto": "What it does and doesn't do"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "juego", "titulo": "It's a separate program", "texto": "It isn't installed inside GW2 and doesn't get into the game. The game doesn't open it either: open it yourself before playing or let it start with Windows."},
+          {"icono": "ojo", "titulo": "It only reads", "texto": "What GW2 shares with external programs (MumbleLink: map, position, whether you're in combat) and ArenaNet's official API."},
+          {"icono": "check", "titulo": "It automates nothing", "texto": "It doesn't play for you, press keys or touch the game files. That way it follows ArenaNet's rules for third-party tools."},
+          {"icono": "llave", "titulo": "The API key is optional", "texto": "Without a key you already get the Encyclopedia, Events, the map guides and part of Gold. With a key, Alfa Wars knows what you own and skips what you've already done."}
+        ]},
+        {"t": "h", "texto": "The window's tabs"},
+        {"t": "ilustracion", "id": "pestanas", "e": {"items": [
+          {"icono": "inicio", "es": "Inicio", "texto": "Home: today's plan and your goal"},
+          {"icono": "hoy", "es": "Hoy", "texto": "Today: dailies and weeklies"},
+          {"icono": "eventos", "es": "Eventos", "texto": "Events: bosses and metas with times"},
+          {"icono": "cuenta", "es": "Cuenta", "texto": "Account: what you own and where"},
+          {"icono": "personajes", "es": "Personajes", "texto": "Characters: gear, stats and build"},
+          {"icono": "logros", "es": "Logros", "texto": "Achievements and collections"},
+          {"icono": "oro", "es": "Oro", "texto": "Gold: account value, earning gold"},
+          {"icono": "libro", "es": "Enciclopedia", "texto": "Encyclopedia: every item in the game"},
+          {"icono": "objetivo", "es": "Mis objetivos", "texto": "My Goals: the route to what you track"},
+          {"icono": "mapa", "es": "Guías", "texto": "Guides: explore maps point by point"},
+          {"icono": "ajustes", "es": "Ajustes", "texto": "Settings: key, panel, colors, backups"},
+          {"icono": "paleta", "es": "¿Qué quieres hacer?", "texto": "What do you want to do? Search anything ([[Ctrl]]+[[K]])"}
+        ]}, "pie": "Each tab, with its name exactly as shown on screen."},
+        {"t": "consejo", "texto": "Can't find something? Press [[Ctrl]]+[[K]] in the window and type what you're looking for, in Spanish: «vender» (sell), «jefes» (bosses), «karma», «copia» (backup)… It takes you to the tab, action or item. With «qué es» (what is) it explains game terms."}
+      ]
+    },
+    {
+      "id": "instalar",
+      "titulo": "Installation and first launch",
+      "lema": "From download to panel on top of the game in minutes.",
+      "icono": "instalar",
+      "bloques": [
+        {"t": "intro", "texto": "You need Windows and Guild Wars 2. The installer doesn't ask for administrator rights and takes a few seconds; afterwards, a four-step wizard gets everything ready."},
+        {"t": "pasos", "items": [
+          "Download **Instalar-AlfaWars.exe** from the project's *Releases* page on GitHub.",
+          "Open it and follow its four screens. It installs for your user and creates shortcuts on the desktop and in the Start menu.",
+          "To uninstall it: *Windows Settings → Apps → Alfa Wars*."
+        ]},
+        {"t": "galeria", "cols": 4, "imgs": ["instalador-1", "instalador-2", "instalador-3", "instalador-4"], "pies": [
+          "**Bienvenido** (Welcome). Reminds you that Alfa Wars only reads what GW2 shares and the official API.",
+          "**Opciones** (Options). The folder, the shortcuts and **Iniciar Alfa Wars con Windows** (Start with Windows), checked by default.",
+          "**Instalando** (Installing). Copies the program; your settings and the encyclopedia go separately, in your user folder.",
+          "**¡Listo!** (Done!) Leave **Abrir Alfa Wars ahora** (Open now) checked to go on to the wizard."
+        ]},
+        {"t": "importante", "texto": "Set Guild Wars 2 to **Windowed Fullscreen** (in the game: *Options → Graphics Options*). In fullscreen mode, the Alfa Wars panel can't be shown on top of the game."},
+        {"t": "h", "texto": "The welcome wizard"},
+        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "The first time: four steps and you're done.", "bloques": [
+          {"t": "p", "texto": "The first time you open Alfa Wars, a wizard greets you. Everything you choose can be changed later in **Ajustes** (Settings)."},
+          {"t": "pasos", "items": [
+            "**Connect your account** (optional): paste your API key.",
+            "**Download the encyclopedia**: every item, recipe and collection. About 3 minutes, just once.",
+            "**How much do you play?** «Estoy empezando» (I'm just starting) explains each tab when you open it; «Ya juego bastante» (I play a lot) gets to the point.",
+            "**How it works with the game**: check **Iniciar Alfa Wars con Windows** (recommended)."
+          ]}
+        ]},
+        {"t": "h", "texto": "Your API key"},
+        {"t": "pasos", "items": [
+          "Go to https://account.arena.net/applications with your Guild Wars 2 account and create a *New Key*.",
+          "Give it a name (for example «Alfa Wars») and check the eight permissions below.",
+          "Copy the key and paste it into the wizard or into **Ajustes → Clave de API de Guild Wars 2** (Settings → API key)."
+        ]},
+        {"t": "tarjetas", "cols": 4, "titulo": "The eight permissions", "items": [
+          {"titulo": "`account`", "texto": "Your account (required)."},
+          {"titulo": "`progression`", "texto": "Achievements, Wizard's Vault and today's progress."},
+          {"titulo": "`inventories`", "texto": "Bank, materials and bags."},
+          {"titulo": "`characters`", "texto": "Your characters."},
+          {"titulo": "`builds`", "texto": "Gear and builds."},
+          {"titulo": "`wallet`", "texto": "Your gold and your wallet."},
+          {"titulo": "`unlocks`", "texto": "Your collection and the recipes you know."},
+          {"titulo": "`tradingpost`", "texto": "Your Trading Post orders."}
+        ]},
+        {"t": "nota", "texto": "The key can only **read**: it can't log into your account or change anything. If it's missing a permission, Alfa Wars keeps working and tells you what it can't see (the Cuenta (Account) tab warns you). If you paste something that isn't a key, it tells you before asking the API."}
+      ]
+    },
+    {
+      "id": "panel",
+      "titulo": "The in-game panel",
+      "lema": "The essentials, on top of Guild Wars 2.",
+      "icono": "panel",
+      "bloques": [
+        {"t": "intro", "texto": "When you open GW2, the Alfa Wars panel goes on top of the game by itself. It shows your goal's next step, the active guide with its arrow, upcoming events, your gold and the daily reset."},
+        {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
+          "The header: drag it to move the panel; right-click opens its menu. Its buttons open the window, collapse the panel and hide it.",
+          "Status: whether GW2 is open, your character and the last API read.",
+          "Your gold and the time left until daily reset.",
+          "Session time and Wizard's Vault.",
+          "Your guide or goal, with its arrow. Click here to pick a guide or explore a map.",
+          "Upcoming world bosses and your favorites."
+        ], "bloques": [
+          {"t": "p", "texto": "The panel hides itself when it's not needed:"},
+          {"t": "lista", "items": [
+            "with the game map open;",
+            "on loading screens;",
+            "if Guild Wars 2 isn't in the foreground;",
+            "in combat, if you turn that on in its menu."
+          ]},
+          {"t": "p", "texto": "While the game isn't open, it says «Esperando a Guild Wars 2» (Waiting for Guild Wars 2). It remembers its place on each monitor and can follow the game's interface size."}
+        ]},
+        {"t": "h", "texto": "Make it yours"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "raton", "titulo": "Right-click the header", "texto": "Lock position, click-through, compact mode, which sections to show, size, width, snap to a corner, sounds, when to hide and **Salir de Alfa Wars** (Quit Alfa Wars)."},
+          {"icono": "panel", "titulo": "Profiles", "texto": "Change what's shown in one go: Completo (Full), Raid, Explorar (Explore) or Mínimo (Minimal). In PvP and WvW the profile switches by itself."},
+          {"icono": "ojo", "titulo": "Click-through", "texto": "With [[Ctrl]]+[[Alt]]+[[T]] clicks go through to the game and the panel stays out of the way; its frame changes color. The same shortcut turns it back."},
+          {"icono": "bandeja", "titulo": "Icon next to the clock", "texto": "Hover over it to see your gold and the reset. Its menu opens the window, shows the panel, toggles click-through and has **Salir** (Quit)."}
+        ]},
+        {"t": "nota", "texto": "The panel's **×** only hides it: Alfa Wars stays open next to the clock and [[Ctrl]]+[[Alt]]+[[O]] shows it again. To close it completely: right-click its icon next to the clock → **Salir**, **Salir de Alfa Wars** in the panel menu, or [[Shift]] + click on the **×**."},
+        {"t": "teclas", "titulo": "Keyboard shortcuts (with the game in front)", "items": [
+          {"teclas": ["Ctrl", "Alt", "A"], "texto": "Open or close the Alfa Wars window."},
+          {"teclas": ["Ctrl", "Alt", "O"], "texto": "Show or hide the panel."},
+          {"teclas": ["Ctrl", "Alt", "→"], "texto": "Next guide step. While exploring a map: skip this point."},
+          {"teclas": ["Ctrl", "Alt", "←"], "texto": "Previous guide step."},
+          {"teclas": ["Ctrl", "Alt", "H"], "texto": "Mark your goal's step as done."},
+          {"teclas": ["Ctrl", "Alt", "J"], "texto": "Mark the heart or challenge you're exploring as done."},
+          {"teclas": ["Ctrl", "Alt", "R"], "texto": "Reorder exploration from where you are."},
+          {"teclas": ["Ctrl", "Alt", "G"], "texto": "Open the Oro (Gold) tab."},
+          {"teclas": ["Ctrl", "Alt", "E"], "texto": "Open the Eventos (Events) tab."},
+          {"teclas": ["Ctrl", "Alt", "C"], "texto": "Copy the next event's waypoint, to paste it in chat."},
+          {"teclas": ["Ctrl", "Alt", "T"], "texto": "Click-through panel: clicks go to the game."}
+        ]},
+        {"t": "consejo", "texto": "While you type in the game chat, the shortcuts are released so they don't get in the way. On Spanish or Latin American keyboards, [[AltGr]] equals [[Ctrl]]+[[Alt]]: if a shortcut would type a character (like the «€» from [[AltGr]]+[[E]]), Alfa Wars doesn't use it and warns you in the panel at startup."}
+      ]
+    },
+    {
+      "id": "hoy",
+      "titulo": "Home and Today",
+      "lema": "What's worth doing today, at a glance.",
+      "icono": "hoy",
+      "bloques": [
+        {"t": "intro", "texto": "**Inicio** (Home) is your starting point: your goal, today's plan and the numbers that matter. **Hoy** (Today) gathers everything that resets each day and each week."},
+        {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": [
+          "**¿Qué quieres hacer?** (What do you want to do?, [[Ctrl]]+[[K]]): tabs, actions, items and game terms.",
+          "Search any Encyclopedia item ([[Ctrl]]+[[F]]).",
+          "The tabs ([[Ctrl]]+[[1]]…[[0]], or [[Ctrl]]+[[Tab]]).",
+          "**Tu objetivo** (Your goal): the one you track and how it's going.",
+          "**Tu plan de hoy** (Today's plan): the most useful things now, each with its «Ir» (Go) button.",
+          "Your gold, the daily Vault, the reset and your goals."
+        ]},
+        {"t": "h", "texto": "Today's plan"},
+        {"t": "lista", "titulo": "Alfa Wars looks at your account and the time, and suggests the most useful thing you can do now. For example:", "items": [
+          "the next world boss you haven't done yet, with its map;",
+          "what's left in the Wizard's Vault (the weekly one, when less than a day remains);",
+          "the collection or achievement you've almost finished;",
+          "daily crafting, if a character has a discipline at level 400 or higher;",
+          "the gold you have tied up in things you don't need."
+        ]},
+        {"t": "h", "texto": "Hoy (Today)"},
+        {"t": "img", "img": "hoy", "pie": "Hoy: the resets and the daily and weekly Wizard's Vault."},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "estrella", "titulo": "Wizard's Vault", "texto": "Daily, weekly and seasonal objectives, with their Astral Acclaim. If you did an objective but didn't claim it in game, it says **«¡Reclámala!»** (Claim it!). Also its shop: what's left and what gives the most gold per point."},
+          {"icono": "eventos", "titulo": "Bosses and map chests", "texto": "The 15 world bosses and the 19 meta-event chests: what you've done today and what's left."},
+          {"icono": "ruta", "titulo": "Dungeons and raids", "texto": "The 33 dungeon paths of the day and the 30 raid encounters of the week."},
+          {"icono": "martillo", "titulo": "Daily crafting and to-dos", "texto": "The materials that can only be crafted once a day, and your to-do list: the first three also show in the panel so you can tick them off."}
+        ]},
+        {"t": "nota", "texto": "Completed items are marked automatically only if your key has the **progression** permission; without it, Hoy says so and shows the lists for reference only. Reset times are shown in your local time."}
+      ]
+    },
+    {
+      "id": "eventos",
+      "titulo": "Events",
+      "lema": "World bosses and meta-events, in your time.",
+      "icono": "eventos",
+      "bloques": [
+        {"t": "intro", "texto": "Every world boss and meta-event of each expansion, with its official name in Spanish, the countdown and the time in your time zone (and in UTC). At the top you also see whether it's day or night in Tyria and Cantha."},
+        {"t": "img", "img": "eventos", "pie": "Right now, the filters and the boss train you still need today."},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "estrella", "titulo": "Favorites and alerts", "texto": "Star the events you care about: the panel warns you before they start and, if the game isn't in front, with a Windows notification."},
+          {"icono": "ruta", "titulo": "Boss train", "texto": "The bosses you still need today, in order of time. **Copiar la ruta entera** (Copy the whole route) copies all their waypoints in a row."},
+          {"icono": "flecha", "titulo": "Copy the waypoint", "texto": "Each event's copy button gets its waypoint ready to paste in game chat. [[Ctrl]]+[[Alt]]+[[C]] copies the next favorite's (or the next boss you need) without leaving the game."},
+          {"icono": "buscar", "titulo": "Filters and calendar", "texto": "By expansion, favorites only, hide what's done today, English names and a search box. **Exportar favoritos (.ics)** (Export favorites) sends them to your calendar."}
+        ]},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[E]] opens this tab from the game. Click an event to see all its times today."}
+      ]
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Account, Characters, Achievements",
+      "lema": "Everything you own, who carries it and what's missing.",
+      "icono": "cuenta",
+      "bloques": [
+        {"t": "intro", "texto": "Three tabs to get to know your account in depth. With your API key they fill in by themselves and update every minute; [[F5]] reads them right away."},
+        {"t": "h", "texto": "Cuenta (Account)"},
+        {"t": "img", "img": "cuenta", "pie": "Cuenta: your full wallet and your collection."},
+        {"t": "lista", "items": [
+          "**Your collection**: skins, minis, dyes, mounts, gliders, finishers, outfits, titles, Legendary Armory… how many you have out of how many exist.",
+          "**What you can unlock now** with items you're holding, and the cheapest skins, minis and dyes you're missing on the Trading Post.",
+          "**Your wallet**, your masteries and your characters with their profession and crafting disciplines.",
+          "**¿Dónde lo tengo?** (Where is it?): search an item and it tells you who carries it or where it is: bank, materials, shared inventory, what you're wearing or Trading Post pickup."
+        ]},
+        {"t": "h", "texto": "Personajes (Characters)"},
+        {"t": "dos", "img": "personajes", "lado": "izq", "prop": "60", "pie": "A character with gear, stats and build.", "bloques": [
+          {"t": "lista", "titulo": "Pick a character on the left and you see:", "items": [
+            "equipped gear with prefixes, runes, sigils and infusions;",
+            "attributes as in the Hero panel, with critical chance, health and armor;",
+            "Agony Resistance and what's left for ascended;",
+            "the active build with traits and skills, and the templates;",
+            "and compare two characters."
+          ]}
+        ]},
+        {"t": "h", "texto": "Logros (Achievements)"},
+        {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros: the ones you've almost done, with progress.", "bloques": [
+          {"t": "lista", "items": [
+          "**Casi completados** (Almost done): the ones at 75 % or more, minus those that can no longer be done. They're usually the easiest to finish.",
+          "**Termínalas comprando** (Finish by buying): collections you can complete with gold alone, with currencies you already have or by leveling a discipline.",
+          "**Your achievement points** as the game counts them, collections in progress, all categories and each achievement's details.",
+          "**Seguir** (Track): any achievement can be tracked as a goal, and its next step shows in the panel."
+        ]}
+        ]}
+      ]
+    },
+    {
+      "id": "oro",
+      "titulo": "Gold",
+      "lema": "What your account is worth and how to earn more.",
+      "icono": "oro",
+      "bloques": [
+        {"t": "intro", "texto": "The **Oro** (Gold) tab has seven sections. They all use Black Lion Trading Company prices, refreshed every 5 minutes."},
+        {"t": "importante", "texto": "**The Trading Post keeps 15 % of every sale** (a 5 % listing fee and a 10 % exchange fee), and every Alfa Wars figure already deducts it. They're **estimates**: prices change, and when the lowest sell listing is far above what's really paid, Alfa Wars counts at most 25 % over the highest buy order."},
+        {"t": "img", "img": "oro-resumen", "pie": "Resumen (Summary): your account value and «Cómo ganar oro hoy» (How to earn gold today)."},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "oro", "titulo": "Resumen (Summary)", "texto": "What your account is worth (gold, items and what you have on the Trading Post) if you sold it now, how it changes day by day, where the most valuable stuff is and **Cómo ganar oro hoy**, sorted by gold."},
+          {"icono": "carrito", "titulo": "Qué vender (What to sell)", "texto": "What you don't need, without touching what your goals require: «véndelo ya» (sell now, paid instantly) or «ponlo a la venta» (list it, if you wait). **No vender** (Don't sell) keeps what you want."},
+          {"icono": "martillo", "titulo": "Fabricar para ganar (Craft for profit)", "texto": "Recipes that turn a profit: what you get by selling it minus what its ingredients cost. With your key, only those of your characters' disciplines."},
+          {"icono": "flecha", "titulo": "Revender (Flip)", "texto": "Buy with an order and sell higher: a plan with the share of your gold you choose, never more than 20 % on a single item. What doesn't sell is left out."},
+          {"icono": "nota", "titulo": "Tus órdenes e historial (Orders and history)", "texto": "Your open buy and sell orders, and what you bought and sold in the last 90 days."},
+          {"icono": "campana", "titulo": "Precios que vigilas (Watched prices)", "texto": "Watch a price from the item's page and the in-game panel alerts you when it hits the one you set."},
+          {"icono": "gema", "titulo": "Gemas y monedas (Gems and currencies)", "texto": "How much gold a gem costs and how it changes (with an alert if it drops below your price), and which wallet currencies can be turned into gold."},
+          {"icono": "teclado", "titulo": "Faster", "texto": "[[Ctrl]]+[[Alt]]+[[G]] opens Oro from the game. In the window, [[Ctrl]]+[[PgDn]] and [[Ctrl]]+[[PgUp]] switch between sections."}
+        ]},
+        {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
+          "**Qué vender**: each item with what you'd get and where it is.",
+          "**Revender**: your budget, what you invest and what you'd earn."
+        ]},
+        {"t": "nota", "texto": "The official API doesn't say how much of each item sells, so **Revender** measures it by comparing two Trading Post reads 10 minutes or more apart. The first time it reads the whole Trading Post (about 10–15 seconds)."}
+      ]
+    },
+    {
+      "id": "enciclopedia",
+      "titulo": "Encyclopedia and My Goals",
+      "lema": "Any item in the game and the path to get it.",
+      "icono": "libro",
+      "bloques": [
+        {"t": "intro", "texto": "The **Enciclopedia** (Encyclopedia) has every item in the game (over 74,000), even ones you don't own. Pick one, press **Seguir como objetivo** (Track as goal) and Alfa Wars builds the whole route to get it, with what you already have deducted."},
+        {"t": "dos", "img": "ficha-legendaria", "lado": "der", "prop": "50", "pie": "A legendary's page: each step says where it comes from.", "bloques": [
+          {"t": "lista", "titulo": "Search understands accents, words in any order and typos, and also:", "items": [
+            "English names («Glob of Ectoplasm»);",
+            "chat codes pasted from the game and item IDs;",
+            "filters by type and rarity, «Lo que puedo fabricar» (What I can craft), «Lo que tengo» (What I own) and favorites."
+          ]},
+          {"t": "lista", "titulo": "Each item's page:", "items": [
+            "its Trading Post price and what you get after the 15 %;",
+            "where you have it and what it's used for;",
+            "**Cómo se consigue** (How to get it): the step tree;",
+            "**Seguir como objetivo**, Favorito (Favorite), Wiki, Código de chat (Chat code) and Vigilar precio (Watch price)."
+          ]}
+        ]},
+        {"t": "h", "texto": "Mis objetivos (My Goals)"},
+        {"t": "p", "texto": "In **Mis objetivos** you see the route to what you track, in order: what to buy, what to craft and what to do, with the gold still needed. The in-game panel shows you the next step. If you aren't tracking anything yet, it suggests the closest legendaries based on what you already have."},
+        {"t": "tarjetas", "cols": 3, "items": [
+          {"icono": "ruta", "titulo": "Where each step comes from", "texto": "Recipes (and the recipe sheet to learn first), the Mystic Forge, vendors with their currency, collections and achievements, chests, salvaging and the Trading Post."},
+          {"icono": "carrito", "titulo": "Lista de compras (Shopping list)", "texto": "Everything to buy on the Trading Post, with its total cost. **Copiar** (Copy) puts it on the clipboard."},
+          {"icono": "ajustes", "titulo": "Three modes", "texto": "**Lo más barato** (Cheapest) chooses step by step; **Fabricar todo** (Craft all) and **Comprar todo** (Buy all) force one path. The mode for new goals is set in Ajustes."}
+        ]},
+        {"t": "p", "texto": "With several goals, your inventory is split by priority so the same material isn't counted twice, and when you get the panel's goal it moves on to the next one by itself (both can be changed in **Ajustes → Rutas y objetivos** (Routes and goals))."},
+        {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», searching «ecto».", "bloques": [
+          {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
+          {"t": "p", "texto": "What do you want to do? The shortcut for everything: type and it takes you to tabs and actions, your goals, items, achievements, maps and events, your characters and your currencies. What you used last comes first."},
+          {"t": "p", "texto": "With «qué es» (what is) it explains game terms: karma, Mystic Forge, account bound… Ideal if you're just starting."}
+        ]}
+      ]
+    },
+    {
+      "id": "guias",
+      "titulo": "Guides and map exploration",
+      "lema": "Complete maps point by point, with an arrow.",
+      "icono": "mapa",
+      "bloques": [
+        {"t": "intro", "texto": "In **Guías** (Guides) you pick a map and the in-game panel takes you from point to point along the shortest path: waypoints, points of interest, vistas, renown hearts, hero challenges and mastery points."},
+        {"t": "dos", "img": "guias", "lado": "izq", "prop": "34", "pie": "The maps, with your progress.", "bloques": [
+          {"t": "pasos", "items": [
+            "Open **Guías** and pick a map. You can filter by region or check «Para mi nivel» (For my level).",
+            "With the game open, the panel shows the next point, the distance and an arrow toward it.",
+            "Waypoints, points of interest and vistas are marked automatically when you arrive.",
+            "Hearts, challenges and masteries have to be done: mark them with **Hecho** (Done) in the panel or with [[Ctrl]]+[[Alt]]+[[J]].",
+            "Stuck on one? **Saltar** (Skip, [[Ctrl]]+[[Alt]]+[[→]]) leaves it for the end and **Desde aquí** (From here, [[Ctrl]]+[[Alt]]+[[R]]) reorders what's left from where you are."
+          ]},
+          {"t": "nota", "texto": "Progress is saved per character and per map; if you stop halfway, it picks up when you return. In **Ajustes → Exploración** (Exploration) you choose what happens when you enter a new map: nothing, ask you or start the guide without asking."}
+        ]},
+        {"t": "h", "texto": "Your own guides"},
+        {"t": "p", "texto": "Guides are `.json` files that go in `%APPDATA%\\AlfaWars\\guias` and show up under **Tus guías** (Your guides), at the bottom of the list. In the game, walk to a spot and press **Copiar posición** (Copy position) in the panel: a step ready to paste into your guide is copied. A step can advance on arrival, with the Next button, or when the API says you already have an achievement or an item. The format is explained in the project's README."},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[→]] and [[Ctrl]]+[[Alt]]+[[←]] move forward and back through a guide without leaving the game."}
+      ]
+    },
+    {
+      "id": "ajustes",
+      "titulo": "Settings, privacy and backups",
+      "lema": "Your key, your colors and your data, safe.",
+      "icono": "ajustes",
+      "bloques": [
+        {"t": "dos", "img": "ajustes", "lado": "der", "prop": "40", "pie": "Ajustes: at the top, the key and streaming mode.", "bloques": [
+          {"t": "lista", "titulo": "In Ajustes (Settings) you'll find:", "items": [
+            "**Cuenta** (Account): the API key, **Actualizar ahora** (Update now) and streaming mode.",
+            "**Rutas y objetivos** (Routes and goals): splitting the inventory and the mode for new goals.",
+            "**Ayuda** (Help): **Explicar cada pestaña al abrirla** (Explain each tab, in two sentences, until you press «Entendido» (Got it)) and the glossary.",
+            "**Exploración**, **Colores** (Colors: 8 themes, including a light one and a high-contrast one, and the accent color) and **Panel del juego** (In-game panel).",
+            "**Windows**: Iniciar Alfa Wars con Windows.",
+            "**Atajos de teclado** (Shortcuts), **Enciclopedia**, **Tamaño del texto** (Text size), **Copias de seguridad** (Backups) and **Diagnóstico** (Diagnostics)."
+          ]}
+        ]},
+        {"t": "h", "texto": "Streaming mode"},
+        {"t": "p", "texto": "If you stream or share your screen, turn on **Modo para retransmitir** (Streaming mode, in Ajustes → Cuenta): your account, your characters («Personaje 1», «Personaje 2»…) and your guild aren't shown in the window or the panel, and the key is pasted hidden. The screenshots in this manual were taken that way."},
+        {"t": "h", "texto": "Backups"},
+        {"t": "p", "texto": "Every day a copy of your settings, goals, history and guides is saved automatically (the last 7). With **Guardar una copia…** (Save a copy) you make your own (a .zip) and with **Restaurar una copia…** (Restore a copy) you get it back, for example on another computer. The API key is never copied. Your files are also saved safely against power cuts: if one gets damaged, it's recovered from its copy."},
+        {"t": "h", "texto": "Privacy"},
+        {"t": "tarjetas", "cols": 2, "items": [
+          {"icono": "candado", "titulo": "Your key, encrypted", "texto": "It's stored encrypted with your Windows user (DPAPI): another user or another computer can't read it."},
+          {"icono": "carpeta", "titulo": "Your data, on your PC", "texto": "Everything lives in `%APPDATA%\\AlfaWars`. **Abrir la carpeta de datos** (Open data folder) is in Ajustes → Diagnóstico."},
+          {"icono": "nube", "titulo": "Official sources only", "texto": "It connects to the official GW2 API and the official Guild Wars 2 wiki (for the Mystic Forge, vendors and the event schedule)."},
+          {"icono": "copia", "titulo": "Offline too", "texto": "It keeps the last good read: when you open it you see your account right away and, if the API doesn't respond, it keeps going with that data and tells you what time it's from."}
+        ]}
+      ]
+    },
+    {
+      "id": "faq",
+      "titulo": "Frequently asked questions",
+      "lema": "If something doesn't go as expected.",
+      "icono": "ayuda",
+      "bloques": [
+        {"t": "faq", "items": [
+          {"q": "I don't see the panel on top of the game.", "a": "Set GW2 to **Windowed Fullscreen** (*Options → Graphics Options*): in fullscreen it can't be shown. Remember it hides with the map open, on loading screens and when the game isn't in front. If you hid it, [[Ctrl]]+[[Alt]]+[[O]] brings it back; if it ended up off screen, use **Volver a la posición inicial** (Reset position) in its menu."},
+          {"q": "The panel says «Esperando a Guild Wars 2».", "a": "That's normal until the game is open with a character on the map. Open GW2 and the panel will go on top by itself. Remember the game doesn't open Alfa Wars: open it yourself first or leave **Iniciar Alfa Wars con Windows** checked."},
+          {"q": "It says my key is missing a permission.", "a": "The key was created without one of the eight permissions. Create another at https://account.arena.net/applications with all of them checked and paste it into **Ajustes → Clave de API de Guild Wars 2**. Without `progression` you can't see today's progress; without `wallet`, your gold; without `builds`, your gear; without `tradingpost`, your orders."},
+          {"q": "What I just did doesn't show up yet.", "a": "The official API updates every few minutes and Alfa Wars reads it once a minute (characters, every 5 minutes). Press [[F5]] in the window to read your account right away."},
+          {"q": "A keyboard shortcut doesn't work.", "a": "Check the panel's notice at startup: it says if another program already uses that shortcut or if your keyboard types a character with it ([[AltGr]]). While you type in the game chat, shortcuts aren't used."},
+          {"q": "How do I close Alfa Wars?", "a": "The panel's **×** only hides it. To quit: right-click its icon next to the clock → **Salir** (Quit), or **Salir de Alfa Wars** in the panel menu (right-click the header)."},
+          {"q": "Where does it keep my data?", "a": "In `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Before touching anything, save a copy in Ajustes → Copias de seguridad. If something fails, **Copiar informe** (Copy report, in Diagnóstico) gathers what's needed to ask for help."},
+          {"q": "Is using it against the game's rules?", "a": "Alfa Wars only reads what GW2 shares with external programs and the official API; it doesn't modify the game or automate anything, as ArenaNet's rules for third-party tools require. It's a fan project with no official affiliation with ArenaNet."}
+        ]}
+      ]
+    }
+  ],
+  "contraportada": {
+    "titulo": "See you in Tyria",
+    "texto": "Alfa Wars is a project by La Jauría, built from scratch for Guild Wars 2. Thanks for playing with us.",
+    "enlace": "Downloads and news:",
+    "pie": "Alfa Wars {v} · Made by toxic3000 for La Jauría\nGuild Wars 2 is a trademark of ArenaNet / NCSOFT. Alfa Wars is a fan project with no official affiliation with them."
+  }
+}

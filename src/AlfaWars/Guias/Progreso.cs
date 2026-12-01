@@ -220,6 +220,7 @@ public sealed class Progreso
         var d = System.Windows.Application.Current?.Dispatcher;
         if (d is null) { GuardarYa(); return; }
         // 0.9.17: desde otro hilo se pasa al de la ventana: guardar recorre tus ajustes y el panel los cambia a la vez (podía fallar el guardado)
+        if (d.HasShutdownStarted) { GuardarYa(); return; }   // 1.0: cerrándose, ya no se puede dejar para luego
         if (!d.CheckAccess()) { d.BeginInvoke(Guardar); return; }
         _aGuardar = this;
         if (_pendiente is null)

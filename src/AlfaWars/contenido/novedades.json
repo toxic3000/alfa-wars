@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.0.0",
+    "titulo": "Alfa Wars 1.0 🐺",
+    "puntos": [
+      "La primera versión estable: el panel encima del juego, Hoy, Eventos, tu cuenta y tus personajes, Oro, la Enciclopedia con 75.000 objetos y rutas completas para tus legendarias.",
+      "Revisada a fondo en 17 versiones de pulido: tus datos se guardan a prueba de cortes, aguanta los fallos de la API y el modo para retransmitir oculta tus nombres en todas partes.",
+      "Con manual de usuario en 10 idiomas. Gracias por jugar con La Jauría."
+    ]
+  },
+  {
     "version": "0.9.17",
     "titulo": "Hoy y Personajes, más claros",
     "puntos": [

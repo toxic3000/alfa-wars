@@ -674,7 +674,8 @@ public sealed class ClienteGw2
             Fecha = inicioLectura,
             // 0.9.17: y si lo que se usó para rellenar estaba también a medias, tampoco (tras cambiar de clave, dos lecturas seguidas con los
             // logros fallando contaban como completas y luego se celebraba un logro de hace años)
-            Completada = (fallidas.Count == 0 || completada && (anterior!.Errores.Count == 0 || anterior.Completada)) && !errores.Any(e => e.StartsWith("achievements (topes)")),
+            // 1.0: por partes: es completa si lo que falla ahora se leyó bien la vez anterior (antes, tras una lectura a medias, ya nunca)
+            Completada = (fallidas.Count == 0 || completada && !fallidas.Any(f => anterior!.Errores.Any(e => e.StartsWith(f.Split('?')[0])))) && !errores.Any(e => e.StartsWith("achievements (topes)")),
         };
         cuenta?.Dispose();
         foreach (var e in errores) Registro.Escribir("API " + e);

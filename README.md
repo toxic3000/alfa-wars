@@ -1,12 +1,150 @@
-<img src="marca/logo.png" width="96" alt="Alfa Wars">
+<div align="center">
+
+<img src="marca/logo.png" width="128" alt="Alfa Wars">
 
 # Alfa Wars
 
-Guía paso a paso para **Guild Wars 2**, hecha desde cero por La Jauría.
+### Tu compañero para **Guild Wars 2** · hecho por La Jauría
 
-Alfa Wars es un panel que flota sobre el juego: te dice qué hacer, te apunta con una flecha hacia el siguiente objetivo y avanza solo cuando llegas. **Solo lee** la posición que GW2 publica para programas externos (MumbleLink); nunca toca el juego ni automatiza nada, así que cumple las reglas de ArenaNet para herramientas de terceros.
+Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
+**Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-## Qué hace
+![Versión](https://img.shields.io/badge/versión-1.0-8BE04E?style=for-the-badge)
+![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
+![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
+![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
+
+**[⬇ Descargar Alfa Wars 1.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+
+<br>
+
+<img src="docs/capturas/inicio.png" width="900" alt="Inicio de Alfa Wars: tu plan de hoy, tu oro y la Bóveda del Brujo">
+
+</div>
+
+---
+
+## ✨ Lo que vas a ver
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🐺 El panel, encima del juego
+Tus próximos jefes, tu guía con flecha, tu objetivo, el oro y la Bóveda del Brujo. Se oculta solo con el mapa, en las cargas o si cambias de ventana.
+
+<img src="docs/capturas/panel.png" width="300" alt="Panel del juego">
+
+</td>
+<td width="50%" valign="top">
+
+### ☀ Hoy, sin olvidar nada
+Reinicios, Bóveda diaria y semanal (con «¡Reclámala!» cuando toca), jefes, cofres, mazmorras, incursiones y tus pendientes.
+
+<img src="docs/capturas/hoy.png" width="420" alt="Pestaña Hoy">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### ⏰ Eventos a tu hora
+Todos los metaeventos y jefes del mundo en tu hora local, favoritos con aviso en el juego, tren de jefes y punto de ruta para copiar.
+
+<img src="docs/capturas/eventos.png" width="420" alt="Pestaña Eventos">
+
+</td>
+<td valign="top">
+
+### 🎯 Rutas hasta tu legendaria
+Elige cualquier objeto y Alfa Wars arma el camino entero: recetas, Forja Mística, vendedores, colecciones y el Bazar, contando lo que ya tienes.
+
+<img src="docs/capturas/ficha-legendaria.png" width="420" alt="Ficha de una legendaria con su ruta">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### ◉ Oro que de verdad se paga
+El valor de tu cuenta, qué vender, qué fabricar con beneficio y un plan de reventa con tu presupuesto, ya sin el 15 % del Bazar.
+
+<img src="docs/capturas/oro-resumen.png" width="420" alt="Oro: resumen">
+
+</td>
+<td valign="top">
+
+### ⇄ Revender en el Bazar
+Órdenes de compra y de venta con beneficio, profundidad de mercado y lo que se vendió de verdad entre dos lecturas.
+
+<img src="docs/capturas/oro-reventa.png" width="420" alt="Oro: revender">
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### ⚔ Tus personajes
+Equipo con runas e infusiones, atributos como en el panel de héroe, build activa, qué falta para ascendido y comparar dos personajes.
+
+<img src="docs/capturas/personajes.png" width="420" alt="Pestaña Personajes">
+
+</td>
+<td valign="top">
+
+### 🏆 Logros y tu cuenta
+Los que casi tienes, las colecciones que puedes terminar comprando, tu cartera completa y tu colección de aspectos, minis y monturas.
+
+<img src="docs/capturas/logros.png" width="420" alt="Pestaña Logros">
+
+</td>
+</tr>
+</table>
+
+> Las capturas son de una cuenta real con el **modo para retransmitir** activado: los nombres de la cuenta y de los personajes salen como «cuenta oculta» y «Personaje 1, 2…».
+
+## 🚀 Empieza en un minuto
+
+1. **Descarga** `Instalar-AlfaWars.exe` de la [última versión](../../releases/latest) y ábrelo. No pide permisos de administrador.
+2. Deja marcado **«Iniciar Alfa Wars con Windows»**: GW2 no abre Alfa Wars, y así estará listo cuando juegues.
+3. El **asistente** te guía en cuatro pasos: tu clave de API (opcional), la enciclopedia, cuánto juegas y cómo funciona con el juego.
+4. Pon GW2 en **«Ventana sin bordes»** (Opciones → Gráficos) y el panel aparecerá encima del juego.
+
+<p align="center">
+<img src="docs/capturas/instalador.png" width="420" alt="Instalador"> &nbsp;
+<img src="docs/capturas/asistente.png" width="420" alt="Asistente de bienvenida">
+</p>
+
+| Atajo | Qué hace |
+|---|---|
+| `Ctrl+Alt+A` | Abre la ventana de Alfa Wars |
+| `Ctrl+Alt+O` | Muestra u oculta el panel del juego |
+| `Ctrl+Alt+T` | Panel atravesable: los clics van al juego |
+| `Ctrl+Alt+→ / ←` | Paso siguiente o anterior de la guía |
+| `Ctrl+Alt+E` / `G` | Eventos / Oro |
+| `Ctrl+Alt+C` | Copia el punto de ruta del próximo evento favorito |
+| `Ctrl+K` | «¿Qué quieres hacer?»: busca cualquier cosa de la app |
+
+## 📖 Manual de usuario
+
+El manual completo, con capturas, en 10 idiomas (la app está en español; el manual te dice el nombre en pantalla de cada botón):
+
+| | | |
+|---|---|---|
+| 🇲🇽 [Español (México)](docs/manual/AlfaWars-Manual-Espanol-Mexico.pdf) | 🇪🇸 [Español (España)](docs/manual/AlfaWars-Manual-Espanol-Espana.pdf) | 🇬🇧 [English](docs/manual/AlfaWars-Manual-English.pdf) |
+| 🇩🇪 [Deutsch](docs/manual/AlfaWars-Manual-Deutsch.pdf) | 🇫🇷 [Français](docs/manual/AlfaWars-Manual-Francais.pdf) | 🇧🇷 [Português (Brasil)](docs/manual/AlfaWars-Manual-Portugues-Brasil.pdf) |
+| 🇷🇺 [Русский](docs/manual/AlfaWars-Manual-Russian.pdf) | 🇰🇷 [한국어](docs/manual/AlfaWars-Manual-Korean.pdf) | 🇨🇳 [简体中文](docs/manual/AlfaWars-Manual-Chinese-Simplified.pdf) · 🇹🇼 [繁體中文](docs/manual/AlfaWars-Manual-Chinese-Traditional.pdf) |
+
+## 🔒 Tu cuenta, a salvo
+
+- **Tu clave de API** se guarda cifrada con tu usuario de Windows y solo viaja a la API oficial de ArenaNet.
+- **Modo para retransmitir**: cambia los nombres de tu cuenta, tus personajes y tu gremio en todo lo que se ve.
+- **Solo lectura**: Alfa Wars lee lo que GW2 publica para programas externos (MumbleLink) y la API oficial. No inyecta nada en el juego ni automatiza acciones.
+- **Tus datos** (ajustes, objetivos, historial de oro) se guardan en tu PC con copia de seguridad diaria.
+
+---
+
+## Todo lo que hace
 
 - **Enciclopedia completa**: todos los objetos del juego (más de 74.000), aunque no los tengas, con un buscador que entiende tildes, palabras en cualquier orden, erratas, nombres en inglés («Glob of Ectoplasm»), códigos de chat pegados del juego y números de objeto; con filtros por tipo y rareza.
 - **Rutas automáticas para cualquier objeto**: eliges un objeto y Alfa Wars arma solo el camino para conseguirlo, juntando:
