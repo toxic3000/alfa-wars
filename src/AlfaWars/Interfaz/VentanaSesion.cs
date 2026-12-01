@@ -109,7 +109,11 @@ public partial class VentanaAlfa
             var borrar = new Button { Content = "✕", Padding = new Thickness(6, 0, 6, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Borrar del historial" };
             System.Windows.Automation.AutomationProperties.SetName(borrar, "Borrar la sesión " + h.Nombre);
             var sesion = h;
-            borrar.Click += (_, _) => { Sesiones.Borrar(sesion); _ = PintarOro(); };
+            borrar.Click += (_, _) =>
+            {
+                int i = Sesiones.Borrar(sesion); _ = PintarOro();
+                OfrecerDeshacer($"Sesión «{Datos.Privacidad.Texto(sesion.Nombre)}» borrada", () => { Sesiones.Devolver(sesion, i); _ = PintarOro(); });   // 1.8
+            };
             DockPanel.SetDock(borrar, Dock.Right);
             var der = new TextBlock { Text = h.PorHora is long ph ? $"{Signo(ph)} /h" : "—", Foreground = (Brush)FindResource(h.PorHora == mejor && mejor is not null ? "Acento" : "Oro"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0), FontWeight = h.PorHora == mejor ? FontWeights.SemiBold : FontWeights.Normal };
             DockPanel.SetDock(der, Dock.Right);

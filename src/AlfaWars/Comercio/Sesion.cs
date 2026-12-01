@@ -209,7 +209,11 @@ public static class Sesiones
 
     private static void Cerrar() { A.Activa = null; Ultimo = null; ClienteGw2.PersonajesAlDia = false; Guardar(); }
 
-    public static void Borrar(SesionFarmeo s) { A.Hechas.Remove(s); Guardar(); }
+    /// <summary>Borra una sesión del historial; devuelve dónde estaba (para deshacerlo).</summary>
+    public static int Borrar(SesionFarmeo s) { int i = A.Hechas.IndexOf(s); A.Hechas.Remove(s); Guardar(); return i; }
+
+    /// <summary>1.8: deshacer el borrado (vuelve a su sitio).</summary>
+    public static void Devolver(SesionFarmeo s, int i) { if (A.Hechas.Contains(s)) return; A.Hechas.Insert(Math.Clamp(i, 0, A.Hechas.Count), s); Guardar(); }
 
     private static void Guardar()
     {

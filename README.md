@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.7-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.8-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.7](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.8](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,16 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.7
+## 🆕 Nuevo en la 1.8
+
+### 🧩 Más cómoda: tarjetas plegables y deshacer
+- **Pliega lo que no usas** con un clic en el título de cada tarjeta, y se queda así. ¿Solo haces McM? Pliega las incursiones.
+- **Deshacer (Ctrl+Z):** lo que quitas sin querer (un pendiente, algo de tu rutina, una sesión de farmeo, algo del plan) vuelve durante 10 segundos.
+- **F1** te enseña los atajos, y cada pestaña dice para qué sirve.
+
+<img src="docs/capturas/hoy-plegadas.png" width="720" alt="Hoy con tarjetas plegadas">
+
+## Nuevo en la 1.7
 
 ### 📈 Seguimiento: cuánto avanzas y a qué ritmo
 - **Cuenta → Tu progreso:** una foto al día de tu cuenta y cuánto has avanzado en 7, 30 o 90 días (puntos de logro, oro, karma, laureles, aclamación astral, rango de McM…), con su gráfica. Y **Conseguidos**: lo que lograste con Alfa Wars y cuánto tardaste.

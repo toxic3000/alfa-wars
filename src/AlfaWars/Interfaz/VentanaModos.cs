@@ -78,7 +78,12 @@ public partial class VentanaAlfa
             var f = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
             var borrar = new Button { Content = "✕", Padding = new Thickness(6, 0, 6, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Quitar de tu rutina" };
             System.Windows.Automation.AutomationProperties.SetName(borrar, "Quitar de tu rutina: " + r.Texto);
-            borrar.Click += (_, _) => { A.Rutina.Remove(r); A.Guardar(); PintarHoy(); };
+            borrar.Click += (_, _) =>
+            {
+                int i = A.Rutina.IndexOf(r);
+                A.Rutina.Remove(r); A.Guardar(); PintarHoy();
+                OfrecerDeshacer($"Quitado de tu rutina: «{Privacidad.Texto(r.Texto)}»", () => { A.Rutina.Insert(Math.Clamp(i, 0, A.Rutina.Count), r); A.Guardar(); PintarHoy(); });   // 1.8
+            };
             DockPanel.SetDock(borrar, Dock.Right);
             f.Children.Add(borrar);
             var marca = new CheckBox { Content = Privacidad.Texto(r.Texto), IsChecked = r.Hecho, VerticalAlignment = VerticalAlignment.Center };

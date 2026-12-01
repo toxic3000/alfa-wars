@@ -524,7 +524,9 @@ public partial class VentanaAlfa : Window
             : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}" + TextoCambio(Comercio.Historial.Cambio(Comercio.Historial.D.ValorCuenta, Comercio.Historial.Metodos, DateTime.Now)), "#E0B04B"));
         InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : b2.MetaActual >= b2.MetaTotal ? "¡reclama el cofre en el juego!" : "tareas hechas") : c is null ? "Conecta tu clave de API" : c.PermisosClave.Contains("progression") ? "se actualiza tras el reinicio" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
-        InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), A.Objetivos.Count == 1 ? "objeto que sigues" : "objetos que sigues", "#B57BFF"));
+        // 1.8: los que te faltan (antes contaba también los ya conseguidos y los logros, y decía «objetos»)
+        int activos = A.Objetivos.Count(o => !A.Conseguidos.Contains(o));
+        InicioCifras.Children.Add(Cifra("OBJETIVOS", activos.ToString(), (activos == 1 ? "objetivo en marcha" : "objetivos en marcha") + (A.Objetivos.Count > activos ? $" · {A.Objetivos.Count - activos} conseguidos" : ""), "#B57BFF"));
 
         // Accesos: recientes y favoritos
         InicioAccesos.Children.Clear();
@@ -591,7 +593,12 @@ public partial class VentanaAlfa : Window
                 var no = new Button { Content = "✕", Padding = new Thickness(6, 1, 6, 1), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0),
                     Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Hoy no: quitarlo del plan hasta el reinicio diario" };
                 System.Windows.Automation.AutomationProperties.SetName(no, "Hoy no: " + t.Titulo);
-                no.Click += (_, _) => { A.PlanHoyNo[clave] = Planificador.Dia(DateTime.UtcNow); A.Guardar(); PintarPlan(true); };
+                var titulo = t.Titulo;
+                no.Click += (_, _) =>
+                {
+                    A.PlanHoyNo[clave] = Planificador.Dia(DateTime.UtcNow); A.Guardar(); PintarPlan(true);
+                    OfrecerDeshacer($"Quitado del plan hasta el reinicio diario: «{Datos.Privacidad.Texto(titulo)}»", () => { A.PlanHoyNo.Remove(clave); A.Guardar(); PintarPlan(true); });   // 1.8
+                };
                 DockPanel.SetDock(no, Dock.Right);
                 fila.Children.Add(no);
             }
@@ -612,7 +619,7 @@ public partial class VentanaAlfa : Window
         }
         if (quitadas > 0)
         {
-            var volver = new Button { Content = $"Ver lo que quitaste hoy ({quitadas})", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+            var volver = new Button { Content = $"Devolver al plan lo que quitaste hoy ({quitadas})", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
             volver.Click += (_, _) => { A.PlanHoyNo.Clear(); A.Guardar(); PintarPlan(true); };
             InicioPlanLista.Children.Add(volver);
         }
@@ -1022,7 +1029,7 @@ public partial class VentanaAlfa : Window
         if (cat is not null)
             foreach (var id in A.Objetivos)
             {
-                var ruta = Estado.Ruta(id)!;
+                if (Estado.Ruta(id) is not { } ruta) continue;   // 1.8: un logro que ya no está en la enciclopedia nueva
                 var pasos = GeneradorRuta.Pasos(ruta);
                 long oro = GeneradorRuta.OroRestante(ruta);
                 total += oro;
@@ -1126,7 +1133,8 @@ public partial class VentanaAlfa : Window
     {
         if (ListaObjetivos.SelectedItem is not ObjetivoVM o) { DetalleObjetivo.Visibility = Visibility.Hidden; ObjEligeTexto.Visibility = Visibility.Visible; return; }
         DetalleObjetivo.Visibility = Visibility.Visible; ObjEligeTexto.Visibility = Visibility.Collapsed;
-        var ruta = _rutaObjetivo = Estado.Ruta(o.Id)!;
+        if (Estado.Ruta(o.Id) is not { } rutaElegida) { DetalleObjetivo.Visibility = Visibility.Hidden; ObjEligeTexto.Visibility = Visibility.Visible; return; }   // 1.8
+        var ruta = _rutaObjetivo = rutaElegida;
         _pintandoObjetivo = true;
         ObjTitulo.Text = ruta.Nombre;
         ObjCantidad.Text = A.Cantidad(o.Id).ToString();
@@ -1558,6 +1566,8 @@ public partial class VentanaAlfa : Window
         {
             if (Todos<TextBlock>(PagHoy).FirstOrDefault(t => t.IsVisible && t.Text.StartsWith(valor, StringComparison.OrdinalIgnoreCase)) is { } titulo)
             {
+                // 1.8: si la plegaste, se despliega (y se vuelve a buscar al repintar Hoy)
+                if (A.TarjetasPlegadas.Remove(ClaveTarjeta(titulo.Text))) { A.Guardar(); PintarHoy(); return; }
                 titulo.BringIntoView(new Rect(0, 0, 1, 260));
                 _tarjetaHoyPedida = null;
             }
@@ -1573,7 +1583,12 @@ public partial class VentanaAlfa : Window
         var c = Estado.Cuenta;
         var (diario, semanal) = Estado.Reinicios();
 
-        var reinicios = new RejillaAdaptable { Columnas = 4 };
+        // 1.8: con tarjetas de Hoy plegadas, cómo desplegarlas todas de una vez (el botón se rellena al terminar: hasta entonces no se sabe cuáles son de Hoy)
+        var desplegar = new Button { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8), Padding = new Thickness(8, 2, 8, 2),
+            ToolTip = "Pliega o despliega cada tarjeta con un clic en su título", Visibility = Visibility.Collapsed };
+        p.Children.Add(desplegar);
+        _clavesPintadas = new HashSet<string>();
+        var reinicios = new RejillaAdaptable { Columnas = 5 };   // 1.8: son 5 cifras (antes 4 y luego se cambiaba)
         reinicios.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"a las {Estado.ProximosReinicios().diario:HH:mm} (tu hora)", "#8BE04E"));
         reinicios.Children.Add(Cifra("REINICIO SEMANAL", Estado.Duracion(semanal), $"el {Estado.ProximosReinicios().semanal.ToString("dddd 'a las' HH:mm", Textos.Es)} (tu hora)", "#62A4DA"));
         // Sin el permiso «progression» no se sabe qué hiciste: «—» y por qué (antes «0 / 15», como si no hubieras hecho nada)
@@ -1657,9 +1672,14 @@ public partial class VentanaAlfa : Window
         foreach (var t in A.Pendientes.ToList())
         {
             var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
-            var borrar = new Button { Content = "✕", Padding = new Thickness(6, 0, 6, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
+            var borrar = new Button { Content = "✕", Padding = new Thickness(6, 0, 6, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Borrar este pendiente" };
             System.Windows.Automation.AutomationProperties.SetName(borrar, "Borrar pendiente: " + t.Texto);   // 0.9.17
-            borrar.Click += (_, _) => { A.Pendientes.Remove(t); A.Guardar(); PintarHoy(); };
+            borrar.Click += (_, _) =>
+            {
+                int i = A.Pendientes.IndexOf(t);
+                A.Pendientes.Remove(t); A.Guardar(); PintarHoy();
+                OfrecerDeshacer($"Pendiente borrado: «{Datos.Privacidad.Texto(t.Texto)}»", () => { A.Pendientes.Insert(Math.Clamp(i, 0, A.Pendientes.Count), t); A.Guardar(); PintarHoy(); });   // 1.8
+            };
             DockPanel.SetDock(borrar, Dock.Right);
             var chk = new CheckBox { Content = t.Texto, IsChecked = t.Hecho };
             chk.Click += (_, _) => { t.Hecho = chk.IsChecked == true; A.Guardar(); };
@@ -1687,10 +1707,27 @@ public partial class VentanaAlfa : Window
             int hechos = A.Pendientes.Count(x => x.Hecho);
             if (hechos == 0) { PieEstado.Text = "No hay pendientes marcados como hechos."; return; }
             if (MessageBox.Show(this, $"¿Quitar {Textos.N(hechos, "pendiente hecho", "pendientes hechos")} de la lista?", "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            var quitados = A.Pendientes.Select((x, i) => (x, i)).Where(t => t.x.Hecho).ToList();
             A.Pendientes.RemoveAll(x => x.Hecho); A.Guardar(); PintarHoy();
+            if (quitados.Count > 0)
+                OfrecerDeshacer(quitados.Count == 1 ? "Quitado 1 pendiente hecho" : $"Quitados {quitados.Count} pendientes hechos", () =>
+                {
+                    // Solo los quitados, en su sitio (sin pisar lo que añadiste o borraste después)
+                    foreach (var (x, i) in quitados) if (!A.Pendientes.Contains(x)) A.Pendientes.Insert(Math.Clamp(i, 0, A.Pendientes.Count), x);
+                    A.Guardar(); PintarHoy();
+                });   // 1.8
         };
         lista.Children.Add(limpiar);
         p.Children.Add(Tarjeta("MIS PENDIENTES", lista));
+        // 1.8: el botón de desplegar, con las plegadas de Hoy
+        var deHoy = (_clavesPintadas ?? new()).Where(A.TarjetasPlegadas.Contains).ToList();
+        _clavesPintadas = null;
+        if (deHoy.Count > 0)
+        {
+            desplegar.Content = $"▾ Desplegar {Textos.N(deHoy.Count, "tarjeta plegada", "tarjetas plegadas")}";
+            desplegar.Visibility = Visibility.Visible;
+            desplegar.Click += (_, _) => { foreach (var k in deHoy) A.TarjetasPlegadas.Remove(k); A.Guardar(); PintarHoy(); };
+        }
     }
 
     /// <summary>Lista con lo hecho (✔) y lo que falta (○); lo hecho que no está en la lista se añade con el nombre de la API.</summary>
@@ -2139,12 +2176,77 @@ public partial class VentanaAlfa : Window
         return new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(color), BorderThickness = new Thickness(0, 2, 0, 0), Child = s };
     }
 
+    /// <summary>La clave de una tarjeta para recordar si está plegada: su título sin las cifras («JEFES DEL MUNDO · 3 de 15» → «JEFES DEL MUNDO»).</summary>
+    internal static string ClaveTarjeta(string titulo) =>
+        System.Text.RegularExpressions.Regex.Replace(titulo, @"\s*(·\s*\d.*|\(.*)$", "").Trim();
+
+    /// <summary>
+    /// Una tarjeta con su título. 1.8: se pliega y despliega con un clic en el título (o Intro/Espacio con el foco en él) y se recuerda:
+    /// así quitas de en medio lo que no usas (un jugador de McM no necesita las incursiones, y al revés).
+    /// </summary>
     private Border Tarjeta(string titulo, UIElement contenido)
     {
         var s = new StackPanel();
-        s.Children.Add(new TextBlock { Text = titulo, Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 10) });
+        var clave = ClaveTarjeta(titulo);
+        _clavesPintadas?.Add(clave);
+        bool plegada = A.TarjetasPlegadas.Contains(clave);
+        var cabecera = new DockPanel { Background = Brushes.Transparent, Cursor = Cursors.Hand, Focusable = true, ToolTip = "Clic: plegar o desplegar", Margin = new Thickness(0, 0, 0, plegada ? 0 : 10) };
+        System.Windows.Automation.AutomationProperties.SetName(cabecera, titulo + (plegada ? " (plegada)" : ""));
+        var flecha = new TextBlock { Text = plegada ? "▸" : "▾", Foreground = (Brush)FindResource("Tenue"), FontSize = 12, Margin = new Thickness(8, 0, 0, 0) };
+        DockPanel.SetDock(flecha, Dock.Right);
+        cabecera.Children.Add(flecha);
+        cabecera.Children.Add(new TextBlock { Text = titulo, Style = (Style)FindResource("Etiqueta") });
+        s.Children.Add(cabecera);
+        contenido.Visibility = plegada ? Visibility.Collapsed : Visibility.Visible;
         s.Children.Add(contenido);
-        return new Border { Style = (Style)FindResource("TarjetaAlfa"), Child = s };
+        Border? borde = null;
+        void Alternar()
+        {
+            bool ahora = contenido.Visibility == Visibility.Visible;
+            if (borde is not null) borde.VerticalAlignment = ahora ? VerticalAlignment.Top : VerticalAlignment.Stretch;   // plegada, sin el alto de la de al lado
+            contenido.Visibility = ahora ? Visibility.Collapsed : Visibility.Visible;
+            flecha.Text = ahora ? "▸" : "▾";
+            cabecera.Margin = new Thickness(0, 0, 0, ahora ? 0 : 10);
+            if (ahora) A.TarjetasPlegadas.Add(clave); else A.TarjetasPlegadas.Remove(clave);
+            System.Windows.Automation.AutomationProperties.SetName(cabecera, titulo + (ahora ? " (plegada)" : ""));
+            A.Guardar();
+        }
+        cabecera.MouseLeftButtonUp += (_, _) => Alternar();
+        cabecera.KeyDown += (_, e) => { if (e.Key is Key.Enter or Key.Space) { Alternar(); e.Handled = true; } };
+        borde = new Border { Style = (Style)FindResource("TarjetaAlfa"), Child = s, VerticalAlignment = plegada ? VerticalAlignment.Top : VerticalAlignment.Stretch };
+        return borde;
+    }
+
+    // ---------------- 1.8: deshacer ----------------
+
+    /// <summary>Las tarjetas que se están pintando (para que Hoy sepa cuáles de las plegadas son suyas).</summary>
+    private HashSet<string>? _clavesPintadas;
+
+    private Action? _deshacer;
+    private readonly DispatcherTimer _relojDeshacer = new() { Interval = TimeSpan.FromSeconds(10) };
+
+    /// <summary>1.8: lo que acabas de quitar se puede recuperar durante 10 s (botón en la barra de abajo o Ctrl+Z).</summary>
+    private void OfrecerDeshacer(string texto, Action deshacer)
+    {
+        _deshacer = deshacer;
+        PieEstado.Text = texto;
+        PieDeshacer.ToolTip = "Deshacer: " + texto;   // aunque otro aviso tape el texto de abajo
+        PieDeshacer.Visibility = Visibility.Visible;
+        _relojDeshacer.Stop();
+        _relojDeshacer.Tick -= FinDeshacer; _relojDeshacer.Tick += FinDeshacer;
+        _relojDeshacer.Start();
+    }
+
+    private void FinDeshacer(object? s, EventArgs e) { _relojDeshacer.Stop(); _deshacer = null; PieDeshacer.Visibility = Visibility.Collapsed; }
+
+    private void Deshacer_Click(object s, RoutedEventArgs e) => Deshacer();
+
+    private void Deshacer()
+    {
+        if (_deshacer is not { } d) return;
+        FinDeshacer(null, EventArgs.Empty);
+        d();
+        PieEstado.Text = "↶ Deshecho";
     }
 
     private TextBlock Titulo(string t) => new() { Text = t, Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 8, 0, 8) };
@@ -2324,6 +2426,8 @@ public partial class VentanaAlfa : Window
     {
         var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
         if (Paleta.Visibility == Visibility.Visible || Asistente.Visibility == Visibility.Visible) return;   // nada detrás de lo que está abierto
+        // 1.8: F1, los atajos de teclado
+        if (tecla == Key.F1) { e.Handled = true; IrAComando("accion:atajos"); return; }
         // F5 o Ctrl + R: volver a leer tu cuenta
         if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { e.Handled = true; _ = ActualizarConAviso(); return; }
         // Esc en el buscador: lo vacía y devuelve el foco a la ventana
@@ -2344,6 +2448,7 @@ public partial class VentanaAlfa : Window
             caja.Focus(); caja.SelectAll(); e.Handled = true; return;
         }
         if (tecla == Key.K) { AbrirPaleta(); e.Handled = true; return; }
+        if (tecla == Key.Z && _deshacer is not null && Keyboard.FocusedElement is not TextBox) { Deshacer(); e.Handled = true; return; }   // 1.8
         if (tecla == Key.OemComma) { TabAjustes.IsChecked = true; e.Handled = true; return; }
         if (tecla is Key.PageDown or Key.PageUp && TabOro.IsChecked == true)
         {

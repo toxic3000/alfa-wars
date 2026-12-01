@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.8.0",
+    "titulo": "Más cómoda: tarjetas plegables y deshacer",
+    "puntos": [
+      "Pliega con un clic en su título las tarjetas que no usas (en Hoy, Cuenta, Oro…) y se quedan plegadas. En Hoy, un botón las despliega todas.",
+      "Lo que quitas se puede recuperar durante 10 segundos con «Deshacer» o Ctrl+Z: pendientes, tu rutina, sesiones de farmeo y lo que quitas del plan.",
+      "F1 te enseña los atajos de teclado y cada pestaña dice para qué sirve al pasar el ratón. Inicio cuenta solo los objetivos en marcha."
+    ]
+  },
+  {
     "version": "1.7.0",
     "titulo": "Seguimiento: cuánto avanzas y a qué ritmo",
     "puntos": [

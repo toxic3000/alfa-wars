@@ -211,6 +211,9 @@ public partial class VentanaAlfa
         var antes = _logroFicha?.Id;
         ListaLogros.ItemsSource = lista;
         LogrosResumen.Text = $"{titulo} · {Textos.N(lista.Count, "logro", "logros")}" + (lista.Count >= 400 ? " (afina la búsqueda)" : "")
+            // 1.8: sin seguir ninguno, cómo se sigue (antes solo «0 logros»)
+            + (lista.Count == 0 && t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: LogrosQueSigues } ? " · elige un logro y pulsa «Seguir como objetivo» para tener aquí su ruta" : "")
+            + (lista.Count == 0 && t.Length >= 2 ? " · prueba con menos palabras o busca en todo con Ctrl+K" : "")
             + (t.Length < 2 && ListaCategorias.SelectedItem is CategoriaVM { Id: CasiCompletados } ? $" ({alCasi ?? lista.Count(x => x.Avance >= 0.75)} al 75 % o más)" : "");
         if (antes is int id && lista.FirstOrDefault(v => v.Logro.Id == id) is { } sel) ListaLogros.SelectedItem = sel;
     }

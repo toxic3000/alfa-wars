@@ -94,17 +94,17 @@
                     </Border>
                 </DockPanel>
                 <WrapPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
-                    <RadioButton x:Name="TabInicio" Tag="Inicio" ToolTip="Ctrl+1" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabHoy" Tag="Hoy" ToolTip="Ctrl+2" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabEventos" Tag="Eventos" ToolTip="Ctrl+3" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabCuenta" Tag="Cuenta" ToolTip="Ctrl+4" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabPersonajes" Tag="Personajes" ToolTip="Ctrl+5" Style="{StaticResource Pestana}" Content="⚔  Personajes" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabLogros" Tag="Logros" ToolTip="Ctrl+6" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabOro" Tag="Oro" ToolTip="Ctrl+7" Style="{StaticResource Pestana}" Content="◉  Oro" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" ToolTip="Ctrl+8" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabObjetivos" Tag="Objetivos" ToolTip="Ctrl+9" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabGuias" Tag="Guias" ToolTip="Ctrl+0" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabAjustes" Tag="Ajustes" ToolTip="Ctrl+," Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabInicio" Tag="Inicio" ToolTip="Inicio: tu plan de hoy, tu objetivo y tus cifras (Ctrl+1)" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabHoy" Tag="Hoy" ToolTip="Hoy: Bóveda del Brujo, fractales, rutina, jefes, incursiones y lo que se reinicia (Ctrl+2)" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEventos" Tag="Eventos" ToolTip="Eventos: horarios de metaeventos y jefes del mundo (Ctrl+3)" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabCuenta" Tag="Cuenta" ToolTip="Cuenta: cartera, colección, tu progreso, ¿dónde lo tengo? y JcJ (Ctrl+4)" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabPersonajes" Tag="Personajes" ToolTip="Personajes: equipo, atributos y builds (y compararlas con una guía) (Ctrl+5)" Style="{StaticResource Pestana}" Content="⚔  Personajes" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabLogros" Tag="Logros" ToolTip="Logros: los que tienes casi, colecciones y los que sigues (Ctrl+6)" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabOro" Tag="Oro" ToolTip="Oro: qué vender, fabricar, revender, sesión de farmeo y tu valor (Ctrl+7)" Style="{StaticResource Pestana}" Content="◉  Oro" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" ToolTip="Enciclopedia: todos los objetos del juego, cómo se consiguen y su ruta (Ctrl+8)" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabObjetivos" Tag="Objetivos" ToolTip="Mis objetivos: la ruta de lo que sigues, paso a paso (Ctrl+9)" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabGuias" Tag="Guias" ToolTip="Guías: exploración de mapas y guías paso a paso (Ctrl+0)" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabAjustes" Tag="Ajustes" ToolTip="Ajustes: clave de API, panel del juego, temas y copias (Ctrl+,)" Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
                 </WrapPanel>
             </StackPanel>
         </Border>
@@ -118,6 +118,7 @@
                     <TextBlock x:Name="PieCatalogo" FontSize="12" Margin="0,0,18,0"/>
                     <TextBlock x:Name="PieJuego" FontSize="12" Margin="0,0,18,0"/>
                     <TextBlock x:Name="PieEstado" FontSize="12" Foreground="{DynamicResource Tenue}"/>
+                    <Button x:Name="PieDeshacer" Content="↶ Deshacer (Ctrl+Z)" Visibility="Collapsed" Margin="10,0,0,0" Padding="8,0,8,0" FontSize="12" Click="Deshacer_Click"/>
                 </WrapPanel>
             </DockPanel>
         </Border>
@@ -749,7 +750,7 @@
                         <Button Content="✦ Glosario (Ctrl+K)" Padding="10,3" Click="AyudaGlosario_Click"/>
                     </WrapPanel>
                     <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               Text="Atajos: Ctrl+K qué quieres hacer · Ctrl+F buscar un objeto · Ctrl+1…0 cambiar de pestaña · Ctrl+Tab la siguiente · F5 actualizar tu cuenta · Ctrl+, ajustes"/>
+                               Text="Atajos: Ctrl+K buscar en todo · Ctrl+F la búsqueda de la pestaña · Ctrl+1…0 cambiar de pestaña · Ctrl+Tab la siguiente · F5 actualizar tu cuenta · Ctrl+Z deshacer · F1 todos los atajos · Ctrl+, ajustes"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Exploración"/>
                     <!-- Tres opciones que se excluyen (antes, dos casillas que se contradecían: con las dos, ganaba una sin decirlo) -->
@@ -793,7 +794,8 @@
                         Ctrl+Alt+T   panel atravesable (los clics van al juego)<LineBreak/>
                         (Con teclado español, Ctrl+Alt+E es AltGr + E, el «€»: si ese atajo choca, Alfa Wars no lo usa)<LineBreak/>
                         Mientras escribes en el chat del juego, estos atajos no se usan. Si alguno no funciona, mira el aviso del panel al arrancar.<LineBreak/>
-                        En esta ventana: Ctrl+F buscar (Esc la vacía) · Ctrl+1…9 y Ctrl+0 cambiar de pestaña · Ctrl+, ajustes<LineBreak/>
+                        En esta ventana: Ctrl+F la búsqueda de la pestaña en la que estás (Esc la vacía) · Ctrl+K buscar en todo · Ctrl+1…9 y Ctrl+0 cambiar de pestaña · Ctrl+, ajustes · F1 estos atajos<LineBreak/>
+                        Ctrl+Z deshacer lo último que quitaste (pendientes, rutina, sesiones, «Hoy no» del plan) · clic en el título de una tarjeta: plegarla o desplegarla<LineBreak/>
                         Ctrl+Tab / Ctrl+Mayús+Tab pestaña siguiente o anterior · Ctrl+AvPág / RePág sección siguiente o anterior (Oro) · F5 o Ctrl+R actualizar
                     </TextBlock>
 

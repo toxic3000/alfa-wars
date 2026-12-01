@@ -166,6 +166,66 @@
         {
           "t": "consejo",
           "texto": "Tu ne trouves pas quelque chose ? [[Ctrl]]+[[K]] dans la fenêtre, puis tape en espagnol : « vender », « jefes », « karma », « copia »… Ça t'emmène à l'onglet, l'action ou l'objet. « qué es » explique les mots du jeu."
+        },
+        {
+          "t": "teclas",
+          "titulo": "Raccourcis clavier (dans la fenêtre)",
+          "items": [
+            {
+              "teclas": [
+                "F1"
+              ],
+              "texto": "Voir tous les raccourcis (dans **Ajustes**)."
+            },
+            {
+              "teclas": [
+                "Ctrl",
+                "K"
+              ],
+              "texto": "**¿Qué quieres hacer?** (Que veux-tu faire ?) : chercher n'importe quoi."
+            },
+            {
+              "teclas": [
+                "Ctrl",
+                "F"
+              ],
+              "texto": "La recherche de l'onglet où tu es."
+            },
+            {
+              "teclas": [
+                "Ctrl",
+                "1…0"
+              ],
+              "texto": "Aller à un onglet, d'Inicio à Guías."
+            },
+            {
+              "teclas": [
+                "Ctrl",
+                "Tab"
+              ],
+              "texto": "L'onglet suivant."
+            },
+            {
+              "teclas": [
+                "F5"
+              ],
+              "texto": "Relire ton compte tout de suite."
+            },
+            {
+              "teclas": [
+                "Ctrl",
+                "Z"
+              ],
+              "texto": "Annuler la dernière chose que tu as retirée (pendant 10 secondes)."
+            },
+            {
+              "teclas": [
+                "Ctrl",
+                ","
+              ],
+              "texto": "Ouvrir **Ajustes** (Paramètres)."
+            }
+          ]
         }
       ]
     },
@@ -499,7 +559,7 @@
         },
         {
           "t": "consejo",
-          "texto": "Quand tu écris dans le chat du jeu, les raccourcis se libèrent pour ne pas gêner. Sur un clavier espagnol ou latino-américain, [[AltGr]] équivaut à [[Ctrl]]+[[Alt]] : si un raccourci taperait un caractère (comme le « € » de [[AltGr]]+[[E]]), Alfa Wars ne l'utilise pas et te prévient dans le panneau au démarrage."
+          "texto": "Quand tu écris dans le chat du jeu, les raccourcis se libèrent pour ne pas gêner. Sur un clavier espagnol ou latino-américain, [[AltGr]] équivaut à [[Ctrl]]+[[Alt]] : si un raccourci taperait un caractère (comme le « € » de [[AltGr]]+[[E]]), Alfa Wars ne l'utilise pas et te prévient dans le panneau au démarrage. Dans la fenêtre d'Alfa Wars, [[F1]] te montre tous les raccourcis."
         }
       ]
     },
@@ -520,11 +580,36 @@
           "leyenda": [
             "**¿Qué quieres hacer?** (Que veux-tu faire ?, [[Ctrl]]+[[K]]) : onglets, actions, objets et mots du jeu.",
             "La case du haut ([[Ctrl]]+[[F]]) : dans l'Enciclopedia elle cherche des objets ; dans les autres onglets elle cherche partout, sans te faire quitter l'onglet.",
-            "Les onglets ([[Ctrl]]+[[1]]…[[0]], ou [[Ctrl]]+[[Tab]]).",
+            "Les onglets ([[Ctrl]]+[[1]]…[[0]], ou [[Ctrl]]+[[Tab]]). Au survol de la souris, chacun te dit à quoi il sert.",
             "**Ton objectif** : celui que tu suis et où tu en es.",
             "**Ton plan du jour** : le plus utile qui tient dans ton temps, chaque élément avec son bouton « Ir → » (Y aller).",
-            "Ton or, la Chambre forte quotidienne, la réinitialisation et tes objectifs."
+            "Ton or, la Chambre forte quotidienne, la réinitialisation et tes objectifs en cours (et combien tu en as atteint)."
           ]
+        },
+        {
+          "t": "h",
+          "texto": "Cartes repliables"
+        },
+        {
+          "t": "img",
+          "img": "hoy-plegadas",
+          "pie": "Hoy avec deux cartes repliées : « Cofres de mapa » (Coffres de carte) et « Mazmorras » (Donjons)."
+        },
+        {
+          "t": "lista",
+          "titulo": "Presque tout, dans la fenêtre, est rangé en cartes, et tu peux replier celles dont tu ne te sers pas :",
+          "items": [
+            "clique sur le titre d'une carte pour la replier ou la déplier (au clavier, [[Entrée]] ou [[Espace]] sur le titre) ;",
+            "ça marche dans tous les onglets à cartes : Hoy, Cuenta, Oro, Personajes… ;",
+            "elle reste comme tu l'as laissée, même si tu fermes Alfa Wars ;",
+            "une carte repliée ne prend pas la hauteur de sa voisine ;",
+            "dans **Hoy**, le bouton **Desplegar N tarjetas plegadas** (Déplier N cartes repliées) déplie celles que tu y as repliées ;",
+            "si **Ir →** (Y aller) de ton plan t'emmène vers une carte repliée, elle se déplie toute seule."
+          ]
+        },
+        {
+          "t": "consejo",
+          "texto": "**Annuler** : pendant 10 secondes après avoir retiré quelque chose, le bouton **Deshacer (Ctrl+Z)** (Annuler) de la barre du bas ou [[Ctrl]]+[[Z]] le remet. Ça vaut pour une tâche (ou **Quitar los hechos**, Retirer les tâches faites), un élément de ta routine quotidienne, une session de farm de ton historique et ce que tu as retiré du plan avec le **×**. Tout revient à sa place sans écraser ce que tu as ajouté entre-temps."
         },
         {
           "t": "h",
@@ -536,8 +621,8 @@
           "items": [
             "**Tengo: Sin límite · 30 min · 1 h · 2 h** (J'ai : sans limite · 30 min · 1 h · 2 h) : le plan choisit le plus utile qui tient dans ce temps ;",
             "chaque élément indique combien de temps il prend à peu près, et le total s'affiche au-dessus ;",
-            "**Ir →** (Y aller) t'emmène droit à l'élément : le succès, l'événement, la carte de Hoy (la Chambre forte, l'artisanat quotidien ou ta routine) ou ton objectif ;",
-            "le **×** (**Hoy no**, Pas aujourd'hui) le retire du plan jusqu'à la réinitialisation quotidienne ; **Ver lo que quitaste hoy** (Voir ce que tu as retiré aujourd'hui) le remet."
+            "**Ir →** (Y aller) t'emmène droit à l'élément : le succès, l'événement, la carte de Hoy (la Chambre forte, l'artisanat quotidien ou ta routine) ou ton objectif  (si c'est une carte repliée, elle se déplie);",
+            "le **×** (**Hoy no**, Pas aujourd'hui) le retire du plan jusqu'à la réinitialisation quotidienne ; **Devolver al plan lo que quitaste hoy** (Remettre dans le plan ce que tu as retiré aujourd'hui) remet tout. Si c'était une erreur, [[Ctrl]]+[[Z]] le remet tout de suite."
           ]
         },
         {
@@ -588,7 +673,7 @@
             {
               "icono": "martillo",
               "titulo": "Artisanat quotidien et tâches",
-              "texto": "Les matériaux qu'on ne fabrique qu'une fois par jour, et ta liste de tâches : les trois premières s'affichent aussi dans le panneau pour les cocher."
+              "texto": "Les matériaux qu'on ne fabrique qu'une fois par jour, et ta liste de tâches : les trois premières s'affichent aussi dans le panneau pour les cocher. Si tu en supprimes une par erreur, [[Ctrl]]+[[Z]] la remet."
             }
           ]
         },
@@ -699,7 +784,7 @@
             "quand ils changent de place : à 08:00 UTC, affiché à ton heure locale ;",
             "que chacun vend 1 objet par jour contre du karma, si tu as la maîtrise « Gestión de la línea de suministro » (Supply Line Management) ;",
             "combien de nœuds de récolte compte ton instance personnelle : l'API dit lesquels tu as, pas si tu les as récoltés aujourd'hui ;",
-            "**Tu rutina** (Ta routine) : ta propre liste du quotidien (rerolls garés, nœuds, ce que tu veux). Écris quelque chose et clique sur **Añadir** (Ajouter) ; tout se décoche seul à la réinitialisation quotidienne (00:00 UTC)."
+            "**Tu rutina** (Ta routine) : ta propre liste du quotidien (rerolls garés, nœuds, ce que tu veux). Écris quelque chose et clique sur **Añadir** (Ajouter) ; tout se décoche seul à la réinitialisation quotidienne (00:00 UTC). Si tu retires quelque chose par erreur, [[Ctrl]]+[[Z]] le remet."
           ]
         },
         {
@@ -1068,7 +1153,7 @@
             "Ouvre **Oro → Sesión de farmeo** (Or → Session de farm) et, si tu veux, écris ce que tu vas farmer : ça sert à comparer tes sessions ensuite.",
             "Appuie sur **Empezar sesión** (Commencer la session). Avant, Alfa Wars relit ton compte ; si la lecture n'est pas complète, il te demande de réessayer dans une minute.",
             "Joue. Alfa Wars compare ton compte avec celui du début : l'or, les objets entrés et sortis (estimés « si vendes ya », si tu vends tout de suite, sans les 15 %, et « si lo pones a la venta », si tu les mets en vente), les monnaies du portefeuille et l'or par heure. La ligne de session du panneau en jeu te dit où tu en es.",
-            "À la fin, **Terminar y guardar** (Terminer et enregistrer) la range dans **Tus sesiones** (Tes sessions), où celle qui rapporte le plus d'or par heure est marquée « la que más rinde » (la plus rentable). **Descartar** (Abandonner) la supprime sans l'enregistrer."
+            "À la fin, **Terminar y guardar** (Terminer et enregistrer) la range dans **Tus sesiones** (Tes sessions), où celle qui rapporte le plus d'or par heure est marquée « la que más rinde » (la plus rentable). **Descartar** (Abandonner) la supprime sans l'enregistrer. Si tu supprimes une de **Tus sesiones** par erreur, [[Ctrl]]+[[Z]] la remet."
           ]
         },
         {
@@ -1429,6 +1514,10 @@
             {
               "q": "Est-ce contraire aux règles du jeu ?",
               "a": "Alfa Wars lit seulement ce que GW2 partage avec les programmes externes et l'API officielle ; il ne modifie pas le jeu et n'automatise rien, comme l'exigent les règles d'ArenaNet pour les outils tiers. C'est un projet de fans sans lien officiel avec ArenaNet."
+            },
+            {
+              "q": "J'ai retiré quelque chose par erreur.",
+              "a": "Tu as 10 secondes pour le récupérer : clique sur **Deshacer (Ctrl+Z)** (Annuler) dans la barre du bas de la fenêtre, ou appuie sur [[Ctrl]]+[[Z]]. Ça vaut pour les tâches, ta routine quotidienne, les sessions de farm et ce que tu as retiré du plan (qui revient aussi avec **Devolver al plan lo que quitaste hoy**, Remettre dans le plan ce que tu as retiré aujourd'hui, jusqu'à la réinitialisation quotidienne)."
             }
           ]
         }
