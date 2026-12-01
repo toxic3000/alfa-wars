@@ -140,7 +140,11 @@ public static class Estado
         var nuevos = new List<string>();
         if (Cuenta is null) return nuevos;
         foreach (var o in Ajustes.Objetivos.ToList())
-            if (_sinComprobar.Remove(o) && Ruta(o) is { Hecho: true } && !Ajustes.Conseguidos.Contains(o)) { Ajustes.Conseguidos.Add(o); Ajustes.Guardar(); continue; }
+            // 0.9.16: solo con una lectura completa y la ruta hecha (antes, una lectura a medias tras cambiar de clave lo gastaba y luego
+            // celebraba un logro de hace años)
+            if (_sinComprobar.Contains(o) && (Cuenta.Errores.Count == 0 || Cuenta.Completada) && Ruta(o) is { } r0 && _sinComprobar.Remove(o))
+            { if (r0.Hecho && !Ajustes.Conseguidos.Contains(o)) { Ajustes.Conseguidos.Add(o); Ajustes.Guardar(); } continue; }
+            else if (_sinComprobar.Contains(o)) continue;
             else if (Ruta(o) is { Hecho: true } r && !Ajustes.Conseguidos.Contains(o))
             {
                 Ajustes.Conseguidos.Add(o);
@@ -215,11 +219,16 @@ public static class Estado
                 .SelectMany(GeneradorRuta.Recorrer).Where(n => n.Faltan > 0 && n.Id > 0).Select(n => n.Id);
             if (extra is not null) ids = extra.Concat(ids);
             if (await VendedoresWiki.Consultar(Catalogo, ids.ToList()) > 0) AvisarLuego();
+            // 0.9.16: lo que se pidió mientras tanto, aquí dentro (antes justo después, y podía empezar otra consulta a la vez)
+            while (true)
+            {
+                List<int> pendientes;
+                lock (_vendedoresPendientes) { pendientes = _vendedoresPendientes.ToList(); _vendedoresPendientes.Clear(); }
+                if (pendientes.Count == 0) break;
+                if (await VendedoresWiki.Consultar(Catalogo, pendientes) > 0) AvisarLuego();
+            }
         }
         finally { _consultandoVendedores = false; }
-        List<int> pendientes;
-        lock (_vendedoresPendientes) { pendientes = _vendedoresPendientes.ToList(); _vendedoresPendientes.Clear(); }
-        if (pendientes.Count > 0 && await VendedoresWiki.Consultar(Catalogo, pendientes) > 0) AvisarLuego();
     }
     private static readonly HashSet<int> _vendedoresPendientes = new();
 

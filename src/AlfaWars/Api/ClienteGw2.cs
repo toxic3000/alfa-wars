@@ -114,6 +114,9 @@ public sealed record DatosCuenta
     /// 0.9.14: lo que tienes y puedes usar como ingrediente: sin las runas, sigilos e infusiones engarzados en una pieza (sacarlos
     /// necesita un extractor). Antes una ruta decía «Ya lo tienes» por el sigilo puesto en un arma del banco.
     /// </summary>
+    /// <summary>0.9.16: cuántos tienes sin contar los engarzados (para «consigue N» de una guía).</summary>
+    public int CantidadUsable(int objeto) => Math.Max(0, Cantidad(objeto) - (Ubicaciones.GetValueOrDefault(objeto)?.Where(l => l.lugar.EndsWith(Engarzado)).Sum(l => l.n) ?? 0));
+
     public Dictionary<int, int> Usables()
     {
         var r = new Dictionary<int, int>(Objetos);

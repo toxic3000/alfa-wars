@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.16",
+    "titulo": "Revisión de lo último: 22 arreglos de las versiones 0.9.11 a 0.9.15",
+    "puntos": [
+      "Abrir Alfa Wars dos veces seguidas (o Ctrl+Alt+A) mientras arranca ya no esconde la ventana, y cerrar y abrir la ventana ya no va ocupando memoria.",
+      "En las colecciones, lo que ya tienes y solo falta registrar va primero, y lo que marcaste a mano sigue marcado. Ya no salta un «¡Conseguiste…!» falso tras cambiar de clave.",
+      "Si usas dos cuentas, el historial de oro de cada una ya no se pierde al cambiar entre ellas. Ctrl+Alt+O avisa en el panel si no tienes el icono junto al reloj."
+    ]
+  },
+  {
     "version": "0.9.15",
     "titulo": "Claro desde el primer minuto: cómo funciona con el juego",
     "puntos": [

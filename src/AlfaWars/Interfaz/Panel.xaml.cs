@@ -99,10 +99,11 @@ public partial class Panel : Window
             if (AlfaWars.Estado.Catalogo is null)
             {
                 if (Catalogo.HayCache) _ = ActualizarCatalogo(Catalogo.Danada ? "⚠ La enciclopedia guardada estaba dañada: descargándola de nuevo…" : "⟳ Esta versión trae datos nuevos: actualizando la enciclopedia…");
-                else AbrirVentana(); // primera vez: que vea la bienvenida
+                else TraerVentana(); // primera vez: que vea la bienvenida
             }
-            // 0.9.15: abierto a mano (no al encender el PC), la ventana: antes solo salía el panelito y parecía que no se había abierto nada
-            else if (!Arranque.ConWindows) AbrirVentana();
+            // 0.9.15: abierto a mano (no al encender el PC), la ventana: antes solo salía el panelito y parecía que no se había abierto nada.
+            // 0.9.16: «traer», no alternar: si mientras cargaba ya la abriste (Ctrl+Alt+A o abriéndolo otra vez), se escondía
+            else if (!Arranque.ConWindows) TraerVentana();
             AplicarCompacto();
             PintarObjetivo();
             PintarCuenta();
@@ -279,7 +280,7 @@ public partial class Panel : Window
         if (AlfaWars.Estado.Cuenta is { } vieja && CuentaGuardada.Caducar(vieja, DateTime.UtcNow) is var caducada && !ReferenceEquals(caducada, vieja))
             AlfaWars.Estado.Cuenta = caducada;
         var clave = AlmacenClave.Cargar();
-        if (clave is null) { AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "🔑 API: sin clave · pulsa aquí para conectarla"; EstadoApi.Cursor = Cursors.Hand; AlfaWars.Estado.Avisar(); return; }
+        if (clave is null) { _lecturasHechas++; AlfaWars.Estado.Cuenta = null; EstadoApi.Text = "🔑 API: sin clave · pulsa aquí para conectarla"; EstadoApi.Cursor = Cursors.Hand; AlfaWars.Estado.Avisar(); return; }
         EstadoApi.Cursor = null;
         if (_leyendoApi)
         {
@@ -288,6 +289,7 @@ public partial class Panel : Window
             _releer = true;
             int hasta = _lecturasHechas + 2;
             for (int i = 0; i < 300 && _lecturasHechas < hasta; i++) await Task.Delay(200);
+            if (_lecturasHechas < hasta) AlfaWars.Estado.ErrorApi = "la lectura de tu cuenta sigue en marcha; se verá en cuanto acabe";   // 0.9.16: no «✔ actualizada»
             return;
         }
         _leyendoApi = true;
@@ -409,7 +411,7 @@ public partial class Panel : Window
     {
         if (_ofrecido is null) return;
         CajaOferta.Visibility = Visibility.Collapsed;
-        await Explorador.Iniciar(_ofrecido);
+        _ = await Explorador.Iniciar(_ofrecido);
     }
 
     // 0.9.10: sin exploración en marcha (o con el mapa ya hecho) no suenan ni dicen «hecho» (antes, siempre)

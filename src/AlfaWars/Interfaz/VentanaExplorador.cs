@@ -171,8 +171,11 @@ public partial class VentanaAlfa
     {
         if (_mapaFicha is null) return;
         // 0.9.13: si no se pudieron leer sus puntos (sin conexión), se dice (antes decía «Guiando» sin hacer nada)
-        PieEstado.Text = await Explorador.Iniciar(_mapaFicha) ? $"Guiando «{_mapaFicha.Nombre}» en el panel del juego"
-            : $"No se pudieron leer los puntos de «{_mapaFicha.Nombre}» (¿sin conexión?). Prueba otra vez en un rato.";
+        var mapa = _mapaFicha;
+        var r = await Explorador.Iniciar(mapa);
+        // 0.9.16: null = elegiste otro mientras se descargaba (no es «sin conexión»)
+        if (r is not null) PieEstado.Text = r == true ? $"Guiando «{mapa.Nombre}» en el panel del juego"
+            : $"No se pudieron leer los puntos de «{mapa.Nombre}» (¿sin conexión?). Prueba otra vez en un rato.";
         PintarFichaMapa(); FiltrarMapas();
     }
 

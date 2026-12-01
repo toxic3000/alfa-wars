@@ -55,6 +55,7 @@ public static class ColeccionesConOro
         Fuente.Receta or Fuente.Forja => true,
         Fuente.Abrir => n.Hijos.Count > 0,
         Fuente.Tienes => true,
+        _ when n.PorRegistrar => true,   // 0.9.16: ya lo tienes, solo falta registrarlo
         _ => false,
     };
 

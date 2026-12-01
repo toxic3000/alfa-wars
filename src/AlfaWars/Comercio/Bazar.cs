@@ -347,6 +347,8 @@ public static class Historial
         public SortedDictionary<string, int> Gemas { get; set; } = new();            // fecha → cobre por gema (comprando)
         /// <summary>0.9.15: de qué cuenta son los valores (una huella del nombre, no el nombre). Null en archivos de antes.</summary>
         public string? Cuenta { get; set; }
+        /// <summary>0.9.16: fecha → huella de la cuenta de ese valor (los de antes no la tienen: cuentan como de la cuenta actual).</summary>
+        public Dictionary<string, string> CuentaDia { get; set; } = new();
         public Dictionary<int, SortedDictionary<string, int[]>> Precios { get; set; } = new(); // id → fecha → [compra, venta]
     }
 
@@ -369,6 +371,7 @@ public static class Historial
             foreach (var s in D.Precios.Values) while (s.Count > 90) s.Remove(s.Keys.First());
             while (D.ValorCuenta.Count > 365) D.ValorCuenta.Remove(D.ValorCuenta.Keys.First());
             foreach (var viejo in D.MetodoValor.Keys.Where(k => !D.ValorCuenta.ContainsKey(k)).ToList()) D.MetodoValor.Remove(viejo);
+            foreach (var viejo in D.CuentaDia.Keys.Where(k => !D.ValorCuenta.ContainsKey(k)).ToList()) D.CuentaDia.Remove(viejo);
             while (D.Gemas.Count > 365) D.Gemas.Remove(D.Gemas.Keys.First());
             AlfaWars.Datos.ArchivoSeguro.Escribir(Ruta, JsonSerializer.Serialize(D));
         }
@@ -385,12 +388,21 @@ public static class Historial
     public static void DeLaCuenta(string nombre)
     {
         var h = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("alfa:" + nombre)))[..16];
-        if (D.Cuenta == h) return;
-        if (D.Cuenta is not null) foreach (var k in D.MetodoValor.Keys.ToList()) D.MetodoValor[k] = 0;
-        D.Cuenta = h;
+        D.Cuenta = h;   // 0.9.16: ya no se borra nada: cada día dice de qué cuenta es (ver Metodos)
     }
 
-    public static void AnotarValor(long cobre) { D.ValorCuenta[Hoy] = cobre; D.MetodoValor[Hoy] = MetodoActual; Guardar(); }
+    public static void AnotarValor(long cobre) { D.ValorCuenta[Hoy] = cobre; D.MetodoValor[Hoy] = MetodoActual; if (D.Cuenta is { } c) D.CuentaDia[Hoy] = c; Guardar(); }
+
+    /// <summary>0.9.16: la forma de contar de cada día, con 0 en los días de otra cuenta (así no se comparan con la de ahora).</summary>
+    public static IReadOnlyDictionary<string, int> Metodos
+    {
+        get
+        {
+            var r = new Dictionary<string, int>(D.MetodoValor);
+            if (D.Cuenta is { } actual) foreach (var (dia, h) in D.CuentaDia) if (h != actual) r[dia] = 0;
+            return r;
+        }
+    }
 
     /// <summary>
     /// Cuánto cambió el valor de tu cuenta desde el último día anterior a <paramref name="hoy"/> que se apuntó (null si aún no hay dos días).

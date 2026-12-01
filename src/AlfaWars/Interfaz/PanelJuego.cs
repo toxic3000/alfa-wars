@@ -503,24 +503,31 @@ public partial class Panel
     {
         if (!_ocultoPorUsuario && Visibility != Visibility.Visible)
         {
-            Notificar("Alfa Wars", "El panel se oculta solo con el mapa abierto, en las pantallas de carga o si GW2 no está delante. Vuelve al juego y aparece.");
+            Notificar("Alfa Wars", "El panel se oculta solo con el mapa abierto, en combate, en las pantallas de carga o si GW2 no está delante (lo eliges con clic derecho en el panel). Vuelve al juego y aparece.");
             return;
         }
         _ocultoPorUsuario = !_ocultoPorUsuario;
         ActualizarBandeja();
         if (!_ocultoPorUsuario) Avisar("Panel visible");
-        else Notificar("Alfa Wars", "Panel oculto. Ctrl+Alt+O lo vuelve a mostrar.");
+        else if (!_avisadoOculto) { _avisadoOculto = true; Notificar("Alfa Wars", "Panel oculto. Ctrl+Alt+O lo vuelve a mostrar."); }   // 0.9.16: solo la primera vez
     }
 
     public static void AlternarPanel() => _instancia?.AlternarPanelAqui();
+    private bool _avisadoOculto;
 
     private static bool _avisadoCierre;
     /// <summary>0.9.15: la primera vez que cierras la ventana, se dice que Alfa Wars sigue abierto y cómo salir.</summary>
     public static void AlCerrarVentana()
     {
         if (_avisadoCierre || _instancia is null || Application.Current is null || Application.Current.Dispatcher.HasShutdownStarted) return;
-        _avisadoCierre = true;
-        _instancia.Notificar("Alfa Wars sigue abierto", "Ctrl+Alt+A vuelve a abrir la ventana. Para salir: icono junto al reloj (en ^) → Salir.");
+        var panel = _instancia;
+        // 0.9.16: después, cuando la ventana ya se cerró: si es que Alfa Wars se está cerrando entero, para entonces ya no sale
+        panel.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () =>
+        {
+            if (_avisadoCierre || !panel.IsLoaded || Application.Current is null || Application.Current.Dispatcher.HasShutdownStarted) return;
+            _avisadoCierre = true;
+            panel.Notificar("Alfa Wars sigue abierto", "Ctrl+Alt+A vuelve a abrir la ventana. Para salir: icono junto al reloj (en ^) → Salir.");
+        });
     }
 
     private void ActualizarBandeja()
@@ -535,7 +542,9 @@ public partial class Panel
     /// <summary>Notificación de Windows (globo de la bandeja). Si no hay icono, solo queda el aviso del panel.</summary>
     private void Notificar(string titulo, string texto)
     {
-        try { _bandeja?.ShowBalloonTip(6000, titulo, texto, System.Windows.Forms.ToolTipIcon.Info); }
+        // 0.9.16: sin icono en la bandeja, el aviso sale en el panel (antes no salía nada)
+        if (_bandeja is null) { Avisar(texto); return; }
+        try { _bandeja.ShowBalloonTip(6000, titulo, texto, System.Windows.Forms.ToolTipIcon.Info); }
         catch (Exception ex) { Api.Registro.Escribir("Notificación: " + ex.Message); }
     }
 

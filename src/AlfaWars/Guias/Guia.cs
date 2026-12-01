@@ -52,7 +52,7 @@ public static class CargadorGuias
             foreach (var archivo in Directory.EnumerateFiles(carpeta, "*.json", SearchOption.AllDirectories))
             {
                 // 0.9.13: los datos que vienen con Alfa Wars no son guías (antes se leían ~1,4 MB al arrancar para nada)
-                if (NoSonGuias.Contains(Path.GetFileName(archivo))) continue;
+                if (carpeta == Rutas.GuiasIncluidas && NoSonGuias.Contains(Path.GetFileName(archivo))) continue;   // 0.9.16: solo en las que vienen con Alfa Wars
                 try
                 {
                     var g = JsonSerializer.Deserialize<Guia>(File.ReadAllText(archivo), Opciones);

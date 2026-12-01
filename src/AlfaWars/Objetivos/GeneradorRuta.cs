@@ -40,6 +40,8 @@ public sealed class NodoRuta
     public bool Reutilizado { get; init; }
     /// <summary>0.9.14: paso de colección ya hecho: no necesita nada tuyo (antes apartaba ese objeto de «Qué vender»).</summary>
     public bool Registrado { get; init; }
+    /// <summary>0.9.16: paso de colección que ya tienes y solo falta usar o equipar (no cuesta nada).</summary>
+    public bool PorRegistrar { get; init; }
     /// <summary>Unidades que salen de lo que sobra de otro paso de la ruta (ya descontadas de <see cref="Necesitas"/>).</summary>
     public int DeSobra { get; set; }
     /// <summary>Es la hoja de receta que hay que usar antes de fabricar el paso de arriba.</summary>
@@ -323,7 +325,7 @@ public sealed class GeneradorRuta
             int vecesR = (int)Math.Ceiling(f / (double)Math.Max(1, receta.Cantidad));
             long ahorro = 0;
             foreach (var i in receta.Ingredientes)
-                if (Math.Min(_reserva.GetValueOrDefault(i.Id), i.Cantidad * vecesR) is var tengo and > 0 && CosteUnidad(i.Id, prof + 1) is long cu) ahorro += cu * tengo;
+                if (Math.Min(_reserva.GetValueOrDefault(i.Id), i.Cantidad * vecesR) is var tengo and > 0 && CosteUnidad(i.Id) is long cu) ahorro += cu * tengo;   // 0.9.16: como CosteReceta (antes, en ramas hondas, no descontaba y estropeaba la memoria de costes)
             cFab = Math.Max(0, cf2 - ahorro);
         }
         // 0.9.14: lo que solo se puede fabricar 1 vez al día: si te faltan varios y se vende, mejor comprarlo (antes «fabrica 30» de golpe)
@@ -437,7 +439,8 @@ public sealed class GeneradorRuta
         n.Fuente = r.Forja ? Fuente.Forja : Fuente.Receta;
         string extra = (veces > 1 ? $" · {veces} veces" : "") + (r.Cantidad > 1 ? $" · da {r.Cantidad} por vez" : "")
             // 0.9.14: lo que se fabrica 1 vez al día lo dice; y las recetas de la Forja que no se han comprobado pueden dar otra cosa
-            + (UnaVezAlDia.Contains(n.Id) && veces > 1 ? $" · ⚠ solo 1 al día por cuenta: {veces} días (o cómpralo en el Bazar)" : "")
+            // 0.9.16: está ligado a la cuenta (comprobado con la API): no se puede comprar (antes decía «o cómpralo en el Bazar»)
+            + (UnaVezAlDia.Contains(n.Id) && veces > 1 ? $" · ⚠ solo 1 al día por cuenta: {veces} días" : "")
             + (r.Forja && !r.Revisada ? " · la Forja puede dar otra cosa: quizá necesites más intentos" : "");
         if (r.Forja)
             n.Detalle = "Combínalo en la Forja Mística (Arco del León)" + extra;
@@ -532,7 +535,7 @@ public sealed class GeneradorRuta
                 n.Hijos.Add(h);
             }
         }
-        else if (CofreQueLoContiene(n) is { } cofre)
+        else if (CofreQueLoContiene(n) is { } cofre && (cofre.logro.Repetible || _cuenta?.LogrosHechos.Contains(cofre.logro.Id) != true))   // 0.9.16: ni por su cofre
             Coleccion(n, cofre.logro, cofre.cofre, camino, prof);
         else if (PasoDeColeccion(id) is { } paso) { n.Fuente = Fuente.Nota; n.Detalle = $"{paso.texto} (colección «{paso.logro.Nombre}»)"; }
         else if (n.Objeto?.Nombre is { } nc && nc.Contains("Cofre de elección del héroe", StringComparison.OrdinalIgnoreCase))
@@ -614,8 +617,9 @@ public sealed class GeneradorRuta
         if (!parcial) { n.Hijos.AddRange(hijos); return; }
         var pendientes = Enumerable.Range(0, hijos.Count).Where(i => hechos?.Contains(i) != true).ToList();
         int faltan = Math.Max(0, l.Pasos - (hechos?.Count ?? 0));
-        var quedan = pendientes.OrderBy(i => hijos[i].Faltan <= 0 ? 0 : 1)
-            .ThenBy(i => hijos[i].Fuente is Fuente.Nota or Fuente.Desconocida ? 1 : 0)
+        // 0.9.16: lo que ya tienes y solo falta registrar va primero (desde la 0.9.15 se iba al final y se pedía comprar otros)
+        var quedan = pendientes.OrderBy(i => hijos[i].Faltan <= 0 || hijos[i].PorRegistrar ? 0 : 1)
+            .ThenBy(i => hijos[i].Fuente is Fuente.Nota or Fuente.Desconocida && !hijos[i].PorRegistrar ? 1 : 0)
             .ThenBy(i => OroRestante(hijos[i])).Take(faltan).ToHashSet();
         Volver(foto);
         for (int i = 0; i < l.Pedidos.Length; i++)
@@ -661,9 +665,9 @@ public sealed class GeneradorRuta
                 else if (p.Texto.Length > 0 && h.Faltan > 0) h.Detalle = p.Texto + (h.Detalle.Length > 0 ? " · " + h.Detalle : "");
                 // 0.9.15: tenerlo no basta: el paso sigue sin hacer hasta que lo usas o lo equipas (antes salía «Ya lo tienes» y la ruta
                 // no decía qué faltaba). Se queda apartado (dentro) y el paso es registrarlo
-                if (h.Faltan <= 0 && !h.Reutilizado)
+                if (h.Faltan <= 0 && !h.Reutilizado && !h.Manual)   // 0.9.16: lo marcado a mano sigue hecho
                 {
-                    var registrar = new NodoRuta { Id = 0, NombreAlt = $"Registra «{h.Nombre}» en «{l.Nombre}»", IconoAlt = h.Icono, Necesitas = 1, Fuente = Fuente.Nota, Profundidad = prof + 1,
+                    var registrar = new NodoRuta { Id = 0, NombreAlt = $"Registra «{h.Nombre}» en «{l.Nombre}»", IconoAlt = h.Icono, Necesitas = 1, Fuente = Fuente.Nota, Profundidad = prof + 1, PorRegistrar = true,
                         Detalle = $"Ya lo tienes: úsalo o equípalo un momento para que cuente (paso {i + 1} de «{l.Nombre}»)" };
                     if (_manuales.Contains(registrar.Clave)) { registrar.Tienes = 1; registrar.Manual = true; registrar.Fuente = Fuente.Tienes; registrar.Detalle = "Marcado a mano como hecho"; }
                     registrar.Hijos.Add(h);
@@ -773,6 +777,7 @@ public sealed class GeneradorRuta
             Fuente.Receta or Fuente.Forja => !n.SinDisciplina,
             Fuente.Abrir => n.Hijos.Count > 0,
             Fuente.Tienes => true,
+            _ when n.PorRegistrar => true,   // 0.9.16: ya lo tienes
             _ => false,
         });
 

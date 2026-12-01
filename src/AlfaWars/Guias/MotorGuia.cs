@@ -20,10 +20,11 @@ public sealed class MotorGuia
 
     public MotorGuia(Func<DateTime>? reloj = null) { _reloj = reloj ?? (() => DateTime.Now); }
 
-    public void Iniciar(Guia guia, int indice = 0) { Guia = guia; Indice = Math.Clamp(indice, 0, guia.Pasos.Count); _esperarSalir = true; }
-    public void Detener() { Guia = null; Indice = 0; _esperarSalir = false; }
+    public void Iniciar(Guia guia, int indice = 0) { Guia = guia; Indice = Math.Clamp(indice, 0, guia.Pasos.Count); _esperarSalir = true; _atras = false; }
+    public void Detener() { Guia = null; Indice = 0; _esperarSalir = false; _atras = false; }
     public void Siguiente() { if (Guia is not null && Indice < Guia.Pasos.Count) Indice++; _esperarSalir = false; _atras = false; }
-    public void Anterior() { if (Indice > 0) Indice--; _esperarSalir = true; _atras = true; }
+    // 0.9.16: solo si de verdad vuelve atrás, y no pasa a otra guía (antes una guía nueva se quedaba parada en un logro ya hecho)
+    public void Anterior() { if (Indice > 0) { Indice--; _atras = true; } _esperarSalir = true; }
     private bool _atras;
 
     /// <summary>Distancia horizontal (metros) y ángulo en grados (0 = de frente, positivo = a la derecha).</summary>
@@ -58,7 +59,7 @@ public sealed class MotorGuia
         // 0.9.13: y a una altura parecida (en un salto o una ciudad de varios pisos se cumplía estando debajo)
         "llegar" => j is not null && Rumbo(j, p) is { } r && r.distancia <= p.Radio && (p.Destino is not { Length: 3 } dd || MathF.Abs(dd[1] - j.Y) <= Math.Max(p.Radio * 2, 10)),
         "logro" => cuenta is not null && p.Logro is int l && cuenta.LogrosHechos.Contains(l),
-        "objeto" => cuenta is not null && p.Objeto is int o && cuenta.Cantidad(o) >= p.Cantidad,
+        "objeto" => cuenta is not null && p.Objeto is int o && cuenta.CantidadUsable(o) >= p.Cantidad,   // 0.9.16: sin lo engarzado
         _ => false,
     };
 }

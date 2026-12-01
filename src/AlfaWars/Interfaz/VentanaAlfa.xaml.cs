@@ -85,7 +85,9 @@ public partial class VentanaAlfa : Window
         Closing += (_, _) => { GuardarVentana(); if (_guardarLuego?.IsEnabled == true) { _guardarLuego.Stop(); A.Guardar(); } Panel.AlCerrarVentana(); };   // 0.9.14: el último deslizador también. 0.9.15: y se dice que sigue abierto
 
         // 0.9.14: si no se pueden guardar tus ajustes, se dice abajo (antes solo iba al registro)
-        Progreso.AlGuardarMal += m => Dispatcher.BeginInvoke(() => PieEstado.Text = m);
+        void MalGuardado(string m) => Dispatcher.BeginInvoke(() => PieEstado.Text = m);
+        Progreso.AlGuardarMal += MalGuardado;
+        Closed += (_, _) => Progreso.AlGuardarMal -= MalGuardado;   // 0.9.16: si no, cada ventana cerrada se quedaba en memoria
         Estado.Cambio += Refrescar;
         // La actualización semanal de la enciclopedia (que hace el panel en segundo plano) también se ve aquí, con su avance;
         // antes solo salía «Actualizando la enciclopedia…» un momento en el panel y luego nada
@@ -513,7 +515,7 @@ public partial class VentanaAlfa : Window
         var (diario, semanal) = Estado.Reinicios();
         var valor = Comercio.Historial.D.ValorCuenta.LastOrDefault();
         InicioCifras.Children.Add(Cifra("ORO", c is null || c.SinCartera ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la clave de API" : c.SinCartera ? "tu clave no tiene el permiso «wallet»"
-            : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}" + TextoCambio(Comercio.Historial.Cambio(Comercio.Historial.D.ValorCuenta, Comercio.Historial.D.MetodoValor, DateTime.Now)), "#E0B04B"));
+            : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}" + TextoCambio(Comercio.Historial.Cambio(Comercio.Historial.D.ValorCuenta, Comercio.Historial.Metodos, DateTime.Now)), "#E0B04B"));
         InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : c is null ? "Conecta la clave de API" : c.PermisosClave.Contains("progression") ? "se actualiza tras el reinicio" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), A.Objetivos.Count == 1 ? "objeto que sigues" : "objetos que sigues", "#B57BFF"));
@@ -823,7 +825,7 @@ public partial class VentanaAlfa : Window
                 + (ordenesCompra.Count > 0 ? "\nÓrdenes de compra: " + string.Join(" · ", ordenesCompra.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "")
                 + (ordenesVenta.Count > 0 ? "\nA la venta: " + string.Join(" · ", ordenesVenta.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "");
         }
-        if (_seleccion?.Id != id || !ReferenceEquals(_rutaFicha, ruta)) return;
+        if (_seleccion?.Id != id) return;   // 0.9.16: solo si es otro objeto (si se rehízo el árbol del mismo, el coste sigue valiendo)
         FichaCoste.Text = coste > 0 ? $"Lo que te falta, por la ruta más barata: ~{GeneradorRuta.Moneda(coste)}" : "";
         if (ruta is null) return;
         await Estado.PedirPrecios(GeneradorRuta.Recorrer(ruta).Select(n => n.Id));
@@ -1057,7 +1059,7 @@ public partial class VentanaAlfa : Window
         string faltaPrecio = sinPrecio > 0 ? $"\n+ {Textos.N(sinPrecio, "objeto", "objetos")} sin nadie que lo venda ahora en el Bazar (no se cuentan)" : "";
         ObjCoste.Text = total + vendOro > 0
             ? $"Bazar: ~{GeneradorRuta.Moneda(total)}" + (vendOro > 0 ? $" · vendedores: {GeneradorRuta.Moneda(vendOro)}" : "")
-              + $"\nTotal en oro: ~{GeneradorRuta.Moneda(total + vendOro)}" + (Estado.Cuenta is { } cu ? $" · tienes {GeneradorRuta.Moneda(cu.Oro)}" + (cu.Oro >= total + vendOro ? (sinPrecio == 0 ? " ✔" : "") : $" (faltan {GeneradorRuta.Moneda(total + vendOro - cu.Oro)})") : "")
+              + $"\nTotal en oro: ~{GeneradorRuta.Moneda(total + vendOro)}" + (Estado.Cuenta is { SinCartera: false } cu ? $" · tienes {GeneradorRuta.Moneda(cu.Oro)}" + (cu.Oro >= total + vendOro ? (sinPrecio == 0 ? " ✔" : "") : $" (faltan {GeneradorRuta.Moneda(total + vendOro - cu.Oro)})") : "")
               + faltaPrecio
             : sinPrecio > 0 ? faltaPrecio.TrimStart('\n') : "Nada que pagar en oro.";
         if (_valoracion is { } val && total + vendOro > 0)

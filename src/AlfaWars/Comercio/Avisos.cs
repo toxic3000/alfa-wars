@@ -38,7 +38,7 @@ public static class Avisos
             {
                 var p = await Bazar.Precios(a.Vigilados.Select(v => v.Id));
                 // 0.9.11: sin conexión son precios guardados (de hasta una semana): ni avisos ni historial con ellos
-                foreach (var v in a.Vigilados.Where(_ => !Bazar.SinConexion))
+                foreach (var v in a.Vigilados)   // 0.9.16: basta la fecha de cada precio (el «sin conexión» general se quedaba puesto y no avisaba)
                 {
                     if (!p.TryGetValue(v.Id, out var x) || DateTime.Now - x.Fecha > Bazar.Validez) continue;
                     Historial.AnotarPrecio(x);

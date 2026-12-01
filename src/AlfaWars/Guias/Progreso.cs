@@ -241,8 +241,13 @@ public sealed class Progreso
     public void GuardarYa()
     {
         // 0.9.14: los mapas sin nada marcado no se guardan (se creaban al mirar la lista: miles de entradas vacías)
-        foreach (var vacio in Explorados.Where(x => x.Value.Count == 0).Select(x => x.Key).ToList()) Explorados.Remove(vacio);
-        try { Datos.ArchivoSeguro.Escribir(Ruta, Serializar(this)); FalloAlGuardar = null; }
+        try
+        {
+            // 0.9.16: dentro del try y solo en el hilo de la ventana (el panel añade entradas a la vez, 10 veces por segundo)
+            if (System.Windows.Application.Current?.Dispatcher.CheckAccess() != false)
+                foreach (var vacio in Explorados.Where(x => x.Value.Count == 0).Select(x => x.Key).ToList()) Explorados.Remove(vacio);
+            Datos.ArchivoSeguro.Escribir(Ruta, Serializar(this)); FalloAlGuardar = null;
+        }
         catch (Exception ex)
         {
             Api.Registro.Escribir("No se pudo guardar progreso.json: " + ex.Message);

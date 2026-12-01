@@ -71,13 +71,14 @@ public static class Explorador
     public static event Action? Cambio;
 
     /// <summary>Empieza (o sigue) la exploración de un mapa, ordenando desde donde estás si estás en él.</summary>
-    public static async Task<bool> Iniciar(MapaInfo m)
+    /// <returns>true si empezó; false si no se pudieron leer sus puntos; null si mientras tanto se pidió otro mapa (o se paró).</returns>
+    public static async Task<bool?> Iniciar(MapaInfo m)
     {
         // 0.9.13: cada petición lleva su número; si mientras se descargaban los puntos de A entraste en B (que ya estaba en el PC),
         // al llegar A no te devuelve a A (antes: estabas en B y el panel decía «Viaja a A»)
         int n = ++_peticion;
         var puntos = await Mapas.Puntos(m);
-        if (n != _peticion) return false;
+        if (n != _peticion) return null;
         if (puntos.Count == 0) return false;   // no se pudieron leer: mejor nada que un «¡explorado!» falso
         Mapa = m;
         A.ExplorandoMapa = m.Id; A.Guardar();
@@ -108,7 +109,8 @@ public static class Explorador
     private static bool _ordenadoDesdeAqui;
     public static IReadOnlyList<Punto> Todos => _todos;
 
-    public static void Terminar() { Mapa = null; Ruta = new(); A.ExplorandoMapa = null; A.Guardar(); Cambio?.Invoke(); }
+    public static void Terminar() { _peticion++; Mapa = null;   // 0.9.16: una descarga en marcha ya no vuelve a empezar la exploración que paraste
+        Ruta = new(); A.ExplorandoMapa = null; A.Guardar(); Cambio?.Invoke(); }
 
     public static void Marcar(Punto p, bool hecho)
     {

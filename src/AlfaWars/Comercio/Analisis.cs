@@ -298,12 +298,15 @@ public static class Analisis
     {
         string M(long c) => Objetivos.GeneradorRuta.Moneda(c);
         int poner = PrecioPoner(p);
-        long ya = p.NetoRapido(n), aLaVenta = (long)Math.Floor(poner * 0.85) * n;
+        // 0.9.16: las dos cuentas con las mismas unidades (vender ya cuenta como mucho lo que piden desde la 0.9.11; antes salía
+        // «ponlo a la venta: ~82.800 c más» comparando 120 con 1.000)
+        int m = Math.Max(1, Math.Min(n, p.Demanda));
+        long ya = p.NetoRapido(m), aLaVenta = (long)Math.Floor(poner * 0.85) * m;
         var guarda = guardar > 0 ? $"guardas {guardar} para tus objetivos · " : "";
         if (p.Compra <= 0) return guarda + $"nadie pide ahora: ponlo a la venta a {M(poner)} c/u";
         if (p.PocaDemanda) return guarda + $"poca demanda: ponlo a la venta a {M(poner)} c/u";
         if (p.HorquillaAncha) return guarda + $"ponlo a la venta a {M(poner)} c/u (piden {M(p.Venta)}, pero casi nadie lo paga)";
-        if (aLaVenta - ya > p.Compra * 0.1 * n) return guarda + $"ponlo a la venta a {M(poner)} c/u: ~{M(aLaVenta - ya)} más que venderlo ya";
+        if (aLaVenta - ya > p.Compra * 0.1 * m) return guarda + $"ponlo a la venta a {M(poner)} c/u: ~{M(aLaVenta - ya)} más que venderlo ya";
         return guarda + $"véndelo ya: te pagan {M(p.Compra)} c/u";
     }
 

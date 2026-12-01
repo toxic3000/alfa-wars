@@ -126,7 +126,7 @@ public partial class VentanaAlfa
         _valoracion = await Analisis.Valorar();
         if (_valoracion is not { } v) return;
         var c = Estado.Cuenta!;
-        var semana = Historial.Diferencia(Historial.D.ValorCuenta, 7, Historial.D.MetodoValor);
+        var semana = Historial.Diferencia(Historial.D.ValorCuenta, 7, Historial.Metodos);
         var cifras = new RejillaAdaptable { Columnas = 4 };
         cifras.Children.Add(Cifra("VALOR DE TU CUENTA", M(v.Total), v.EnBazar > 0 ? $"oro + objetos si vendes ya + {M(v.EnBazar)} en el Bazar" : "oro + objetos si vendes ya", "#E0B04B"));
         cifras.Children.Add(Cifra("ORO", M(v.Oro), Avisos.OroSesion is long s && s != 0 ? $"{(s > 0 ? "+" : "−")}{M(Math.Abs(s))} en esta sesión" : "en la cartera", "#E0B04B"));
@@ -150,12 +150,13 @@ public partial class VentanaAlfa
         var serie = new StackPanel();
         // 0.9.5: el cambio de cada día y una raya donde cambió la forma de contar (la bajada de ese día no fue oro perdido)
         var dias = Historial.D.ValorCuenta.Reverse().Take(11).ToList();
+        var metodos = Historial.Metodos;   // 0.9.16: los días de otra cuenta, como contados de otra forma
         for (int i = 0; i < Math.Min(10, dias.Count); i++)
         {
             var (fecha, valor) = dias[i];
-            int metodo = Historial.D.MetodoValor.GetValueOrDefault(fecha);
+            int metodo = metodos.GetValueOrDefault(fecha);
             var antes = i + 1 < dias.Count ? dias[i + 1] : (KeyValuePair<string, long>?)null;
-            int metodoAntes = antes is { } a0 ? Historial.D.MetodoValor.GetValueOrDefault(a0.Key) : metodo;
+            int metodoAntes = antes is { } a0 ? metodos.GetValueOrDefault(a0.Key) : metodo;
             string cambio = antes is { } a1 && metodo == metodoAntes && metodo == Historial.MetodoActual && valor != a1.Value
                 ? $"  ({(valor > a1.Value ? "+" : "−")}{M(Math.Abs(valor - a1.Value))})" : "";
             serie.Children.Add(FilaDoble(DateTime.Parse(fecha).ToString("ddd dd/MM"), M(valor) + cambio));

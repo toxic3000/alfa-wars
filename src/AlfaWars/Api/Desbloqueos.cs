@@ -220,7 +220,7 @@ public static class Desbloqueos
             string? que = null;
             // Aspectos: solo armas, armaduras y espaldas guardadas (lo puesto ya lo desbloqueó o lleva otro aspecto encima; las bolsas no van al armario)
             // Lo ligado y guardado sí cuenta (un arma de un cofre de logro, nunca equipada): antes se descartaba por «no se vende»
-            bool guardado = (c.Ubicaciones.GetValueOrDefault(id) ?? new()).Any(l => !l.lugar.EndsWith(DatosCuenta.Puesto) && l.lugar != DatosCuenta.Armeria && l.lugar != DatosCuenta.Entrega);
+            bool guardado = (c.Ubicaciones.GetValueOrDefault(id) ?? new()).Any(l => !l.lugar.EndsWith(DatosCuenta.Puesto) && !l.lugar.EndsWith(DatosCuenta.Engarzado) && l.lugar != DatosCuenta.Armeria && l.lugar != DatosCuenta.Entrega);   // 0.9.16: ni lo engarzado
             bool conArmario = e.TryGetProperty("type", out var tp) && tp.GetString() is "Weapon" or "Armor" or "Back";
             if (aspectos.Count > 0 && guardado && conArmario && e.TryGetProperty("default_skin", out var sk) && sk.ValueKind == JsonValueKind.Number && !aspectos.Contains(sk.GetInt32()))
                 que = "un aspecto nuevo para tu armario (equípalo un momento)";
