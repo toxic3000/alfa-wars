@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-2.0-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-3.0-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 2.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 3.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,59 +24,44 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🗺 Nuevo en la 2.9: el metaevento que te hace falta
+## 🆕 Alfa Wars 3.0
 
-Si tus objetivos piden algo que sale de un metaevento (las monedas de mapa de Heart of Thorns o los cofres diarios del héroe), tu plan de hoy te avisa cuando ese metaevento empieza en la próxima hora, con lo que te falta. En la Armería legendaria, cada legendaria cercana dice el próximo metaevento que le sirve.
+Desde la 2.0, nueve versiones. Cada una pasó una revisión independiente, y la 2.7 entera se dedicó a revisar el resto. Lo más importante:
 
-<img src="docs/capturas/inicio-meta.png" width="720" alt="El plan de hoy avisa de un metaevento que da lo que le falta a tu objetivo">
+<img src="docs/capturas/inicio-vistazo.png" width="820" alt="Tu cuenta en un vistazo: maestrías, legendaria más cerca, equipo y metaevento útil">
 
-## 🎯 Nuevo en la 2.8: la legendaria que más te sirve
+<table>
+<tr>
+<td width="50%" valign="top">
 
-En la **Armería legendaria** (Cuenta), «Lo que más te sirve» dice qué pesos de armadura y qué armas aprovecharían más de tus personajes de nivel 80, según su profesión y las armas que llevan en sus plantillas. «Las que tienes más cerca» dice cuántos usarían cada una y, de cada tipo, propone primero las que alguno usaría.
+### 👀 Tu cuenta en un vistazo (3.0)
+En Inicio, cuatro cifras que llevan a su sitio: tus puntos de maestría sin gastar, la legendaria que tienes más cerca, las piezas que revisar del equipo de tus personajes y el próximo metaevento que te sirve.
 
-<img src="docs/capturas/cuenta-armeria.png" width="720" alt="Lo que más te sirve, en la Armería legendaria">
+### 🎓 Maestrías (2.1 y 2.3)
+Por expansión: los niveles que llevas, tus puntos sin gastar y **para qué te llegan ya**. También cuántos logros que dan punto te quedan y **cuál tienes más cerca**.
 
-## 🔧 Nuevo en la 2.7: más estable
+### ⚜ Armería legendaria (2.2 y 2.8)
+Los huecos que cubren tus legendarias y los que te faltan. **«Lo que más te sirve»** según tus personajes, y **la legendaria que tienes más cerca** de cada tipo, con su ruta a un clic.
 
-Tres revisiones aparte de todo lo añadido de la 2.1 a la 2.6 encontraron 14 cosas, todas arregladas. La más importante: el oro de los vendedores que la wiki escribe como «Gold» o «Silver» ya cuenta en las rutas (en algunas legendarias faltaban cientos de oro).
+</td>
+<td width="50%" valign="top">
 
-## 🗺 Nuevo en la 2.6: rutas más realistas
+### 🛡 Tus personajes, a punto (2.4)
+**Revisar el equipo**: piezas sin ascender, sin runa o sin sello, huecos de infusión vacíos. Y el cumpleaños de cada personaje, con su regalo.
 
-Las rutas de 17 legendarias de segunda generación pedían cientos de cofres de elección diarios para sacar de ahí las monedas de mapa de Heart of Thorns. Ahora dicen lo que de verdad hace falta y dónde se recoge: Chispas de línea ley en las Profundidades Enredadas, aceite de aeronave en el Umbral Verdeante, polvo áurico en el Valle Áurico… La placa de metal reclamada sale de reciclar armas reclamadas, y la Insignia de Campeón Prismático ya dice cómo se consigue.
+### 🧭 Rutas más fiables (2.5, 2.6 y 2.7)
+Las rutas de las 205 legendarias ya no tienen pasos «no se sabe de dónde sale», ni piden cientos de cofres diarios. Además, suman todo el oro que piden los vendedores.
 
-<img src="docs/capturas/cuenta-armeria.png" width="720" alt="Las legendarias que tienes más cerca, con lo que de verdad piden">
+### 🗺 El metaevento que te hace falta (2.9)
+Tu plan de hoy te avisa cuando empieza el metaevento que da lo que le falta a tu objetivo.
 
-## 🧭 Nuevo en la 2.5: rutas de legendarias sin huecos
+</td>
+</tr>
+</table>
 
-Con la wiki consultada, las rutas de las 205 legendarias ya no tienen pasos «no se sabe de dónde sale». Hay 50 notas nuevas, revisadas en la wiki: la armadura de JcJ, las piedras rúnicas de Aurora, los diarios de meditación de Visión, el conocimiento legendario y más. Cada nota dice también cuándo algo está fuera de alcance o ya no se consigue. Además, Alfa Wars pregunta a la wiki por más objetos a la vez, y «Las que tienes más cerca» también lo hace.
+<img src="docs/capturas/cuenta-armeria.png" width="720" alt="La Armería legendaria: lo que más te sirve y las que tienes más cerca">
 
-<img src="docs/capturas/ficha-nota.png" width="720" alt="Cómo se consigue una pieza de la armadura de JcJ">
-
-## 🛡 Nuevo en la 2.4: tus personajes, a punto
-
-En **Personajes**, la tarjeta **Revisar el equipo** dice qué mejorar en lo que lleva puesto cada personaje de nivel 80: huecos sin pieza, armadura sin runa, armas sin sello, huecos de infusión vacíos y piezas sin ascender. La lista dice cuántas piezas tiene cada uno por mejorar y, el día de su cumpleaños, tu plan de hoy te recuerda entrar con él para recibir su regalo.
-
-<img src="docs/capturas/personajes-revisar.png" width="720" alt="La tarjeta Revisar el equipo en Personajes">
-
-## 🏆 Nuevo en la 2.3: consigue tus puntos de maestría
-
-En la tarjeta de **Maestrías** (Cuenta), cada expansión dice cuántos logros que dan punto de maestría te quedan y **cuál tienes más cerca**. Al abrirla salen los cinco más cercanos, con un clic para ir a cada uno. Tu plan de hoy te avisa cuando te falta poco para uno.
-
-<img src="docs/capturas/cuenta-maestrias-logros.png" width="720" alt="Los logros que dan punto de maestría, en la tarjeta de Maestrías">
-
-## ⚜ Nuevo en la 2.2: tu armería legendaria
-
-En **Cuenta**, qué huecos de la armería cubren tus legendarias (cada peso de armadura, abalorios, runas, sellos, reliquia y armas) y cuáles te faltan. Debajo, **la legendaria que tienes más cerca de cada tipo** según lo que ya guardas: cuánto llevas, el oro que falta, los días mínimos y lo que se consigue jugando, con su ruta a un clic. Tu plan de hoy te avisa cuando ya te llega para terminar una comprando.
-
-<img src="docs/capturas/cuenta-armeria.png" width="720" alt="La tarjeta de Armería legendaria en Cuenta">
-
-## 🎓 Nuevo en la 2.1: tus maestrías
-
-En **Cuenta**, por expansión: cuántos niveles de maestría llevas, tus puntos sin gastar y **para qué te llegan ya**. Un clic en una expansión enseña sus pistas, con el siguiente nivel y lo que cuesta. Tu plan de hoy te recuerda los puntos sin gastar, Ctrl+K encuentra cada pista por su nombre y «Tu progreso» sigue tus puntos de maestría.
-
-<img src="docs/capturas/cuenta-maestrias.png" width="720" alt="La tarjeta de Maestrías en Cuenta">
-
-## 🆕 Alfa Wars 2.0
+## Alfa Wars 2.0
 
 Desde la 1.0, nueve versiones salidas de un estudio de qué usan y piden los mejores jugadores de Guild Wars 2, y una revisión independiente de cada una. Lo más importante:
 

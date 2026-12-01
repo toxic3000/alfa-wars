@@ -4,8 +4,8 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt290/
-                                                e inst290/ dentro) a docs/manual/imagenes/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt300/
+                                                e inst300/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
 
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "2.9.0"
+PUBLICACION = "3.0.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,35 +68,36 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt290/00-panel.png", "inicio": "capt290/01-inicio.png", "inicio-meta": "capt290/01b-inicio-meta.png",
-    "hoy": "capt290/02-hoy.png",
-    "hoy-fractales": "capt290/02b-hoy-fractales.png",
-    "hoy-temporada": "capt290/02c-hoy-temporada.png", "hoy-incursiones": "capt290/02d-hoy-incursiones.png",
-    "hoy-rutina": "capt290/02e-hoy-rutina.png", "hoy-mcm": "capt290/02f-hoy-mcm.png",
-    "cuenta-pilas": "capt290/04b-cuenta-pilas.png", "cuenta-jcj": "capt290/04c-cuenta-jcj.png",
-    "personajes-guia": "capt290/05b-personajes-guia.png", "personajes-revisar": "capt290/05c-personajes-revisar.png",
-    "enciclopedia-filtros": "capt290/21-enciclopedia-filtros.png", "buscar-en-todo": "capt290/22-buscar-en-todo.png",
-    "hoy-semana": "capt290/02g-hoy-semana.png",
-    "cuenta-progreso": "capt290/04d-cuenta-progreso.png",
-    "cuenta-maestrias": "capt290/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt290/04b-cuenta-maestrias-pistas.png",
-    "cuenta-maestrias-logros": "capt290/04b-cuenta-maestrias-pistas.png",
-    "paleta-maestria": "capt290/05-paleta-maestria.png",
-    "cuenta-armeria": "capt290/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt290/04b-cuenta-armeria-huecos.png",
-    "paleta-armeria": "capt290/05-paleta-armeria.png",
+    "panel": "capt300/00-panel.png", "inicio": "capt300/01-inicio.png", "inicio-meta": "capt300/01b-inicio-meta.png",
+    "inicio-vistazo": "capt300/01b-inicio-vistazo.png",
+    "hoy": "capt300/02-hoy.png",
+    "hoy-fractales": "capt300/02b-hoy-fractales.png",
+    "hoy-temporada": "capt300/02c-hoy-temporada.png", "hoy-incursiones": "capt300/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt300/02e-hoy-rutina.png", "hoy-mcm": "capt300/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt300/04b-cuenta-pilas.png", "cuenta-jcj": "capt300/04c-cuenta-jcj.png",
+    "personajes-guia": "capt300/05b-personajes-guia.png", "personajes-revisar": "capt300/05c-personajes-revisar.png",
+    "enciclopedia-filtros": "capt300/21-enciclopedia-filtros.png", "buscar-en-todo": "capt300/22-buscar-en-todo.png",
+    "hoy-semana": "capt300/02g-hoy-semana.png",
+    "cuenta-progreso": "capt300/04d-cuenta-progreso.png",
+    "cuenta-maestrias": "capt300/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt300/04b-cuenta-maestrias-pistas.png",
+    "cuenta-maestrias-logros": "capt300/04b-cuenta-maestrias-pistas.png",
+    "paleta-maestria": "capt300/05-paleta-maestria.png",
+    "cuenta-armeria": "capt300/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt300/04b-cuenta-armeria-huecos.png",
+    "paleta-armeria": "capt300/05-paleta-armeria.png",
     "hoy-plegadas": "capt180/02d-hoy-incursiones.png",
-    "eventos": "capt290/03-eventos.png", "cuenta": "capt290/04-cuenta.png",
-    "personajes": "capt290/05-personajes.png", "logros": "capt290/06-logros.png",
-    "objetivos": "capt290/07-objetivos.png", "guias": "capt290/08-guias.png", "ajustes": "capt290/09-ajustes.png",
-    "oro-resumen": "capt290/10-oro-resumen.png", "oro-vender": "capt290/11-oro-vender.png",
-    "oro-fabricar": "capt290/12-oro-fabricar.png", "oro-reventa": "capt290/13-oro-reventa.png",
-    "oro-bazar": "capt290/14-oro-bazar.png", "oro-seguimiento": "capt290/15-oro-seguimiento.png",
-    "oro-gemas": "capt290/16-oro-gemas.png", "oro-sesion": "capt290/17-oro-sesion.png",
-    "ficha-ecto": "capt290/18-ficha-ecto.png", "ficha-legendaria": "capt290/19-ficha-legendaria.png",
-    "ficha-nota": "capt290/06b-ficha-nota.png",
-    "paleta": "capt290/20-paleta.png",
-    "instalador-1": "inst290/instalador-1.png", "instalador-2": "inst290/instalador-2.png",
-    "instalador-3": "inst290/instalador-3.png", "instalador-4": "inst290/instalador-4.png",
-    "asistente": "capt290/asistente-1220x780.png",
+    "eventos": "capt300/03-eventos.png", "cuenta": "capt300/04-cuenta.png",
+    "personajes": "capt300/05-personajes.png", "logros": "capt300/06-logros.png",
+    "objetivos": "capt300/07-objetivos.png", "guias": "capt300/08-guias.png", "ajustes": "capt300/09-ajustes.png",
+    "oro-resumen": "capt300/10-oro-resumen.png", "oro-vender": "capt300/11-oro-vender.png",
+    "oro-fabricar": "capt300/12-oro-fabricar.png", "oro-reventa": "capt300/13-oro-reventa.png",
+    "oro-bazar": "capt300/14-oro-bazar.png", "oro-seguimiento": "capt300/15-oro-seguimiento.png",
+    "oro-gemas": "capt300/16-oro-gemas.png", "oro-sesion": "capt300/17-oro-sesion.png",
+    "ficha-ecto": "capt300/18-ficha-ecto.png", "ficha-legendaria": "capt300/19-ficha-legendaria.png",
+    "ficha-nota": "capt300/06b-ficha-nota.png",
+    "paleta": "capt300/20-paleta.png",
+    "instalador-1": "inst300/instalador-1.png", "instalador-2": "inst300/instalador-2.png",
+    "instalador-3": "inst300/instalador-3.png", "instalador-4": "inst300/instalador-4.png",
+    "asistente": "capt300/asistente-1220x780.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -117,8 +118,9 @@ RECORTES = {
     "personajes-revisar": (802, 381, 1321, 676),     # 2.4: la tarjeta «Revisar el equipo»
     "ficha-nota": (470, 128, 1125, 505),             # 2.5: la ficha con su nota de «Cómo se consigue»
     "instalador-1": INSTALADOR, "instalador-2": INSTALADOR, "instalador-3": INSTALADOR, "instalador-4": INSTALADOR,
-    "inicio": (0, 0, 1360, 676),
+    "inicio": (0, 0, 1360, 752),                     # 3.0: hasta las cifras (debajo empieza «Tu cuenta en un vistazo»)
     "inicio-meta": (25, 272, 1328, 652),             # 2.9: «Tu plan de hoy» con el aviso del evento de mapa
+    "inicio-vistazo": (20, 484, 1320, 618),          # 3.0: «Tu cuenta en un vistazo» y sus cuatro cifras
     "hoy": (0, 90, 1360, 530),
     "hoy-fractales": (0, 135, 1360, 410),
     "hoy-temporada": (20, 120, 1320, 537),
@@ -151,7 +153,7 @@ MARCAS = {
     # panel: botones, estado, oro y reinicio, Bóveda, guía, próximos jefes
     ("panel", "partes"): [(205, 17), (185, 80), (245, 97), (185, 131), (320, 149), (320, 183), (320, 259)],
     # ventana: ¿Qué quieres hacer?, buscador, pestañas, tu objetivo, plan de hoy, cifras
-    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 143), (24, 276), (24, 590)],
+    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 143), (24, 276), (24, 672)],
 }
 
 VERDE = "#8be04e"

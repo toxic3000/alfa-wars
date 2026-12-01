@@ -545,6 +545,7 @@ public partial class VentanaAlfa : Window
         // 1.8: los que te faltan (antes contaba también los ya conseguidos y los logros, y decía «objetos»)
         int activos = A.Objetivos.Count(o => !A.Conseguidos.Contains(o));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", activos.ToString(), (activos == 1 ? "objetivo en marcha" : "objetivos en marcha") + (A.Objetivos.Count > activos ? $" · {A.Objetivos.Count - activos} conseguidos" : ""), "#B57BFF"));
+        PintarVistazo();   // 3.0
 
         // Accesos: recientes y favoritos
         InicioAccesos.Children.Clear();

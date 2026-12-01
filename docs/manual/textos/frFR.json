@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 2.9.** Depuis la 1.0 : des **plans** (Tu plan de hoy, ton plan du jour, à la mesure de ton temps, et Esta semana, cette semaine), des **recherches** (chercher partout et filtres tapés), du **suivi** (graphiques, ta progression et ton rythme vers tes objectifs), un **Hoy** plus complet (fractales, raids par aile, saison de la Chambre forte, agents du Réseau d'approvisionnement du Pacte, ta routine et McM), la **session de farm**, ton **build face à celui d'un guide**, les **cartes repliables** et l'**annulation**. **Nouveau en 2.1 :** la carte **Maestrías** (Maîtrises), dans Cuenta, avec ce que tes points non dépensés te permettent d'entraîner. **Nouveau en 2.2 :** la carte **Armería legendaria** (Arsenal légendaire), dans Cuenta, avec les emplacements qui te manquent et la légendaire la plus proche. **Nouveau en 2.3 :** dans **Maestrías**, les succès qui donnent un point de maîtrise les plus proches dans chaque extension. **Nouveau en 2.4 :** la carte **Revisar el equipo** (Vérifier l'équipement), dans Personajes, avec ce qu'il faut améliorer dans l'équipement que portent tes personnages, et leurs anniversaires. **Nouveau en 2.5 :** les routes des légendaires sans étapes « no se sabe de dónde sale » (on ne sait pas d'où ça vient) une fois le wiki consulté, avec 50 nouvelles notes dans **Cómo se consigue** (comment l'obtenir). **Nouveau en 2.6 :** des routes plus réalistes : 17 légendaires de deuxième génération ne demandent plus des centaines de coffres de choix quotidiens, mais ce qu'il faut vraiment et où le récolter. **Nouveau en 2.7 :** plus de stabilité : une revue à part de tout ce qui est arrivé de la 2.1 à la 2.6 a trouvé 14 problèmes, tous corrigés ; les routes comptent désormais l'or des marchands que le wiki écrit « Gold » ou « Silver » et reconnaissent les lauriers, les contrats commerciaux, les récits de donjon et les éclats de gloire. **Nouveau en 2.8 :** dans **Armería legendaria**, **Lo que más te sirve** (Ce qui te sert le plus) : quels poids d'armure et quelles armes serviraient le plus à tes personnages de niveau 80 ; et **Las que tienes más cerca** (Les plus proches) dit combien utiliseraient chacune et propose d'abord celles que l'un d'eux utiliserait. **Nouveau en 2.9 :** **Tu plan de hoy** (ton plan du jour) te prévient quand un méta-événement de carte qui donne ce qu'il faut à tes objectifs (monnaies de carte de Heart of Thorns et Hero's Choice Chests quotidiens) commence dans l'heure ; et dans **Las que tienes más cerca** (Les plus proches), chaque légendaire indique le prochain méta-événement qui lui sert."
+          "texto": "**Les nouveautés jusqu'à la 3.0.** Depuis la 2.0 : les **maîtrises** (ce que permettent tes points non dépensés et les succès qui donnent un point de maîtrise les plus proches), l'**arsenal légendaire** (les emplacements qui te manquent, ce qui te sert le plus et la légendaire la plus proche), la **vérification de l'équipement** de tes personnages et leurs **anniversaires**, des **itinéraires** de légendaires sans trous ni centaines de coffres quotidiens, et le **méta-événement dont tu as besoin** (dans Tu plan de hoy, ton plan du jour, et dans l'arsenal). Chaque version a eu sa propre révision, et la 2.7 y a été entièrement consacrée. **Nouveau en 3.0 :** **Tu cuenta en un vistazo** (Ton compte en un coup d'œil) dans **Inicio** : tes maîtrises, la légendaire la plus proche, l'équipement à vérifier et le méta-événement utile, en quatre chiffres qui t'emmènent au bon endroit."
         },
         {
           "t": "h",
@@ -670,6 +670,29 @@
           "t": "img",
           "img": "inicio-meta",
           "pie": "« Tu plan de hoy » (Ton plan du jour) avec un méta-événement dont tu as besoin : la nuit à Verdant Brink donne la Bottle of Airship Oil qui manque à « Chuka y Champawat »."
+        },
+        {
+          "t": "h",
+          "texto": "Tu cuenta en un vistazo (Ton compte en un coup d'œil)"
+        },
+        {
+          "t": "lista",
+          "titulo": "Nouveau en 3.0. Sous ton or, la Chambre forte, la réinitialisation et tes objectifs, quatre chiffres résument ce qui est arrivé de la 2.1 à la 2.9. Clique sur l'un d'eux pour aller au bon endroit :",
+          "items": [
+            "**MAESTRÍAS** (Maîtrises) : tes points de maîtrise non dépensés et ce qu'ils permettent (par exemple, « te llegan para «Robots de jade» », de quoi débloquer les Robots de jade) ; un clic ouvre la carte **Maestrías** (Maîtrises), dans Cuenta ;",
+            "**LEGENDARIA MÁS CERCA** (Légendaire la plus proche) : la part de ce que demande ta légendaire la plus proche que tu as déjà (la première de **Las que tienes más cerca**, Les plus proches), avec son nom ; un clic ouvre l'**Armería legendaria** (Arsenal légendaire), dans Cuenta ;",
+            "**EQUIPO** (Équipement) : les pièces à vérifier dans l'équipement de tes personnages de niveau 80 et sur combien de personnages (« todo en orden », tout est en ordre, s'il n'y en a aucune) ; un clic ouvre le premier personnage avec quelque chose à vérifier ;",
+            "**METAEVENTO ÚTIL** (Méta-événement utile) : le prochain méta-événement dans les 24 h qui donne quelque chose qui manque à tes objectifs ou, si rien de ce qui leur manque ne vient d'un méta-événement, à tes légendaires les plus proches ; il dit quand il commence et à quoi il te sert, et un clic l'ouvre dans **Eventos** (Événements). S'il n'y en a aucun, il affiche « — »."
+          ]
+        },
+        {
+          "t": "img",
+          "img": "inicio-vistazo",
+          "pie": "« Tu cuenta en un vistazo » (Ton compte en un coup d'œil) dans Inicio : 38 points de maîtrise non dépensés, la légendaire la plus proche à 46 %, 93 pièces à vérifier sur 7 personnages et aucun méta-événement utile (« — »)."
+        },
+        {
+          "t": "nota",
+          "texto": "Chaque chiffre n'apparaît que si ta clé d'API a l'autorisation nécessaire (`progression` pour les maîtrises ; `inventories` et `unlocks` pour l'arsenal ; `builds` et `characters` pour l'équipement) ; la légendaire et le méta-événement demandent aussi l'encyclopédie téléchargée. Pendant le calcul des itinéraires ou la lecture de tes personnages, il affiche « calculando… » (calcul en cours) ou « leyendo… » (lecture en cours)."
         },
         {
           "t": "h",

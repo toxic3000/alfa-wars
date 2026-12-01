@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.0.0",
+    "titulo": "Alfa Wars 3.0 🐺",
+    "puntos": [
+      "En Inicio, «Tu cuenta en un vistazo»: tus puntos de maestría sin gastar, la legendaria que tienes más cerca, las piezas que revisar del equipo de tus personajes y el próximo metaevento que te sirve; cada cifra lleva a su sitio.",
+      "Todo lo de la 2.1 a la 2.9: maestrías y los logros que dan punto, armería legendaria y lo que más te sirve, revisar el equipo y cumpleaños, rutas sin huecos ni cofres diarios, y el metaevento que te hace falta.",
+      "Cada versión con su revisión independiente y más de 800 pruebas. Gracias por jugar con La Jauría."
+    ]
+  },
+  {
     "version": "2.9.0",
     "titulo": "El metaevento que te hace falta",
     "puntos": [

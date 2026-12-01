@@ -173,6 +173,10 @@
 
                     <i:RejillaAdaptable x:Name="InicioCifras" Columnas="4" Margin="0,14,0,0"/>
 
+                    <!-- 3.0: tu cuenta en un vistazo (maestrías, legendaria más cerca, equipo, metaevento útil) -->
+                    <TextBlock x:Name="InicioVistazoTitulo" Text="TU CUENTA EN UN VISTAZO" Style="{StaticResource Etiqueta}" Margin="4,10,0,0"/>
+                    <i:RejillaAdaptable x:Name="InicioVistazo" Columnas="4" Margin="0,4,0,0"/>
+
                     <Border x:Name="CajaCatalogo" Background="{DynamicResource Tarjeta}" Padding="18" Margin="0,2,12,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" x:Name="BotonDescargar" Style="{StaticResource BotonPrincipal}" Content="⬇  Descargar enciclopedia" Click="Descargar_Click" VerticalAlignment="Center"/>
