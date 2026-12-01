@@ -39,7 +39,7 @@ public sealed record Rentable(Receta Receta, Objeto Salida, long Coste, long Net
     /// <summary>Tu cuenta no conoce la receta y no tiene hoja: se descubre en la estación.</summary>
     public bool PorDescubrir { get; init; }
     /// <summary>Cuántas tiene sentido hacer de una vez: una parte pequeña de lo que se pide en el Bazar (como mucho 250).</summary>
-    public int Tanda => Math.Clamp(Precio is { } p ? p.Demanda / 20 : 1, 1, 250);
+    public int Tanda => Objetivos.GeneradorRuta.UnaVezAlDia.Contains(Salida.Id) ? 1 : Math.Clamp(Precio is { } p ? p.Demanda / 20 : 1, 1, 250);   // 0.9.14: 1 al día
     public PrecioBazar? Precio { get; init; }
 
     /// <summary>Si usas tus propios materiales: lo que ganas fabricando frente a venderlos tal cual.</summary>
@@ -273,7 +273,7 @@ public static class Analisis
         foreach (var o in Estado.Ajustes.Objetivos.Where(o => !Estado.Ajustes.Conseguidos.Contains(o)))
             if (Estado.Ruta(o) is { } ruta)
                 // Lo que sale de un sobrante o marcaste a mano no ocupa inventario (antes se apartaba igual y no se sugería vender nada)
-                foreach (var n in GeneradorRuta.Recorrer(ruta).Where(n => n.Id > 0 && n.Tienes > 0 && n.Profundidad > 0 && !n.Reutilizado && !n.Manual))
+                foreach (var n in GeneradorRuta.Recorrer(ruta).Where(n => n.Id > 0 && n.Tienes > 0 && !n.Reutilizado && !n.Manual && !n.Registrado))   // 0.9.14: también el propio objetivo (antes, siguiendo 250 monedas místicas, sugería vender las 120 que llevabas)
                     r[n.Id] = r.GetValueOrDefault(n.Id) + n.Tienes;
         return r;
     }

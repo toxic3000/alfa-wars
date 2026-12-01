@@ -186,7 +186,15 @@ public sealed class Progreso
     public static Progreso Cargar()
     {
         // Si algo falla al cargar (permisos, disco), Alfa Wars arranca igual con lo de siempre (antes no podía ni abrirse)
-        try { return Datos.ArchivoSeguro.Leer(Ruta, Deserializar) ?? new(); }
+        try
+        {
+            var p = Datos.ArchivoSeguro.Leer(Ruta, Deserializar) ?? new();
+            // 0.9.14: si se perdió algún ajuste al leerlo, el archivo tal cual se guarda aparte y se avisa (antes solo iba al registro,
+            // y en dos guardados también se pisaba la copia .bak)
+            if (p.CamposPerdidos.Count > 0 && Datos.ArchivoSeguro.Apartar(Ruta) is { } aparte)
+                lock (Datos.ArchivoSeguro.Recuperados) Datos.ArchivoSeguro.Avisos.Add($"⚠ Algunos ajustes no se pudieron leer ({string.Join(", ", p.CamposPerdidos)}): el archivo original se guardó aparte como {System.IO.Path.GetFileName(aparte)}");
+            return p;
+        }
         catch (Exception ex) { Api.Registro.Escribir("No se pudo cargar progreso.json: " + ex.Message); return new(); }
     }
 
@@ -232,9 +240,24 @@ public sealed class Progreso
     /// <summary>Guarda de forma segura (archivo temporal + copia .bak), ahora mismo.</summary>
     public void GuardarYa()
     {
-        try { Datos.ArchivoSeguro.Escribir(Ruta, Serializar(this)); }
-        catch (Exception ex) { Api.Registro.Escribir("No se pudo guardar progreso.json: " + ex.Message); }
+        // 0.9.14: los mapas sin nada marcado no se guardan (se creaban al mirar la lista: miles de entradas vacías)
+        foreach (var vacio in Explorados.Where(x => x.Value.Count == 0).Select(x => x.Key).ToList()) Explorados.Remove(vacio);
+        try { Datos.ArchivoSeguro.Escribir(Ruta, Serializar(this)); FalloAlGuardar = null; }
+        catch (Exception ex)
+        {
+            Api.Registro.Escribir("No se pudo guardar progreso.json: " + ex.Message);
+            // 0.9.14: se dice (antes solo iba al registro y podías perder una sesión entera sin enterarte)
+            FalloAlGuardar = "⚠ No se pueden guardar tus ajustes: " + AlfaWars.Interfaz.Textos.Error(ex);
+            AlGuardarMal?.Invoke(FalloAlGuardar);
+        }
     }
+
+    /// <summary>0.9.14: el último fallo al guardar tus ajustes (null si el último guardado fue bien).</summary>
+    public static string? FalloAlGuardar { get; private set; }
+    public static event Action<string>? AlGuardarMal;
+
+    /// <summary>0.9.14: true si al cargar hubo que leer campo a campo y se perdió algún ajuste (se aparta el archivo y se avisa).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public List<string> CamposPerdidos { get; } = new();
 
     public static string Serializar(Progreso p) => JsonSerializer.Serialize(p, Opciones);
     /// <summary>
@@ -249,12 +272,16 @@ public sealed class Progreso
             using var doc = JsonDocument.Parse(texto);   // si ni siquiera es JSON, está dañado de verdad (y se recupera la copia)
             if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
             var p = new Progreso();
-            foreach (var prop in typeof(Progreso).GetProperties().Where(x => x.CanWrite && x.GetIndexParameters().Length == 0))
+            var conocidas = typeof(Progreso).GetProperties().Where(x => x.CanWrite && x.GetIndexParameters().Length == 0).ToList();
+            foreach (var prop in conocidas)
             {
-                if (!doc.RootElement.TryGetProperty(prop.Name, out var v)) continue;
+                if (prop.Name == nameof(Otros) || !doc.RootElement.TryGetProperty(prop.Name, out var v)) continue;
                 try { prop.SetValue(p, v.Deserialize(prop.PropertyType, Opciones)); }
-                catch (Exception ex) { Api.Registro.Escribir($"progreso.json: se ignora «{prop.Name}» ({ex.Message})"); }
+                catch (Exception ex) { Api.Registro.Escribir($"progreso.json: se ignora «{prop.Name}» ({ex.Message})"); p.CamposPerdidos.Add(prop.Name); }
             }
+            // 0.9.14: lo que escribió una versión más nueva se conserva también aquí (antes, por este camino, se perdía)
+            foreach (var x in doc.RootElement.EnumerateObject().Where(x => conocidas.All(c => c.Name != x.Name)))
+                (p.Otros ??= new())[x.Name] = x.Value.Clone();
             return Limpio(p);
         }
     }

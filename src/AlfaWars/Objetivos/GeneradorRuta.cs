@@ -38,6 +38,8 @@ public sealed class NodoRuta
     public bool Manual { get; set; }
     /// <summary>La misma unidad que ya sale en otra parte de la ruta (registrar en una colección y luego reciclar): no cuenta dos veces.</summary>
     public bool Reutilizado { get; init; }
+    /// <summary>0.9.14: paso de colección ya hecho: no necesita nada tuyo (antes apartaba ese objeto de «Qué vender»).</summary>
+    public bool Registrado { get; init; }
     /// <summary>Unidades que salen de lo que sobra de otro paso de la ruta (ya descontadas de <see cref="Necesitas"/>).</summary>
     public int DeSobra { get; set; }
     /// <summary>Es la hoja de receta que hay que usar antes de fabricar el paso de arriba.</summary>
@@ -112,7 +114,7 @@ public sealed class GeneradorRuta
         _precios = precios ?? new Dictionary<int, int>();
         _modo = modo;
         // Cada material que "usa" un nodo deja de estar libre para otro (y para otros objetivos).
-        _reserva = reserva ?? (cuenta is null ? new() : new(cuenta.Objetos));
+        _reserva = reserva ?? (cuenta is null ? new() : cuenta.Usables());
     }
 
     public NodoRuta Generar(int id, int cantidad = 1) => Nodo(id, cantidad, new HashSet<int>(), 0);
@@ -314,6 +316,18 @@ public sealed class GeneradorRuta
         long? cBazar = bazar is int pbz ? (long)pbz * f : null;
         long? cVend = venta?.Oro > 0 ? (long)venta.Oro * Math.Max(1, venta.Cantidad) * venta.Compras(f) : null;
         if (cFab is long cf && receta is not null) cFab = cf * Math.Max(1, receta.Cantidad) * (long)Math.Ceiling(f / (double)Math.Max(1, receta.Cantidad));
+        // 0.9.14: lo que ya tienes de los ingredientes no se paga (antes, con 500 de mineral de mitrilio, decía que compraras los lingotes
+        // si eran 1 c más baratos que el mineral, y el mineral luego salía en «Qué vender»)
+        if (cFab is long cf2 && receta is not null)
+        {
+            int vecesR = (int)Math.Ceiling(f / (double)Math.Max(1, receta.Cantidad));
+            long ahorro = 0;
+            foreach (var i in receta.Ingredientes)
+                if (Math.Min(_reserva.GetValueOrDefault(i.Id), i.Cantidad * vecesR) is var tengo and > 0 && CosteUnidad(i.Id, prof + 1) is long cu) ahorro += cu * tengo;
+            cFab = Math.Max(0, cf2 - ahorro);
+        }
+        // 0.9.14: lo que solo se puede fabricar 1 vez al día: si te faltan varios y se vende, mejor comprarlo (antes «fabrica 30» de golpe)
+        if (UnaVezAlDia.Contains(id) && f > 1 && cBazar is not null) cFab = null;
         bool recetaSegura = receta is not null && !(receta.Forja && comerciable && !receta.Revisada);
 
         string eleccion = _modo switch
@@ -336,6 +350,12 @@ public sealed class GeneradorRuta
             default: Otros(n, camino, prof); break;
         }
     }
+
+    /// <summary>
+    /// 0.9.14: lo que el juego deja fabricar solo una vez al día por cuenta (comprobado con la API): cristal de cuarzo cargado,
+    /// pegote de residuo de espíritu anciano, trozo de mitrilio y carrete de hilo de seda.
+    /// </summary>
+    public static readonly HashSet<int> UnaVezAlDia = new() { 43772, 46744, 46742, 46740 };
 
     private static string Barato(long? cFab, long? cBazar, long? cVend, Receta? receta, bool recetaSegura, Venta? venta, bool comerciable)
     {
@@ -411,7 +431,10 @@ public sealed class GeneradorRuta
         if (veces * Math.Max(1, r.Cantidad) - n.Faltan is var sobraF and > 0) _sobras[n.Id] = _sobras.GetValueOrDefault(n.Id) + sobraF;
         n.Receta = r;
         n.Fuente = r.Forja ? Fuente.Forja : Fuente.Receta;
-        string extra = (veces > 1 ? $" · {veces} veces" : "") + (r.Cantidad > 1 ? $" · da {r.Cantidad} por vez" : "");
+        string extra = (veces > 1 ? $" · {veces} veces" : "") + (r.Cantidad > 1 ? $" · da {r.Cantidad} por vez" : "")
+            // 0.9.14: lo que se fabrica 1 vez al día lo dice; y las recetas de la Forja que no se han comprobado pueden dar otra cosa
+            + (UnaVezAlDia.Contains(n.Id) && veces > 1 ? $" · ⚠ solo 1 al día por cuenta: {veces} días (o cómpralo en el Bazar)" : "")
+            + (r.Forja && !r.Revisada ? " · la Forja puede dar otra cosa: quizá necesites más intentos" : "");
         if (r.Forja)
             n.Detalle = "Combínalo en la Forja Mística (Arco del León)" + extra;
         else
@@ -486,8 +509,10 @@ public sealed class GeneradorRuta
     private void Otros(NodoRuta n, HashSet<int> camino, int prof)
     {
         int id = n.Id;
-        if (_cat.LogrosQueDan.TryGetValue(id, out var logros))
-            Coleccion(n, logros.OrderByDescending(x => x.Pedidos.Length).First(), null, camino, prof);
+        // 0.9.14: una colección que ya completaste no se puede repetir: se buscan otras formas (antes decía «Completa…» otra vez)
+        if (_cat.LogrosQueDan.TryGetValue(id, out var logros)
+            && logros.OrderByDescending(x => x.Pedidos.Length).First() is var lg && (lg.Repetible || _cuenta?.LogrosHechos.Contains(lg.Id) != true))
+            Coleccion(n, lg, null, camino, prof);
         else if (_cat.Fuentes.TryGetValue(id, out var nota)) { n.Fuente = Fuente.Nota; n.Detalle = nota; }
         else if (Reciclado(n) is { } origen)
         {
@@ -576,12 +601,29 @@ public sealed class GeneradorRuta
             + (cofre is null ? "" : $" · premio: {cofre.Nombre}");
         if (_cuenta?.LogrosHechos.Contains(l.Id) == true) return;
         var hechos = _cuenta?.PasosHechos.GetValueOrDefault(l.Id);
+        // 0.9.14: si pide N de M, se eligen los pasos con una prueba y se vuelve a empezar solo con esos. Antes los que se quitaban
+        // se quedaban con lo tuyo (materiales, monedas, hojas de receta) y a otros objetivos les decía que lo compraran
+        bool parcial = l.Pasos > 0 && l.Pasos < l.Pedidos.Length;
+        var foto = parcial ? Foto() : default;
+        var hijos = new List<NodoRuta>();
+        for (int i = 0; i < l.Pedidos.Length; i++) hijos.Add(Paso(i));
+        if (!parcial) { n.Hijos.AddRange(hijos); return; }
+        var pendientes = Enumerable.Range(0, hijos.Count).Where(i => hechos?.Contains(i) != true).ToList();
+        int faltan = Math.Max(0, l.Pasos - (hechos?.Count ?? 0));
+        var quedan = pendientes.OrderBy(i => hijos[i].Faltan <= 0 ? 0 : 1)
+            .ThenBy(i => hijos[i].Fuente is Fuente.Nota or Fuente.Desconocida ? 1 : 0)
+            .ThenBy(i => OroRestante(hijos[i])).Take(faltan).ToHashSet();
+        Volver(foto);
         for (int i = 0; i < l.Pedidos.Length; i++)
+            if (hechos?.Contains(i) == true || quedan.Contains(i)) n.Hijos.Add(Paso(i));
+        return;
+
+        NodoRuta Paso(int i)
         {
             var p = l.Pedidos[i];
             NodoRuta h;
             if (hechos?.Contains(i) == true)
-                h = new NodoRuta { Id = p.Id, Objeto = _cat.Buscar(p.Id), NombreAlt = p.Texto, Necesitas = 1, Tienes = 1, Fuente = Fuente.Tienes, Detalle = "Hecho en la colección", Profundidad = prof + 1 };
+                h = new NodoRuta { Id = p.Id, Objeto = _cat.Buscar(p.Id), NombreAlt = p.Texto, Necesitas = 1, Tienes = 1, Fuente = Fuente.Tienes, Detalle = "Hecho en la colección", Profundidad = prof + 1, Registrado = true };
             else if ((p.Id == 0 || _cat.Buscar(p.Id) is null) && ObjetoDelPaso(l.Id, i) is { } paso)
             {
                 // El paso pide desbloquear un aspecto o una mini: se consigue el objeto que lo da (el más barato del Bazar, o uno ligado)
@@ -614,20 +656,21 @@ public sealed class GeneradorRuta
                 else if (p.Texto.Length > 0 && h.Faltan > 0 && h.Detalle.StartsWith(p.Texto, StringComparison.Ordinal)) h.Detalle = p.Texto;   // ya venía de esta colección
                 else if (p.Texto.Length > 0 && h.Faltan > 0) h.Detalle = p.Texto + (h.Detalle.Length > 0 ? " · " + h.Detalle : "");
             }
-            n.Hijos.Add(h);
+            return h;
         }
-        // 0.9.12: una colección que pide N de sus M pasos (p. ej. 8 de 10): solo los que faltan para llegar, los más baratos. Antes se
-        // pedían todos (y «Termínalas comprando» sumaba el oro de todos, o la dejaba fuera si uno no se podía comprar)
-        if (l.Pasos > 0 && l.Pasos < n.Hijos.Count)
-        {
-            var pendientes = Enumerable.Range(0, n.Hijos.Count).Where(i => hechos?.Contains(i) != true).ToList();
-            int faltan = Math.Max(0, l.Pasos - (hechos?.Count ?? 0));
-            var quedan = pendientes.OrderBy(i => n.Hijos[i].Faltan <= 0 ? 0 : 1)
-                .ThenBy(i => n.Hijos[i].Fuente is Fuente.Nota or Fuente.Desconocida ? 1 : 0)
-                .ThenBy(i => OroRestante(n.Hijos[i])).Take(faltan).ToHashSet();
-            for (int i = n.Hijos.Count - 1; i >= 0; i--)
-                if (hechos?.Contains(i) != true && !quedan.Contains(i)) n.Hijos.RemoveAt(i);
-        }
+    }
+
+    /// <summary>0.9.14: lo que va gastando la ruta (para probar y deshacer, ver <see cref="Coleccion"/>).</summary>
+    private (Dictionary<int, int>, Dictionary<int, long>, Dictionary<int, int>, Dictionary<int, int>, HashSet<int>, HashSet<int>) Foto() =>
+        (new(_reserva), new(_cartera), new(_sobras), new(_reutilizables), _hojasPedidas.ToHashSet(), _recetasPorAprender.ToHashSet());
+
+    private void Volver((Dictionary<int, int> reserva, Dictionary<int, long> cartera, Dictionary<int, int> sobras, Dictionary<int, int> reutilizables, HashSet<int> hojas, HashSet<int> recetas) f)
+    {
+        // En su sitio: la reserva, la cartera y las hojas se comparten con los demás objetivos
+        static void Igual<K, V>(Dictionary<K, V> d, Dictionary<K, V> de) where K : notnull { d.Clear(); foreach (var (k, v) in de) d[k] = v; }
+        Igual(_reserva, f.reserva); Igual(_cartera, f.cartera); Igual(_sobras, f.sobras); Igual(_reutilizables, f.reutilizables);
+        _hojasPedidas.Clear(); _hojasPedidas.UnionWith(f.hojas);
+        _recetasPorAprender.Clear(); _recetasPorAprender.UnionWith(f.recetas);
     }
 
     /// <summary>El objeto que da el aspecto o la mini que pide un paso de colección (null si el paso no es de eso o no se sabe).</summary>

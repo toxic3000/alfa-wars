@@ -170,6 +170,9 @@ public static class Copias
             try { if (Progreso.Deserializar(r.ReadToEnd()) is null) throw new InvalidDataException(); }
             catch (Exception) { throw new InvalidDataException("La copia está dañada: sus ajustes no se pueden leer. No se ha cambiado nada."); }
         }
+        // 0.9.14: un .zip sin nada de Alfa Wars no se toma por una copia (antes «se restauraba» sin cambiar nada y se cerraba)
+        if (!zip.Entries.Any(e => e.Name.Length > 0 && SeRestaura(e.FullName, e.Name, e.Length)))
+            throw new InvalidDataException("Ese .zip no tiene nada de Alfa Wars que restaurar. No se ha cambiado nada.");
         Crear(Path.Combine(Carpeta, $"antes-de-restaurar-{DateTime.Now:yyyyMMdd-HHmmss}.zip"));
         // Desde aquí, nada de Alfa Wars escribe encima de lo que se restaura (antes se congelaba al final)
         Datos.ArchivoSeguro.Congelado = true;

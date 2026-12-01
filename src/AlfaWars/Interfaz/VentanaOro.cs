@@ -217,7 +217,7 @@ public partial class VentanaAlfa
         {
             // Si Fabricar ya lo calculó hace poco (con las mismas opciones), se reutiliza
             var rentables = await Rentables(false);
-            var fab = rentables.Where(r => r.Puedes > 0 && !r.MercadoFlojo && r.FrenteAVender > 0)
+            var fab = rentables.Where(r => r.Puedes > 0 && !r.MercadoFlojo && r.FrenteAVender > 0 && r.Hoja == 0 && !r.PorDescubrir)   // 0.9.14: que ya sepas hacer
                 .OrderByDescending(r => r.FrenteAVender * Math.Min(r.Puedes, r.Tanda)).ToList();
             if (fab.FirstOrDefault() is { } f)
                 ideas.Add(new("🔨", $"Fabrica {f.Salida.Nombre}", $"con lo que ya tienes, {Textos.N(Math.Min(f.Puedes, f.Tanda), "vez", "veces")}: ganas eso de más que vendiendo los materiales"
@@ -351,7 +351,13 @@ public partial class VentanaAlfa
         if (A.NoVender.Count > 0)
         {
             var b = new Button { Content = $"Volver a sugerir los {A.NoVender.Count} que marcaste como «No vender»", HorizontalAlignment = HorizontalAlignment.Left };
-            b.Click += (_, _) => { A.NoVender.Clear(); A.Guardar(); _ = PintarOro(); };
+            b.Click += (_, _) =>
+            {
+                // 0.9.14: pregunta antes (antes un clic borraba meses de «No vender» sin poder deshacerlo)
+                if (MessageBox.Show(this, $"¿Volver a sugerir los {A.NoVender.Count} objetos que marcaste como «No vender»? Tendrás que marcarlos otra vez si cambias de idea.",
+                        "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                A.NoVender.Clear(); A.Guardar(); _ = PintarOro();
+            };
             p.Children.Add(b);
         }
     }

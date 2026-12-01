@@ -198,6 +198,7 @@ public sealed class Catalogo
                 var ing = r[2].EnumerateArray().Select(i => new Ingrediente(i[0].GetInt32(), i[1].GetInt32())).ToArray();
                 // Una receta que se usa a sí misma (p. ej. promociones) no sirve para una ruta.
                 if (ing.Any(i => i.Id == salida)) continue;
+                if (r[1].GetInt32() <= 0) continue;   // 0.9.14: «da 0» es un resultado al azar (antes se leía como 1 seguro)
                 Recetas.Add(new Receta(0, salida, r[1].GetInt32(), new[] { "Forja Mística" }, 0, ing, true));
             }
             foreach (var o in raiz.GetProperty("vendedores").EnumerateObject())

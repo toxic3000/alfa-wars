@@ -31,11 +31,21 @@ public static class ArchivoSeguro
         {
             Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
             var tmp = ruta + ".tmp";
-            File.WriteAllText(tmp, texto, new UTF8Encoding(false));
+            // 0.9.14: escrito a disco de verdad antes de cambiar el archivo (antes, con un corte de luz justo después, el archivo nuevo
+            // podía quedar vacío aunque el cambio de nombre sí se hubiera hecho)
+            using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                var bytes = new UTF8Encoding(false).GetBytes(texto);
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(true);
+            }
+            // 0.9.14: un archivo de solo lectura (p. ej. copiado de un USB) ya no impide guardar para siempre
+            foreach (var f in new[] { ruta, ruta + ".bak" })
+                if (File.Exists(f) && File.GetAttributes(f).HasFlag(FileAttributes.ReadOnly)) File.SetAttributes(f, File.GetAttributes(f) & ~FileAttributes.ReadOnly);
             if (File.Exists(ruta))
             {
                 try { File.Replace(tmp, ruta, ruta + ".bak", ignoreMetadataErrors: true); }
-                catch (IOException) { File.Copy(ruta, ruta + ".bak", true); File.Move(tmp, ruta, true); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { File.Copy(ruta, ruta + ".bak", true); File.Move(tmp, ruta, true); }
             }
             else File.Move(tmp, ruta, true);
         }
@@ -74,7 +84,7 @@ public static class ArchivoSeguro
             if (candidato != ruta && File.Exists(ruta) && !danado) break;
             try
             {
-                var bytes = File.ReadAllBytes(candidato);
+                var bytes = LeerConReintentos(candidato);
                 if (bytes.Length == 0) throw new InvalidDataException("archivo vacío");
                 if (convertir(bytes) is not { } r) { Registro.Escribir($"{Path.GetFileName(candidato)} no sirve ahora (no está dañado)"); continue; }
                 if (candidato != ruta)
@@ -112,6 +122,19 @@ public static class ArchivoSeguro
         return null;
     }
 
+    /// <summary>
+    /// 0.9.14: si otro programa (el antivirus al arrancar, una carpeta sincronizada) tiene el archivo un momento, se espera y se reintenta.
+    /// Antes se tomaba por dañado y se ponía encima una copia más vieja.
+    /// </summary>
+    private static byte[] LeerConReintentos(string ruta)
+    {
+        for (int i = 0; ; i++)
+        {
+            try { return File.ReadAllBytes(ruta); }
+            catch (IOException e) when (i < 4 && e is not FileNotFoundException and not DirectoryNotFoundException) { Thread.Sleep(150 * (i + 1)); }
+        }
+    }
+
     private static void Anotar(string nombre, string aviso)
     {
         lock (Recuperados) { Recuperados.Add(nombre); Avisos.Add(aviso); }
@@ -140,7 +163,9 @@ public static class ArchivoSeguro
     {
         var carpeta = Path.Combine(carpetaDatos, "copias");
         if (!Directory.Exists(carpeta)) yield break;
-        foreach (var z in new DirectoryInfo(carpeta).GetFiles("*.zip").OrderByDescending(f => f.LastWriteTime))
+        // 0.9.14: solo las copias automáticas («auto-AAAA-MM-DD.zip»), por la fecha de su nombre. Antes valía cualquier .zip de la carpeta:
+        // la de «antes de restaurar» devolvía justo lo que habías decidido cambiar, y un .zip ajeno podía colarse
+        foreach (var z in new DirectoryInfo(carpeta).GetFiles("auto-*.zip").OrderByDescending(f => f.Name, StringComparer.Ordinal))
         {
             byte[]? bytes = null;
             try

@@ -90,7 +90,7 @@ public static class Estado
         Dictionary<int, int>? reserva = null;
         if (Ajustes.CompartirInventario && Ajustes.Objetivos.Contains(id))
         {
-            reserva = Cuenta is null ? new() : new Dictionary<int, int>(Cuenta.Objetos);
+            reserva = Cuenta is null ? new() : Cuenta.Usables();
             foreach (var o in Ajustes.Objetivos.TakeWhile(o => o != id).Where(o => !Ajustes.Conseguidos.Contains(o)))
             {
                 var g0 = new GeneradorRuta(Catalogo, Cuenta, Manuales(o), Precios, Modo(o), reserva);
@@ -164,7 +164,7 @@ public static class Estado
         if (_rutas.TryGetValue(id, out var r)) return r;
         if (Ajustes.Objetivos.Contains(id))
         {
-            var reserva = Cuenta is null ? new Dictionary<int, int>() : new Dictionary<int, int>(Cuenta.Objetos);
+            var reserva = Cuenta is null ? new Dictionary<int, int>() : Cuenta.Usables();
             var yaPedidas = (new HashSet<int>(), new HashSet<int>());
             var cartera = Cuenta is null ? new Dictionary<int, long>() : Cuenta.Cartera.GroupBy(c => c.id).ToDictionary(g => g.Key, g => (long)g.Sum(c => c.valor));
             foreach (var o in Ajustes.Objetivos)

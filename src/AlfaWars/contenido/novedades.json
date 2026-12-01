@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.14",
+    "titulo": "Tus datos, a salvo; y rutas que usan lo que ya tienes",
+    "puntos": [
+      "Tus ajustes se guardan a prueba de cortes de luz, un archivo de solo lectura ya no impide guardar y, si algo no se puede guardar o leer, Alfa Wars te lo dice en vez de perderlo en silencio.",
+      "Las rutas de tus objetivos usan los ingredientes que ya tienes antes de decirte que compres, avisan de lo que solo se fabrica una vez al día y no cuentan como tuyas las runas e infusiones engarzadas.",
+      "«Qué vender» ya no te sugiere vender lo que estás juntando para un objetivo, y las notas de tus objetivos se guardan al escribirlas."
+    ]
+  },
+  {
     "version": "0.9.13",
     "titulo": "Explorar sin perderse y una enciclopedia que encuentra lo que buscas",
     "puntos": [

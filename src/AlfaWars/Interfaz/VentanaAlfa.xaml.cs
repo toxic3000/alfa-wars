@@ -82,8 +82,10 @@ public partial class VentanaAlfa : Window
             BotonMaximizar.Content = max ? "❐" : "☐";
             BotonMaximizar.ToolTip = max ? "Restaurar" : "Maximizar";
         };
-        Closing += (_, _) => GuardarVentana();
+        Closing += (_, _) => { GuardarVentana(); if (_guardarLuego?.IsEnabled == true) { _guardarLuego.Stop(); A.Guardar(); } };   // 0.9.14: el último deslizador también
 
+        // 0.9.14: si no se pueden guardar tus ajustes, se dice abajo (antes solo iba al registro)
+        Progreso.AlGuardarMal += m => Dispatcher.BeginInvoke(() => PieEstado.Text = m);
         Estado.Cambio += Refrescar;
         // La actualización semanal de la enciclopedia (que hace el panel en segundo plano) también se ve aquí, con su avance;
         // antes solo salía «Actualizando la enciclopedia…» un momento en el panel y luego nada
@@ -1198,7 +1200,16 @@ public partial class VentanaAlfa : Window
         Estado.Avisar();
     }
 
-    private void Notas_Escribe(object s, TextChangedEventArgs e) => PistaNotas.Visibility = ObjNotas.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
+    private void Notas_Escribe(object s, TextChangedEventArgs e)
+    {
+        PistaNotas.Visibility = ObjNotas.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
+        // 0.9.14: se guardan al escribir (antes solo al salir de la caja: cerrando con Alt+F4 o desde la bandeja se perdían)
+        if (ListaObjetivos.SelectedItem is not ObjetivoVM o) return;
+        var t = ObjNotas.Text.Trim();
+        if ((A.Notas.GetValueOrDefault(o.Id) ?? "") == t) return;
+        if (t.Length == 0) A.Notas.Remove(o.Id); else A.Notas[o.Id] = t;
+        A.Guardar();
+    }
 
     private void Notas_Cambio(object s, RoutedEventArgs e)
     {
@@ -1384,6 +1395,8 @@ public partial class VentanaAlfa : Window
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
         A.Notas.Remove(o.Id);
         A.PasosManuales.RemoveWhere(k => k.StartsWith(o.Id + ":"));
+        // 0.9.14: y su cantidad, modo e historial (antes, al volver a seguirlo, pedía la cantidad y el modo de la otra vez)
+        A.Cantidades.Remove(o.Id); A.Modos.Remove(o.Id); A.Historial.Remove(o.Id); A.Añadidos.Remove(o.Id);
         A.Objetivos.Remove(o.Id);
         if (A.ObjetivoActivo == o.Id) A.ObjetivoActivo = A.Objetivos.Count > 0 ? A.Objetivos[0] : null;
         A.Guardar();
@@ -2345,7 +2358,19 @@ public partial class VentanaAlfa : Window
                 "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try { Copias.Restaurar(d.FileName); Application.Current.Shutdown(); }
         catch (InvalidDataException ex) { CopiasTexto.Text = "⚠ " + ex.Message; Api.Registro.Escribir("Restaurar copia: " + ex.Message); }   // copia dañada: nada cambió
-        catch (Exception ex) { CopiasTexto.Text = "No se pudo restaurar: " + Textos.Error(ex); Api.Registro.Escribir("Restaurar copia: " + ex.Message); }
+        catch (Exception ex)
+        {
+            Api.Registro.Escribir("Restaurar copia: " + ex.Message);
+            // 0.9.14: si ya había empezado a cambiar archivos, Alfa Wars se cierra igual: seguir abierto no guardaba nada en toda la sesión
+            // y lo de memoria ya no casaba con lo del disco
+            if (Datos.ArchivoSeguro.Congelado)
+            {
+                MessageBox.Show(this, "La copia se restauró solo en parte (" + Textos.Error(ex) + ").\n\nAlfa Wars se cerrará. Lo que tenías antes está en la copia «antes-de-restaurar» de la carpeta de copias.",
+                    "Alfa Wars", MessageBoxButton.OK, MessageBoxImage.Warning);
+                Application.Current.Shutdown();
+            }
+            else CopiasTexto.Text = "No se pudo restaurar: " + Textos.Error(ex);
+        }
     }
 
     private void CopiaCarpeta_Click(object s, RoutedEventArgs e) => Abrir(Copias.Carpeta);
