@@ -99,8 +99,8 @@ public class PruebasEnlace
     {
         var ahora = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
         using var juego = new JuegoSimulado();
-        juego.Escribir(7, Ident, pid: (uint)Environment.ProcessId);   // un proceso vivo: el de las pruebas
-        using var enlace = new EnlaceMumble(juego.Nombre, () => ahora);
+        juego.Escribir(7, Ident, pid: (uint)Environment.ProcessId);   // un proceso vivo: el de las pruebas, que aquí hace de juego
+        using var enlace = new EnlaceMumble(juego.Nombre, () => ahora, esJuego: _ => true);
         Assert.NotNull(enlace.Leer());
         ahora = ahora.AddSeconds(1);
         Assert.NotNull(enlace.Leer());            // 1 s sin cambios: todavía vale
@@ -111,6 +111,21 @@ public class PruebasEnlace
         juego.Escribir(8, Ident, pid: (uint)Environment.ProcessId);
         Assert.NotNull(enlace.Leer());            // vuelve en cuanto el tick avanza
         Assert.False(enlace.Cargando);
+    }
+
+    [Fact]
+    public void Si_ese_numero_ya_es_de_otro_programa_no_es_carga_sino_juego_cerrado()
+    {
+        // 0.9.10: el juego se cerró, otra herramienta mantiene el enlace y Windows dio su número a otro programa (aquí, las pruebas)
+        var ahora = new DateTime(2026, 11, 28, 12, 0, 0, DateTimeKind.Utc);
+        using var juego = new JuegoSimulado();
+        juego.Escribir(7, Ident, pid: (uint)Environment.ProcessId);
+        using var enlace = new EnlaceMumble(juego.Nombre, () => ahora);   // por defecto solo cuenta GW2
+        enlace.Leer();
+        ahora = ahora.AddSeconds(5);
+        Assert.Null(enlace.Leer());
+        Assert.False(enlace.Cargando);            // antes: «cargando» (y el panel oculto) para siempre
+        Assert.Null(enlace.Ultimo);
     }
 
     [Fact]

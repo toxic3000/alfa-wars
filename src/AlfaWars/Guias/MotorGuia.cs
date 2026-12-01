@@ -21,6 +21,7 @@ public sealed class MotorGuia
     public MotorGuia(Func<DateTime>? reloj = null) { _reloj = reloj ?? (() => DateTime.Now); }
 
     public void Iniciar(Guia guia, int indice = 0) { Guia = guia; Indice = Math.Clamp(indice, 0, guia.Pasos.Count); _esperarSalir = true; }
+    public void Detener() { Guia = null; Indice = 0; _esperarSalir = false; }
     public void Siguiente() { if (Guia is not null && Indice < Guia.Pasos.Count) Indice++; _esperarSalir = false; }
     public void Anterior() { if (Indice > 0) Indice--; _esperarSalir = true; }
 

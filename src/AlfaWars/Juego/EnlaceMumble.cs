@@ -49,10 +49,12 @@ public sealed class EnlaceMumble : IDisposable
     private Identidad _identidad = new("", 0, 0, 1, false);
 
     /// <param name="nombre">GW2 usa «MumbleLink»; con el argumento -mumble del juego puede ser otro.</param>
-    public EnlaceMumble(string nombre = "MumbleLink", Func<DateTime>? reloj = null)
+    /// <param name="esJuego">Qué proceso cuenta como el juego (por nombre). Por defecto, el de GW2; las pruebas ponen el suyo.</param>
+    public EnlaceMumble(string nombre = "MumbleLink", Func<DateTime>? reloj = null, Func<string, bool>? esJuego = null)
     {
         _nombre = string.IsNullOrWhiteSpace(nombre) ? "MumbleLink" : nombre;
         _reloj = reloj ?? (() => DateTime.UtcNow);
+        _esJuego = esJuego ?? EsJuego;
     }
 
     /// <summary>El juego dejó de actualizar el enlace pero su proceso sigue vivo: pantalla de carga (o juego congelado).</summary>
@@ -153,21 +155,27 @@ public sealed class EnlaceMumble : IDisposable
     private uint _pidVisto;
     private DateTime? _inicioJuego;
 
-    private static DateTime? Inicio(uint pid)
+    private readonly Func<string, bool> _esJuego;
+
+    private DateTime? Inicio(uint pid)
     {
-        try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); return p.StartTime; }
+        // 0.9.10: solo si es el juego. Si Windows dio ese número a otro programa (el juego cerró y otra herramienta mantiene el
+        // enlace abierto), antes se apuntaba su hora y el panel se quedaba «cargando» (y oculto) para siempre
+        try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); return _esJuego(p.ProcessName) ? p.StartTime : DateTime.MinValue; }
         catch { return null; }
     }
 
-    private static bool ProcesoVivo(uint pid, DateTime? inicio)
+    private bool ProcesoVivo(uint pid, DateTime? inicio)
     {
         try
         {
             using var p = System.Diagnostics.Process.GetProcessById((int)pid);
-            return !p.HasExited && (inicio is null || p.StartTime == inicio);
+            return !p.HasExited && _esJuego(p.ProcessName) && (inicio is null || p.StartTime == inicio);
         }
         catch { return false; }
     }
+
+    internal static bool EsJuego(string proceso) => proceso.StartsWith("Gw2", StringComparison.OrdinalIgnoreCase);
 
     public void Dispose() { _vista?.Dispose(); _archivo?.Dispose(); }
 }

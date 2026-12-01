@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.10",
+    "titulo": "El panel del juego, revisado a fondo",
+    "puntos": [
+      "Tu perfil normal ya no se pierde si cierras el juego en PvP o McM, y al cambiar de personaje ya no hereda la guía del anterior.",
+      "Los avisos que llegan con el panel oculto (mapa abierto, combate, carga) esperan a que vuelva a verse, y ya no suena el aviso de un favorito que ya hiciste hoy.",
+      "El panel no se sale de la pantalla al crecer ni al cambiar de monitor o resolución, y no se queda escondido si otra herramienta deja abierto el enlace del juego."
+    ]
+  },
+  {
     "version": "0.9.9",
     "titulo": "Lista para la 1.0: todo revisado otra vez",
     "puntos": [

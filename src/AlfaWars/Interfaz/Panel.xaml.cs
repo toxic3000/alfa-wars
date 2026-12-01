@@ -62,6 +62,10 @@ public partial class Panel : Window
         Loaded += async (_, _) =>
         {
             MantenerEnPantalla();
+            // 0.9.10: si crece y se sale por abajo, sube; y si cambian las pantallas (resolución, monitor, pantalla completa), vuelve
+            SizeChanged += (_, _) => NoSalirsePorAbajo();
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged += AlCambiarPantallas;
+            Closed += (_, _) => Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= AlCambiarPantallas;
             RegistrarAtajos();
             AplicarPanel();
             CrearBandeja();
@@ -157,7 +161,7 @@ public partial class Panel : Window
     {
         var c = AlfaWars.Estado.Cuenta;
         Oro.Text = c is null ? "" : "◉ " + GeneradorRuta.Moneda(c.Oro)
-            + (Comercio.Avisos.OroSesion is long s && s != 0 ? $"  ({(s > 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(s))} hoy)" : "");
+            + (Comercio.Avisos.OroSesion is long s && s != 0 ? $"  ({(s > 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(s))} esta sesión)" : "");   // no «hoy»: cuenta desde que abriste Alfa Wars
         Reinicio.Text = "⟳ " + AlfaWars.Estado.Duracion(AlfaWars.Estado.Reinicios().diario);
     }
 
@@ -200,10 +204,13 @@ public partial class Panel : Window
         RevisarJuego();
 
         if (_jugador is null) { Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2…"; Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return; }
-        var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
-        // Con el modo para retransmitir, sin el nombre del personaje (el panel es lo que sale en directo)
-        Estado.Text = (_ajustes.OcultarCuenta ? Datos.Privacidad.Personaje(_jugador.Personaje) + " · " : $"{_jugador.Personaje} · ") + $"{Textos.ProfesionYElite(_jugador.Profesion, _jugador.Especializacion)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
-        Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
+        if (IsVisible)   // 0.9.10: oculto no se monta (cada 100 ms, y con el modo para retransmitir, buscando entre tus personajes)
+        {
+            var prof = _jugador.Profesion is > 0 and < 10 ? Textos.ProfesionesPorId[_jugador.Profesion] : "";
+            // Con el modo para retransmitir, sin el nombre del personaje (el panel es lo que sale en directo)
+            Estado.Text = (_ajustes.OcultarCuenta ? Datos.Privacidad.Personaje(_jugador.Personaje) + " · " : $"{_jugador.Personaje} · ") + $"{Textos.ProfesionYElite(_jugador.Profesion, _jugador.Especializacion)} · {Calendario.MapaPorId(_jugador.MapaId) ?? Mapas.Buscar(_jugador.MapaId)?.Nombre ?? $"mapa {_jugador.MapaId}"}" + TipoMapa(_jugador.MapaTipo) + Montura(_jugador.Montura) + (_jugador.EnCombate ? " · ⚔ en combate" : "");
+            Estado.Foreground = prof.Length > 0 ? Textos.Pincel(Textos.ColorProfesion(prof)) : (Brush)FindResource("Tenue");
+        }
 
         // Solo al cambiar de personaje de verdad (antes también tras cada pantalla de carga, y pisaba la guía que acababas de elegir
         // con el juego cargando o cerrado)
@@ -223,7 +230,7 @@ public partial class Panel : Window
         }
         AnunciarExplorado();
         if (_motor.Actualizar(_jugador, AlfaWars.Estado.Cuenta)) PasoCumplido();
-        Pintar();
+        if (IsVisible) Pintar();   // 0.9.10: oculto no se pinta (se sigue detectando todo); al volver, se pinta en la siguiente vuelta
     }
 
     // ---------------- API ----------------
@@ -353,6 +360,9 @@ public partial class Panel : Window
     private void RevisarMapa()
     {
         if (_jugador is null || _jugador.MapaId == _mapaVisto) return;
+        // 0.9.10: con el juego ya abierto al arrancar, la lista de mapas aún no ha llegado: se espera (antes se daba el mapa por
+        // visto y nunca se ofrecía explorarlo)
+        if (Exploracion.Mapas.EnMemoria is null) return;
         _mapaVisto = _jugador.MapaId;
         var m = Mapas.Buscar(_jugador.MapaId);
         _ofrecido = null;
@@ -372,9 +382,10 @@ public partial class Panel : Window
         await Explorador.Iniciar(_ofrecido);
     }
 
-    private void ExpHecho_Click(object s, RoutedEventArgs e) { Explorador.Hecho(); PasoCumplido(); }
+    // 0.9.10: sin exploración en marcha (o con el mapa ya hecho) no suenan ni dicen «hecho» (antes, siempre)
+    private void ExpHecho_Click(object s, RoutedEventArgs e) { if (!Explorador.Activo || Explorador.Actual is null) return; Explorador.Hecho(); PasoCumplido(); }
     private void ExpSaltar_Click(object s, RoutedEventArgs e) => Explorador.Saltar();
-    private void ExpRecalcular_Click(object s, RoutedEventArgs e) { Explorador.Recalcular(); Avisar("⟳ Ruta reordenada desde aquí"); }
+    private void ExpRecalcular_Click(object s, RoutedEventArgs e) { if (!Explorador.Activo || Explorador.Actual is null) return; Explorador.Recalcular(); Avisar("⟳ Ruta reordenada desde aquí"); }
 
     private void ExpChat_Click(object s, RoutedEventArgs e)
     {
@@ -510,7 +521,8 @@ public partial class Panel : Window
         // Destello del color de acento en el borde (sigue el tema)
         static Color De(object r, Color otro) => r is SolidColorBrush b ? b.Color : otro;
         var anim = new ColorAnimation((Color)FindResource("CFondo"), De(FindResource("Acento"), Color.FromRgb(0x8B, 0xE0, 0x4E)), TimeSpan.FromMilliseconds(250)) { AutoReverse = true, RepeatBehavior = new RepeatBehavior(2) };
-        var pincel = new SolidColorBrush(De(FindResource("Borde"), Color.FromRgb(0x32, 0x3B, 0x33)));
+        // 0.9.10: si el panel es atravesable, el borde vuelve a su color de aviso (antes se quedaba normal hasta un minuto)
+        var pincel = new SolidColorBrush(_ajustes.PanelAtravesable ? Color.FromRgb(0x4B, 0xC0, 0xC0) : De(FindResource("Borde"), Color.FromRgb(0x32, 0x3B, 0x33)));
         Marco.BorderBrush = pincel;
         pincel.BeginAnimation(SolidColorBrush.ColorProperty, anim);
     }
@@ -536,7 +548,9 @@ public partial class Panel : Window
 
     private void RestaurarProgreso()
     {
-        if (_jugador is null || !_ajustes.PorPersonaje.TryGetValue(_jugador.Personaje, out var marca)) return;
+        if (_jugador is null) return;
+        // 0.9.10: un personaje sin guía guardada empieza sin guía. Antes heredaba la del anterior (y la guardaba como suya)
+        if (!_ajustes.PorPersonaje.TryGetValue(_jugador.Personaje, out var marca)) { _motor.Detener(); return; }
         var guia = _guias.FirstOrDefault(g => g.Id == marca.Guia);
         if (guia is not null) _motor.Iniciar(guia, marca.Paso);
     }
@@ -693,6 +707,8 @@ public partial class Panel : Window
             return IntPtr.Zero;
         });
     }
+
+    private void AlCambiarPantallas(object? s, EventArgs e) => Dispatcher.BeginInvoke(MantenerEnPantalla);
 
     protected override void OnClosed(EventArgs e)
     {

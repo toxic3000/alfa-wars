@@ -121,6 +121,9 @@ public sealed class Progreso
     public bool PanelVerPendientes { get; set; } = true;
     public bool PanelVerSesion { get; set; } = true;
     public string? PerfilActivo { get; set; }
+    /// <summary>0.9.10: tu perfil de antes de entrar en PvP/McM, guardado en disco (antes solo en memoria: si cerrabas en McM se perdía).</summary>
+    public PerfilPanel? PerfilAntesCompetitivo { get; set; }
+    public string? PerfilActivoAntesCompetitivo { get; set; }
     public Dictionary<string, PerfilPanel> Perfiles { get; set; } = new();
     public Dictionary<string, double[]> PosicionPorPantalla { get; set; } = new();   // "ancho x alto" → [x, y]
 

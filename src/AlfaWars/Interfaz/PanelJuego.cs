@@ -34,12 +34,29 @@ public partial class Panel
     private void SiguienteAviso()
     {
         if (_colaAvisos.Count == 0) { Aviso.Visibility = Visibility.Collapsed; _relojAviso = null; return; }
+        // 0.9.10: con el panel oculto (mapa abierto, combate, carga, Ctrl+Alt+O) los avisos esperan a que vuelva a verse. Antes se
+        // gastaban sus 4 s sin que nadie los viera. Como mucho se guardan los 10 últimos
+        if (!IsVisible)
+        {
+            while (_colaAvisos.Count > 10) _colaAvisos.Dequeue();
+            _relojAviso = null;
+            if (!_esperandoVerse) { _esperandoVerse = true; IsVisibleChanged += AlVolverAVerse; }
+            return;
+        }
         Aviso.Text = _colaAvisos.Dequeue() + (_colaAvisos.Count > 0 ? $"   (+{_colaAvisos.Count})" : "");
         Aviso.Visibility = Visibility.Visible;
         // Con cola, cada aviso dura menos para no quedarse atrás
         _relojAviso = new DispatcherTimer { Interval = TimeSpan.FromSeconds(_colaAvisos.Count > 2 ? 2 : 4) };
         _relojAviso.Tick += (_, _) => { _relojAviso!.Stop(); SiguienteAviso(); };
         _relojAviso.Start();
+    }
+
+    private bool _esperandoVerse;
+    private void AlVolverAVerse(object s, DependencyPropertyChangedEventArgs e)
+    {
+        if (!IsVisible) return;
+        IsVisibleChanged -= AlVolverAVerse; _esperandoVerse = false;
+        if (_relojAviso is null) SiguienteAviso();
     }
 
     private void Sonar(bool fuerte = false)
@@ -66,7 +83,7 @@ public partial class Panel
 
         // Avisos de favoritos (aunque la caja esté oculta); sin favoritos no hay nada que buscar
         if (hayFav)
-        foreach (var o in Calendario.Proximos(ahora, (Math.Max(1, _ajustes.AvisoEventosMin) * 60 + 5) / 3600.0).Where(o => _ajustes.EventosFavoritos.Contains(o.Clave)))
+        foreach (var o in Calendario.Proximos(ahora, (Math.Max(1, _ajustes.AvisoEventosMin) * 60 + 5) / 3600.0).Where(o => _ajustes.EventosFavoritos.Contains(o.Clave) && !Calendario.Hecho(o)))   // 0.9.10: no avisar de lo ya hecho hoy
         {
             var id = $"{o.Clave}@{o.InicioUtc:O}";
             if (o.InicioUtc <= ahora || !_avisados.Add(id)) continue;
@@ -139,7 +156,9 @@ public partial class Panel
         }
         double e = Math.Clamp(_ajustes.PanelEscala * (_ajustes.EscalaSegunJuego ? _jugador?.EscalaUi ?? _escalaJuego : 1), 0.6, 1.9);
         _escalaJuego = _jugador?.EscalaUi ?? _escalaJuego;
-        Marco.LayoutTransform = Math.Abs(e - 1) < 0.01 ? Transform.Identity : new ScaleTransform(e, e);
+        // Solo si cambia: antes se creaba una nueva cada vez y se recolocaba todo el panel
+        double escalaAntes = Marco.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
+        if (Math.Abs(escalaAntes - e) > 0.001) Marco.LayoutTransform = Math.Abs(e - 1) < 0.01 ? Transform.Identity : new ScaleTransform(e, e);
         // La escala agranda la ventana entera: el contenido conserva su ancho y no se aprieta
         Width = Math.Clamp(_ajustes.PanelAncho, 260, 600) * e;
         Candado.Visibility = _ajustes.PanelBloqueado ? Visibility.Visible : Visibility.Collapsed;
@@ -264,9 +283,12 @@ public partial class Panel
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
         LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal, AlfaWars.Estado.Reinicios().semanal);
         LineaBoveda.Visibility = _ajustes.PanelVerBoveda && !compacto && LineaBoveda.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var pendientes = _ajustes.PanelVerPendientes && !compacto ? _ajustes.Pendientes.Where(p => !p.Hecho).Take(3).ToList() : new();
+        var firma = string.Join("\n", pendientes.Select(p => p.Texto));
+        if (firma == _firmaPendientes && CajaPendientes.Children.Count == pendientes.Count) return;
+        _firmaPendientes = firma;
         CajaPendientes.Children.Clear();
-        if (_ajustes.PanelVerPendientes && !compacto)
-            foreach (var p in _ajustes.Pendientes.Where(p => !p.Hecho).Take(3))
+        foreach (var p in pendientes)
             {
                 var chk = new System.Windows.Controls.CheckBox { Content = p.Texto, FontSize = 11, Foreground = (Brush)FindResource("Texto"), Margin = new Thickness(0, 1, 0, 1), ToolTip = "Márcalo cuando lo hagas" };
                 var pend = p;
@@ -274,6 +296,8 @@ public partial class Panel
                 CajaPendientes.Children.Add(chk);
             }
     }
+
+    private string? _firmaPendientes;
 
     internal static string TextoBoveda(Api.Boveda? diaria, Api.Boveda? semanal, TimeSpan? faltaSemanal = null)
     {
@@ -315,6 +339,16 @@ public partial class Panel
         _ajustes.PanelX = Left; _ajustes.PanelY = Top;
         _ajustes.PosicionPorPantalla[ClavePantalla] = new[] { Left, Top };
         _ajustes.Guardar();
+    }
+
+    /// <summary>
+    /// 0.9.10: si el panel crece (un aviso, la oferta de explorar, más eventos) y se sale por abajo, sube lo justo. Antes, puesto
+    /// abajo, se cortaba. No se guarda: es solo para que se vea.
+    /// </summary>
+    private void NoSalirsePorAbajo()
+    {
+        var a = AreaDelMonitor();
+        if (Top + ActualHeight > a.Bottom) Top = Math.Max(a.Top, a.Bottom - ActualHeight - 4);
     }
 
     private void AEsquina(bool derecha, bool abajo)
@@ -462,8 +496,6 @@ public partial class Panel
 
     private double _escalaJuego = 1;
     private bool? _competitivoAntes;
-    private Guias.Progreso.PerfilPanel? _perfilAntes;
-    private string? _perfilActivoAntes;
     private bool _chatAntes;
 
     /// <summary>Reacciona a cambios del juego: tamaño de la interfaz, modo competitivo y chat abierto.</summary>
@@ -481,18 +513,21 @@ public partial class Panel
         // Perfil automático en PvP / McM
         bool comp = EsCompetitivo(j);
         if (_competitivoAntes == comp) return;
-        bool primera = _competitivoAntes is null;
         _competitivoAntes = comp;
-        if (_ajustes.PerfilCompetitivo is not string nombre || !_ajustes.Perfiles.TryGetValue(nombre, out var perfil)) return;
+        // 0.9.10: tu perfil de antes se guarda en disco. Antes estaba solo en memoria: si cerrabas el juego o Alfa Wars en McM, al
+        // volver el perfil de PvP se quedaba como el normal para siempre. Y se devuelve aunque luego quitaras el perfil automático
         if (comp)
         {
-            _perfilAntes = _ajustes.PerfilActual(); _perfilActivoAntes = _ajustes.PerfilActivo;
-            _ajustes.AplicarPerfil(perfil); _ajustes.PerfilActivo = nombre;
+            if (_ajustes.PerfilCompetitivo is not string nombre || !_ajustes.Perfiles.TryGetValue(nombre, out var perfil)) return;
+            if (_ajustes.PerfilAntesCompetitivo is null)   // si ya hay uno (cerraste en McM y vuelves a McM), es ese el bueno
+            { _ajustes.PerfilAntesCompetitivo = _ajustes.PerfilActual(); _ajustes.PerfilActivoAntesCompetitivo = _ajustes.PerfilActivo; }
+            _ajustes.AplicarPerfil(perfil); _ajustes.PerfilActivo = nombre; _ajustes.Guardar();
             AlfaWars.Estado.Avisar(); Avisar($"⚔ Modo competitivo: perfil «{nombre}»");
         }
-        else if (!primera && _perfilAntes is not null)
+        else if (_ajustes.PerfilAntesCompetitivo is { } antes)
         {
-            _ajustes.AplicarPerfil(_perfilAntes); _ajustes.PerfilActivo = _perfilActivoAntes; _perfilAntes = null;
+            _ajustes.AplicarPerfil(antes); _ajustes.PerfilActivo = _ajustes.PerfilActivoAntesCompetitivo;
+            _ajustes.PerfilAntesCompetitivo = null; _ajustes.PerfilActivoAntesCompetitivo = null; _ajustes.Guardar();
             AlfaWars.Estado.Avisar(); Avisar("🌿 De vuelta al mundo abierto: tu perfil de antes");
         }
     }
