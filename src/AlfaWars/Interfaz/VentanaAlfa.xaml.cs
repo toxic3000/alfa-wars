@@ -51,7 +51,7 @@ public partial class VentanaAlfa : Window
         InitializeComponent();
         PieVersion.Text = $"Alfa Wars {typeof(App).Assembly.GetName().Version?.ToString(3)} · toxic3000 · La Jauría";
         _esperaBusqueda.Tick += (_, _) => { _esperaBusqueda.Stop(); Filtrar(); };
-        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible) PintarHoy(); if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
+        _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible && FirmaHoy() != _firmaHoy) PintarHoy(); if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
         _reloj.Start();
 
         FiltroTipo.ItemsSource = new[] { "Todo tipo" }.Concat(Textos.Tipos.Values.Distinct().OrderBy(x => x)).ToList();
@@ -516,7 +516,7 @@ public partial class VentanaAlfa : Window
         var valor = Comercio.Historial.D.ValorCuenta.LastOrDefault();
         InicioCifras.Children.Add(Cifra("ORO", c is null || c.SinCartera ? "—" : GeneradorRuta.Moneda(c.Oro), c is null ? "Conecta la clave de API" : c.SinCartera ? "tu clave no tiene el permiso «wallet»"
             : valor.Key is null ? "en la cartera" : $"tu cuenta vale ≈ {GeneradorRuta.Moneda(valor.Value)}" + TextoCambio(Comercio.Historial.Cambio(Comercio.Historial.D.ValorCuenta, Comercio.Historial.Metodos, DateTime.Now)), "#E0B04B"));
-        InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : "tareas hechas") : c is null ? "Conecta la clave de API" : c.PermisosClave.Contains("progression") ? "se actualiza tras el reinicio" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
+        InicioCifras.Children.Add(Cifra("BÓVEDA DIARIA", c?.BovedaDiaria is { } b ? $"{b.MetaActual} / {b.MetaTotal}" : "—", c?.BovedaDiaria is { } b2 ? (b2.MetaReclamada ? "premio reclamado" : b2.MetaActual >= b2.MetaTotal ? "¡reclama el cofre en el juego!" : "tareas hechas") : c is null ? "Conecta la clave de API" : c.PermisosClave.Contains("progression") ? "se actualiza tras el reinicio" : "sin datos (¿falta el permiso «progression»?)", "#8BE04E"));
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", A.Objetivos.Count.ToString(), A.Objetivos.Count == 1 ? "objeto que sigues" : "objetos que sigues", "#B57BFF"));
 
@@ -552,7 +552,7 @@ public partial class VentanaAlfa : Window
             // Antes salía sin mapa hasta abrir Eventos (los nombres de los puntos de ruta solo se cargaban allí)
             if (jefe.Value.Item2 is null && o.Fase.Chat is not null && !_nombresPedidos) { _nombresPedidos = true; _ = PedirNombresParaPlan(); }
         }
-        int artesania = c is not null && c.PermisosClave.Contains("progression")
+        int artesania = c is not null && c.PermisosClave.Contains("progression") && c.Personajes.Any(p => p.Disciplinas.Any(d => d.Nivel >= 400))   // 0.9.17: si puedes hacerla
             ? ArtesaniaDiaria.Count(a => !c.ArtesaniaHoy.Any(x => x.Equals(a.id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase))) : 0;
         (string, int, int)? casi = null;
         if (c is not null && cat is not null)
@@ -800,6 +800,7 @@ public partial class VentanaAlfa : Window
         FichaDescripcion.Text = ""; FichaPrecio.Text = "Consultando…"; FichaCoste.Text = "";
         var id = f.Id;
         var ruta = _rutaFicha;
+        int pedido = ++_fichaPedida;
         var desc = Catalogo.Descripcion(id);
         var precio = Catalogo.Precio(id);
         long coste = ruta is null ? 0 : await GeneradorRuta.PonerPrecios(ruta);
@@ -825,7 +826,7 @@ public partial class VentanaAlfa : Window
                 + (ordenesCompra.Count > 0 ? "\nÓrdenes de compra: " + string.Join(" · ", ordenesCompra.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "")
                 + (ordenesVenta.Count > 0 ? "\nA la venta: " + string.Join(" · ", ordenesVenta.Take(3).Select(x => $"{x.cantidad:N0} a {GeneradorRuta.Moneda(x.precio)}")) : "");
         }
-        if (_seleccion?.Id != id) return;   // 0.9.16: solo si es otro objeto (si se rehízo el árbol del mismo, el coste sigue valiendo)
+        if (_seleccion?.Id != id || pedido != _fichaPedida) return;   // 0.9.16: solo si es otro objeto. 0.9.17: o si se volvió a pedir después
         FichaCoste.Text = coste > 0 ? $"Lo que te falta, por la ruta más barata: ~{GeneradorRuta.Moneda(coste)}" : "";
         if (ruta is null) return;
         await Estado.PedirPrecios(GeneradorRuta.Recorrer(ruta).Select(n => n.Id));
@@ -837,6 +838,7 @@ public partial class VentanaAlfa : Window
     }
 
     private (object?, object?, int, int, bool) _firmaFicha;
+    private int _fichaPedida;
 
     /// <summary>Lo que hace cambiar la ficha de un objeto: tu cuenta, la enciclopedia, cuántos vendedores se conocen y cuántos precios.</summary>
     private static (object?, object?, int, int, bool) FirmaFicha() =>   // 0.9.13: y el modo para retransmitir (antes los nombres se quedaban)
@@ -1418,8 +1420,13 @@ public partial class VentanaAlfa : Window
         ("spool_of_thick_elonian_cord", "Carrete de cordel elonio grueso"),
     };
 
+    /// <summary>0.9.17: lo que cambia Hoy (la cuenta, la enciclopedia, tus pendientes y los minutos de los reinicios).</summary>
+    private (object?, object?, int, string) FirmaHoy() => (Estado.Cuenta, Estado.Catalogo, A.Pendientes.Count, Estado.Duracion(Estado.Reinicios().diario));
+    private (object?, object?, int, string) _firmaHoy;
+
     private void PintarHoy()
     {
+        _firmaHoy = FirmaHoy();
         var p = HoyContenido;
         p.Children.Clear();
         var c = Estado.Cuenta;
@@ -1431,19 +1438,21 @@ public partial class VentanaAlfa : Window
         // Sin el permiso «progression» no se sabe qué hiciste: «—» y por qué (antes «0 / 15», como si no hubieras hecho nada)
         bool progreso = c is not null && c.PermisosClave.Contains("progression");
         string sinProgreso = "tu clave no tiene el permiso «progression»";
-        reinicios.Children.Add(Cifra("JEFES DEL MUNDO", !progreso ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c!.JefesHoy, j.id))} / {Diarios.Jefes.Length}", c is not null && !progreso ? sinProgreso : "hechos hoy", "#E0B04B"));
-        reinicios.Children.Add(Cifra("COFRES DE MAPA", !progreso ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c!.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", c is not null && !progreso ? sinProgreso : "hechos hoy", "#B57BFF"));
+        reinicios.Children.Add(Cifra("JEFES DEL MUNDO", !progreso ? "—" : $"{Diarios.Jefes.Count(j => Diarios.Hecho(c!.JefesHoy, j.id))} / {Diarios.Jefes.Length}", c is null ? "conecta tu clave" : !progreso ? sinProgreso : "hechos hoy", "#E0B04B"));
+        reinicios.Children.Add(Cifra("COFRES DE MAPA", !progreso ? "—" : $"{Diarios.Cofres.Count(j => Diarios.Hecho(c!.CofresMapaHoy, j.id))} / {Diarios.Cofres.Length}", c is null ? "conecta tu clave" : !progreso ? sinProgreso : "hechos hoy", "#B57BFF"));
         reinicios.Columnas = 5;
         reinicios.Children.Add(Cifra("ORO DE LA SESIÓN", Comercio.Avisos.OroSesion is long os ? (os >= 0 ? "+" : "−") + GeneradorRuta.Moneda(Math.Abs(os)) : "—", "desde que abriste Alfa Wars", "#E0B04B"));
         p.Children.Add(reinicios);
 
-        if (c is null)
+        if (c is null || !progreso)
         {
-            p.Children.Add(AvisoClave("Conecta tu clave de API para ver la Bóveda del Brujo y lo que ya hiciste hoy."));
+            // 0.9.17: sin el permiso «progression», igual que sin clave (antes salía «0 de 15 hoy» con ○, como si no hubieras hecho nada)
+            p.Children.Add(AvisoClave(c is null ? "Conecta tu clave de API para ver la Bóveda del Brujo y lo que ya hiciste hoy."
+                : "Tu clave no tiene el permiso «progression»: no podemos ver lo que ya hiciste. Crea otra clave con ese permiso (🔑)."));
             // Sin clave no se sabe qué hiciste, pero sí qué se puede hacer cada día (antes la pestaña quedaba vacía)
             var cada = new RejillaAdaptable { Columnas = 2 };
             cada.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Length} al día", Diarios.Jefes, Array.Empty<string>(), "En la pestaña Eventos ves a qué hora sale cada uno."));
-            cada.Children.Add(TarjetaLista($"COFRES DE METAEVENTO · {Diarios.Cofres.Length} al día", Diarios.Cofres, Array.Empty<string>(), "El cofre «A elección del héroe» de cada mapa, una vez al día."));
+            cada.Children.Add(TarjetaLista($"COFRES DE MAPA · {Diarios.Cofres.Length} al día", Diarios.Cofres, Array.Empty<string>(), "El cofre «A elección del héroe» de cada mapa, una vez al día."));
             p.Children.Add(cada);
         }
         else
@@ -1459,12 +1468,13 @@ public partial class VentanaAlfa : Window
             var art = new StackPanel();
             foreach (var (id, nombre) in ArtesaniaDiaria)
                 art.Children.Add(Linea((c.ArtesaniaHoy.Any(x => x.Equals(id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase)) ? "✔ " : "○ ") + nombre));
+            art.Children.Add(new TextBlock { Text = "Materiales ascendidos que solo puedes fabricar una vez al día. Hace falta un oficio a nivel 400 o más.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
             hecho.Children.Add(Tarjeta("ARTESANÍA DIARIA", art));
             hecho.Children.Add(TarjetaLista($"JEFES DEL MUNDO · {Diarios.Jefes.Count(j => Diarios.Hecho(c.JefesHoy, j.id))} de {Diarios.Jefes.Length} hoy",
                 Diarios.Jefes, c.JefesHoy, "En la pestaña Eventos ves a qué hora sale cada uno."));
             p.Children.Add(hecho);
             var mas = new RejillaAdaptable { Columnas = 2 };
-            mas.Children.Add(TarjetaLista($"COFRES DE METAEVENTO · {Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} de {Diarios.Cofres.Length} hoy",
+            mas.Children.Add(TarjetaLista($"COFRES DE MAPA · {Diarios.Cofres.Count(j => Diarios.Hecho(c.CofresMapaHoy, j.id))} de {Diarios.Cofres.Length} hoy",
                 Diarios.Cofres, c.CofresMapaHoy, "El cofre «A elección del héroe» de cada mapa, una vez al día."));
             var maz = new StackPanel();
             int rutas = Diarios.Mazmorras.Sum(m => m.rutas.Count(r => Diarios.Hecho(c.MazmorrasHoy, r.id)));
@@ -1492,6 +1502,7 @@ public partial class VentanaAlfa : Window
         {
             var fila = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             var borrar = new Button { Content = "✕", Padding = new Thickness(6, 0, 6, 0), Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
+            System.Windows.Automation.AutomationProperties.SetName(borrar, "Borrar pendiente: " + t.Texto);   // 0.9.17
             borrar.Click += (_, _) => { A.Pendientes.Remove(t); A.Guardar(); PintarHoy(); };
             DockPanel.SetDock(borrar, Dock.Right);
             var chk = new CheckBox { Content = t.Texto, IsChecked = t.Hecho };
@@ -1550,7 +1561,7 @@ public partial class VentanaAlfa : Window
         int aclamacion = c.Cartera.FirstOrDefault(x => x.id == 63).valor;
         var cat = Estado.Catalogo;
         var abiertas = c.TiendaBoveda.Where(o => o.Limite is int && o.Quedan > 0).ToList();   // antes contaba las sin límite y nunca llegaba a 0
-        s.Children.Add(new TextBlock { Text = $"Tienes {aclamacion:N0} de aclamación astral · te quedan {Textos.N(abiertas.Count(o => o.Tipo != "Legacy"), "oferta", "ofertas")} de esta temporada por comprar (y {abiertas.Count(o => o.Tipo == "Legacy")} de temporadas anteriores)",
+        s.Children.Add(new TextBlock { Text = (c.SinCartera ? "Tu clave no tiene el permiso «wallet»: no vemos tu aclamación" : $"Tienes {aclamacion:N0} de aclamación astral") + $" · te quedan {Textos.N(abiertas.Count(o => o.Tipo != "Legacy"), "oferta", "ofertas")} de esta temporada por comprar (y {abiertas.Count(o => o.Tipo == "Legacy")} de temporadas anteriores)",
             FontSize = 14, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
         var dos = new RejillaAdaptable { Columnas = 2 };
         var oro = new StackPanel { Margin = new Thickness(0, 0, 12, 0) };
@@ -1580,6 +1591,9 @@ public partial class VentanaAlfa : Window
         return Tarjeta("TIENDA DE LA BÓVEDA DEL BRUJO", s);
     }
 
+    /// <summary>0.9.17: el modo como lo llama el juego en español (la API da «PvE», «PvP», «WvW»).</summary>
+    internal static string Modo(string pista) => pista switch { "PvE" => "JcE", "PvP" => "JcJ", "WvW" => "McM", _ => pista };
+
     private Border TarjetaBoveda(string titulo, Boveda? b)
     {
         var s = new StackPanel();
@@ -1592,16 +1606,18 @@ public partial class VentanaAlfa : Window
         foreach (var t in b.Tareas)
         {
             var f = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
-            var der = new TextBlock { Text = t.Reclamada ? "✔" : $"{t.Actual}/{t.Total}", Foreground = (Brush)FindResource(t.Reclamada || t.Actual >= t.Total ? "Acento" : "Tenue"), Margin = new Thickness(8, 0, 0, 0) };
+            // 0.9.17: hecha pero sin reclamar no es lo mismo que reclamada (en el juego hay que reclamarla para cobrar la aclamación)
+            var der = new TextBlock { Text = t.Reclamada ? "✔" : t.Actual >= t.Total ? "¡Reclámala!" : $"{t.Actual}/{t.Total}", Foreground = (Brush)FindResource(t.Reclamada || t.Actual >= t.Total ? "Acento" : "Tenue"), FontWeight = !t.Reclamada && t.Actual >= t.Total ? FontWeights.SemiBold : FontWeights.Normal, Margin = new Thickness(8, 0, 0, 0) };
             DockPanel.SetDock(der, Dock.Right);
             f.Children.Add(der);
             var izq = new StackPanel();
             izq.Children.Add(new TextBlock { Text = t.Titulo, TextWrapping = TextWrapping.Wrap });
-            izq.Children.Add(new TextBlock { Text = $"{t.Pista} · {t.Aclamacion} de aclamación astral", FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
+            izq.Children.Add(new TextBlock { Text = $"{Modo(t.Pista)} · {t.Aclamacion} de aclamación astral", FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
             izq.Children.Add(new ProgressBar { Maximum = Math.Max(1, t.Total), Value = t.Actual, Height = 3, Margin = new Thickness(0, 3, 0, 0) });
             f.Children.Add(izq);
             s.Children.Add(f);
         }
+        s.Children.Add(new TextBlock { Text = "Haz las tareas, reclama la aclamación astral en la Bóveda del Brujo del juego y cámbiala en su tienda.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
         return Tarjeta(titulo, s);
     }
 
@@ -1626,7 +1642,7 @@ public partial class VentanaAlfa : Window
             f.Children.Add(der);
             var izq = new StackPanel();
             izq.Children.Add(new TextBlock { Text = t.Titulo, TextWrapping = TextWrapping.Wrap });
-            izq.Children.Add(new TextBlock { Text = $"{t.Pista} · {t.Aclamacion} de aclamación astral", FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
+            izq.Children.Add(new TextBlock { Text = $"{Modo(t.Pista)} · {t.Aclamacion} de aclamación astral", FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
             izq.Children.Add(new ProgressBar { Maximum = Math.Max(1, t.Total), Value = t.Actual, Height = 3, Margin = new Thickness(0, 3, 0, 0) });
             f.Children.Add(izq);
             rejilla.Children.Add(f);

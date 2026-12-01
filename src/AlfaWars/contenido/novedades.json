@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.17",
+    "titulo": "Hoy y Personajes, más claros",
+    "puntos": [
+      "La Bóveda del Brujo te dice «¡Reclámala!» cuando una tarea está hecha pero sin cobrar, y los modos salen como en el juego (JcE, JcJ, McM). Hoy ya no parpadea cada 20 segundos.",
+      "Si a tu clave le falta un permiso, Hoy y Personajes lo dicen en vez de enseñarte «0 de 15» o «No lleva nada puesto».",
+      "Comparar personajes dice de quién es cada cifra, y la artesanía diaria solo se te sugiere si tienes un oficio a nivel 400."
+    ]
+  },
+  {
     "version": "0.9.16",
     "titulo": "Revisión de lo último: 22 arreglos de las versiones 0.9.11 a 0.9.15",
     "puntos": [

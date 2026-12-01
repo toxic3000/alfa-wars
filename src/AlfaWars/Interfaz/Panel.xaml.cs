@@ -289,7 +289,9 @@ public partial class Panel : Window
             _releer = true;
             int hasta = _lecturasHechas + 2;
             for (int i = 0; i < 300 && _lecturasHechas < hasta; i++) await Task.Delay(200);
-            if (_lecturasHechas < hasta) AlfaWars.Estado.ErrorApi = "la lectura de tu cuenta sigue en marcha; se verá en cuanto acabe";   // 0.9.16: no «✔ actualizada»
+            // 0.9.16: no «✔ actualizada» antes de tiempo. 0.9.17: solo si la cuenta aún se está leyendo (si ya se leyó y sigue con precios
+            // o vendedores, la cuenta está al día: antes se quedaba el aviso hasta la siguiente lectura)
+            if (_lecturasHechas < hasta && _leyendoApi) AlfaWars.Estado.ErrorApi = "la lectura de tu cuenta sigue en marcha; se verá en cuanto acabe";
             return;
         }
         _leyendoApi = true;

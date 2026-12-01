@@ -218,7 +218,9 @@ public sealed class Progreso
     public void Guardar()
     {
         var d = System.Windows.Application.Current?.Dispatcher;
-        if (d is null || !d.CheckAccess()) { GuardarYa(); return; }
+        if (d is null) { GuardarYa(); return; }
+        // 0.9.17: desde otro hilo se pasa al de la ventana: guardar recorre tus ajustes y el panel los cambia a la vez (podía fallar el guardado)
+        if (!d.CheckAccess()) { d.BeginInvoke(Guardar); return; }
         _aGuardar = this;
         if (_pendiente is null)
         {

@@ -106,7 +106,7 @@ public partial class Panel
             var texto = $"{Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)} en {Math.Max(1, (int)Math.Round((o.InicioUtc - ahora).TotalMinutes))} min{donde}";
             Avisar("⏰ " + texto, o.InicioUtc);
             if (_ajustes.SonidoEventos) Sonar(true);
-            if (_ajustes.NotificarWindows && (Visibility != Visibility.Visible || !JuegoDelante())) Notificar("Alfa Wars · evento", texto + (o.Fase.Chat is null ? "" : $"\nPunto de ruta: {o.Fase.Chat} (Ctrl+Alt+C lo copia)"));
+            if (_ajustes.NotificarWindows && _bandeja is not null && (Visibility != Visibility.Visible || !JuegoDelante())) Notificar("Alfa Wars · evento", texto + (o.Fase.Chat is null ? "" : $"\nPunto de ruta: {o.Fase.Chat} (Ctrl+Alt+C lo copia)"));
         }
         PintarExtras();
         if (CajaEventos.Visibility != Visibility.Visible) return;
@@ -509,7 +509,7 @@ public partial class Panel
         _ocultoPorUsuario = !_ocultoPorUsuario;
         ActualizarBandeja();
         if (!_ocultoPorUsuario) Avisar("Panel visible");
-        else if (!_avisadoOculto) { _avisadoOculto = true; Notificar("Alfa Wars", "Panel oculto. Ctrl+Alt+O lo vuelve a mostrar."); }   // 0.9.16: solo la primera vez
+        else if (!_avisadoOculto && _bandeja is not null) { _avisadoOculto = true; Notificar("Alfa Wars", "Panel oculto. Ctrl+Alt+O lo vuelve a mostrar."); }   // 0.9.16: solo la primera vez (0.9.17: sin icono, en el panel oculto no se vería)
     }
 
     public static void AlternarPanel() => _instancia?.AlternarPanelAqui();
@@ -526,7 +526,8 @@ public partial class Panel
         {
             if (_avisadoCierre || !panel.IsLoaded || Application.Current is null || Application.Current.Dispatcher.HasShutdownStarted) return;
             _avisadoCierre = true;
-            panel.Notificar("Alfa Wars sigue abierto", "Ctrl+Alt+A vuelve a abrir la ventana. Para salir: icono junto al reloj (en ^) → Salir.");
+            // 0.9.17: sin icono en la bandeja, se sale desde el menú del panel
+            panel.Notificar("Alfa Wars sigue abierto", "Ctrl+Alt+A vuelve a abrir la ventana. Para salir: " + (panel._bandeja is null ? "clic derecho en el panel → Salir de Alfa Wars." : "icono junto al reloj (en ^) → Salir."));
         });
     }
 

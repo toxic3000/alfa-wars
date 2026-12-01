@@ -18,6 +18,9 @@ public sealed record PersonajeVM(Ficha Ficha, string Titulo, string Detalle, str
 public partial class VentanaAlfa
 {
     private List<Ficha> _fichas = new();
+    // 0.9.17: sin estos permisos la API no da el equipo / las bolsas: no es que estén vacíos (antes «0 libres» en rojo, «No lleva nada puesto»)
+    private static bool SinBuilds => Estado.Cuenta is { PermisosClave.Length: > 0 } c && !c.PermisosClave.Contains("builds");
+    private static bool SinInventario => Estado.Cuenta is { SinInventario: true };
     /// <summary>
     /// 0.9.12: el nombre como se enseña, con la lista de estas fichas (pueden ser más nuevas que las de la cuenta). Antes, un personaje
     /// nuevo o renombrado, o la lista de la cuenta sin leer, enseñaban el nombre de verdad con el modo para retransmitir.
@@ -69,7 +72,8 @@ public partial class VentanaAlfa
         {
             string elite = Elite(f) is string el ? $" · {el}" : "";
             return new PersonajeVM(f, (f.Nombre == enJuego ? "📍 " : "") + Nombre(f), $"{Textos.Profesion(f.Profesion)}{elite} · nivel {f.Nivel}",
-                $"{f.Horas:N0} h · agonía {Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance")} · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres",
+                $"{f.Horas:N0} h" + (Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance") is var ag and > 0 ? $" · agonía {ag}" : "")
+                    + (SinInventario ? "" : $" · {Textos.N(f.HuecosTotales - f.HuecosUsados, "hueco", "huecos")} libres"),
                 Textos.Pincel(Textos.ColorProfesion(f.Profesion)));
         }).ToList();
         var antes = (PjLista.SelectedItem as PersonajeVM)?.Ficha.Nombre ?? _pjPendiente;
@@ -122,10 +126,11 @@ public partial class VentanaAlfa
         int asc = importantes.Count(r => rarezas.GetValueOrDefault(r) is "Ascended" or "Legendary");
         int leg = importantes.Count(r => rarezas.GetValueOrDefault(r) == "Legendary");
         var cifras = new RejillaAdaptable { Columnas = 5 };
-        cifras.Children.Add(Cifra("RESISTENCIA A LA AGONÍA", atrib.GetValueOrDefault("AgonyResistance").ToString(), "para fractales altos hace falta 150+", "#B57BFF"));
+        cifras.Children.Add(Cifra("RESISTENCIA A LA AGONÍA", SinBuilds ? "—" : atrib.GetValueOrDefault("AgonyResistance").ToString(), SinBuilds ? "falta el permiso «builds»" : f.Nivel >= 80 ? "para fractales altos hace falta 150+" : "cuenta en los fractales, a nivel 80", "#B57BFF"));
         cifras.Children.Add(Cifra("ASCENDIDO O MEJOR", $"{asc} / {importantes.Length}", leg > 0 ? Textos.N(leg, "legendaria", "legendarias") : "armadura, abalorios y arma", "#FB3E8D"));
         cifras.Children.Add(Cifra("HORAS", f.Horas.ToString("N0"), $"{f.Muertes:N0} muertes", "#62A4DA"));
-        cifras.Children.Add(Cifra("BOLSAS", (f.HuecosTotales - f.HuecosUsados == 1 ? "1 libre" : $"{f.HuecosTotales - f.HuecosUsados} libres"), $"{f.HuecosUsados} de {f.HuecosTotales} ocupados", f.HuecosTotales - f.HuecosUsados < 10 ? "#E0674B" : "#8BE04E"));
+        cifras.Children.Add(SinInventario ? Cifra("BOLSAS", "—", "falta el permiso «inventories»", "#8F998F")
+            : Cifra("BOLSAS", (f.HuecosTotales - f.HuecosUsados == 1 ? "1 libre" : $"{f.HuecosTotales - f.HuecosUsados} libres"), $"{f.HuecosUsados} de {f.HuecosTotales} ocupados", f.HuecosTotales - f.HuecosUsados < 10 ? "#E0674B" : "#8BE04E"));
         cifras.Children.Add(Cifra("DISCIPLINAS", f.Disciplinas.Count(d => d.Activa).ToString(), string.Join(", ", f.Disciplinas.Where(d => d.Activa).Select(d => $"{Textos.Disciplinas.GetValueOrDefault(d.Nombre, d.Nombre)} {d.Nivel}")), "#E0B04B"));
         p.Children.Add(cifras);
 
@@ -139,7 +144,7 @@ public partial class VentanaAlfa
 
         var tres = new RejillaAdaptable { Columnas = 2 };
         tres.Children.Add(Tarjeta("PLANTILLAS", PanelPlantillas(f)));
-        tres.Children.Add(Tarjeta("MEJORAR A ASCENDIDO", PanelMejorar(f, rarezas)));
+        if (!SinBuilds) tres.Children.Add(Tarjeta("MEJORAR A ASCENDIDO", PanelMejorar(f, rarezas)));
         p.Children.Add(tres);
         p.Children.Add(Tarjeta("COMPARAR CON OTRO PERSONAJE", PanelComparar(f, atrib)));
     }
@@ -176,7 +181,7 @@ public partial class VentanaAlfa
             fila.Children.Add(t);
             s.Children.Add(Clic.Boton(fila, () => AbrirFicha(id), $"{Fichas.NombreRanura(ranura)}: {nombre}. Abrir su ficha"));
         }
-        if (s.Children.Count == 0) s.Children.Add(new TextBlock { Text = "No lleva nada puesto.", Style = (Style)FindResource("TextoTenue") });
+        if (s.Children.Count == 0) s.Children.Add(new TextBlock { Text = SinBuilds ? "Tu clave no tiene el permiso «builds»: no podemos ver su equipo ni su build." : "No lleva nada puesto.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
         return s;
     }
 
@@ -223,7 +228,7 @@ public partial class VentanaAlfa
     {
         var s = new StackPanel();
         var b = f.BuildActiva;
-        if (b is null) { s.Children.Add(new TextBlock { Text = "Sin build.", Style = (Style)FindResource("TextoTenue") }); return s; }
+        if (b is null) { s.Children.Add(new TextBlock { Text = SinBuilds ? "Falta el permiso «builds» en tu clave." : "Sin build.", Style = (Style)FindResource("TextoTenue") }); return s; }
         s.Children.Add(new TextBlock { Text = $"Plantilla {b.Plantilla}" + (b.Nombre.Length > 0 ? $" «{b.Nombre}»" : ""), Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 0, 0, 6) });
         foreach (var e in b.Especializaciones)
         {
@@ -322,6 +327,9 @@ public partial class VentanaAlfa
             resultado.Children.Clear();
             if (combo.SelectedItem is not string otro || _fichas.FirstOrDefault(x => x.Nombre == otro) is not { } o) return;
             _compararCon = otro;
+            // 0.9.17: de quién es cada número; y por debajo de 80 los atributos base no se comparan
+            resultado.Children.Add(new TextBlock { Text = $"{Nombre(f)} frente a {Datos.Privacidad.Personaje(otro, Estado.Ajustes.OcultarCuenta, _fichas.Select(x => x.Nombre).ToList())}", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
+            if (f.Nivel < 80 || o.Nivel < 80) resultado.Children.Add(new TextBlock { Text = "Uno de los dos no es nivel 80: sus atributos base son otros y la diferencia sale mayor.", Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) });
             var b = Fichas.AtributosTotales(o, _objPj); b["AgonyResistance"] = Fichas.AtributosEquipo(o, _objPj).GetValueOrDefault("AgonyResistance");
             atrib = Fichas.AtributosTotales(f, _objPj); atrib["AgonyResistance"] = Fichas.AtributosEquipo(f, _objPj).GetValueOrDefault("AgonyResistance");
             foreach (var a in atrib.Keys.Union(b.Keys).OrderBy(x => x == "AgonyResistance" ? 0 : 1).ThenByDescending(x => atrib.GetValueOrDefault(x)))

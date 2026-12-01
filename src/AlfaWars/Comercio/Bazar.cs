@@ -388,6 +388,9 @@ public static class Historial
     public static void DeLaCuenta(string nombre)
     {
         var h = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes("alfa:" + nombre)))[..16];
+        // 0.9.17: al cambiar de cuenta, los días que aún no dicen de cuál son (de la 0.9.15 o antes) son de la anterior
+        if (D.Cuenta is { } antes && antes != h)
+            foreach (var dia in D.ValorCuenta.Keys) D.CuentaDia.TryAdd(dia, antes);
         D.Cuenta = h;   // 0.9.16: ya no se borra nada: cada día dice de qué cuenta es (ver Metodos)
     }
 

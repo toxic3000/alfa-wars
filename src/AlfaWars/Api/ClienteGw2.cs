@@ -672,7 +672,9 @@ public sealed class ClienteGw2
             // 0.9.12: la hora de antes de pedir: una lectura empezada a las 23:59:58 trae lo de ayer y no puede contar como de después
             // del reinicio (antes llevaba la hora del final, 00:00:06, y los jefes de ayer seguían «hechos» todo el día)
             Fecha = inicioLectura,
-            Completada = (fallidas.Count == 0 || completada) && !errores.Any(e => e.StartsWith("achievements (topes)")),
+            // 0.9.17: y si lo que se usó para rellenar estaba también a medias, tampoco (tras cambiar de clave, dos lecturas seguidas con los
+            // logros fallando contaban como completas y luego se celebraba un logro de hace años)
+            Completada = (fallidas.Count == 0 || completada && (anterior!.Errores.Count == 0 || anterior.Completada)) && !errores.Any(e => e.StartsWith("achievements (topes)")),
         };
         cuenta?.Dispose();
         foreach (var e in errores) Registro.Escribir("API " + e);

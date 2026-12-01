@@ -639,7 +639,7 @@ public sealed class GeneradorRuta
                 string que = paso.tipo == 's' ? "el aspecto" : "la mini";
                 if (h.Faltan <= 0)
                     // Lo tienes, pero el paso no está hecho: falta equiparlo (o usarlo) — queda pendiente, no «hecho»
-                    h = new NodoRuta { Id = h.Id, Objeto = h.Objeto, Necesitas = 1, Tienes = 0, Fuente = Fuente.Nota, Profundidad = prof + 1,
+                    h = new NodoRuta { Id = h.Id, Objeto = h.Objeto, Necesitas = 1, Tienes = 0, Fuente = Fuente.Nota, Profundidad = prof + 1, PorRegistrar = true,   // 0.9.17
                         Detalle = $"Ya tienes este objeto: {(paso.tipo == 's' ? "equípalo un momento" : "úsalo")} para desbloquear {que} (paso {i + 1} de «{l.Nombre}»)" };
                 else h.Detalle = $"Desbloquea {que} con este objeto (paso {i + 1} de «{l.Nombre}») · {h.Detalle}";
             }
