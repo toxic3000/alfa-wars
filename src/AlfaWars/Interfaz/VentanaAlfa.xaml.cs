@@ -151,6 +151,7 @@ public partial class VentanaAlfa : Window
         Opcion("Mostrar los próximos eventos", () => A.PanelVerEventos, v => A.PanelVerEventos = v);
         Opcion("Mostrar la Bóveda del Brujo", () => A.PanelVerBoveda, v => A.PanelVerBoveda = v);
         Opcion("Mostrar «en este mapa» y los fractales del día", () => A.PanelVerMapa, v => A.PanelVerMapa = v);
+        Opcion("Mostrar lo siguiente de tu plan de hoy", () => A.PanelVerPlan, v => A.PanelVerPlan = v);
         Opcion("Mostrar 3 de mis pendientes (se marcan desde el panel)", () => A.PanelVerPendientes, v => A.PanelVerPendientes = v);
         Opcion("Mostrar el tiempo de sesión y el oro ganado", () => A.PanelVerSesion, v => A.PanelVerSesion = v);
         Opcion("Escribir obs.txt para OBS o Discord (sesión, próximo evento y mapa)", () => A.ArchivoObs, v => { A.ArchivoObs = v; if (!v) Datos.Obs.Borrar(); },
@@ -541,64 +542,79 @@ public partial class VentanaAlfa : Window
         : $" · {(x.cambio >= 0 ? "+" : "−")}{GeneradorRuta.Moneda(Math.Abs(x.cambio))} {(x.dias == 1 ? "desde ayer" : $"en {x.dias} días")}";
 
     /// <summary>«Tu plan de hoy»: lo más útil que puedes hacer ahora (Datos/PlanDeHoy), cada cosa con su botón «Ir».</summary>
-    private void PintarPlan()
+    /// <summary>Cuánto tiempo tienes (los botones encima del plan): 0 = sin límite.</summary>
+    private static readonly (int minutos, string texto)[] TiemposPlan = { (0, "Sin límite"), (30, "30 min"), (60, "1 h"), (120, "2 h") };
+
+    private void PintarPlan(bool forzar = false)
     {
-        var c = Estado.Cuenta; var cat = Estado.Catalogo;
-        string? objetivo = null, paso = null;
-        if (A.ObjetivoMostrado is int oid && Estado.Ruta(oid) is { Hecho: false } ruta)
-        {
-            objetivo = ruta.Nombre;
-            paso = GeneradorRuta.Pasos(ruta).FirstOrDefault()?.Texto;
-        }
-        (string, string?, TimeSpan)? jefe = null;
-        if (c is not null && c.PermisosClave.Contains("progression") && Calendario.Tren(DateTime.UtcNow, 1).FirstOrDefault() is { } o)
-        {
-            jefe = (Calendario.Nombre(o.Fase, A.NombresEnIngles), Calendario.Lugar(o.Fase.Chat)?.mapa, o.InicioUtc - DateTime.UtcNow);
-            // Antes salía sin mapa hasta abrir Eventos (los nombres de los puntos de ruta solo se cargaban allí)
-            if (jefe.Value.Item2 is null && o.Fase.Chat is not null && !_nombresPedidos) { _nombresPedidos = true; _ = PedirNombresParaPlan(); }
-        }
-        int artesania = c is not null && c.PermisosClave.Contains("progression") && c.Personajes.Any(p => p.Disciplinas.Any(d => d.Nivel >= 400))   // 0.9.17: si puedes hacerla
-            ? ArtesaniaDiaria.Count(a => !c.ArtesaniaHoy.Any(x => x.Equals(a.id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase))) : 0;
-        (string, int, int)? casi = null;
-        if (c is not null && cat is not null)
-            casi = cat.Logros.Where(l => !l.Diario && !l.Repetible && l.Nombre.Length > 0   // 0.9.12: los mismos que «Casi completados» en Logros (y al 75 %)
-                    && !c.LogrosHechos.Contains(l.Id) && c.AvanceLogros.TryGetValue(l.Id, out var a) && a.total > 1 && a.hechos * 4 >= a.total * 3 && PuntosLogro.ParaCasi(cat, l))
-                .Select(l => (l, a: c.AvanceLogros[l.Id])).OrderByDescending(x => x.a.hechos / (double)x.a.total).ThenBy(x => x.a.total - x.a.hechos)
-                .Select(x => ((string, int, int)?)(x.l.Nombre, x.a.hechos, x.a.total)).FirstOrDefault();
         long? vender = _valoracion is { } v ? Comercio.Analisis.QueVender(v).Sum(x => x.Valor.Rapido) : null;
-        var (faltaDia, faltaSemana) = Estado.Reinicios();
-        var tareas = PlanDeHoy.Calcular(new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi, vender,
-            c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial));
+        var tareas = Planificador.Tareas(vender, 7, out var faltanNombres, out var quitadas);
+        // Antes salía sin mapa hasta abrir Eventos (los nombres de los puntos de ruta solo se cargaban allí)
+        if (faltanNombres && !_nombresPedidos) { _nombresPedidos = true; _ = PedirNombresParaPlan(); }
 
         InicioPlanHora.Text = $"actualizado a las {DateTime.Now:HH:mm}";
         // Cada 20 s: solo si algo cambió, y nunca con el teclado en uno de sus botones si siguen siendo las mismas cosas
-        var firma = string.Join("\n", tareas.Select(t => t.Titulo + "|" + t.Detalle));
-        var destinos = string.Join(",", tareas.Select(t => t.Ir));
-        if (firma == _firmaPlan || (InicioPlanLista.IsKeyboardFocusWithin && destinos == _destinosPlan)) return;
+        var firma = string.Join("\n", tareas.Select(t => t.Titulo + "|" + t.Detalle)) + $"|{A.PlanMinutos}|{quitadas}";
+        var destinos = string.Join(",", tareas.Select(t => t.Accion ?? t.Ir.ToString()));
+        if (!forzar && (firma == _firmaPlan || (InicioPlanLista.IsKeyboardFocusWithin && destinos == _destinosPlan))) return;
         _firmaPlan = firma; _destinosPlan = destinos;
         InicioPlanLista.Children.Clear();
-        if (tareas.Count == 0)
+
+        // 1.6: cuánto tiempo tienes: el plan elige lo que cabe
+        var tiempo = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
+        tiempo.Children.Add(new TextBlock { Text = "Tengo:", Style = (Style)FindResource("TextoTenue"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) });
+        foreach (var (min, texto) in TiemposPlan)
         {
-            InicioPlanLista.Children.Add(new TextBlock { Text = "✔ Todo al día: no hay nada urgente. Busca algo nuevo que conseguir en la Enciclopedia.", Foreground = (Brush)FindResource("Acento") });
-            return;
+            var b = new RadioButton { Content = texto, IsChecked = A.PlanMinutos == min, GroupName = "PlanTiempo", Style = (Style)FindResource("Pestana"), Margin = new Thickness(0, 0, 6, 0),   // como las secciones de Oro
+                ToolTip = min == 0 ? "Todo lo que puedes hacer hoy, por orden" : $"Lo más útil que cabe en {texto} (tiempos aproximados)" };
+            b.Click += (_, _) => { A.PlanMinutos = min; A.Guardar(); PintarPlan(true); };
+            tiempo.Children.Add(b);
         }
+        if (A.PlanMinutos > 0 && tareas.Count > 0)
+            tiempo.Children.Add(new TextBlock { Text = $"≈ {PlanDeHoy.Duracion(TimeSpan.FromMinutes(tareas.Sum(t => t.Minutos)))}", Style = (Style)FindResource("TextoTenue"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) });
+        InicioPlanLista.Children.Add(tiempo);
+
+        if (tareas.Count == 0)
+            InicioPlanLista.Children.Add(new TextBlock { Text = "✔ Todo al día: no hay nada urgente. Busca algo nuevo que conseguir en la Enciclopedia.", Foreground = (Brush)FindResource("Acento") });
         foreach (var t in tareas)
         {
             var fila = new DockPanel { Margin = new Thickness(0, 4, 0, 4), Background = Brushes.Transparent, ToolTip = "Ir: " + t.Titulo };
-            var ir = new Button { Content = "Ir  →", Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
+            var ir = new Button { Content = "Ir →", Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
             System.Windows.Automation.AutomationProperties.SetName(ir, "Ir: " + t.Titulo);
-            var destino = t.Ir;
-            ir.Click += (_, _) => IrA(destino);
+            var destino = t.Ir; var accion = t.Accion;
+            ir.Click += (_, _) => { if (accion is not null) IrAComando(accion); else IrA(destino); };   // 1.6: justo a esa cosa
             DockPanel.SetDock(ir, Dock.Right);
             fila.Children.Add(ir);
+            if (t.Clave is { } clave)
+            {
+                // 1.6: «Hoy no»: fuera del plan hasta el reinicio diario
+                var no = new Button { Content = "✕", Padding = new Thickness(6, 1, 6, 1), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0),
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(0), ToolTip = "Hoy no: quitarlo del plan hasta el reinicio diario" };
+                System.Windows.Automation.AutomationProperties.SetName(no, "Hoy no: " + t.Titulo);
+                no.Click += (_, _) => { A.PlanHoyNo[clave] = Planificador.Dia(DateTime.UtcNow); A.Guardar(); PintarPlan(true); };
+                DockPanel.SetDock(no, Dock.Right);
+                fila.Children.Add(no);
+            }
+            if (t.Minutos > 0)
+            {
+                var min = new TextBlock { Text = "≈ " + PlanDeHoy.Duracion(TimeSpan.FromMinutes(t.Minutos)), Style = (Style)FindResource("TextoTenue"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+                DockPanel.SetDock(min, Dock.Right);
+                fila.Children.Add(min);
+            }
             var icono = new TextBlock { Text = t.Icono, FontSize = 18, Width = 34, VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("Acento") };
             DockPanel.SetDock(icono, Dock.Left);
             fila.Children.Add(icono);
             var textos = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            textos.Children.Add(new TextBlock { Text = t.Titulo, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
-            textos.Children.Add(new TextBlock { Text = t.Detalle, Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
+            textos.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(t.Titulo), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            textos.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(t.Detalle), Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap });
             fila.Children.Add(textos);
             InicioPlanLista.Children.Add(fila);
+        }
+        if (quitadas > 0)
+        {
+            var volver = new Button { Content = $"Ver lo que quitaste hoy ({quitadas})", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 0), Padding = new Thickness(8, 2, 8, 2) };
+            volver.Click += (_, _) => { A.PlanHoyNo.Clear(); A.Guardar(); PintarPlan(true); };
+            InicioPlanLista.Children.Add(volver);
         }
     }
 
@@ -1518,20 +1534,32 @@ public partial class VentanaAlfa : Window
 
     // ---------------- hoy ----------------
 
-    private static readonly (string id, string nombre)[] ArtesaniaDiaria =
-    {
-        ("charged_quartz_crystal", "Cristal de cuarzo cargado"), ("glob_of_elder_spirit_residue", "Pegote de residuo de espíritu anciano"),
-        ("lump_of_mithrilium", "Trozo de mitrilio"), ("spool_of_silk_weaving_thread", "Carrete de hilo de seda para tejer"),
-        ("spool_of_thick_elonian_cord", "Carrete de cordel elonio grueso"),
-    };
+    private static (string id, string nombre)[] ArtesaniaDiaria => Planificador.ArtesaniaDiaria;
 
     /// <summary>0.9.17: lo que cambia Hoy (la cuenta, la enciclopedia, tus pendientes y los minutos de los reinicios).</summary>
     private (object?, object?, int, string) FirmaHoy() => (Estado.Cuenta, Estado.Catalogo, A.Pendientes.Count, Estado.Duracion(Estado.Reinicios().diario));
     private (object?, object?, int, string) _firmaHoy;
 
+    private string? _tarjetaHoyPedida;
+
+    /// <summary>1.6: hasta la tarjeta de Hoy pedida (por su título), cuando ya esté pintada; si aún no está, se intenta al repintar Hoy.</summary>
+    private void IrATarjetaHoy()
+    {
+        if (_tarjetaHoyPedida is not { } valor) return;
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (Todos<TextBlock>(PagHoy).FirstOrDefault(t => t.IsVisible && t.Text.StartsWith(valor, StringComparison.OrdinalIgnoreCase)) is { } titulo)
+            {
+                titulo.BringIntoView(new Rect(0, 0, 1, 260));
+                _tarjetaHoyPedida = null;
+            }
+        }, DispatcherPriority.Loaded);
+    }
+
     private void PintarHoy()
     {
         _firmaHoy = FirmaHoy();
+        IrATarjetaHoy();   // 1.6: si el plan pidió una tarjeta que aún no estaba (se busca cuando termine de pintarse)
         var p = HoyContenido;
         p.Children.Clear();
         var c = Estado.Cuenta;
@@ -1574,6 +1602,7 @@ public partial class VentanaAlfa : Window
             if (c.BovedaEspecial is { Tareas.Count: > 0 } esp) p.Children.Add(TarjetaEspecial(esp));
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTienda(c));
             if (c.TiendaBoveda.Count > 0) p.Children.Add(TarjetaTemporada(c));   // 1.2
+            p.Children.Add(TarjetaSemana(c));   // 1.6
 
             var hecho = new RejillaAdaptable { Columnas = 2 };
             var art = new StackPanel();
@@ -2488,9 +2517,20 @@ public partial class VentanaAlfa : Window
         if (c.Explicacion is not null) return;    // del glosario: ya se explica abajo
         CerrarPaleta();
         A.PaletaRecientes = Datos.Paleta.Recordar(A.PaletaRecientes, c); A.Guardar();
-        var (tipo, valor) = c.Id.IndexOf(':') is int i and > 0 ? (c.Id[..i], c.Id[(i + 1)..]) : (c.Id, "");
+        IrAComando(c.Id);
+    }
+
+    /// <summary>1.6: lleva a lo que dice un comando («logro:ID», «evento:Nombre», «oro:Vender», «hoy:TARJETA»…): la paleta y el plan.</summary>
+    internal void IrAComando(string id)
+    {
+        var (tipo, valor) = id.IndexOf(':') is int i and > 0 ? (id[..i], id[(i + 1)..]) : (id, "");
         switch (tipo)
         {
+            case "hoy":
+                _tarjetaHoyPedida = valor;
+                TabHoy.IsChecked = true;
+                IrATarjetaHoy();
+                break;
             case "tab":
                 if (Pestanas.Children.OfType<RadioButton>().FirstOrDefault(r => (string)r.Tag == valor) is { } p) p.IsChecked = true;
                 break;

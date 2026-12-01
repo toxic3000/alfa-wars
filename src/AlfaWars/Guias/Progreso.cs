@@ -126,6 +126,9 @@ public sealed class Progreso
     public DateTime EquipoMcMFecha { get; set; }                         // cuándo lo elegiste (caduca al rehacerse los equipos)
     public Dictionary<string, string> BuildsGuia { get; set; } = new();  // 1.4: personaje → código de build de su guía
     public bool ArchivoObs { get; set; }                                 // 1.3: escribir obs.txt para OBS o Discord
+    public Dictionary<string, string> PlanHoyNo { get; set; } = new();    // 1.6: lo quitado del plan con «Hoy no» → día (UTC)
+    public int PlanMinutos { get; set; }                                   // 1.6: el tiempo que tienes para el plan (0 = sin límite)
+    public bool PanelVerPlan { get; set; } = true;                         // 1.6: lo siguiente del plan en el panel del juego
     public bool PanelVerMapa { get; set; } = true;                 // 1.1: «en este mapa» (y los fractales del día en su vestíbulo)
     public string? PerfilActivo { get; set; }
     /// <summary>0.9.10: tu perfil de antes de entrar en PvP/McM, guardado en disco (antes solo en memoria: si cerrabas en McM se perdía).</summary>

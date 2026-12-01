@@ -126,6 +126,7 @@
           "El estado: si GW2 está abierto, tu personaje y la última lectura de la API.",
           "Tu oro y lo que falta para el reinicio diario.",
           "Tiempo de sesión y Bóveda del Brujo.",
+          "Lo siguiente de tu plan de hoy (las 2 primeras cosas). Un clic abre Inicio.",
           "Tu guía u objetivo, con su flecha. Haz clic aquí para elegir una guía o explorar un mapa.",
           "Los próximos jefes del mundo y tus favoritos."
         ], "bloques": [
@@ -141,6 +142,9 @@
         {"t": "h", "texto": "En este mapa"},
         {"t": "lista", "titulo": "Una tarjeta del panel que cambia sola cuando entras en un mapa. Te dice lo que te queda en él:", "items": ["la próxima meta (metaevento) del mapa, o «ahora» si está en marcha y «ya hoy» si ya la hiciste;", "los desafíos de héroe de este mapa que ya hizo **el personaje que llevas** (necesita los permisos `characters` y `progression`);", "lo que ya marcaste explorando el mapa en **Guías**;", "cuántas percepciones de dominio tiene."]},
         {"t": "p", "texto": "En el vestíbulo de los fractales (Fractales de la Niebla) enseña en su lugar los fractales del día. Para quitarla o volver a verla: clic derecho en la cabecera del panel → **Mostrar «en este mapa» y los fractales del día**; la misma opción está en **Ajustes → Panel del juego**."},
+        {"t": "h", "texto": "Lo siguiente de tu plan"},
+        {"t": "p", "texto": "Debajo de la Bóveda, el panel enseña lo siguiente de tu **plan de hoy**: las 2 primeras cosas (no sale en el modo compacto). Un clic ahí abre **Inicio** con el plan completo. Para quitarlo o volver a verlo: **Ajustes → Panel del juego** → **Mostrar lo siguiente de tu plan de hoy**."},
+        {"t": "nota", "texto": "Con el modo para retransmitir, lo que escribes tú (tu rutina y tus pendientes) sale sin nombres de personajes, en el panel y en Inicio."},
         {"t": "h", "texto": "A tu gusto"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "raton", "titulo": "Clic derecho en la cabecera", "texto": "Bloquear posición, atravesable, modo compacto, qué secciones ver, tamaño, ancho, llevarlo a una esquina, sonidos, cuándo ocultarse y **Salir de Alfa Wars**."},
@@ -177,17 +181,13 @@
           "La caja de arriba ([[Ctrl]]+[[F]]): en la Enciclopedia busca objetos; en las demás pestañas busca en todo, sin sacarte de ella.",
           "Las pestañas ([[Ctrl]]+[[1]]…[[0]], o [[Ctrl]]+[[Tab]]).",
           "**Tu objetivo**: el que sigues y cómo va.",
-          "**Tu plan de hoy**: lo más útil ahora, cada cosa con su botón «Ir».",
+          "**Tu plan de hoy**: lo más útil que cabe en tu tiempo, cada cosa con su botón «Ir →».",
           "Tu oro, la Bóveda diaria, el reinicio y tus objetivos."
         ]},
         {"t": "h", "texto": "Tu plan de hoy"},
-        {"t": "lista", "titulo": "Alfa Wars mira tu cuenta y la hora, y te propone lo más útil que puedes hacer ahora. Por ejemplo:", "items": [
-          "el próximo jefe del mundo que aún no hiciste, con su mapa;",
-          "lo que te falta de la Bóveda del Brujo (la semanal, cuando le queda menos de un día);",
-          "la colección o el logro que tienes casi;",
-          "la artesanía diaria, si algún personaje tiene un oficio a nivel 400 o más;",
-          "el oro que tienes en cosas que no necesitas."
-        ]},
+        {"t": "lista", "titulo": "Arriba le dices cuánto tiempo tienes y el plan se arma con eso:", "items": ["**Tengo: Sin límite · 30 min · 1 h · 2 h**: el plan escoge lo más útil que cabe en ese tiempo;", "cada cosa dice cuánto tarda más o menos, y arriba sale el total;", "**Ir →** te lleva justo a esa cosa: el logro, el evento, la tarjeta de Hoy (la Bóveda, la artesanía diaria o tu rutina) o tu objetivo;", "la **×** (**Hoy no**) la quita del plan hasta el reinicio diario; **Ver lo que quitaste hoy** te la devuelve."]},
+        {"t": "lista", "titulo": "Alfa Wars mira tu cuenta y la hora, y te propone lo más útil que puedes hacer ahora. Por ejemplo:", "items": ["el próximo jefe del mundo que aún no hiciste, con su mapa;", "tus eventos favoritos que empiezan en la próxima hora;", "lo que te falta de la Bóveda del Brujo (la semanal, cuando le queda menos de un día);", "la colección o el logro que tienes casi;", "tu rutina diaria y tus pendientes;", "la artesanía diaria, si algún personaje tiene un oficio a nivel 400 o más; sube en el plan si tus objetivos piden algo que solo se fabrica una vez al día, y te dice cuántos días te faltan;", "el oro que tienes en cosas que no necesitas."]},
+        {"t": "nota", "texto": "El plan enseña hasta 7 cosas. Los tiempos son aproximados: son estimaciones por tipo de tarea (un jefe del mundo, unos 15 min; una tarea de la Bóveda, unos 5 min)."},
         {"t": "h", "texto": "Hoy"},
         {"t": "img", "img": "hoy", "pie": "Hoy: los reinicios y la Bóveda del Brujo diaria y semanal."},
         {"t": "tarjetas", "cols": 2, "items": [
@@ -197,6 +197,9 @@
           {"icono": "martillo", "titulo": "Artesanía diaria y pendientes", "texto": "Los materiales que solo se fabrican una vez al día, y tu lista de pendientes: los tres primeros salen también en el panel para marcarlos."}
         ]},
         {"t": "nota", "texto": "Lo hecho se marca solo si tu clave tiene el permiso **progression**; sin él, Hoy lo dice y enseña las listas solo como referencia. Las horas de los reinicios salen en tu hora local."},
+        {"t": "h", "texto": "Esta semana"},
+        {"t": "img", "img": "hoy-semana", "pie": "La tarjeta «Esta semana», en Hoy."},
+        {"t": "lista", "titulo": "La tarjeta **Esta semana** de **Hoy** junta lo que se reinicia el lunes:", "items": ["cuándo se reinicia la semana (el lunes a las 07:30 UTC), en tu hora local;", "la **Bóveda semanal** frente a los días que quedan: cuántas tareas te faltan y cuántas tocan al día;", "las **alas de incursión** que aún te faltan esta semana;", "lo que **tus objetivos** tienen que esperar: los días mínimos por la artesanía que solo se hace una vez al día y los pasos que tienes que jugar."]},
         {"t": "h", "texto": "Fractales de hoy"},
         {"t": "img", "img": "hoy-fractales", "pie": "La tarjeta «Fractales de hoy», más abajo en Hoy."},
         {"t": "lista", "titulo": "Más abajo en **Hoy**, la tarjeta **Fractales de hoy** te dice:", "items": ["los 3 fractales T4 del día, cada uno con su escala de T4, y los 3 recomendados;", "la resistencia a la agonía que el juego aconseja para cada escala;", "tu nivel de fractales (el de la cuenta) y cuántos niveles te faltan para los T4, que piden el 76;", "cuándo cambian: a las 00:00 UTC, que sale en tu hora local."]},

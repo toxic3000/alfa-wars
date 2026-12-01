@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.6.0",
+    "titulo": "Tu plan de hoy, a tu medida",
+    "puntos": [
+      "Inicio → Tu plan de hoy: dile cuánto tiempo tienes (30 min, 1 h, 2 h) y elige lo que cabe. Cada cosa dice cuánto tarda, «Ir →» te lleva justo a ella (el logro, el evento, la tarjeta de Hoy) y ✕ la quita hasta mañana.",
+      "El plan cuenta también tu rutina, tus pendientes y tus eventos favoritos, y sube la artesanía diaria si la piden tus objetivos.",
+      "Hoy → Esta semana: la Bóveda semanal frente a los días que quedan, las alas de incursión que te faltan y lo que tus objetivos tienen que esperar. El panel del juego enseña lo siguiente de tu plan."
+    ]
+  },
+  {
     "version": "1.5.0",
     "titulo": "Buscar, más rápido y en todo",
     "puntos": [

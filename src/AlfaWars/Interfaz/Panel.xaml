@@ -32,6 +32,8 @@
                 <TextBlock x:Name="LineaSesion" FontSize="11" Foreground="{DynamicResource Tenue}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis"/>
                 <TextBlock x:Name="LineaBoveda" FontSize="11" Foreground="{DynamicResource Acento}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" Cursor="Hand"
                            ToolTip="Bóveda del Brujo (clic: pestaña Hoy)" MouseLeftButtonUp="Hoy_Click"/>
+                <TextBlock x:Name="LineaPlan" FontSize="11" Foreground="{DynamicResource Texto}" Margin="0,0,0,2" TextTrimming="CharacterEllipsis" Cursor="Hand"
+                           ToolTip="Lo siguiente de tu plan de hoy (clic: abre Inicio)" MouseLeftButtonUp="Plan_Click" Visibility="Collapsed"/>
                 <StackPanel x:Name="CajaPendientes" Margin="0,0,0,2"/>
                 <Border Height="6"/>
 

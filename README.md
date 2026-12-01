@@ -9,12 +9,12 @@
 Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-1.5-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-1.6-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 1.5](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 1.6](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -24,7 +24,30 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 
 ---
 
-## 🆕 Nuevo en la 1.5
+## 🆕 Nuevo en la 1.6
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🗒 Tu plan de hoy, a tu medida
+Dile cuánto tiempo tienes y elige lo que cabe. Cada cosa dice cuánto tarda, **Ir →** te lleva justo a ella y **✕** la quita hasta mañana. Cuenta tu rutina, tus pendientes y tus eventos favoritos.
+
+<img src="docs/capturas/inicio.png" width="420" alt="Inicio: tu plan de hoy">
+
+</td>
+<td width="50%" valign="top">
+
+### 📅 Esta semana
+La Bóveda semanal frente a los días que quedan, las alas de incursión que te faltan y lo que tus objetivos tienen que esperar. Y el panel del juego enseña lo siguiente de tu plan.
+
+<img src="docs/capturas/hoy-semana.png" width="420" alt="Hoy: esta semana">
+
+</td>
+</tr>
+</table>
+
+## Nuevo en la 1.5
 
 <table>
 <tr>

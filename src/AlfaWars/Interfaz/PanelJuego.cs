@@ -312,6 +312,7 @@ public partial class Panel
         LineaSesion.Text = (DateTime.UtcNow - InicioSesion < TimeSpan.FromMinutes(1) ? "⏱ Sesión recién empezada" : $"⏱ Sesión {AlfaWars.Estado.Duracion(DateTime.UtcNow - InicioSesion)}")
             + (Comercio.Avisos.OroSesion is long s && s != 0 ? $" · {(s > 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(s))}" : "");
         if (_ajustes.ArchivoObs) EscribirObs();
+        PintarPlanPanel();
         LineaBoveda.Text = TextoBoveda(c?.BovedaDiaria, c?.BovedaSemanal, AlfaWars.Estado.Reinicios().semanal);
         LineaBoveda.Visibility = _ajustes.PanelVerBoveda && !compacto && LineaBoveda.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         var pendientes = _ajustes.PanelVerPendientes && !compacto ? _ajustes.Pendientes.Where(p => !p.Hecho).Take(3).ToList() : new();
@@ -321,7 +322,7 @@ public partial class Panel
         CajaPendientes.Children.Clear();
         foreach (var p in pendientes)
             {
-                var chk = new System.Windows.Controls.CheckBox { Content = p.Texto, FontSize = 11, Foreground = (Brush)FindResource("Texto"), Margin = new Thickness(0, 1, 0, 1), ToolTip = "Márcalo cuando lo hagas" };
+                var chk = new System.Windows.Controls.CheckBox { Content = Datos.Privacidad.Texto(p.Texto), FontSize = 11, Foreground = (Brush)FindResource("Texto"), Margin = new Thickness(0, 1, 0, 1), ToolTip = "Márcalo cuando lo hagas" };
                 var pend = p;
                 chk.Click += (_, _) => { pend.Hecho = true; _ajustes.Guardar(); _ultimosEventos = DateTime.MinValue; PintarEventos(); };
                 CajaPendientes.Children.Add(chk);
@@ -363,6 +364,30 @@ public partial class Panel
         1 => " · 🐾 chacal", 2 => " · 🐾 grifo", 3 => " · 🐾 saltarín", 4 => " · 🐾 deslizador", 5 => " · 🐾 raptor",
         6 => " · 🐾 escarabajo", 7 => " · 🐾 garra de guerra", 8 => " · 🐾 escamacielo", 9 => " · ⛵ esquife", 10 => " · 🐾 tortuga de asedio", _ => "",
     };
+
+    private DateTime _planCalculado = DateTime.MinValue;
+
+    /// <summary>1.6: lo siguiente de tu plan de hoy (las 2 primeras cosas), cada 30 s. Solo lo enseña: el clic abre Inicio.</summary>
+    private void PintarPlanPanel()
+    {
+        if (!_ajustes.PanelVerPlan || _ajustes.PanelCompacto) { LineaPlan.Visibility = Visibility.Collapsed; _planCalculado = DateTime.MinValue; return; }
+        if (DateTime.UtcNow - _planCalculado < TimeSpan.FromSeconds(30)) return;
+        _planCalculado = DateTime.UtcNow;
+        try
+        {
+            var tareas = Planificador.Tareas(null, 2, out _, out _, soloCalculadas: true);
+            // Lo escrito por ti (rutina, pendientes) puede llevar nombres de personajes: en directo, sin ellos
+            LineaPlan.Text = tareas.Count == 0 ? "" : "▸ " + Datos.Privacidad.Texto(string.Join("  ·  ", tareas.Select(t => t.Titulo)));
+            LineaPlan.Visibility = tareas.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        }
+        catch (Exception ex) { Api.Registro.Escribir("Plan en el panel: " + ex.Message); LineaPlan.Visibility = Visibility.Collapsed; }
+    }
+
+    private void Plan_Click(object s, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana();
+        _ventana?.IrAComando("tab:Inicio");
+    }
 
     private void Hoy_Click(object s, System.Windows.Input.MouseButtonEventArgs e)
     {

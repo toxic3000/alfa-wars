@@ -315,6 +315,7 @@
             "L'état : GW2 ouvert ou non, ton personnage et la dernière lecture de l'API.",
             "Ton or et le temps avant la réinitialisation quotidienne.",
             "Durée de session et Chambre forte du sorcier.",
+            "La suite de ton plan du jour (les 2 premiers éléments). Un clic ouvre Inicio (Accueil).",
             "Ton guide ou objectif, avec sa flèche. Clique ici pour choisir un guide ou explorer une carte.",
             "Les prochains boss du monde et tes favoris."
           ],
@@ -355,6 +356,18 @@
         {
           "t": "p",
           "texto": "Dans le hall des fractales (Fractales des Brumes), elle affiche à la place les fractales du jour. Pour la masquer ou la réafficher : clic droit sur l'en-tête du panneau → **Mostrar «en este mapa» y los fractales del día** (afficher « sur cette carte » et les fractales du jour) ; la même option est dans **Ajustes → Panel del juego**."
+        },
+        {
+          "t": "h",
+          "texto": "La suite de ton plan"
+        },
+        {
+          "t": "p",
+          "texto": "Sous la Chambre forte, le panneau affiche la suite de ton **plan du jour** : les 2 premiers éléments (pas en mode compact). Un clic dessus ouvre **Inicio** (Accueil) avec le plan complet. Pour la masquer ou la réafficher : **Ajustes → Panel del juego** → **Mostrar lo siguiente de tu plan de hoy** (afficher la suite du plan du jour)."
+        },
+        {
+          "t": "nota",
+          "texto": "Avec le **Modo para retransmitir**, ce que tu écris toi-même (ta routine et tes tâches) s'affiche sans noms de personnages, dans le panneau et dans Inicio."
         },
         {
           "t": "h",
@@ -509,7 +522,7 @@
             "La case du haut ([[Ctrl]]+[[F]]) : dans l'Enciclopedia elle cherche des objets ; dans les autres onglets elle cherche partout, sans te faire quitter l'onglet.",
             "Les onglets ([[Ctrl]]+[[1]]…[[0]], ou [[Ctrl]]+[[Tab]]).",
             "**Ton objectif** : celui que tu suis et où tu en es.",
-            "**Ton plan du jour** : le plus utile maintenant, chaque élément avec son bouton « Ir » (Y aller).",
+            "**Ton plan du jour** : le plus utile qui tient dans ton temps, chaque élément avec son bouton « Ir → » (Y aller).",
             "Ton or, la Chambre forte quotidienne, la réinitialisation et tes objectifs."
           ]
         },
@@ -519,14 +532,30 @@
         },
         {
           "t": "lista",
+          "titulo": "En haut, tu indiques combien de temps tu as et le plan se construit avec :",
+          "items": [
+            "**Tengo: Sin límite · 30 min · 1 h · 2 h** (J'ai : sans limite · 30 min · 1 h · 2 h) : le plan choisit le plus utile qui tient dans ce temps ;",
+            "chaque élément indique combien de temps il prend à peu près, et le total s'affiche au-dessus ;",
+            "**Ir →** (Y aller) t'emmène droit à l'élément : le succès, l'événement, la carte de Hoy (la Chambre forte, l'artisanat quotidien ou ta routine) ou ton objectif ;",
+            "le **×** (**Hoy no**, Pas aujourd'hui) le retire du plan jusqu'à la réinitialisation quotidienne ; **Ver lo que quitaste hoy** (Voir ce que tu as retiré aujourd'hui) le remet."
+          ]
+        },
+        {
+          "t": "lista",
           "titulo": "Alfa Wars regarde ton compte et l'heure, et te propose le plus utile à faire maintenant. Par exemple :",
           "items": [
             "le prochain boss du monde pas encore fait, avec sa carte ;",
+            "tes événements favoris qui commencent dans l'heure ;",
             "ce qui te manque dans la Chambre forte du sorcier (l'hebdo, quand il reste moins d'un jour) ;",
             "la collection ou le succès presque terminé ;",
-            "l'artisanat quotidien, si un personnage a une discipline au niveau 400 ou plus ;",
+            "ta routine quotidienne et tes tâches ;",
+            "l'artisanat quotidien, si un personnage a une discipline au niveau 400 ou plus ; il remonte dans le plan si tes objectifs demandent un objet qu'on ne fabrique qu'une fois par jour, et t'indique combien de jours il reste ;",
             "l'or que représentent les objets dont tu n'as pas besoin."
           ]
+        },
+        {
+          "t": "nota",
+          "texto": "Le plan affiche jusqu'à 7 éléments. Les durées sont approximatives : ce sont des estimations par type de tâche (un boss du monde, environ 15 min ; une tâche de la Chambre forte, environ 5 min)."
         },
         {
           "t": "h",
@@ -566,6 +595,25 @@
         {
           "t": "nota",
           "texto": "Ce qui est fait se coche seul si ta clé a l'autorisation **progression** ; sinon, Hoy le signale et montre les listes à titre indicatif. Les heures de réinitialisation sont à ton heure locale."
+        },
+        {
+          "t": "h",
+          "texto": "Esta semana (Cette semaine)"
+        },
+        {
+          "t": "img",
+          "img": "hoy-semana",
+          "pie": "La carte « Esta semana » (Cette semaine), dans Hoy."
+        },
+        {
+          "t": "lista",
+          "titulo": "La carte **Esta semana** (Cette semaine) de **Hoy** réunit ce qui se réinitialise le lundi :",
+          "items": [
+            "quand la semaine se réinitialise (le lundi à 07:30 UTC), à ton heure locale ;",
+            "la **Chambre forte hebdomadaire** face aux jours restants : combien de tâches il te manque et combien par jour ;",
+            "les **ailes de raid** qu'il te reste à faire cette semaine ;",
+            "ce que **tes objectifs** doivent attendre : le minimum de jours pour l'artisanat qu'on ne fait qu'une fois par jour, et les étapes à jouer."
+          ]
         },
         {
           "t": "h",

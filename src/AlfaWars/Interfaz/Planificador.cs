@@ -1,0 +1,94 @@
+using AlfaWars.Datos;
+using AlfaWars.Eventos;
+using AlfaWars.Guias;
+using AlfaWars.Objetivos;
+
+namespace AlfaWars.Interfaz;
+
+/// <summary>
+/// 1.6: junta lo que sabe Alfa Wars para «Tu plan de hoy» (Inicio) y para el panel del juego: la Bóveda, el próximo jefe y tus eventos
+/// favoritos, tu objetivo, tu rutina y tus pendientes, la artesanía diaria (y si la piden tus objetivos), lo que puedes vender…
+/// Antes esto vivía dentro de la ventana y el panel no podía enseñarlo.
+/// </summary>
+internal static class Planificador
+{
+    /// <summary>Materiales ascendidos que se fabrican 1 vez al día (id del API de la artesanía diaria, nombre).</summary>
+    internal static readonly (string id, string nombre)[] ArtesaniaDiaria =
+    {
+        ("charged_quartz_crystal", "Cristal de cuarzo cargado"), ("glob_of_elder_spirit_residue", "Pegote de residuo de espíritu anciano"),
+        ("lump_of_mithrilium", "Trozo de mitrilio"), ("spool_of_silk_weaving_thread", "Carrete de hilo de seda para tejer"),
+        ("spool_of_thick_elonian_cord", "Carrete de cordel elonio grueso"),
+    };
+
+    private static Progreso A => Estado.Ajustes;
+
+    /// <summary>El día del plan (cambia con el reinicio diario, 00:00 UTC): lo que quitas con «Hoy no» vuelve al día siguiente.</summary>
+    internal static string Dia(DateTime utc) => utc.ToString("yyyy-MM-dd");
+
+    /// <summary>Los datos del plan con lo que hay ahora. «faltanNombres»: el próximo jefe aún no tiene el nombre de su mapa.</summary>
+    /// <param name="soloCalculadas">El panel: solo las rutas que ya están calculadas (calcularlas congela un momento el panel encima del juego).</param>
+    internal static (DatosPlan datos, bool faltanNombres) Datos(long? vender, bool soloCalculadas = false)
+    {
+        var c = Estado.Cuenta; var cat = Estado.Catalogo;
+        var ahora = DateTime.UtcNow;
+        string? objetivo = null, paso = null; int? objetivoId = null;
+        int diasObjetivos = 0; string? porQue = null;
+        NodoRuta? Ruta(int id) => soloCalculadas && !Estado.RutaEnCache(id) ? null : Estado.Ruta(id);
+        if (A.ObjetivoMostrado is int oid && Ruta(oid) is { Hecho: false } ruta)
+        {
+            objetivo = ruta.Nombre; objetivoId = oid;
+            paso = GeneradorRuta.Pasos(ruta).FirstOrDefault()?.Texto;
+        }
+        // Lo que tus objetivos piden fabricar 1 vez al día (lo que pone plazo a tus legendarias)
+        foreach (var id in A.Objetivos)
+            if (Ruta(id) is { Hecho: false } r && GeneradorRuta.Plazos(r) is { dias: > 0 } p && p.dias > diasObjetivos) { diasObjetivos = p.dias; porQue = p.porQue; }
+        (string, string?, TimeSpan)? jefe = null;
+        bool faltan = false;
+        if (c is not null && c.PermisosClave.Contains("progression") && Calendario.Tren(ahora, 1).FirstOrDefault() is { } o)
+        {
+            jefe = (Calendario.Nombre(o.Fase, A.NombresEnIngles), Calendario.Lugar(o.Fase.Chat)?.mapa, o.InicioUtc - ahora);
+            faltan = jefe.Value.Item2 is null && o.Fase.Chat is not null;
+        }
+        // Tus eventos favoritos que empiezan en la próxima hora (y que no hiciste hoy)
+        (string, string?, TimeSpan)? favorito = null;
+        if (Calendario.Proximos(ahora, 2).Where(x => A.EventosFavoritos.Contains(x.Clave) && x.InicioUtc > ahora && x.InicioUtc - ahora <= TimeSpan.FromMinutes(60) && !Calendario.Hecho(x))
+                .OrderBy(x => x.InicioUtc).FirstOrDefault() is { } fav)
+        {
+            favorito = (Calendario.Nombre(fav.Fase, A.NombresEnIngles), Calendario.Lugar(fav.Fase.Chat)?.mapa, fav.InicioUtc - ahora);
+            faltan |= favorito.Value.Item2 is null && fav.Fase.Chat is not null;
+        }
+        int artesania = c is not null && c.PermisosClave.Contains("progression") && c.Personajes.Any(p => p.Disciplinas.Any(d => d.Nivel >= 400))
+            ? ArtesaniaDiaria.Count(a => !c.ArtesaniaHoy.Any(x => x.Equals(a.id.Replace('_', ' '), StringComparison.OrdinalIgnoreCase))) : 0;
+        (int, string, int, int)? casi = null;
+        if (c is not null && cat is not null)
+            casi = cat.Logros.Where(l => !l.Diario && !l.Repetible && l.Nombre.Length > 0
+                    && !c.LogrosHechos.Contains(l.Id) && c.AvanceLogros.TryGetValue(l.Id, out var a) && a.total > 1 && a.hechos * 4 >= a.total * 3 && PuntosLogro.ParaCasi(cat, l))
+                .Select(l => (l, a: c.AvanceLogros[l.Id])).OrderByDescending(x => x.a.hechos / (double)x.a.total).ThenBy(x => x.a.total - x.a.hechos)
+                .Select(x => ((int, string, int, int)?)(x.l.Id, x.l.Nombre, x.a.hechos, x.a.total)).FirstOrDefault();
+        // La rutina (se desmarca sola con el reinicio) y tus pendientes
+        bool otroDia = A.RutinaDia != VentanaAlfa.DiaRutina(ahora);   // aún sin desmarcar (lo hace la tarjeta de Hoy, que lo guarda)
+        var rutina = A.Rutina.Where(r => otroDia || !r.Hecho).Select(r => r.Texto).ToList();
+        var pendientes = A.Pendientes.Where(p => !p.Hecho).Select(p => p.Texto).ToList();
+        var (faltaDia, faltaSemana) = Estado.Reinicios();
+        return (new DatosPlan(c is not null, cat is not null, objetivo, paso, c?.BovedaDiaria, jefe, artesania, casi is { } k ? (k.Item2, k.Item3, k.Item4) : null, vender,
+            c?.BovedaSemanal, faltaDia, faltaSemana, c?.BovedaEspecial)
+        {
+            ObjetivoId = objetivoId, LogroCasi = casi?.Item1, Favorito = favorito, Rutina = rutina, Pendientes = pendientes,
+            DiasObjetivos = diasObjetivos, PorQueDias = porQue,
+        }, faltan);
+    }
+
+    /// <summary>El plan: sin lo que quitaste hoy y, si elegiste cuánto tiempo tienes, lo que cabe.</summary>
+    internal static List<Tarea> Tareas(long? vender, int maximo, out bool faltanNombres, out int quitadas, bool soloCalculadas = false)
+    {
+        var (d, f) = Datos(vender, soloCalculadas);
+        faltanNombres = f;
+        var hoy = Dia(DateTime.UtcNow);
+        // Lo quitado otro día ya no cuenta (y se limpia)
+        foreach (var k in A.PlanHoyNo.Where(x => x.Value != hoy).Select(x => x.Key).ToList()) A.PlanHoyNo.Remove(k);
+        var fuera = A.PlanHoyNo.Keys.ToHashSet();
+        var todas = PlanDeHoy.Calcular(d, 50);
+        quitadas = todas.Count(t => t.Clave is { } c && fuera.Contains(c));
+        return PlanDeHoy.Elegir(todas.Where(t => t.Clave is null || !fuera.Contains(t.Clave)).ToList(), maximo, A.PlanMinutos);
+    }
+}

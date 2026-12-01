@@ -126,6 +126,7 @@
           "Der Status: ob GW2 läuft, dein Charakter und der letzte API-Abruf.",
           "Dein Gold und die Zeit bis zum täglichen Reset.",
           "Sitzungsdauer und Hexenmeistergewölbe.",
+          "Das Nächste aus deinem Plan für heute (die ersten 2 Punkte). Ein Klick öffnet Inicio (Start).",
           "Dein Führer oder Ziel, mit Pfeil. Klick hier, um einen Führer zu wählen oder eine Karte zu erkunden.",
           "Die nächsten Weltbosse und deine Favoriten."
         ], "bloques": [
@@ -141,6 +142,9 @@
         {"t": "h", "texto": "En este mapa (Auf dieser Karte)"},
         {"t": "lista", "titulo": "Eine Karte im Panel, die sich von selbst ändert, wenn du eine Karte betrittst. Sie zeigt, was dir dort noch fehlt:", "items": ["das nächste Meta-Event der Karte, oder «ahora» (jetzt), wenn es läuft, und «ya hoy» (heute erledigt), wenn du es schon gemacht hast;", "die Heldenherausforderungen dieser Karte, die **dein aktueller Charakter** schon erledigt hat (braucht die Berechtigungen `characters` und `progression`);", "was du beim Erkunden der Karte in **Guías** (Führer) schon markiert hast;", "wie viele Beherrschungs-Einsichten sie hat."]},
         {"t": "p", "texto": "In der Fraktal-Lobby (Fraktale der Nebel) zeigt sie stattdessen die Tagesfraktale. Aus- oder wieder einblenden: Rechtsklick auf die Kopfzeile des Panels → **Mostrar «en este mapa» y los fractales del día** («Auf dieser Karte» und Tagesfraktale zeigen); dieselbe Option steht unter **Ajustes → Panel del juego**."},
+        {"t": "h", "texto": "Das Nächste aus deinem Plan"},
+        {"t": "p", "texto": "Unter dem Gewölbe zeigt das Panel das Nächste aus deinem **Plan für heute**: die ersten 2 Punkte (nicht im Kompaktmodus). Ein Klick darauf öffnet **Inicio** (Start) mit dem ganzen Plan. Aus- oder wieder einblenden: **Ajustes → Panel del juego** → **Mostrar lo siguiente de tu plan de hoy** (Das Nächste aus dem Plan für heute zeigen)."},
+        {"t": "nota", "texto": "Im Streaming-Modus erscheint, was du selbst schreibst (deine Routine und deine To-dos), ohne Charakternamen, im Panel und in Inicio."},
         {"t": "h", "texto": "Nach deinem Geschmack"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "raton", "titulo": "Rechtsklick auf die Kopfzeile", "texto": "Position sperren, durchklickbar, Kompaktmodus, sichtbare Bereiche, Größe, Breite, in eine Ecke setzen, Töne, wann ausblenden und **Salir de Alfa Wars** (Beenden)."},
@@ -177,17 +181,13 @@
           "Das Feld oben ([[Ctrl]]+[[F]]): in der Enciclopedia sucht es Gegenstände, in jedem anderen Reiter sucht es überall, ohne dass du den Reiter verlässt.",
           "Die Reiter ([[Ctrl]]+[[1]]…[[0]] oder [[Ctrl]]+[[Tab]]).",
           "**Tu objetivo** (Dein Ziel): dem du folgst, und wie weit du bist.",
-          "**Tu plan de hoy** (Dein Plan für heute): das Nützlichste jetzt, jeweils mit «Ir» (Los).",
+          "**Tu plan de hoy** (Dein Plan für heute): das Nützlichste, was in deine Zeit passt, jeweils mit «Ir →» (Los).",
           "Dein Gold, das tägliche Gewölbe, der Reset und deine Ziele."
         ]},
         {"t": "h", "texto": "Dein Plan für heute"},
-        {"t": "lista", "titulo": "Alfa Wars schaut auf deinen Account und die Uhrzeit und schlägt dir das Nützlichste für jetzt vor. Zum Beispiel:", "items": [
-          "den nächsten Weltboss, den du noch nicht gemacht hast, mit seiner Karte;",
-          "was dir im Hexenmeistergewölbe fehlt (das Wöchentliche, wenn weniger als ein Tag bleibt);",
-          "die Sammlung oder den Erfolg, der fast fertig ist;",
-          "das tägliche Handwerk, wenn ein Charakter eine Disziplin auf Stufe 400 oder höher hat;",
-          "das Gold, das in Dingen steckt, die du nicht brauchst."
-        ]},
+        {"t": "lista", "titulo": "Oben sagst du, wie viel Zeit du hast, und der Plan richtet sich danach:", "items": ["**Tengo: Sin límite · 30 min · 1 h · 2 h** (Ich habe: unbegrenzt · 30 Min · 1 Std · 2 Std): der Plan wählt das Nützlichste, was in diese Zeit passt;", "jeder Punkt sagt, wie lange er ungefähr dauert, und oben steht die Summe;", "**Ir →** (Los) bringt dich direkt dorthin: zum Erfolg, zum Event, zur Karte in Hoy (Gewölbe, tägliches Handwerk oder deine Routine) oder zu deinem Ziel;", "das **×** (**Hoy no**, Heute nicht) nimmt ihn bis zum täglichen Reset aus dem Plan; **Ver lo que quitaste hoy** (Heute Entferntes zeigen) holt ihn zurück."]},
+        {"t": "lista", "titulo": "Alfa Wars schaut auf deinen Account und die Uhrzeit und schlägt dir das Nützlichste für jetzt vor. Zum Beispiel:", "items": ["den nächsten Weltboss, den du noch nicht gemacht hast, mit seiner Karte;", "deine Lieblingsevents, die in der nächsten Stunde beginnen;", "was dir im Hexenmeistergewölbe fehlt (das Wöchentliche, wenn weniger als ein Tag bleibt);", "die Sammlung oder den Erfolg, der fast fertig ist;", "deine tägliche Routine und deine To-dos;", "das tägliche Handwerk, wenn ein Charakter eine Disziplin auf Stufe 400 oder höher hat; es rückt im Plan nach oben, wenn deine Ziele etwas brauchen, das man nur einmal am Tag herstellen kann, und sagt dir, wie viele Tage noch fehlen;", "das Gold, das in Dingen steckt, die du nicht brauchst."]},
+        {"t": "nota", "texto": "Der Plan zeigt bis zu 7 Punkte. Die Zeiten sind ungefähr: Schätzungen je nach Art der Aufgabe (ein Weltboss etwa 15 Min, eine Gewölbe-Aufgabe etwa 5 Min)."},
         {"t": "h", "texto": "Hoy (Heute)"},
         {"t": "img", "img": "hoy", "pie": "Hoy: die Resets und das tägliche und wöchentliche Hexenmeistergewölbe."},
         {"t": "tarjetas", "cols": 2, "items": [
@@ -197,6 +197,9 @@
           {"icono": "martillo", "titulo": "Tägliches Handwerk und To-dos", "texto": "Die Materialien, die man nur einmal am Tag herstellen kann, und deine To-do-Liste: Die ersten drei stehen auch im Panel zum Abhaken."}
         ]},
         {"t": "nota", "texto": "Erledigtes wird nur automatisch markiert, wenn dein Schlüssel die Berechtigung **progression** hat; ohne sie sagt Hoy das und zeigt die Listen nur zur Orientierung. Die Reset-Zeiten stehen in deiner Ortszeit."},
+        {"t": "h", "texto": "Esta semana (Diese Woche)"},
+        {"t": "img", "img": "hoy-semana", "pie": "Die Karte «Esta semana» (Diese Woche) in Hoy."},
+        {"t": "lista", "titulo": "Die Karte **Esta semana** (Diese Woche) in **Hoy** sammelt, was am Montag zurückgesetzt wird:", "items": ["wann die Woche zurückgesetzt wird (Montag um 07:30 UTC), in deiner Ortszeit;", "das **wöchentliche Hexenmeistergewölbe** gegen die verbleibenden Tage: wie viele Aufgaben dir fehlen und wie viele pro Tag;", "die **Schlachtzug-Flügel**, die dir diese Woche noch fehlen;", "worauf **deine Ziele** warten müssen: die Mindestzahl an Tagen für Herstellungen, die nur einmal am Tag gehen, und die Schritte, die du spielen musst."]},
         {"t": "h", "texto": "Fractales de hoy (Fraktale von heute)"},
         {"t": "img", "img": "hoy-fractales", "pie": "Die Karte «Fractales de hoy», weiter unten in Hoy."},
         {"t": "lista", "titulo": "Weiter unten in **Hoy** zeigt dir die Karte **Fractales de hoy** (Fraktale von heute):", "items": ["die 3 T4-Fraktale des Tages, jedes mit seiner T4-Skala, und die 3 empfohlenen;", "den Qual-Widerstand, den das Spiel für jede Skala empfiehlt;", "deine Fraktalstufe (die des Accounts) und wie viele Stufen dir für T4 fehlen, das 76 verlangt;", "wann sie wechseln: um 00:00 UTC, angezeigt in deiner Ortszeit."]},

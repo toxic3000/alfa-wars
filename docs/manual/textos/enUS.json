@@ -126,6 +126,7 @@
           "Status: whether GW2 is open, your character and the last API read.",
           "Your gold and the time left until daily reset.",
           "Session time and Wizard's Vault.",
+          "What's next in your plan for today (the first 2 things). A click opens Inicio (Home).",
           "Your guide or goal, with its arrow. Click here to pick a guide or explore a map.",
           "Upcoming world bosses and your favorites."
         ], "bloques": [
@@ -141,6 +142,9 @@
         {"t": "h", "texto": "En este mapa (On this map)"},
         {"t": "lista", "titulo": "A panel card that changes by itself when you enter a map. It tells you what's left there:", "items": ["the map's next meta event, or «ahora» (now) if it's running and «ya hoy» (done today) if you've already done it;", "this map's hero challenges already done by **the character you're playing** (needs the `characters` and `progression` permissions);", "what you've already marked while exploring the map in **Guías** (Guides);", "how many mastery insights it has."]},
         {"t": "p", "texto": "In the fractal lobby (Fractals of the Mists) it shows today's fractals instead. To hide it or show it again: right-click the panel header → **Mostrar «en este mapa» y los fractales del día** (Show «on this map» and the daily fractals); the same option is in **Ajustes → Panel del juego** (Settings → In-game panel)."},
+        {"t": "h", "texto": "What's next in your plan"},
+        {"t": "p", "texto": "Below the Vault, the panel shows what's next in your **plan for today**: the first 2 things (not in compact mode). Clicking there opens **Inicio** (Home) with the full plan. To hide it or show it again: **Ajustes → Panel del juego** (Settings → In-game panel) → **Mostrar lo siguiente de tu plan de hoy** (Show what's next in today's plan)."},
+        {"t": "nota", "texto": "In streaming mode, what you write yourself (your routine and your to-dos) is shown without character names, in the panel and in Inicio."},
         {"t": "h", "texto": "Make it yours"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "raton", "titulo": "Right-click the header", "texto": "Lock position, click-through, compact mode, which sections to show, size, width, snap to a corner, sounds, when to hide and **Salir de Alfa Wars** (Quit Alfa Wars)."},
@@ -177,17 +181,13 @@
           "The top box ([[Ctrl]]+[[F]]): in the Enciclopedia it searches items; in any other tab it searches everything, without taking you out of the tab.",
           "The tabs ([[Ctrl]]+[[1]]…[[0]], or [[Ctrl]]+[[Tab]]).",
           "**Tu objetivo** (Your goal): the one you track and how it's going.",
-          "**Tu plan de hoy** (Today's plan): the most useful things now, each with its «Ir» (Go) button.",
+          "**Tu plan de hoy** (Today's plan): the most useful things that fit your time, each with its «Ir →» (Go) button.",
           "Your gold, the daily Vault, the reset and your goals."
         ]},
         {"t": "h", "texto": "Today's plan"},
-        {"t": "lista", "titulo": "Alfa Wars looks at your account and the time, and suggests the most useful thing you can do now. For example:", "items": [
-          "the next world boss you haven't done yet, with its map;",
-          "what's left in the Wizard's Vault (the weekly one, when less than a day remains);",
-          "the collection or achievement you've almost finished;",
-          "daily crafting, if a character has a discipline at level 400 or higher;",
-          "the gold you have tied up in things you don't need."
-        ]},
+        {"t": "lista", "titulo": "At the top you say how much time you have and the plan is built around it:", "items": ["**Tengo: Sin límite · 30 min · 1 h · 2 h** (I have: no limit · 30 min · 1 h · 2 h): the plan picks the most useful things that fit in that time;", "each thing shows roughly how long it takes, and the total shows above;", "**Ir →** (Go) takes you straight to that thing: the achievement, the event, the Hoy card (the Vault, daily crafting or your routine) or your goal;", "the **×** (**Hoy no**, Not today) removes it from the plan until the daily reset; **Ver lo que quitaste hoy** (See what you removed today) brings it back."]},
+        {"t": "lista", "titulo": "Alfa Wars looks at your account and the time, and suggests the most useful thing you can do now. For example:", "items": ["the next world boss you haven't done yet, with its map;", "your favorite events that start within the next hour;", "what's left in the Wizard's Vault (the weekly one, when less than a day remains);", "the collection or achievement you've almost finished;", "your daily routine and your to-dos;", "daily crafting, if a character has a discipline at level 400 or higher; it moves up in the plan if your goals need something that can only be crafted once a day, and tells you how many days are left;", "the gold you have tied up in things you don't need."]},
+        {"t": "nota", "texto": "The plan shows up to 7 things. Times are approximate: they're estimates by type of task (a world boss, about 15 min; a Vault objective, about 5 min)."},
         {"t": "h", "texto": "Hoy (Today)"},
         {"t": "img", "img": "hoy", "pie": "Hoy: the resets and the daily and weekly Wizard's Vault."},
         {"t": "tarjetas", "cols": 2, "items": [
@@ -197,6 +197,9 @@
           {"icono": "martillo", "titulo": "Daily crafting and to-dos", "texto": "The materials that can only be crafted once a day, and your to-do list: the first three also show in the panel so you can tick them off."}
         ]},
         {"t": "nota", "texto": "Completed items are marked automatically only if your key has the **progression** permission; without it, Hoy says so and shows the lists for reference only. Reset times are shown in your local time."},
+        {"t": "h", "texto": "Esta semana (This week)"},
+        {"t": "img", "img": "hoy-semana", "pie": "The «Esta semana» (This week) card in Hoy."},
+        {"t": "lista", "titulo": "The **Esta semana** (This week) card in **Hoy** brings together what resets on Monday:", "items": ["when the week resets (Monday at 07:30 UTC), in your local time;", "the **weekly Wizard's Vault** against the days left: how many objectives you still need and how many per day;", "the **raid wings** you still need this week;", "what **your goals** have to wait for: the minimum days for crafts that can only be made once a day, and the steps you have to play."]},
         {"t": "h", "texto": "Fractales de hoy (Today's fractals)"},
         {"t": "img", "img": "hoy-fractales", "pie": "The «Fractales de hoy» card, further down in Hoy."},
         {"t": "lista", "titulo": "Further down in **Hoy**, the **Fractales de hoy** (Today's fractals) card tells you:", "items": ["today's 3 Tier 4 fractals, each at its T4 scale, and the 3 recommended ones;", "the Agony Resistance the game recommends for each scale;", "your account fractal level and how many levels you're missing for T4, which needs 76;", "when they change: at 00:00 UTC, shown in your local time."]},

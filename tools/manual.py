@@ -4,7 +4,7 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt150/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt160/
                                                 e inst110/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "1.5.0"
+PUBLICACION = "1.6.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,22 +68,23 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt150/00-panel.png", "inicio": "capt150/01-inicio.png", "hoy": "capt150/02-hoy.png",
-    "hoy-fractales": "capt150/02b-hoy-fractales.png",
-    "hoy-temporada": "capt150/02c-hoy-temporada.png", "hoy-incursiones": "capt150/02d-hoy-incursiones.png",
-    "hoy-rutina": "capt150/02e-hoy-rutina.png", "hoy-mcm": "capt150/02f-hoy-mcm.png",
-    "cuenta-pilas": "capt150/04b-cuenta-pilas.png", "cuenta-jcj": "capt150/04c-cuenta-jcj.png",
-    "personajes-guia": "capt150/05b-personajes-guia.png",
-    "enciclopedia-filtros": "capt150/21-enciclopedia-filtros.png", "buscar-en-todo": "capt150/22-buscar-en-todo.png",
-    "eventos": "capt150/03-eventos.png", "cuenta": "capt150/04-cuenta.png",
-    "personajes": "capt150/05-personajes.png", "logros": "capt150/06-logros.png",
-    "objetivos": "capt150/07-objetivos.png", "guias": "capt150/08-guias.png", "ajustes": "capt150/09-ajustes.png",
-    "oro-resumen": "capt150/10-oro-resumen.png", "oro-vender": "capt150/11-oro-vender.png",
-    "oro-fabricar": "capt150/12-oro-fabricar.png", "oro-reventa": "capt150/13-oro-reventa.png",
-    "oro-bazar": "capt150/14-oro-bazar.png", "oro-seguimiento": "capt150/15-oro-seguimiento.png",
-    "oro-gemas": "capt150/16-oro-gemas.png", "oro-sesion": "capt150/17-oro-sesion.png",
-    "ficha-ecto": "capt150/18-ficha-ecto.png", "ficha-legendaria": "capt150/19-ficha-legendaria.png",
-    "paleta": "capt150/20-paleta.png",
+    "panel": "capt160/00-panel.png", "inicio": "capt160/01-inicio.png", "hoy": "capt160/02-hoy.png",
+    "hoy-fractales": "capt160/02b-hoy-fractales.png",
+    "hoy-temporada": "capt160/02c-hoy-temporada.png", "hoy-incursiones": "capt160/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt160/02e-hoy-rutina.png", "hoy-mcm": "capt160/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt160/04b-cuenta-pilas.png", "cuenta-jcj": "capt160/04c-cuenta-jcj.png",
+    "personajes-guia": "capt160/05b-personajes-guia.png",
+    "enciclopedia-filtros": "capt160/21-enciclopedia-filtros.png", "buscar-en-todo": "capt160/22-buscar-en-todo.png",
+    "hoy-semana": "capt160/02g-hoy-semana.png",
+    "eventos": "capt160/03-eventos.png", "cuenta": "capt160/04-cuenta.png",
+    "personajes": "capt160/05-personajes.png", "logros": "capt160/06-logros.png",
+    "objetivos": "capt160/07-objetivos.png", "guias": "capt160/08-guias.png", "ajustes": "capt160/09-ajustes.png",
+    "oro-resumen": "capt160/10-oro-resumen.png", "oro-vender": "capt160/11-oro-vender.png",
+    "oro-fabricar": "capt160/12-oro-fabricar.png", "oro-reventa": "capt160/13-oro-reventa.png",
+    "oro-bazar": "capt160/14-oro-bazar.png", "oro-seguimiento": "capt160/15-oro-seguimiento.png",
+    "oro-gemas": "capt160/16-oro-gemas.png", "oro-sesion": "capt160/17-oro-sesion.png",
+    "ficha-ecto": "capt160/18-ficha-ecto.png", "ficha-legendaria": "capt160/19-ficha-legendaria.png",
+    "paleta": "capt160/20-paleta.png",
     "instalador-1": "inst110/instalador-1.png", "instalador-2": "inst110/instalador-2.png",
     "instalador-3": "inst110/instalador-3.png", "instalador-4": "inst110/instalador-4.png",
     "asistente": "capt110b/asistente-1220x780.png",
@@ -91,11 +92,12 @@ CAPTURAS = {
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
 RECORTES = {
+    "hoy-semana": (20, 120, 1320, 300),
     "enciclopedia-filtros": (20, 105, 450, 560),
     "buscar-en-todo": (360, 97, 1000, 570),
     "personajes-guia": (284, 120, 1320, 496),
     "instalador-1": INSTALADOR, "instalador-2": INSTALADOR, "instalador-3": INSTALADOR, "instalador-4": INSTALADOR,
-    "inicio": (0, 0, 1360, 640),
+    "inicio": (0, 0, 1360, 676),
     "hoy": (0, 90, 1360, 530),
     "hoy-fractales": (0, 135, 1360, 410),
     "hoy-temporada": (20, 120, 1320, 537),
@@ -125,9 +127,9 @@ RECORTES = {
 # ORIGINAL (antes del recorte). El JSON trae la leyenda en el mismo orden.
 MARCAS = {
     # panel: botones, estado, oro y reinicio, Bóveda, guía, próximos jefes
-    ("panel", "partes"): [(205, 17), (185, 80), (245, 97), (185, 131), (320, 167), (320, 243)],
+    ("panel", "partes"): [(205, 17), (185, 80), (245, 97), (185, 131), (320, 149), (320, 183), (320, 259)],
     # ventana: ¿Qué quieres hacer?, buscador, pestañas, tu objetivo, plan de hoy, cifras
-    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 143), (24, 276), (24, 548)],
+    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 143), (24, 276), (24, 590)],
 }
 
 VERDE = "#8be04e"

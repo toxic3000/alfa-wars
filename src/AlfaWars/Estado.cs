@@ -28,8 +28,10 @@ public static class Estado
     /// </summary>
     public static void AvisarLuego()
     {
+        // 1.6: desde otro hilo, al de la ventana: las rutas se calculan allí y vaciarlas a la vez podía romper el cálculo a medias
+        if (System.Windows.Application.Current?.Dispatcher is { } d0 && !d0.CheckAccess()) { d0.BeginInvoke(AvisarLuego); return; }
         _rutas.Clear();
-        if (System.Windows.Application.Current?.Dispatcher is not { } d || !d.CheckAccess()) { Cambio?.Invoke(); return; }
+        if (System.Windows.Application.Current?.Dispatcher is not { } d) { Cambio?.Invoke(); return; }
         if (_avisoPendiente) return;
         _avisoPendiente = true;
         d.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => { _avisoPendiente = false; Avisar(); });
@@ -162,6 +164,9 @@ public static class Estado
     /// Ruta de un objetivo con su cantidad, modo y pasos marcados a mano. Los objetivos que sigues se calculan juntos,
     /// en orden de prioridad, para que dos objetivos no cuenten el mismo material del inventario.
     /// </summary>
+    /// <summary>1.6: si la ruta ya está calculada (el panel no la calcula: lo hace la ventana).</summary>
+    public static bool RutaEnCache(int id) => _rutas.ContainsKey(id);
+
     public static NodoRuta? Ruta(int id)
     {
         if (Catalogo is null) return null;
