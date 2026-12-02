@@ -548,7 +548,10 @@ public sealed class Asistente : Window
     private async Task PasoDesinstalar()
     {
         if (_actual == 1) { Close(); return; }
-        try { await Task.Run(() => Motor.Desinstalar(_borrarDatos.IsChecked == true)); } catch (Exception ex) { _error = ex.Message; }
+        // La casilla se lee aquí, en el hilo de la ventana: leerla dentro de Task.Run lanzaba «el propietario es otro subproceso» y no
+        // se desinstalaba nada.
+        bool borrarDatos = _borrarDatos.IsChecked == true;
+        try { await Task.Run(() => Motor.Desinstalar(borrarDatos)); } catch (Exception ex) { _error = ex.Message; }
         Ir(1);
     }
 

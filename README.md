@@ -24,6 +24,8 @@ El lobo dentro del juego, tus diarios y la Bóveda del Brujo de un vistazo, ruta
 
 ---
 
+> **3.1.1:** el desinstalador vuelve a funcionar. En la 3.0 y la 3.1 fallaba con «el propietario es otro subproceso» y no quitaba nada.
+
 ## 🐺 Nuevo en la 3.1: dentro del juego
 
 - **El lobo dentro del juego.** Junto a los iconos de arriba a la izquierda de GW2 hay un lobo, y al pulsarlo se abre el menú de Alfa Wars. Lo puedes mover con Mayús + arrastrar. Funciona como Blish HUD o TacO: solo se dibuja encima del juego y nada toca el juego. Hace falta GW2 en «Ventana a pantalla completa».

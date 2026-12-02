@@ -1,5 +1,13 @@
 [
   {
+    "version": "3.1.1",
+    "titulo": "El desinstalador vuelve a funcionar",
+    "puntos": [
+      "Desinstalar Alfa Wars fallaba con «el propietario es otro subproceso» y no quitaba nada. Ya funciona, y tus datos se quedan si no marcas la casilla.",
+      "Ojo: el arreglo va en el programa nuevo. Para quitar una 3.0 o una 3.1 ya instalada, actualiza antes a esta versión y desinstala después."
+    ]
+  },
+  {
     "version": "3.1.0",
     "titulo": "Dentro del juego, con el lobo",
     "puntos": [
