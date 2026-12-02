@@ -269,6 +269,8 @@ public sealed class Catalogo
     /// <summary>Descarga toda la enciclopedia (unas 500 peticiones; un par de minutos la primera vez).</summary>
     private static readonly object _bloqueoDescarga = new();
     private static Task<Catalogo>? _descargaEnCurso;
+    /// <summary>3.1: hay una descarga en marcha (para no lanzar otra ni dejar usar la app a medias).</summary>
+    public static bool Descargando => _descargaEnCurso is { IsCompleted: false };
 
     /// <summary>
     /// Descarga la enciclopedia. Si ya hay una descarga en marcha (la semanal del panel y el botón «Descargar» a la vez), se espera

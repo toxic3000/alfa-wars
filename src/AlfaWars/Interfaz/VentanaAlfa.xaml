@@ -95,6 +95,7 @@
                 </DockPanel>
                 <WrapPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
                     <RadioButton x:Name="TabInicio" Tag="Inicio" ToolTip="Inicio: tu plan de hoy, tu objetivo y tus cifras (Ctrl+1)" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabMetas" Tag="Metas" ToolTip="Metas: hacer oro, subir de nivel, legendarias y colecciones, con recomendaciones para ti" Style="{StaticResource Pestana}" Content="🚩  Metas" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabHoy" Tag="Hoy" ToolTip="Hoy: Bóveda del Brujo, fractales, rutina, jefes, incursiones y lo que se reinicia (Ctrl+2)" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabEventos" Tag="Eventos" ToolTip="Eventos: horarios de metaeventos y jefes del mundo (Ctrl+3)" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabCuenta" Tag="Cuenta" ToolTip="Cuenta: cartera, colección, tu progreso, ¿dónde lo tengo? y JcJ (Ctrl+4)" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
@@ -177,6 +178,10 @@
                     <TextBlock x:Name="InicioVistazoTitulo" Text="TU CUENTA EN UN VISTAZO" Style="{StaticResource Etiqueta}" Margin="4,10,0,0"/>
                     <i:RejillaAdaptable x:Name="InicioVistazo" Columnas="4" Margin="0,4,0,0"/>
 
+                    <!-- 3.1: para ti (recomendaciones con icono) -->
+                    <TextBlock x:Name="InicioParaTiTitulo" Text="PARA TI" Style="{StaticResource Etiqueta}" Margin="4,10,0,0"/>
+                    <i:RejillaAdaptable x:Name="InicioParaTi" Columnas="2" Margin="0,4,0,0"/>
+
                     <Border x:Name="CajaCatalogo" Background="{DynamicResource Tarjeta}" Padding="18" Margin="0,2,12,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" x:Name="BotonDescargar" Style="{StaticResource BotonPrincipal}" Content="⬇  Descargar enciclopedia" Click="Descargar_Click" VerticalAlignment="Center"/>
@@ -206,6 +211,10 @@
             </ScrollViewer>
 
             <!-- ============ HOY ============ -->
+            <!-- 3.1: Metas -->
+            <ScrollViewer x:Name="PagMetas" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="MetasContenido" Margin="0,0,12,0"/>
+            </ScrollViewer>
             <ScrollViewer x:Name="PagHoy" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="HoyContenido"/>
             </ScrollViewer>
@@ -766,9 +775,11 @@
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Colores"/>
                     <StackPanel x:Name="AjColores"/>
 
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Panel del juego"/>
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Dentro del juego"/>
                     <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,0,0,8"
-                               Text="Para verlo encima del juego, pon GW2 en «Ventana sin bordes» (Opciones → Gráficos). Se oculta solo con el mapa abierto, en las pantallas de carga o si el juego no está delante."/>
+                               Text="Como Blish HUD o TacO: el lobo junto a los iconos de arriba a la izquierda abre el menú de Alfa Wars, y la ruta de tu guía se pinta sobre el mapa y el minimapa. Pon GW2 en «Ventana a pantalla completa» (Opciones → Gráficos). Solo se dibuja encima: nada toca el juego."/>
+                    <StackPanel x:Name="AjustesJuego" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,12,0,8" Text="▍ Menú del lobo"/>
                     <TextBlock Text="Opacidad" Foreground="{DynamicResource Tenue}"/>
                     <DockPanel Margin="0,4,0,10">
                         <TextBlock DockPanel.Dock="Right" x:Name="OpacidadTexto" Width="50" TextAlignment="Right"/>
@@ -906,6 +917,24 @@
     </Grid>
 
     <!-- ============ Paleta «¿Qué quieres hacer?» (Ctrl+K, 0.9.1) ============ -->
+    <!-- ============ 3.1: Preparando Alfa Wars (los datos, antes que nada) ============ -->
+    <Grid x:Name="Preparando" Background="{DynamicResource Fondo}" Visibility="Collapsed" Margin="0,56,0,0" Panel.ZIndex="50">
+        <Border Width="520" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Acento}" BorderThickness="1" CornerRadius="10" Padding="36,30"
+                HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <Image Source="{StaticResource Logo}" Width="72" Height="72" HorizontalAlignment="Center"/>
+                <TextBlock Text="Preparando Alfa Wars" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                <TextBlock x:Name="PrepSub" Style="{StaticResource TextoTenue}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"
+                           Text="Antes de nada, Alfa Wars descarga lo que necesita para funcionar. Solo la primera vez tarda unos minutos; después se actualiza solo."/>
+                <ProgressBar x:Name="PrepBarra" Height="8" Margin="0,22,0,8" Maximum="1"/>
+                <TextBlock x:Name="PrepFase" FontSize="13" HorizontalAlignment="Center" Text="Empezando…"/>
+                <StackPanel x:Name="PrepPasos" Margin="0,18,0,0"/>
+                <Button x:Name="PrepReintentar" Content="⟳  Intentar otra vez" Style="{StaticResource BotonPrincipal}" HorizontalAlignment="Center" Margin="0,16,0,0"
+                        Visibility="Collapsed" Click="PrepReintentar_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+
     <Grid x:Name="Paleta" Background="#A0101310" Visibility="Collapsed" MouseLeftButtonDown="PaletaFondo_Clic">
         <Border Width="640" Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Acento}" BorderThickness="1" Padding="16"
                 HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,96,0,0" MouseLeftButtonDown="PaletaCaja_Clic"

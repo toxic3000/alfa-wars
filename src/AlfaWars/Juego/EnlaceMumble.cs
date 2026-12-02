@@ -18,7 +18,10 @@ public sealed record EstadoJugador(
     uint ProcesoId = 0,                  // proceso del cliente que escribe el enlace
     int TamanoUi = 1,                    // 0 pequeña, 1 normal, 2 grande, 3 más grande
     bool Comandante = false,
-    int Especializacion = 0)
+    int Especializacion = 0,
+    // 3.1: para pintar dentro del juego (la ruta sobre el mapa y el minimapa)
+    float MapaCentroX = 0, float MapaCentroY = 0, float MapaEscala = 0,
+    int BrujulaAncho = 0, int BrujulaAlto = 0, float BrujulaGiro = 0, bool BrujulaArriba = false, bool BrujulaRota = false)
 {
     /// <summary>Metros por unidad de continente (1 unidad = 24 pulgadas).</summary>
     public const float MetrosPorUnidad = 0.6096f;
@@ -139,7 +142,10 @@ public sealed class EnlaceMumble : IDisposable
             ProcesoId: U(Contexto + 80),
             TamanoUi: Math.Clamp(id.TamanoUi, 0, 3),
             Comandante: id.Comandante,
-            Especializacion: id.Especializacion);
+            Especializacion: id.Especializacion,
+            MapaCentroX: F(Contexto + 68), MapaCentroY: F(Contexto + 72), MapaEscala: F(Contexto + 76),
+            BrujulaAncho: BitConverter.ToUInt16(b, Contexto + 52), BrujulaAlto: BitConverter.ToUInt16(b, Contexto + 54), BrujulaGiro: F(Contexto + 56),
+            BrujulaArriba: (ui & 0x02) != 0, BrujulaRota: (ui & 0x04) != 0);
     }
 
     private static string Texto(byte[] b, int inicio, int caracteres)

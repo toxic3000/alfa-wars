@@ -97,11 +97,12 @@ public partial class VentanaAlfa : Window
         // antes solo salía «Actualizando la enciclopedia…» un momento en el panel y luego nada
         void AvanceEnciclopedia(string fase, double avance) => Dispatcher.BeginInvoke(() =>
         {
+            AvancePreparando(fase, avance);   // 3.1: mientras se descarga o actualiza, no se usa nada más
             CatBarra.Visibility = Visibility.Visible; CatBarra.Value = avance;
             if (Asistente.Visibility == Visibility.Visible) { AsisBarra.Visibility = Visibility.Visible; AsisBarra.Value = avance; }
             if (BotonDescargar.IsEnabled) { CatTitulo.Text = $"Actualizando la enciclopedia: {fase}… {avance:P0}"; PieEstado.Text = $"Enciclopedia: {fase} {avance:P0}"; }
         });
-        void FinEnciclopedia() => Dispatcher.BeginInvoke(() => { if (BotonDescargar.IsEnabled) { CatBarra.Visibility = Visibility.Collapsed; PintarCatalogo(); } });
+        void FinEnciclopedia() => Dispatcher.BeginInvoke(() => { FinPreparando(); if (BotonDescargar.IsEnabled) { CatBarra.Visibility = Visibility.Collapsed; PintarCatalogo(); } });
         Catalogo.Avance += AvanceEnciclopedia; Catalogo.Terminada += FinEnciclopedia;
         Closed += (_, _) => { Estado.Cambio -= Refrescar; _reloj.Stop(); Catalogo.Avance -= AvanceEnciclopedia; Catalogo.Terminada -= FinEnciclopedia; };
         // El índice del buscador (~20 MB) solo vive con la ventana a la vista: al ocultarla se suelta y el panel sigue ligero
@@ -124,6 +125,8 @@ public partial class VentanaAlfa : Window
         Asistente.Visibility = !A.AsistenteVisto && (Estado.Catalogo is null || Estado.Cuenta is null) ? Visibility.Visible : Visibility.Collapsed;
         if (Asistente.Visibility == Visibility.Visible) MostrarAsistente();
         Refrescar();
+        // 3.1: sin la enciclopedia (o descargándose), primero los datos: no se deja usar nada más hasta tenerlos
+        if (Estado.Catalogo is null || Catalogo.Descargando) _ = PrepararDatos();
         // 0.9.7 · teclado: lo que antes solo se hacía con doble clic, también con Intro
         ListaGuias.KeyDown += (o, k) => { if (k.Key == Key.Enter) { UsarGuia_Click(o, k); k.Handled = true; } };
         Arbol.KeyDown += (o, k) => { if (k.Key == Key.Enter) { Arbol_DobleClic(o, null!); k.Handled = true; } };
@@ -136,6 +139,7 @@ public partial class VentanaAlfa : Window
     /// <summary>Ajustes del panel 2.0 (los mismos que su menú de clic derecho).</summary>
     private void PintarAjustesPanel()
     {
+        PintarAjustesJuego();   // 3.1
         AjustesPanel2.Children.Clear();
         void Opcion(string texto, Func<bool> leer, Action<bool> poner, string? ayuda = null)
         {
@@ -205,6 +209,7 @@ public partial class VentanaAlfa : Window
         PintarPie();
         PintarCatalogo();
         PintarInicio();
+        if (TabMetas.IsChecked == true) PintarMetas();   // 3.1: con la cuenta o la enciclopedia recién llegadas
         PintarObjetivos();
         if (PagHoy.Visibility == Visibility.Visible && FirmaHoy() != _firmaHoy) PintarHoy();   // 1.9: solo si cambió (antes con cada aviso)
         // Cuenta se rehace solo si llegó otra lectura de la cuenta o cambió la enciclopedia (antes, en cada aviso: volvía a pedir
@@ -252,6 +257,7 @@ public partial class VentanaAlfa : Window
         if (_iniciando || PagInicio is null) return;
         PagInicio.Visibility = Vis(TabInicio);
         PagHoy.Visibility = Vis(TabHoy);
+        PagMetas.Visibility = Vis(TabMetas);
         PagEventos.Visibility = Vis(TabEventos);
         PagCuenta.Visibility = Vis(TabCuenta);
         PagLogros.Visibility = Vis(TabLogros);
@@ -264,6 +270,7 @@ public partial class VentanaAlfa : Window
         if (s is RadioButton r) { A.UltimaPestana = (string)r.Tag; A.Guardar(); }
         if (TabEnciclopedia.IsChecked == true && Lista.ItemsSource is null) Filtrar();
         if (TabHoy.IsChecked == true) PintarHoy();
+        if (TabMetas.IsChecked == true) PintarMetas();
         if (TabEventos.IsChecked == true) _ = PintarEventos();
         if (TabCuenta.IsChecked == true) PintarCuenta();
         if (TabObjetivos.IsChecked == true) _ = PintarSugerencias();
@@ -423,46 +430,8 @@ public partial class VentanaAlfa : Window
         AsisEmpezar.Content = hay && Estado.Cuenta is not null ? "Empezar" : hay ? "Empezar sin clave" : "Empezar";
     }
 
-    private async void Descargar_Click(object s, RoutedEventArgs e)
-    {
-        BotonDescargar.IsEnabled = AsisDescargar.IsEnabled = false;
-        CatBarra.Visibility = AsisBarra.Visibility = Visibility.Visible;
-        if (Asistente.Visibility != Visibility.Visible) TabInicio.IsChecked = true;
-        Action<int>? reintento = null;
-        try
-        {
-            reintento = n => Dispatcher.BeginInvoke(() =>
-            {
-                CatTitulo.Text = $"Sin conexión o la API no responde: reintentando ({n} de 5)…";
-                if (Asistente.Visibility == Visibility.Visible) AsisPaso2.Text = $"2 · Sin conexión: reintentando ({n} de 5)…";
-            });
-            Catalogo.Reintento += reintento;
-            var prog = new Progress<(string fase, double avance)>(p =>
-            {
-                CatTitulo.Text = $"Descargando: {p.fase}…";
-                CatBarra.Value = AsisBarra.Value = p.avance;
-                PieEstado.Text = $"{p.fase} {p.avance:P0}";
-            });
-            Estado.Catalogo = await Task.Run(() => Catalogo.Descargar(prog));
-            Lista.ItemsSource = null;
-            PieEstado.Text = "Enciclopedia descargada";
-            _errorDescarga = null;
-            Estado.Avisar();
-            // Los nombres en inglés (para buscar «mithril ingot»): antes solo se pedían al arrancar, y la primera vez aún no había enciclopedia
-            var descargada = Estado.Catalogo;
-            _ = Task.Run(() => NombresIngles.ActualizarSiHaceFalta(descargada.Fecha));
-        }
-        catch (Exception ex)
-        {
-            _errorDescarga = Textos.Error(ex);
-            CatTitulo.Text = "No se pudo descargar la enciclopedia: " + Textos.Error(ex) + ". Pulsa «Descargar» otra vez; si sigue fallando, mira Ajustes → Diagnóstico.";
-            // También en el asistente del primer arranque, que tapa Inicio (antes la barra desaparecía sin decir nada)
-            AsisPaso2.Text = "2 · No se pudo descargar (" + Textos.Error(ex) + "). Pulsa «Descargar» otra vez.";
-            PieEstado.Text = "⚠ No se pudo descargar la enciclopedia";
-            Registro.Escribir("Descarga: " + ex);
-        }
-        finally { if (reintento is not null) Catalogo.Reintento -= reintento; BotonDescargar.IsEnabled = AsisDescargar.IsEnabled = true; CatBarra.Visibility = AsisBarra.Visibility = Visibility.Collapsed; }
-    }
+    /// <summary>3.1: descargar o actualizar a mano: pasa por «Preparando Alfa Wars», que no deja usar nada más mientras dura.</summary>
+    private async void Descargar_Click(object s, RoutedEventArgs e) => await PrepararDatos(forzar: true);
 
     private void Registro_Click(object s, RoutedEventArgs e)
     {
@@ -546,6 +515,7 @@ public partial class VentanaAlfa : Window
         int activos = A.Objetivos.Count(o => !A.Conseguidos.Contains(o));
         InicioCifras.Children.Add(Cifra("OBJETIVOS", activos.ToString(), (activos == 1 ? "objetivo en marcha" : "objetivos en marcha") + (A.Objetivos.Count > activos ? $" · {A.Objetivos.Count - activos} conseguidos" : ""), "#B57BFF"));
         PintarVistazo();   // 3.0
+        PintarParaTi();    // 3.1
 
         // Accesos: recientes y favoritos
         InicioAccesos.Children.Clear();
@@ -2452,6 +2422,7 @@ public partial class VentanaAlfa : Window
     /// </summary>
     private void Atajos(object s, KeyEventArgs e)
     {
+        if (Preparando.Visibility == Visibility.Visible) { if ((e.Key == Key.System ? e.SystemKey : e.Key) != Key.F4) e.Handled = true; return; }   // 3.1: nada hasta tener los datos (Alt+F4 sí)
         var tecla = e.Key == Key.System ? e.SystemKey : e.Key;
         if (Paleta.Visibility == Visibility.Visible || Asistente.Visibility == Visibility.Visible) return;   // nada detrás de lo que está abierto
         // 1.8: F1, los atajos de teclado
@@ -2460,7 +2431,7 @@ public partial class VentanaAlfa : Window
         if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { e.Handled = true; _ = ActualizarConAviso(); return; }
         // Esc en el buscador: lo vacía y devuelve el foco a la ventana
         if (tecla == Key.Escape && Keyboard.FocusedElement is TextBox { Text.Length: > 0 } enFoco && (enFoco == BuscarArriba || enFoco == BuscarLogro || enFoco == BuscarMapa)) { enFoco.Clear(); e.Handled = true; return; }
-        var pestanas = Pestanas.Children.OfType<RadioButton>().ToList();
+        var pestanas = Pestanas.Children.OfType<RadioButton>().Where(r => (string)r.Tag != "Metas").ToList();   // 3.1: Metas sin número (los de siempre no cambian)
         if (tecla == Key.Tab && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
             int i = pestanas.FindIndex(p => p.IsChecked == true);
@@ -2682,6 +2653,7 @@ public partial class VentanaAlfa : Window
     /// <summary>1.6: lleva a lo que dice un comando («logro:ID», «evento:Nombre», «oro:Vender», «hoy:TARJETA»…): la paleta y el plan.</summary>
     internal void IrAComando(string id)
     {
+        if (Preparando.Visibility == Visibility.Visible) return;   // 3.1: nada hasta tener los datos
         var (tipo, valor) = id.IndexOf(':') is int i and > 0 ? (id[..i], id[(i + 1)..]) : (id, "");
         switch (tipo)
         {

@@ -6,15 +6,15 @@
 
 ### Tu compañero para **Guild Wars 2** · hecho por La Jauría
 
-Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
+El lobo dentro del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-3.0-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-3.1-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 3.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 3.1](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -23,6 +23,16 @@ Un panel encima del juego, tus diarios y la Bóveda del Brujo de un vistazo, rut
 </div>
 
 ---
+
+## 🐺 Nuevo en la 3.1: dentro del juego
+
+- **El lobo dentro del juego.** Junto a los iconos de arriba a la izquierda de GW2 hay un lobo, y al pulsarlo se abre el menú de Alfa Wars. Lo puedes mover con Mayús + arrastrar. Funciona como Blish HUD o TacO: solo se dibuja encima del juego y nada toca el juego. Hace falta GW2 en «Ventana a pantalla completa».
+- **La ruta en el mapa del juego.** La ruta de tu guía de exploración se pinta sobre el mapa grande, con sus puntos numerados, y sobre el minimapa.
+- **Una sola ventana.** El cuadro pequeño suelto ya no existe; la ventana grande la puedes llevar a otro monitor.
+- **Primero los datos.** Al empezar, «Preparando Alfa Wars» descarga todo y no deja usar nada hasta terminar.
+- **Metas y «Para ti».** Una pestaña nueva para hacer oro (con un plan y un tiempo a tu ritmo), subir de nivel y completar legendarias y colecciones. En Inicio, recomendaciones con icono: «¿Quieres completar Amanecer? Ya tienes Alba».
+
+<img src="docs/capturas/inicio-parati.png" width="720" alt="Para ti: recomendaciones en Inicio">
 
 ## 🆕 Alfa Wars 3.0
 
@@ -210,7 +220,7 @@ Los que casi tienes, las colecciones que puedes terminar comprando, tu cartera c
 1. **Descarga** `Instalar-AlfaWars.exe` de la [última versión](../../releases/latest) y ábrelo. No pide permisos de administrador.
 2. Deja marcado **«Iniciar Alfa Wars con Windows»**: GW2 no abre Alfa Wars, y así estará listo cuando juegues.
 3. El **asistente** te guía en cuatro pasos: tu clave de API (opcional), la enciclopedia, cuánto juegas y cómo funciona con el juego.
-4. Pon GW2 en **«Ventana sin bordes»** (Opciones → Gráficos) y el panel aparecerá encima del juego.
+4. Pon GW2 en **«Ventana a pantalla completa»** (Opciones → Gráficos) y verás el lobo junto a los iconos de arriba a la izquierda del juego.
 
 <p align="center">
 <img src="docs/capturas/instalador.png" width="420" alt="Instalador"> &nbsp;
@@ -335,7 +345,7 @@ En el Bazar, la venta más barata a veces casi dobla la mejor oferta de compra: 
 
 > GW2 debe estar en **modo ventana** o **ventana sin bordes** para que el panel se vea encima.
 
-**Cómo funciona con el juego:** Alfa Wars es un programa aparte. No se instala dentro de GW2 y el juego no lo abre: ábrelo antes de jugar, o deja marcado **Iniciar con Windows** (viene marcado al instalar). Cuando abres GW2, su panel se pone encima del juego solo, y se oculta con el mapa abierto, en las pantallas de carga o si el juego no está delante. **Ctrl+Alt+A** abre la ventana y **Ctrl+Alt+O** muestra u oculta el panel. Para salir: clic derecho en su icono junto al reloj → Salir (o «Salir de Alfa Wars» en el menú del panel).
+**Cómo funciona con el juego:** Alfa Wars es un programa aparte. No se instala dentro de GW2 y el juego no lo abre: ábrelo antes de jugar, o deja marcado **Iniciar con Windows** (viene marcado al instalar). Cuando abres GW2, el lobo aparece junto a los iconos de arriba a la izquierda del juego: un clic abre su menú. Se oculta en las pantallas de carga o si el juego no está delante. **Ctrl+Alt+A** abre la ventana y **Ctrl+Alt+O** abre o cierra el menú dentro del juego. Para salir: clic derecho en su icono junto al reloj → Salir.
 
 ## Crear guías
 

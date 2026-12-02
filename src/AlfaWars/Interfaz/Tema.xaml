@@ -61,7 +61,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                    <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -94,7 +94,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+                            BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -123,12 +123,14 @@
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
                     <Grid Background="Transparent">
+                        <Border x:Name="fondo" CornerRadius="8,8,0,0" Background="Transparent"/>
                         <ContentPresenter Margin="14,10" HorizontalAlignment="Center"/>
-                        <Border x:Name="linea" Height="2" VerticalAlignment="Bottom" Background="{DynamicResource Acento}" Visibility="Hidden"/>
+                        <Border x:Name="linea" Height="3" CornerRadius="2" VerticalAlignment="Bottom" Background="{DynamicResource Acento}" Visibility="Hidden"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="linea" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="fondo" Property="Background" Value="{DynamicResource AcentoSuave}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
@@ -294,8 +296,10 @@
         <Setter Property="Background" Value="{DynamicResource Tarjeta}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Borde}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="16"/>
+        <Setter Property="Padding" Value="18,16"/>
         <Setter Property="Margin" Value="0,0,12,12"/>
+        <!-- 3.1: menos plano: esquinas redondeadas (sin sombra: en WPF emborrona el texto de dentro y cuesta al desplazarse) -->
+        <Setter Property="CornerRadius" Value="8"/>
     </Style>
     <Style x:Key="Etiqueta" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Acento}"/>
@@ -304,7 +308,7 @@
     </Style>
     <Style x:Key="Cifra" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource Texto}"/>
-        <Setter Property="FontSize" Value="24"/>
+        <Setter Property="FontSize" Value="26"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style x:Key="TextoTenue" TargetType="TextBlock">

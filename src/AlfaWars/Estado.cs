@@ -10,6 +10,8 @@ public static class Estado
 {
     public static Progreso Ajustes { get; } = Progreso.Cargar();
     public static Catalogo? Catalogo { get; set; }
+    /// <summary>3.1: la carga de la enciclopedia guardada al arrancar (la espera «Preparando Alfa Wars»).</summary>
+    public static Task? CargaCatalogo { get; set; }
     public static DatosCuenta? Cuenta { get; set; }
     /// <summary>Último error al leer la API (null si la última lectura fue bien).</summary>
     public static string? ErrorApi { get; set; }

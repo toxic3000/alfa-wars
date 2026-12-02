@@ -397,6 +397,7 @@ public partial class Panel
 
     private void Desvanecer(bool fuera)
     {
+        if (_ocultoPorUsuario && Opacity == 0) return;   // 3.1: con el menú cerrado no se ve (antes asomaba al arrancar)
         Opacity = _ajustes.PanelDesvanecer && fuera ? Math.Max(0.25, _ajustes.Opacidad * 0.45) : _ajustes.Opacidad;
     }
 
@@ -509,7 +510,7 @@ public partial class Panel
             Abierto = this;
             var menu = new System.Windows.Forms.ContextMenuStrip();
             menu.Items.Add("Abrir Alfa Wars (Ctrl+Alt+A)", null, (_, _) => Dispatcher.Invoke(TraerVentana));
-            _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Mostrar el panel (Ctrl+Alt+O)", null, (_, _) => Dispatcher.Invoke(AlternarPanelAqui)) { CheckOnClick = false };
+            _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Menú dentro del juego (Ctrl+Alt+O)", null, (_, _) => Dispatcher.Invoke(AlternarPanelAqui)) { CheckOnClick = false };
             menu.Items.Add(_bandejaPanel);
             _bandejaAtravesable = new System.Windows.Forms.ToolStripMenuItem("Panel atravesable (Ctrl+Alt+T)", null, (_, _) => Dispatcher.Invoke(CambiarAtravesable));
             menu.Items.Add(_bandejaAtravesable);
@@ -549,17 +550,22 @@ public partial class Panel
     /// 0.9.15: Ctrl+Alt+O. Si el panel no se ve porque se oculta solo (mapa abierto, carga, el juego detrás), no se esconde del todo:
     /// se dice por qué no se ve. Antes, pulsarlo para «traerlo» lo dejaba oculto para siempre sin decir nada.
     /// </summary>
+    /// <summary>3.1: abre o cierra el menú del lobo (clic en el lobo, Ctrl+Alt+O o la bandeja). Se abre debajo del lobo.</summary>
     private void AlternarPanelAqui()
     {
-        if (!_ocultoPorUsuario && Visibility != Visibility.Visible)
+        if (_ocultoPorUsuario && _jugador is null)
         {
-            Notificar("Alfa Wars", "El panel se oculta solo con el mapa abierto, en combate, en las pantallas de carga o si GW2 no está delante (lo eliges con clic derecho en el panel). Vuelve al juego y aparece.");
+            Notificar("Alfa Wars", "El menú de Alfa Wars se abre dentro del juego, con el lobo de arriba a la izquierda. Abre Guild Wars 2 (en «Ventana a pantalla completa») y lo verás.");
             return;
         }
         _ocultoPorUsuario = !_ocultoPorUsuario;
+        if (!_ocultoPorUsuario && _superposicion?.Lobo is { } lobo)
+        {
+            Left = lobo.X;
+            Top = lobo.Bottom + 6;
+        }
         ActualizarBandeja();
-        if (!_ocultoPorUsuario) Avisar("Panel visible");
-        else if (!_avisadoOculto && _bandeja is not null) { _avisadoOculto = true; Notificar("Alfa Wars", "Panel oculto. Ctrl+Alt+O lo vuelve a mostrar."); }   // 0.9.16: solo la primera vez (0.9.17: sin icono, en el panel oculto no se vería)
+        Actualizar();
     }
 
     public static void AlternarPanel() => _instancia?.AlternarPanelAqui();

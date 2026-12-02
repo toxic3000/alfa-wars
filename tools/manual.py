@@ -4,8 +4,8 @@ Uso (desde la raíz del proyecto):
   python -I tools/manual.py                     los 10 PDF
   python -I tools/manual.py esMX deDE           solo esos idiomas
   python -I tools/manual.py --version 1.0.1     otra versión en la portada (si no, la del .csproj)
-  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt300/
-                                                e inst300/ dentro) a docs/manual/imagenes/
+  python -I tools/manual.py --capturas CARPETA  antes, copia las capturas de CARPETA (con capt310/
+                                                e inst310/ dentro) a docs/manual/imagenes/
   python -I tools/manual.py --html CARPETA      deja también el HTML de cada idioma
   python -I tools/manual.py --revisar CARPETA   pinta cada página a PNG (y una hoja de muestra)
 
@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "3.0.0"
+PUBLICACION = "3.1.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,36 +68,38 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt300/00-panel.png", "inicio": "capt300/01-inicio.png", "inicio-meta": "capt300/01b-inicio-meta.png",
-    "inicio-vistazo": "capt300/01b-inicio-vistazo.png",
-    "hoy": "capt300/02-hoy.png",
-    "hoy-fractales": "capt300/02b-hoy-fractales.png",
-    "hoy-temporada": "capt300/02c-hoy-temporada.png", "hoy-incursiones": "capt300/02d-hoy-incursiones.png",
-    "hoy-rutina": "capt300/02e-hoy-rutina.png", "hoy-mcm": "capt300/02f-hoy-mcm.png",
-    "cuenta-pilas": "capt300/04b-cuenta-pilas.png", "cuenta-jcj": "capt300/04c-cuenta-jcj.png",
-    "personajes-guia": "capt300/05b-personajes-guia.png", "personajes-revisar": "capt300/05c-personajes-revisar.png",
-    "enciclopedia-filtros": "capt300/21-enciclopedia-filtros.png", "buscar-en-todo": "capt300/22-buscar-en-todo.png",
-    "hoy-semana": "capt300/02g-hoy-semana.png",
-    "cuenta-progreso": "capt300/04d-cuenta-progreso.png",
-    "cuenta-maestrias": "capt300/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt300/04b-cuenta-maestrias-pistas.png",
-    "cuenta-maestrias-logros": "capt300/04b-cuenta-maestrias-pistas.png",
-    "paleta-maestria": "capt300/05-paleta-maestria.png",
-    "cuenta-armeria": "capt300/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt300/04b-cuenta-armeria-huecos.png",
-    "paleta-armeria": "capt300/05-paleta-armeria.png",
+    "panel": "capt310/00-panel.png", "inicio": "capt310/01-inicio.png", "inicio-meta": "capt310/01b-inicio-meta.png",
+    "inicio-vistazo": "capt310/01b-inicio-vistazo.png", "inicio-parati": "capt310/01b-inicio-parati.png",
+    "metas": "capt310/02-metas-oro.png", "metas-plan-oro": "capt310/02d-metas-plan-oro.png",
+    "metas-nivel": "capt310/02c-metas-nivel.png", "metas-legendarias": "capt310/02b-metas-legendarias.png",
+    "hoy": "capt310/02-hoy.png",
+    "hoy-fractales": "capt310/02b-hoy-fractales.png",
+    "hoy-temporada": "capt310/02c-hoy-temporada.png", "hoy-incursiones": "capt310/02d-hoy-incursiones.png",
+    "hoy-rutina": "capt310/02e-hoy-rutina.png", "hoy-mcm": "capt310/02f-hoy-mcm.png",
+    "cuenta-pilas": "capt310/04b-cuenta-pilas.png", "cuenta-jcj": "capt310/04c-cuenta-jcj.png",
+    "personajes-guia": "capt310/05b-personajes-guia.png", "personajes-revisar": "capt310/05c-personajes-revisar.png",
+    "enciclopedia-filtros": "capt310/21-enciclopedia-filtros.png", "buscar-en-todo": "capt310/22-buscar-en-todo.png",
+    "hoy-semana": "capt310/02g-hoy-semana.png",
+    "cuenta-progreso": "capt310/04d-cuenta-progreso.png",
+    "cuenta-maestrias": "capt310/04-cuenta-maestrias.png", "cuenta-maestrias-pistas": "capt310/04b-cuenta-maestrias-pistas.png",
+    "cuenta-maestrias-logros": "capt310/04b-cuenta-maestrias-pistas.png",
+    "paleta-maestria": "capt310/05-paleta-maestria.png",
+    "cuenta-armeria": "capt310/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt310/04b-cuenta-armeria-huecos.png",
+    "paleta-armeria": "capt310/05-paleta-armeria.png",
     "hoy-plegadas": "capt180/02d-hoy-incursiones.png",
-    "eventos": "capt300/03-eventos.png", "cuenta": "capt300/04-cuenta.png",
-    "personajes": "capt300/05-personajes.png", "logros": "capt300/06-logros.png",
-    "objetivos": "capt300/07-objetivos.png", "guias": "capt300/08-guias.png", "ajustes": "capt300/09-ajustes.png",
-    "oro-resumen": "capt300/10-oro-resumen.png", "oro-vender": "capt300/11-oro-vender.png",
-    "oro-fabricar": "capt300/12-oro-fabricar.png", "oro-reventa": "capt300/13-oro-reventa.png",
-    "oro-bazar": "capt300/14-oro-bazar.png", "oro-seguimiento": "capt300/15-oro-seguimiento.png",
-    "oro-gemas": "capt300/16-oro-gemas.png", "oro-sesion": "capt300/17-oro-sesion.png",
-    "ficha-ecto": "capt300/18-ficha-ecto.png", "ficha-legendaria": "capt300/19-ficha-legendaria.png",
-    "ficha-nota": "capt300/06b-ficha-nota.png",
-    "paleta": "capt300/20-paleta.png",
-    "instalador-1": "inst300/instalador-1.png", "instalador-2": "inst300/instalador-2.png",
-    "instalador-3": "inst300/instalador-3.png", "instalador-4": "inst300/instalador-4.png",
-    "asistente": "capt300/asistente-1220x780.png",
+    "eventos": "capt310/03-eventos.png", "cuenta": "capt310/04-cuenta.png",
+    "personajes": "capt310/05-personajes.png", "logros": "capt310/06-logros.png",
+    "objetivos": "capt310/07-objetivos.png", "guias": "capt310/08-guias.png", "ajustes": "capt310/09-ajustes.png",
+    "oro-resumen": "capt310/10-oro-resumen.png", "oro-vender": "capt310/11-oro-vender.png",
+    "oro-fabricar": "capt310/12-oro-fabricar.png", "oro-reventa": "capt310/13-oro-reventa.png",
+    "oro-bazar": "capt310/14-oro-bazar.png", "oro-seguimiento": "capt310/15-oro-seguimiento.png",
+    "oro-gemas": "capt310/16-oro-gemas.png", "oro-sesion": "capt310/17-oro-sesion.png",
+    "ficha-ecto": "capt310/18-ficha-ecto.png", "ficha-legendaria": "capt310/19-ficha-legendaria.png",
+    "ficha-nota": "capt310/06b-ficha-nota.png",
+    "paleta": "capt310/20-paleta.png",
+    "instalador-1": "inst310/instalador-1.png", "instalador-2": "inst310/instalador-2.png",
+    "instalador-3": "inst310/instalador-3.png", "instalador-4": "inst310/instalador-4.png",
+    "asistente": "capt310/asistente-1220x780.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -121,6 +123,11 @@ RECORTES = {
     "inicio": (0, 0, 1360, 752),                     # 3.0: hasta las cifras (debajo empieza «Tu cuenta en un vistazo»)
     "inicio-meta": (25, 272, 1328, 652),             # 2.9: «Tu plan de hoy» con el aviso del evento de mapa
     "inicio-vistazo": (20, 484, 1320, 618),          # 3.0: «Tu cuenta en un vistazo» y sus cuatro cifras
+    "inicio-parati": (20, 368, 1320, 636),           # 3.1: «Para ti», las cuatro recomendaciones
+    "metas": (0, 52, 1360, 365),                     # 3.1: las pestañas, las tres tarjetas de Metas y «Hacer oro»
+    "metas-plan-oro": (20, 318, 1320, 412),          # 3.1: el plan de oro, con la meta ya conseguida
+    "metas-nivel": (20, 238, 1320, 360),             # 3.1: «Subir de nivel»
+    "metas-legendarias": (20, 235, 1310, 812),       # 3.1: «Legendarias y colecciones»
     "hoy": (0, 90, 1360, 530),
     "hoy-fractales": (0, 135, 1360, 410),
     "hoy-temporada": (20, 120, 1320, 537),
@@ -130,7 +137,7 @@ RECORTES = {
     "cuenta-pilas": (20, 120, 1320, 526),
     "cuenta-jcj": (20, 481, 1320, 806),
     "eventos": (0, 90, 1360, 600),
-    "cuenta": (0, 320, 1360, 830),
+    "cuenta": (0, 320, 1360, 802),
     "personajes": (0, 90, 1360, 820),
     "logros": (0, 90, 960, 700),
     "oro-resumen": (0, 85, 1360, 820),   # 1.7: con la gráfica de tu valor
@@ -150,10 +157,10 @@ RECORTES = {
 # Llamadas numeradas sobre una captura: (id, juego) -> [(x, y)] en pixeles de la captura
 # ORIGINAL (antes del recorte). El JSON trae la leyenda en el mismo orden.
 MARCAS = {
-    # panel: botones, estado, oro y reinicio, Bóveda, guía, próximos jefes
+    # panel (3.1: el menú del lobo): botones, estado, oro y reinicio, Bóveda, guía, próximos jefes
     ("panel", "partes"): [(205, 17), (185, 80), (245, 97), (185, 131), (320, 149), (320, 183), (320, 259)],
     # ventana: ¿Qué quieres hacer?, buscador, pestañas, tu objetivo, plan de hoy, cifras
-    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 143), (24, 276), (24, 672)],
+    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 143), (24, 276), (24, 690)],
 }
 
 VERDE = "#8be04e"
@@ -193,7 +200,12 @@ def capturas(origen: pathlib.Path) -> None:
         if not ruta.exists():
             print("  falta la captura", rel, "(se queda la que había)")
             continue
-        im = Image.open(ruta).convert("RGB")
+        im = Image.open(ruta)
+        if im.convert("L").getextrema()[0] == im.convert("L").getextrema()[1]:
+            # 3.1: el panel ya no es un cuadro suelto y la captura salió vacía: no se pisa la buena
+            print("  captura vacía", rel, "(se queda la que había)")
+            continue
+        im = im.convert("RGB")
         if ident == "instalador-2":
             # la carpeta de instalación lleva el nombre de usuario de Windows: se tapa
             d = ImageDraw.Draw(im)
@@ -237,6 +249,7 @@ ICONOS = {
     "logros": '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>',
     "oro": '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v5c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
     "libro": '<path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 5v16M9 7h7"/>',
+    "metas": '<path d="M5 21V4M5 4h12l-2.5 4 2.5 4H5"/>',
     "objetivo": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
     "mapa": '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
     "ajustes": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',

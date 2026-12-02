@@ -56,7 +56,11 @@
                 <!-- Oferta de explorar el mapa al que acabas de entrar -->
                 <Border x:Name="CajaOferta" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Acento}" BorderThickness="1" Padding="10" Margin="0,0,0,8" Visibility="Collapsed">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="▶ Explorar" Padding="8,3" Click="Explorar_Click" VerticalAlignment="Center"/>
+                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <Button Content="▶ Explorar" Padding="8,3" Click="Explorar_Click"/>
+                            <Button Content="✔ Ya lo tengo completo" Padding="8,2" Margin="0,4,0,0" FontSize="11" Click="MapaCompleto_Click"
+                                    ToolTip="No volver a ofrecerte explorar este mapa con este personaje (el juego no dice qué mapas tienes completos)"/>
+                        </StackPanel>
                         <TextBlock x:Name="OfertaTexto" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"/>
                     </DockPanel>
                 </Border>

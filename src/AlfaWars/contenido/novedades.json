@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.1.0",
+    "titulo": "Dentro del juego, con el lobo",
+    "puntos": [
+      "Alfa Wars dentro del juego, como Blish HUD o TacO: el lobo junto a los iconos de arriba a la izquierda abre su menú, y la ruta de tu guía se pinta sobre el mapa y el minimapa. Hace falta GW2 en «Ventana a pantalla completa». Ya no hay un cuadro pequeño suelto: la ventana es una sola (llévala a otro monitor si quieres).",
+      "Primero los datos: al empezar, «Preparando Alfa Wars» descarga todo lo que hace falta y no deja usar nada más hasta terminar (ni a mitad de una actualización).",
+      "Nueva pestaña Metas (hacer oro con un plan y un tiempo a tu ritmo, subir de nivel, legendarias y colecciones) y «Para ti» en Inicio: «¿Quieres completar Amanecer? Ya tienes Alba», colecciones casi hechas y objetos tuyos que son un paso de algo. Y un lavado de cara: tarjetas con relieve y pestañas más claras."
+    ]
+  },
+  {
     "version": "3.0.0",
     "titulo": "Alfa Wars 3.0 🐺",
     "puntos": [

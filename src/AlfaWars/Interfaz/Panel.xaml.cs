@@ -26,7 +26,8 @@ public partial class Panel : Window
     private readonly List<Guia> _guias = CargadorGuias.CargarTodas(Guias.Rutas.GuiasIncluidas, Guias.Rutas.GuiasUsuario);
     private VentanaAlfa? _ventana;
     private EstadoJugador? _jugador;
-    private bool _leyendoApi, _ocultoPorUsuario, _completando;
+    private bool _leyendoApi, _ocultoPorUsuario = true, _completando;   // 3.1: el panel es el menú del lobo dentro del juego: empieza cerrado
+    private Superposicion? _superposicion;
 
     public Panel()
     {
@@ -43,6 +44,7 @@ public partial class Panel : Window
         Left = _ajustes.PanelX;
         Top = _ajustes.PanelY;
         Cuerpo.Visibility = _ajustes.PanelPlegado ? Visibility.Collapsed : Visibility.Visible;
+        Opacity = 0;   // 3.1: el panel es el menú del lobo: no se ve al arrancar (sin esto, asomaba un momento)
 
         AlfaWars.Estado.Cambio += () => { PintarObjetivo(); PintarCuenta(); AplicarCompacto(); AplicarPanel(); };
         AlfaWars.Estado.PanelCambiado += () => { AplicarCompacto(); AplicarPanel(); };
@@ -69,6 +71,8 @@ public partial class Panel : Window
             RegistrarAtajos();
             AplicarPanel();
             CrearBandeja();
+            _superposicion = new Superposicion(AlternarPanelAqui);   // 3.1: el lobo y la ruta dentro del juego
+            Closed += (_, _) => _superposicion?.Cerrar();
             MouseEnter += (_, _) => Desvanecer(false);
             MouseLeave += (_, _) => Desvanecer(true);
             Cabecera.MouseRightButtonUp += (_, e) => { MenuPanel(); e.Handled = true; };
@@ -84,6 +88,7 @@ public partial class Panel : Window
             _ = Comercio.Sesiones.Activa;   // 1.9: si hay una sesión de farmeo en marcha, la primera lectura ya lee los personajes al día
             if (claveGuardada is { } cl) LecturaTemprana = Task.Run(async () => ((string, DatosCuenta)?)(cl, await ClienteGw2.Leer(cl, await tGuardada)));
             var tCatalogo = Task.Run(Catalogo.CargarCache);
+            AlfaWars.Estado.CargaCatalogo = tCatalogo;   // 3.1: la ventana espera a esta carga antes de descargar nada
             // Oro, reinicio y Bóveda se ven en cuanto se leen tus datos guardados, sin esperar a la enciclopedia
             if (AlfaWars.Estado.Cuenta is null && await tGuardada is { } guardada)
             {
@@ -204,8 +209,14 @@ public partial class Panel : Window
         if (DateTime.UtcNow - _cuentaPintada > TimeSpan.FromSeconds(30)) { _cuentaPintada = DateTime.UtcNow; PintarCuenta(); }   // 0.9.12: cada 30 s de verdad
 
         // Ocultar con el mapa abierto, en carga, etc., según los ajustes.
-        bool ocultar = DebeOcultarse(_ajustes, _ocultoPorUsuario, _jugador, _jugador is null || JuegoDelante(), _enlace.Cargando);
+        // 3.1: el panel es el menú del lobo: solo dentro del juego, cuando lo abres (con el juego delante y sin pantalla de carga)
+        bool delante = _jugador is not null && JuegoDelante();
+        bool ocultar = _jugador is null || _ocultoPorUsuario || !delante || (_ajustes.OcultarCargando && _enlace.Cargando)
+            || (_ajustes.OcultarConMapa && _jugador.MapaAbierto) || (_ajustes.OcultarEnCombate && _jugador.EnCombate)   // revisión 3.1: estas opciones vuelven a valer
+            || _superposicion is { HayJuego: false };   // sin el juego a la vista (minimizado), tampoco el menú
         Visibility = ocultar ? Visibility.Hidden : Visibility.Visible;
+        if (!ocultar && Opacity == 0) Opacity = _ajustes.Opacidad;
+        _superposicion?.Actualizar(_jugador, delante, _enlace.Cargando, _ajustes, _ocultoPorUsuario && _colaAvisos.Count > 0);
         PintarEventos();
         RevisarJuego();
 
@@ -406,9 +417,24 @@ public partial class Panel : Window
         if (m is null || Explorador.Mapa?.Id == m.Id) return;
         if (_ajustes.ExplorarAlEntrar) { _ = Explorador.Iniciar(m); return; }
         if (!_ajustes.OfrecerExploracion) return;
+        // 3.1: los mapas que ya tienes completos (lo dijiste, o marcaste todos sus puntos) no se vuelven a ofrecer
+        if (_ajustes.MapasCompletos.TryGetValue(_jugador.Personaje, out var completos) && completos.Contains(m.Id)) return;
+        if (Mapas.PuntosEnCache(m.Id) is { Count: > 0 } pts && Explorador.Cuenta(m.Id, pts) is var (h, tot) && tot > 0 && h >= tot) return;
         _ofrecido = m;
         OfertaTexto.Text = $"{m.Nombre} (niveles {m.NivelMin}–{m.NivelMax}). ¿Te guío para explorarlo?";
         CajaOferta.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>3.1: «Ya lo tengo completo»: no se vuelve a ofrecer este mapa con este personaje.</summary>
+    private void MapaCompleto_Click(object s, RoutedEventArgs e)
+    {
+        if (_ofrecido is null || _jugador is null) return;
+        if (!_ajustes.MapasCompletos.TryGetValue(_jugador.Personaje, out var lista)) _ajustes.MapasCompletos[_jugador.Personaje] = lista = new();
+        lista.Add(_ofrecido.Id);
+        _ajustes.Guardar();
+        CajaOferta.Visibility = Visibility.Collapsed;
+        Avisar($"✔ {_ofrecido.Nombre}: no te lo vuelvo a ofrecer con este personaje");
+        _ofrecido = null;
     }
 
     private async void Explorar_Click(object s, RoutedEventArgs e)

@@ -18,6 +18,15 @@ public sealed class Progreso
     public int? ObjetivoMostrado => ObjetivoActivo is int a && Objetivos.Contains(a) ? a : Objetivos.Count > 0 ? Objetivos[0] : null;
     public double Opacidad { get; set; } = 0.95;
     public bool OcultarConMapa { get; set; } = true;
+    // 3.1: dentro del juego: el lobo junto a los iconos del juego (su sitio, en píxeles desde la esquina del juego) y la ruta en el mapa
+    public bool LoboEnJuego { get; set; } = true;
+    public double LoboX { get; set; } = -1;   // -1: el sitio por defecto, según el tamaño de la interfaz del juego
+    public double LoboY { get; set; } = -1;
+    public bool RutaEnJuego { get; set; } = true;
+    public bool RutaEnMinimapa { get; set; } = true;
+    public double RutaAjuste { get; set; } = 1.0;   // por si la escala del mapa no cuadra en algún equipo
+    public int MetaOro { get; set; } = 200;   // 3.1: tu meta de oro (Metas)
+    public Dictionary<string, HashSet<int>> MapasCompletos { get; set; } = new();   // 3.1: por personaje, los mapas que dijiste tener completos
     public bool PanelPlegado { get; set; }
     public bool PanelCompacto { get; set; }
 
