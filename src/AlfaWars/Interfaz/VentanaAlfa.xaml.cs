@@ -127,6 +127,8 @@ public partial class VentanaAlfa : Window
         Refrescar();
         // 3.1: sin la enciclopedia (o descargándose), primero los datos: no se deja usar nada más hasta tenerlos
         if (Estado.Catalogo is null || Catalogo.Descargando) _ = PrepararDatos();
+        // 3.2: ¿versión nueva? Un poco después de abrir, para no frenar el arranque (y como mucho cada 6 h)
+        _ = Task.Delay(TimeSpan.FromSeconds(8)).ContinueWith(_ => Dispatcher.BeginInvoke(async () => await BuscarVersionNueva()));
         // 0.9.7 · teclado: lo que antes solo se hacía con doble clic, también con Intro
         ListaGuias.KeyDown += (o, k) => { if (k.Key == Key.Enter) { UsarGuia_Click(o, k); k.Handled = true; } };
         Arbol.KeyDown += (o, k) => { if (k.Key == Key.Enter) { Arbol_DobleClic(o, null!); k.Handled = true; } };
@@ -2758,6 +2760,7 @@ public partial class VentanaAlfa : Window
 
     private void PintarDiagnostico()
     {
+        PintarSalud();   // 3.2
         var copias = Copias.Lista();
         CopiasTexto.Text = copias.Count == 0 ? "Aún no hay copias." : $"{Textos.N(copias.Count, "copia", "copias")} · la última: {copias[0].LastWriteTime:dd/MM/yyyy HH:mm}";
         var sb = new System.Text.StringBuilder();
@@ -2765,7 +2768,7 @@ public partial class VentanaAlfa : Window
         sb.AppendLine($"Memoria: {Diagnostico.TextoMemoria()}");
         if (Diagnostico.UltimaLiberacion is { } u) sb.AppendLine($"Última liberación ({u.motivo}, {u.cuando:HH:mm}): de {u.antes} a {u.despues} MB");
         if (Diagnostico.Marcas.Count > 0) sb.AppendLine("Arranque: " + string.Join(" · ", Diagnostico.Marcas.Select(m => $"{m.paso} {m.ms} ms")));
-        sb.AppendLine("Datos en " + Guias.Rutas.Datos);
+        sb.AppendLine("Datos en " + Diagnostico.SinUsuario(Guias.Rutas.Datos));
         foreach (var (nombre, kb) in Diagnostico.Archivos().Take(10)) sb.AppendLine($"  {nombre,-28} {kb,8:N0} KB");
         DiagTexto.Text = sb.ToString();
     }

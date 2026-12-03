@@ -30,5 +30,33 @@ public partial class VentanaAlfa
         s.ValueChanged += (_, e) => { A.RutaAjuste = Math.Round(e.NewValue, 2); valor.Text = $"{A.RutaAjuste:0.00}"; GuardarLuego(); };
         fila.Children.Add(s);
         AjustesJuego.Children.Add(fila);
+        // 3.2: calibrar con el juego en vez de a ojo
+        var calibrar = new Button { Content = "🎯  Calibrar con el juego…", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 4),
+            ToolTip = "Abre el mapa del juego, pon el ratón encima de tu personaje y pulsa Ctrl+Alt+C: el ajuste sale solo" };
+        var estado = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = (System.Windows.Media.Brush)FindResource("Tenue"), Margin = new Thickness(0, 0, 0, 8) };
+        calibrar.Click += (_, _) =>
+        {
+            if (Panel.Abierto?.EnJuego is not { } sj) { estado.Text = "Lo de dentro del juego aún no está listo: abre Guild Wars 2 y vuelve a probar."; return; }
+            if (sj.Calibrando) { sj.CancelarCalibrar(); calibrar.Content = "🎯  Calibrar con el juego…"; return; }
+            if (calibrar.Content is string c && c.StartsWith("✕")) { calibrar.Content = "🎯  Calibrar con el juego…"; estado.Text = "Calibración cancelada: pasaron 3 minutos sin el clic."; return; }
+            if (Panel.Abierto is { CalibrarPosible: false })
+            { estado.Text = "No se puede calibrar: Ctrl+Alt+C lo tiene otro programa (o choca con AltGr en tu teclado). Ciérralo, vuelve a abrir Alfa Wars y prueba otra vez; mientras, usa la barra de arriba."; return; }
+            calibrar.Content = "✕  Cancelar la calibración";
+            estado.Text = "Ve al juego y abre el mapa grande (M). Arrastra el mapa para que tu personaje quede lejos del centro, pon el ratón justo encima de su flecha y pulsa Ctrl+Alt+C. Tienes 3 minutos.";
+            sj.EmpezarCalibrar((texto, ajuste) => Dispatcher.BeginInvoke(() =>
+            {
+                estado.Text = texto;
+                if (ajuste is double v)
+                {
+                    A.RutaAjuste = v; A.Guardar();
+                    s.Value = v; valor.Text = $"{v:0.00}";
+                    calibrar.Content = "🎯  Calibrar con el juego…";
+                    PieEstado.Text = $"✔ Ruta calibrada: ajuste {v:0.00}";
+                }
+                else if (!sj.Calibrando) calibrar.Content = "🎯  Calibrar con el juego…";
+            }));
+        };
+        AjustesJuego.Children.Add(calibrar);
+        AjustesJuego.Children.Add(estado);
     }
 }

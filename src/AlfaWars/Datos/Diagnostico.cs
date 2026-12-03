@@ -94,8 +94,17 @@ public static class Diagnostico
         sb.AppendLine("Últimos registros:");
         foreach (var l in UltimosErrores(15).Reverse()) sb.AppendLine("  " + l);
         // Y tu carpeta de usuario de Windows (sale en los errores con rutas) como %USERPROFILE%
+        return SinUsuario(sb.ToString());
+    }
+
+    /// <summary>
+    /// 3.2: tu carpeta de usuario de Windows (lleva tu nombre) como %USERPROFILE%: en el informe, en Diagnóstico y en la salud. Antes la
+    /// ruta de datos salía tal cual en Ajustes, también en modo retransmitir.
+    /// </summary>
+    public static string SinUsuario(string t)
+    {
         var perfil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return perfil.Length > 3 ? sb.ToString().Replace(perfil, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase) : sb.ToString();
+        return perfil.Length > 3 ? t.Replace(perfil, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase) : t;
     }
 
     /// <summary>Borra lo que se puede volver a descargar (mapas, nombres, vendedores consultados). No toca tus ajustes.</summary>

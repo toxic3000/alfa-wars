@@ -27,6 +27,10 @@ public sealed class Progreso
     public double RutaAjuste { get; set; } = 1.0;   // por si la escala del mapa no cuadra en algún equipo
     public int MetaOro { get; set; } = 200;   // 3.1: tu meta de oro (Metas)
     public Dictionary<string, HashSet<int>> MapasCompletos { get; set; } = new();   // 3.1: por personaje, los mapas que dijiste tener completos
+    // 3.2: buscar versiones nuevas en GitHub al abrir (como mucho cada 6 h) y la que dijiste «ahora no»
+    public bool BuscarActualizaciones { get; set; } = true;
+    public DateTime UltimaBusquedaVersion { get; set; }
+    public string VersionDescartada { get; set; } = "";
     public bool PanelPlegado { get; set; }
     public bool PanelCompacto { get; set; }
 

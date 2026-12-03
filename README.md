@@ -24,6 +24,13 @@ El lobo dentro del juego, tus diarios y la Bóveda del Brujo de un vistazo, ruta
 
 ---
 
+## 🛠 Nuevo en la 3.2: fiable en tu PC
+
+- **Se actualiza sola.** Al abrir, si hay una versión nueva, un aviso arriba la instala encima con un clic (tus datos se quedan) y Alfa Wars vuelve a abrirse. Ya no hace falta desinstalar ni ir a GitHub.
+- **Calibrar con el juego.** Ajustes → Dentro del juego → «Calibrar con el juego»: con el mapa abierto, el ratón encima de tu personaje y **Ctrl+Alt+C**, la ruta cuadra sola.
+- **El lobo** ya no se pega al icono del Bazar del León Negro.
+- **Informe de salud** en Ajustes: si tus datos se guardan bien, los errores y avisos que se repiten, y cuánto tarda en arrancar.
+
 > **3.1.1:** el desinstalador vuelve a funcionar. En la 3.0 y la 3.1 fallaba con «el propietario es otro subproceso» y no quitaba nada.
 
 ## 🐺 Nuevo en la 3.1: dentro del juego

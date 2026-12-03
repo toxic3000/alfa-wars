@@ -62,7 +62,7 @@
         },
         {
           "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 3.1.** Depuis la 2.0 : les **maîtrises** (ce que permettent tes points non dépensés et les succès qui donnent un point de maîtrise les plus proches), l'**arsenal légendaire** (les emplacements qui te manquent, ce qui te sert le plus et la légendaire la plus proche), la **vérification de l'équipement** de tes personnages et leurs **anniversaires**, des **itinéraires** de légendaires sans trous ni centaines de coffres quotidiens, le **méta-événement dont tu as besoin** et, en 3.0, **Tu cuenta en un vistazo** (Ton compte en un coup d'œil), dans Inicio. **En 3.1 :** Alfa Wars **en jeu** : le loup à côté des icônes du jeu ouvre son menu (l'ancien panneau) et la route de ton guide se dessine sur la carte et la minicarte ; l'onglet **Metas** (Objectifs : faire de l'or, monter de niveau, légendaires et collections) ; **Para ti** (Pour toi), dans Inicio ; **Preparando Alfa Wars**, qui télécharge les données avant tout ; une seule fenêtre, et des cartes et onglets plus clairs."
+          "texto": "**Les nouveautés jusqu'à la 3.2.** Depuis la 2.0 : les **maîtrises** (ce que permettent tes points non dépensés et les succès qui donnent un point de maîtrise les plus proches), l'**arsenal légendaire** (les emplacements qui te manquent, ce qui te sert le plus et la légendaire la plus proche), la **vérification de l'équipement** de tes personnages et leurs **anniversaires**, des **itinéraires** de légendaires sans trous ni centaines de coffres quotidiens, le **méta-événement dont tu as besoin** et, en 3.0, **Tu cuenta en un vistazo** (Ton compte en un coup d'œil), dans Inicio. **En 3.1 :** Alfa Wars **en jeu** : le loup à côté des icônes du jeu ouvre son menu (l'ancien panneau) et la route de ton guide se dessine sur la carte et la minicarte ; l'onglet **Metas** (Objectifs : faire de l'or, monter de niveau, légendaires et collections) ; **Para ti** (Pour toi), dans Inicio ; **Preparando Alfa Wars**, qui télécharge les données avant tout ; une seule fenêtre, et des cartes et onglets plus clairs. **En 3.2 :** Alfa Wars **se met à jour tout seul** (un avis en haut de la fenêtre, avec **Actualizar ahora**, Mettre à jour), **Calibrar con el juego** (calibrer avec le jeu) pour que la route tombe au bon endroit, le **rapport de santé** dans Ajustes, et le loup ne cache plus l'icône de la Compagnie commerciale du Lion noir."
         },
         {
           "t": "h",
@@ -406,6 +406,7 @@
           "items": [
             "un clic l'ouvre ou le ferme ; aussi [[Ctrl]]+[[Alt]]+[[O]] ou **Menú dentro del juego** (menu en jeu), dans l'icône d'Alfa Wars près de l'horloge ;",
             "[[Maj]] + glisser le déplace, et sa place est retenue ;",
+            "il démarre à 334 px du coin, à droite des icônes du jeu, pour ne pas cacher celle de la Compagnie commerciale du Lion noir (avant la 3.2, à 292 px) ; si tu l'as déplacé toi-même, il reste où tu l'as laissé ;",
             "un point sur le loup veut dire que tu as des avis non lus : ouvre le menu pour les lire ;",
             "dans **Ajustes → Dentro del juego** (Réglages → En jeu), tu peux l'afficher ou le masquer et **Volver a poner el lobo en su sitio** (remettre le loup à sa place)."
           ]
@@ -459,12 +460,44 @@
           "items": [
             "**Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)** (dessiner la route du guide sur la carte du jeu, à son ouverture) ;",
             "**También sobre el minimapa** (aussi sur la minicarte) ;",
-            "**Ajuste de la escala de la ruta** (échelle de la route) : si les points tombent à côté, règle ce curseur (de 0,50 à 1,50) jusqu'à ce qu'ils coïncident."
+            "**Ajuste de la escala de la ruta** (échelle de la route) : si les points tombent à côté, utilise **Calibrar con el juego…** (calibrer avec le jeu, plus bas) ou règle ce curseur (de 0,50 à 1,50) jusqu'à ce qu'ils coïncident."
           ]
         },
         {
           "t": "nota",
-          "texto": "La route ne s'affiche que sur la carte du guide que tu suis. La place de chaque point est calculée avec ce que publie le jeu (MumbleLink) ; si chez toi les points ne coïncident pas avec la carte, utilise le réglage d'échelle."
+          "texto": "La route ne s'affiche que sur la carte du guide que tu suis. La place de chaque point est calculée avec ce que publie le jeu (MumbleLink) ; si chez toi les points ne coïncident pas avec la carte, calibre avec le jeu ou utilise le réglage d'échelle."
+        },
+        {
+          "t": "h",
+          "texto": "Calibrer avec le jeu"
+        },
+        {
+          "t": "img",
+          "img": "ajustes-juego",
+          "pie": "Ajustes → Dentro del juego : l'échelle de la route et, en dessous, « Calibrar con el juego… »."
+        },
+        {
+          "t": "pasos",
+          "items": [
+            "Dans **Ajustes → Dentro del juego**, clique sur **Calibrar con el juego…** (calibrer avec le jeu).",
+            "Va dans le jeu et ouvre la grande carte ([[M]]).",
+            "Fais glisser la carte pour que ton personnage soit loin du centre.",
+            "Place la souris juste sur la flèche de ton personnage et appuie sur [[Ctrl]]+[[Alt]]+[[C]]. L'échelle de la route se règle toute seule et le curseur d'Ajustes se met à sa place."
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "Pendant la calibration :",
+          "items": [
+            "une bande au-dessus de la carte te dit quoi faire ; elle laisse passer la souris, tu peux donc faire glisser la carte ;",
+            "seule la position du curseur est lue : rien n'est cliqué ni déplacé dans le jeu ;",
+            "si le clic n'a pas de sens (ton personnage au centre, la souris du mauvais côté ou un réglage hors norme), il le dit et ne change rien ;",
+            "tu as 3 minutes, puis elle s'annule toute seule. En attendant, le bouton affiche **Cancelar la calibración** (annuler la calibration)."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Pendant la calibration, [[Ctrl]]+[[Alt]]+[[C]] indique où est ton personnage au lieu de copier le point de passage du prochain événement. Si un autre programme utilise déjà ce raccourci (ou s'il entre en conflit avec [[AltGr]] sur ton clavier), le bouton te le dit : ferme ce programme et rouvre Alfa Wars, ou règle le curseur à la main."
         },
         {
           "t": "h",
@@ -612,7 +645,7 @@
                 "Alt",
                 "C"
               ],
-              "texto": "Copier le point de passage du prochain événement, à coller dans le chat."
+              "texto": "Copier le point de passage du prochain événement, à coller dans le chat. Pendant la calibration : indique où est ton personnage."
             },
             {
               "teclas": [
@@ -1846,10 +1879,55 @@
                 "**Ayuda** (Aide) : **Explicar cada pestaña al abrirla** (deux phrases par onglet, jusqu'à « Entendido ») et glossaire.",
                 "**Exploración**, **Colores** (8 thèmes, dont un clair et un à fort contraste, et l'accent) et **Dentro del juego** (En jeu : le loup, la route sur la carte et les options du menu).",
                 "**Windows** : Iniciar Alfa Wars con Windows.",
-                "**Atajos de teclado** (raccourcis), **Enciclopedia**, **Tamaño del texto**, **Copias de seguridad** (sauvegardes) et **Diagnóstico**."
+                "**Atajos de teclado** (raccourcis), **Enciclopedia**, **Tamaño del texto**, **Copias de seguridad** (sauvegardes), **Salud de Alfa Wars y versión** (santé d'Alfa Wars et version) et **Diagnóstico**."
               ]
             }
           ]
+        },
+        {
+          "t": "h",
+          "texto": "Nouvelle version : il se met à jour tout seul"
+        },
+        {
+          "t": "img",
+          "img": "inicio-version",
+          "pie": "L'avis de nouvelle version, en haut de la fenêtre."
+        },
+        {
+          "t": "lista",
+          "titulo": "À l'ouverture, Alfa Wars regarde s'il y a une nouvelle version sur GitHub (au plus toutes les 6 heures). S'il y en a une, un avis apparaît en haut de la fenêtre avec trois boutons :",
+          "items": [
+            "**Actualizar ahora** (mettre à jour) : télécharge l'installateur, vérifie qu'il est arrivé en entier et l'installe par-dessus. Tes données, ta clé et tes options restent. Alfa Wars se ferme et se rouvre tout seul ;",
+            "**Novedades** (nouveautés) : ouvre la page de la version sur GitHub ;",
+            "**Ahora no** (pas maintenant) : ne te prévient plus pour cette version."
+          ]
+        },
+        {
+          "t": "nota",
+          "texto": "Dans **Ajustes → Salud de Alfa Wars y versión**, **Buscar versión nueva** (chercher une nouvelle version) vérifie tout de suite, et **Avisarme al abrir si hay versión nueva** (me prévenir à l'ouverture) active ou coupe l'avis. Cela marche à partir de la 3.2 : pour arriver à la 3.2, on installe comme d'habitude, avec **Instalar-AlfaWars.exe** par-dessus ta version."
+        },
+        {
+          "t": "h",
+          "texto": "Santé d'Alfa Wars"
+        },
+        {
+          "t": "img",
+          "img": "ajustes-salud",
+          "pie": "Ajustes → Salud de Alfa Wars y versión : ce qui va bien et, en ambre, ce qu'il faut regarder."
+        },
+        {
+          "t": "lista",
+          "titulo": "Dans **Ajustes → Salud de Alfa Wars y versión**, Alfa Wars se vérifie lui-même avec ce qu'il garde déjà sur ton PC :",
+          "items": [
+            "si la copie rapide de ton compte s'enregistre et est à jour (c'est elle qui affiche tes données tout de suite à l'ouverture) ;",
+            "les erreurs des 7 derniers jours, avec la dernière ;",
+            "les avertissements qui se répètent 5 fois ou plus ;",
+            "le temps qu'ont mis tes données à être prêtes au démarrage."
+          ]
+        },
+        {
+          "t": "p",
+          "texto": "Ce qui ne va pas s'affiche en ambre, avec quoi faire. Si tu as besoin d'aide, **Copiar informe** (copier le rapport, dans **Diagnóstico** juste en dessous) rassemble tout pour le coller quand tu demandes de l'aide, sans ta clé d'API."
         },
         {
           "t": "h",
@@ -1930,7 +2008,7 @@
             },
             {
               "q": "Les points de la route tombent à côté sur la carte.",
-              "a": "Règle **Ajuste de la escala de la ruta** (échelle de la route) dans **Ajustes → Dentro del juego** jusqu'à ce qu'ils coïncident. Si tu ne veux pas la route par-dessus, décoche **Pintar la ruta de tu guía sobre el mapa del juego** ou **También sobre el minimapa**."
+              "a": "Utilise **Calibrar con el juego…** (calibrer avec le jeu) dans **Ajustes → Dentro del juego** : grande carte ouverte, place la souris sur ton personnage et appuie sur [[Ctrl]]+[[Alt]]+[[C]] (voir « Calibrer avec le jeu »). Tu peux aussi régler **Ajuste de la escala de la ruta** (échelle de la route) à la main jusqu'à ce qu'ils coïncident. Si tu ne veux pas la route par-dessus, décoche **Pintar la ruta de tu guía sobre el mapa del juego** ou **También sobre el minimapa**."
             },
             {
               "q": "Il manque une autorisation à ma clé.",
@@ -1959,6 +2037,18 @@
             {
               "q": "Où sont mes données ?",
               "a": "Dans `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Avant de toucher à quoi que ce soit, fais une copie dans Ajustes → Copias de seguridad (sauvegardes). En cas de souci, **Copiar informe** (dans Diagnóstico) réunit le nécessaire pour demander de l'aide."
+            },
+            {
+              "q": "Comment mettre à jour Alfa Wars ?",
+              "a": "Depuis la 3.2, quand il y a une nouvelle version, un avis apparaît en haut de la fenêtre : clique sur **Actualizar ahora** (mettre à jour) et elle s'installe par-dessus toute seule, sans perdre tes données, ta clé ni tes options. Pour chercher toi-même : **Ajustes → Salud de Alfa Wars y versión → Buscar versión nueva**. Si tu as une version antérieure à la 3.2, lance **Instalar-AlfaWars.exe** par-dessus."
+            },
+            {
+              "q": "Quelque chose cloche et je veux demander de l'aide.",
+              "a": "Regarde **Ajustes → Salud de Alfa Wars y versión** : ce qui ne va pas s'affiche en ambre, avec quoi faire. Pour demander de l'aide, clique sur **Copiar informe** (copier le rapport, dans Diagnóstico) et colle-le dans ton message : il contient la version, le système et les dernières erreurs, sans ta clé d'API."
+            },
+            {
+              "q": "Le loup cache une icône du jeu.",
+              "a": "Depuis la 3.2, le loup démarre à 334 px du coin, avec de la place pour les icônes du jeu (dont celle de la Compagnie commerciale du Lion noir). Si tu l'as déplacé toi-même, il reste où tu l'as laissé : [[Maj]] + glisser le déplace, ou utilise **Ajustes → Dentro del juego → Volver a poner el lobo en su sitio** (remettre le loup à sa place)."
             },
             {
               "q": "Est-ce contraire aux règles du jeu ?",

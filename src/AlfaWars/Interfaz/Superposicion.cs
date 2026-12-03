@@ -24,10 +24,67 @@ public sealed class Superposicion
     private IntPtr _ventanaJuego;
     private uint _pidJuego;
 
+    private readonly CapaCalibrar _calibrar = new();
+    private DateTime _calibrarHasta = DateTime.MinValue;
+    private Action<string, double?>? _alCalibrar;
+    private EstadoJugador? _ultimo;
+    private Rect _areaPx;
+
     public Superposicion(Action alPulsarLobo)
     {
         _lobo = new IconoLobo(alPulsarLobo);
         _capa = new CapaRuta();
+    }
+
+    [StructLayout(LayoutKind.Sequential)] private struct PUNTO { public int X, Y; }
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out PUNTO p);
+
+    /// <summary>
+    /// 3.2: Ctrl+Alt+C mientras calibras: «mi personaje está donde tengo el ratón». Solo se lee dónde está el cursor (nada se
+    /// mueve ni se pulsa en el juego); la capa deja pasar el ratón, así que puedes arrastrar el mapa antes.
+    /// </summary>
+    public void ConfirmarCalibrar()
+    {
+        if (!Calibrando) return;
+        if (_ultimo is not { MapaAbierto: true } j) { _alCalibrar?.Invoke("Abre el mapa grande del juego (M) y vuelve a pulsar Ctrl+Alt+C con el ratón encima de tu personaje.", null); return; }
+        if (!GetCursorPos(out var c)) return;
+        var (ajuste, texto) = Proyeccion.Calibrar(j, _areaPx.Width, _areaPx.Height, c.X - _areaPx.X, c.Y - _areaPx.Y, Proyeccion.FactorUi(j.TamanoUi));
+        if (ajuste is not null) { _calibrarHasta = DateTime.MinValue; _calibrar.Hide(); }
+        else _calibrar.Mensaje(texto);
+        _alCalibrar?.Invoke(texto, ajuste);
+        if (ajuste is not null) _alCalibrar = null;
+    }
+
+    /// <summary>
+    /// 3.2: empieza a calibrar (durante 3 minutos): en cuanto abres el mapa del juego, sale una capa que pide un clic encima de tu
+    /// personaje. <paramref name="resultado"/> recibe el texto y el ajuste (o null si hay que repetir o se canceló).
+    /// </summary>
+    public void EmpezarCalibrar(Action<string, double?> resultado)
+    {
+        _alCalibrar = resultado;
+        _calibrarHasta = DateTime.UtcNow.AddMinutes(3);
+    }
+
+    public bool Calibrando => DateTime.UtcNow < _calibrarHasta;
+
+    private void PintarCalibrar(EstadoJugador j, Rect r)
+    {
+        if (!Calibrando) { if (_calibrar.IsVisible) _calibrar.Hide(); return; }
+        if (!j.MapaAbierto) { if (_calibrar.IsVisible) _calibrar.Hide(); return; }
+        var esq = APuntos(r.X, r.Y); var fin = APuntos(r.X + r.Width, r.Y + r.Height);
+        if (Math.Abs(_calibrar.Left - esq.X) > 0.5) _calibrar.Left = esq.X;
+        if (Math.Abs(_calibrar.Top - esq.Y) > 0.5) _calibrar.Top = esq.Y;
+        if (Math.Abs(_calibrar.Width - (fin.X - esq.X)) > 0.5) _calibrar.Width = fin.X - esq.X;
+        if (Math.Abs(_calibrar.Height - (fin.Y - esq.Y)) > 0.5) _calibrar.Height = fin.Y - esq.Y;
+        if (!_calibrar.IsVisible) { _calibrar.Mensaje("Calibrar: arrastra el mapa para que tu personaje quede lejos del centro, pon el ratón justo encima de su flecha y pulsa Ctrl+Alt+C"); _calibrar.Show(); }
+    }
+
+    /// <summary>Cancela la calibración (botón de Ajustes).</summary>
+    public void CancelarCalibrar()
+    {
+        if (!Calibrando) return;
+        _calibrarHasta = DateTime.MinValue; _calibrar.Hide();
+        _alCalibrar?.Invoke("Calibración cancelada.", null); _alCalibrar = null;
     }
 
     /// <summary>Dónde está el lobo en la pantalla (para abrir el menú debajo), en unidades de WPF.</summary>
@@ -37,14 +94,23 @@ public sealed class Superposicion
     public void Actualizar(EstadoJugador? j, bool juegoDelante, bool cargando, Guias.Progreso a, bool avisosSinLeer = false)
     {
         _lobo.Punto(avisosSinLeer);
+        // 3.2: se acaba el tiempo de calibrar aunque el mapa no llegara a abrirse (antes, solo si la capa estaba a la vista)
+        if (_alCalibrar is not null && !Calibrando)
+        {
+            if (_calibrar.IsVisible) _calibrar.Hide();
+            _alCalibrar.Invoke("Calibración cancelada: pasaron 3 minutos sin el clic.", null); _alCalibrar = null;
+        }
         var area = j is { ProcesoId: > 0 } && !cargando && juegoDelante ? AreaJuego(j.ProcesoId) : null;
         HayJuego = area is not null;
         if (area is not { } r || j is null)
         {
             if (_lobo.IsVisible) _lobo.Hide();
             if (_capa.IsVisible) _capa.Hide();
+            if (_calibrar.IsVisible) _calibrar.Hide();
             return;
         }
+        _ultimo = j; _areaPx = r;
+        PintarCalibrar(j, r);
         // El lobo, junto a los iconos del juego
         if (a.LoboEnJuego)
         {
@@ -69,7 +135,7 @@ public sealed class Superposicion
         else if (_capa.IsVisible) _capa.Hide();
     }
 
-    public void Cerrar() { _lobo.Close(); _capa.Close(); }
+    public void Cerrar() { _lobo.Close(); _capa.Close(); _calibrar.Close(); }
 
     // ---------------- la ventana del juego ----------------
 
@@ -192,6 +258,35 @@ public sealed class IconoLobo : Window
         if (Math.Abs(Left - pos.X) > 0.5) Left = pos.X;
         if (Math.Abs(Top - pos.Y) > 0.5) Top = pos.Y;
     }
+}
+
+/// <summary>
+/// 3.2: la capa de calibrar: un marco y una franja con las instrucciones encima del mapa del juego. No recibe clics (puedes
+/// arrastrar el mapa); el «aquí está mi personaje» es Ctrl+Alt+C con el ratón encima.
+/// </summary>
+public sealed class CapaCalibrar : Window
+{
+    private readonly TextBlock _texto = new() { Foreground = Brushes.White, FontSize = 15, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, MaxWidth = 720 };
+
+    public CapaCalibrar()
+    {
+        WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true;
+        ShowInTaskbar = false; ShowActivated = false; ResizeMode = ResizeMode.NoResize; IsHitTestVisible = false;
+        var acento = new SolidColorBrush(Color.FromRgb(0x8B, 0xE0, 0x4E));
+        Content = new Border
+        {
+            BorderBrush = acento, BorderThickness = new Thickness(3),
+            Child = new Border
+            {
+                VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 60, 0, 0),
+                Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x10, 0x13, 0x10)), BorderBrush = acento, BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8), Padding = new Thickness(16, 10, 16, 10), Child = _texto,
+            },
+        };
+        SourceInitialized += (_, _) => Superposicion.Estilo(this, atravesar: true);
+    }
+
+    public void Mensaje(string t) => _texto.Text = "🐺 " + t;
 }
 
 /// <summary>3.1: la capa que pinta la ruta de tu guía de exploración sobre el mapa grande y el minimapa. No recibe clics.</summary>

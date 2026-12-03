@@ -828,7 +828,7 @@ public static class Registro
             {
                 if (File.Exists(Ruta) && new FileInfo(Ruta).Length > 200_000)
                     File.WriteAllLines(Ruta, File.ReadAllLines(Ruta).TakeLast(500));
-                File.AppendAllText(Ruta, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  {texto}{Environment.NewLine}");
+                File.AppendAllText(Ruta, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture) + $"  {texto}{Environment.NewLine}");
             }
         }
         catch { }

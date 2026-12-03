@@ -18,8 +18,11 @@ public static class CuentaGuardada
     // 2 desde la 0.9.0: la de antes no separaba lo ligado al usarlo (salía como vendible hasta la primera lectura) y en versiones
     // muy viejas no traía los permisos de la clave. Es solo una copia: se vuelve a leer de la API
     private const int Version = 2;
+    /// <summary>El formato de cuenta.json de esta versión (para el informe de salud).</summary>
+    public const int Formato = Version;
     private static string Ruta => Path.Combine(Rutas.Datos, "cuenta.json");
     private static DateTime _ultimaEscritura = DateTime.MinValue;
+    private static bool _avisadoSinGuardar;
 
     private static readonly JsonSerializerOptions Opciones = new() { IncludeFields = true };   // las tuplas guardan sus valores como campos
 
@@ -48,7 +51,12 @@ public static class CuentaGuardada
     {
         // Con partes que fallaron solo se guarda si se completaron con la lectura anterior: antes, una parte que fallaba siempre
         // (un servicio de la API apagado semanas) impedía guardar nunca y, sin conexión, salían datos de hacía semanas
-        if ((c.Errores.Count > 0 && !c.Completada) || c.Guardada) return;
+        if ((c.Errores.Count > 0 && !c.Completada) || c.Guardada)
+        {
+            // 3.2: se dice por qué (una vez por sesión): durante días no se guardó y nada lo decía
+            if (!c.Guardada && !_avisadoSinGuardar) { _avisadoSinGuardar = true; Registro.Escribir("cuenta.json no se guarda: la lectura salió a medias (" + string.Join("; ", c.Errores.Take(3)) + ")"); }
+            return;
+        }
         if (!forzar && DateTime.UtcNow - _ultimaEscritura < TimeSpan.FromMinutes(5)) return;
         _ultimaEscritura = DateTime.UtcNow;
         try { ArchivoSeguro.Escribir(Ruta, Serializar(c, clave)); }

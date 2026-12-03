@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.2.0",
+    "titulo": "Fiable en tu PC",
+    "puntos": [
+      "Se actualiza sola: al abrir, si hay una versión nueva en GitHub sale un aviso arriba; «Actualizar ahora» la descarga, la instala encima (tus datos y opciones se quedan) y vuelve a abrir Alfa Wars. Se puede apagar en Ajustes.",
+      "Calibrar con el juego: en Ajustes → Dentro del juego, abre el mapa del juego, pon el ratón encima de tu personaje y pulsa Ctrl+Alt+C. El ajuste de la ruta sale solo. Y el lobo ya no se pega al icono del Bazar del León Negro.",
+      "Informe de salud en Ajustes: si la copia de tu cuenta se guarda bien, los errores de la semana, los avisos que se repiten y cuánto tarda en arrancar."
+    ]
+  },
+  {
     "version": "3.1.1",
     "titulo": "El desinstalador vuelve a funcionar",
     "puntos": [

@@ -45,6 +45,27 @@ public static class Proyeccion
     }
 
     /// <summary>
+    /// 3.2: calibrar la escala con un clic. Con el mapa grande abierto, haces clic donde está tu personaje: se compara con dónde lo
+    /// pondría Alfa Wars (con <paramref name="factor"/>, el del tamaño de la interfaz) y sale el ajuste que hace que cuadren. Hace falta
+    /// que tu personaje no esté en el centro del mapa (si no, no hay distancia que comparar) y que el clic caiga hacia el mismo lado.
+    /// </summary>
+    public static (double? ajuste, string texto) Calibrar(EstadoJugador j, double ancho, double alto, double clicX, double clicY, double factor)
+    {
+        double esc = j.MapaEscala <= 0 ? 1 : j.MapaEscala;
+        double px = (j.ContX - j.MapaCentroX) / esc * factor, py = (j.ContY - j.MapaCentroY) / esc * factor;
+        double cx = clicX - ancho / 2, cy = clicY - alto / 2;
+        double dp = Math.Sqrt(px * px + py * py), dc = Math.Sqrt(cx * cx + cy * cy);
+        if (dp < 40) return (null, "Tu personaje está casi en el centro del mapa: arrastra el mapa para que quede lejos del centro y vuelve a hacer clic.");
+        if (dc < 10) return (null, "El clic cayó en el centro del mapa: haz clic encima de la flecha de tu personaje.");
+        double angulo = Math.Abs(Math.Atan2(py, px) - Math.Atan2(cy, cx)) * 180 / Math.PI;
+        if (angulo > 180) angulo = 360 - angulo;
+        if (angulo > 25) return (null, $"El clic no cae hacia donde está tu personaje (se desvía {angulo:0}°). ¿Era la flecha de tu personaje? Prueba otra vez.");
+        double ajuste = Math.Round(dc / dp, 2);
+        if (ajuste < 0.5 || ajuste > 1.5) return (null, $"Saldría un ajuste de {ajuste:0.00}, fuera de lo normal (0,50–1,50). Prueba otra vez con el mapa sin acercar ni alejar del todo.");
+        return (ajuste, $"Listo: ajuste {ajuste:0.00}. La ruta ya debería caer en su sitio.");
+    }
+
+    /// <summary>
     /// Revisión 3.1: el mapa del juego crece con el tamaño de su interfaz (pequeña, normal, grande, más grande), como el lobo. Por
     /// encima va el ajuste a mano de Ajustes (por si en tu equipo no cuadra).
     /// </summary>
@@ -53,10 +74,12 @@ public static class Proyeccion
     /// <summary>
     /// El sitio por defecto del lobo: a la derecha de los iconos de arriba a la izquierda del juego, según el tamaño de su interfaz
     /// (pequeña, normal, grande, más grande). Se puede mover con Mayús + arrastrar.
+    /// 3.1.2: en el juego, con la interfaz normal, la barra de iconos llega a unos 285 px (9 iconos, el último el del Bazar del León
+    /// Negro) y el lobo a 292 se pegaba a él. Ahora deja sitio para un icono más y su aviso de «nuevo».
     /// </summary>
     public static (double x, double y) LoboPorDefecto(int tamanoUi)
     {
         double f = FactorUi(tamanoUi);
-        return (Math.Round(292 * f), Math.Round(2 * f));
+        return (Math.Round(334 * f), Math.Round(2 * f));
     }
 }

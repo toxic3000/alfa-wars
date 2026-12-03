@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using AlfaWars.Api;
 
 namespace AlfaWars;
@@ -9,6 +9,20 @@ public partial class App : Application
     public static string VersionCorta => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0";
 
     private System.Threading.Mutex? _unica;
+
+    /// <summary>
+    /// 3.2: con otra carpeta de datos (ALFAWARS_DATOS, la de las pruebas) la instancia única es otra: antes, con tu Alfa Wars abierto,
+    /// una copia de prueba se cerraba al momento (la prueba de humo fallaba y no se podía medir nada). Sin esa variable, la de siempre.
+    /// </summary>
+    internal static string SufijoInstancia => Sufijo(Environment.GetEnvironmentVariable("ALFAWARS_DATOS"));
+
+    internal static string Sufijo(string? datos)
+    {
+        if (datos is not { Length: > 0 } d) return "";
+        string ruta;
+        try { ruta = System.IO.Path.GetFullPath(d); } catch { ruta = d; }   // una ruta rara no puede impedir que arranque
+        return "-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(ruta.TrimEnd('\\', '/').ToUpperInvariant())))[..12];
+    }
 
     [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "AllowSetForegroundWindow")]
     private static extern bool PermitirDelante(int proceso);
@@ -37,9 +51,9 @@ public partial class App : Application
         // 0.9.12: si cambias la zona horaria de Windows con Alfa Wars abierto, las horas «de tu PC» pasan a la nueva (antes, al reiniciar)
         Microsoft.Win32.SystemEvents.TimeChanged += (_, _) => TimeZoneInfo.ClearCachedData();
         // Una sola copia: dos a la vez se pisarían los atajos de teclado y los ajustes
-        _unica = new System.Threading.Mutex(true, "AlfaWars-LaJauria-unica", out bool primera);
+        _unica = new System.Threading.Mutex(true, "AlfaWars-LaJauria-unica" + SufijoInstancia, out bool primera);
         // Abrir Alfa Wars cuando ya está abierto trae su ventana delante (antes: un mensaje «ya está abierto»)
-        var traer = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "AlfaWars-LaJauria-traer");
+        var traer = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "AlfaWars-LaJauria-traer" + SufijoInstancia);
         if (!primera)
         {
             // Esta copia la abriste tú, así que puede ponerse delante: le cede ese permiso a la que ya estaba abierta
@@ -57,7 +71,7 @@ public partial class App : Application
             }
         }) { IsBackground = true, Name = "Traer ventana" }.Start();
         // El instalador, al actualizar, pide que te cierres: así se guarda lo pendiente (antes te cerraba a la fuerza)
-        var cerrar = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "AlfaWars-LaJauria-cerrar");
+        var cerrar = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.AutoReset, "AlfaWars-LaJauria-cerrar" + SufijoInstancia);
         new System.Threading.Thread(() => { cerrar.WaitOne(); Dispatcher.BeginInvoke(() => Shutdown()); }) { IsBackground = true, Name = "Cerrar para actualizar" }.Start();
         try { ArrancarApp(); }
         catch (Exception ex)

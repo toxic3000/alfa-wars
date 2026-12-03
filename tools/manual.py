@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "3.1.0"
+PUBLICACION = "3.2.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -100,6 +100,9 @@ CAPTURAS = {
     "instalador-1": "inst310/instalador-1.png", "instalador-2": "inst310/instalador-2.png",
     "instalador-3": "inst310/instalador-3.png", "instalador-4": "inst310/instalador-4.png",
     "asistente": "capt310/asistente-1220x780.png",
+    # 3.2: el aviso de versión nueva, «Calibrar con el juego» y la salud de Alfa Wars
+    "inicio-version": "capt320/01-inicio-version.png", "ajustes-juego": "capt320/09-ajustes-juego.png",
+    "ajustes-salud": "capt320/09b-ajustes-salud.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -153,6 +156,9 @@ RECORTES = {
     "objetivos": (0, 90, 360, 820),
     "guias": (0, 90, 420, 840),
     "ajustes": (0, 90, 720, 820),
+    "inicio-version": (20, 108, 1340, 166),          # 3.2: el aviso de versión nueva, arriba de Inicio
+    "ajustes-juego": (15, 130, 720, 412),            # 3.2: «Dentro del juego» con «Calibrar con el juego…»
+    "ajustes-salud": (15, 226, 700, 518),            # 3.2: «Salud de Alfa Wars y versión»
 }
 # Llamadas numeradas sobre una captura: (id, juego) -> [(x, y)] en pixeles de la captura
 # ORIGINAL (antes del recorte). El JSON trae la leyenda en el mismo orden.

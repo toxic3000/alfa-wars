@@ -125,6 +125,23 @@
         </Border>
 
         <DockPanel x:Name="Contenido" Margin="24,16">
+        <!-- 3.2: hay una versión nueva (se instala encima con un clic) -->
+        <Border x:Name="BarraVersion" DockPanel.Dock="Top" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Oro}" BorderThickness="3,0,0,0"
+                Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <Button x:Name="VersionActualizar" Content="⬇  Actualizar ahora" Padding="12,3" Margin="0,0,8,0" Click="VersionActualizar_Click"
+                            ToolTip="Descarga el instalador de la versión nueva de GitHub y lo instala encima: tus datos y tus opciones se quedan"/>
+                    <Button Content="Novedades" Padding="10,3" Margin="0,0,8,0" Click="VersionNovedades_Click" ToolTip="Abre la página de la versión en GitHub"/>
+                    <Button Content="Ahora no" Padding="10,3" Click="VersionAhoraNo_Click" AutomationProperties.Name="Ahora no, no avisar de esta versión"/>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="VersionTitulo" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="VersionDetalle" Foreground="{DynamicResource Tenue}" FontSize="12" TextWrapping="Wrap"/>
+                    <ProgressBar x:Name="VersionBarra" Height="4" Margin="0,6,0,0" Maximum="1" Visibility="Collapsed"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
         <!-- 0.9.1: qué es esta pestaña, para quien empieza (se quita con «Entendido») -->
         <Border x:Name="BarraAyuda" DockPanel.Dock="Top" Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Acento}" BorderThickness="3,0,0,0"
                 Padding="14,10" Margin="0,0,0,12" Visibility="Collapsed">
@@ -837,6 +854,15 @@
                         <Button Content="📁  Ver copias automáticas" Click="CopiaCarpeta_Click"/>
                     </WrapPanel>
                     <TextBlock x:Name="CopiasTexto" Style="{StaticResource TextoTenue}" Margin="0,6,0,0"/>
+
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Salud de Alfa Wars y versión"/>
+                    <TextBlock Style="{StaticResource TextoTenue}" Margin="0,0,0,8" TextWrapping="Wrap"
+                               Text="Lo que Alfa Wars sabe de sí misma en tu PC: si guarda bien tus datos, si ha tenido errores o avisos que se repiten, y si hay versión nueva."/>
+                    <StackPanel x:Name="SaludLista" Margin="0,0,0,8"/>
+                    <WrapPanel>
+                        <Button Content="🔄  Buscar versión nueva" Click="BuscarVersion_Click" Margin="0,0,8,6"/>
+                        <CheckBox x:Name="ChkBuscarVersiones" Content="Avisarme al abrir si hay versión nueva" VerticalAlignment="Center" Margin="0,0,8,6" Click="ChkBuscarVersiones_Click"/>
+                    </WrapPanel>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Diagnóstico"/>
                     <TextBlock x:Name="DiagTexto" FontFamily="Consolas" FontSize="11" Foreground="{DynamicResource Tenue}" TextWrapping="Wrap"/>

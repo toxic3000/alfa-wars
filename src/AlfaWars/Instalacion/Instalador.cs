@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 ﻿using System.Diagnostics;
 using System.IO.Compression;
 using System.Reflection;
@@ -296,11 +296,29 @@ public static class ModoInstalador
                 else
                 {
                     bool habia = Motor.Instalada() is not null;
-                    Motor.Instalar(new Motor.Opciones(Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto,
+                    var destino = Motor.Instalada()?.carpeta ?? Motor.CarpetaPorDefecto;
+                    Motor.Instalar(new Motor.Opciones(destino,
                         !habia || File.Exists(Motor.AccesoEscritorio), !habia || File.Exists(Motor.AccesoMenu), Motor.ConWindowsAhora()), new Progress<(double, string)>());
+                    // 3.2: al actualizar desde la app («Actualizar ahora»), se vuelve a abrir la versión nueva
+                    if (args.Contains("/abrir")) Process.Start(new ProcessStartInfo(Path.Combine(destino, "AlfaWars.exe")) { UseShellExecute = true, WorkingDirectory = destino });
                 }
             }
-            catch (Exception ex) { Console.Error.WriteLine(ex.Message); codigo = 1; }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex.Message); codigo = 1;
+                if (!desinstalar && args.Contains("/abrir"))
+                {
+                    // 3.2: si falló después de cerrar Alfa Wars, no te quedes sin ella: se vuelve a abrir la que haya (la de antes, si
+                    // se deshizo) y el fallo queda en su registro, para que el informe de salud lo enseñe.
+                    try { Api.Registro.Escribir("Actualizar: el instalador falló: " + ex.Message); } catch { }
+                    try
+                    {
+                        if (Motor.Instalada() is { } i)
+                            Process.Start(new ProcessStartInfo(Path.Combine(i.carpeta, "AlfaWars.exe")) { UseShellExecute = true, WorkingDirectory = i.carpeta });
+                    }
+                    catch { }
+                }
+            }
             Application.Current.Shutdown(codigo);
             return true;
         }

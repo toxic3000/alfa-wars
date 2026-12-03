@@ -33,7 +33,7 @@
       "bloques": [
         {"t": "intro", "texto": "Alfa Wars 是一款 Windows 程式，在你玩 Guild Wars 2 時陪著你：告訴你今天做什麼最划算、每個世界王何時開打、你的東西值多少錢、怎麼達成你的目標，以及取得任何物品該走哪條路，從一個材料到一把傳奇武器都行。在遊戲中，左上角圖示旁的一隻狼會開啟它的選單，顯示最重要的資訊，你的指南路線也會畫在地圖上。"},
         {"t": "ilustracion", "id": "flujo", "e": {"juego": "Guild Wars 2", "juego_tx": "你的遊戲，完全不動它", "mumble": "MumbleLink：地圖、位置和角色", "alfa": "Alfa Wars", "alfa_tx": "視窗、狼和它的選單，在你的電腦上", "api": "官方 API：你的帳號（用你的金鑰）", "anet": "ArenaNet", "anet_tx": "Guild Wars 2 官方 API", "nunca": "Alfa Wars 只會讀取：絕不寫入遊戲，也不會替你按鍵。"}, "pie": "Alfa Wars 的資訊從哪裡來。"},
-        {"t": "nota", "texto": "**到 3.1 為止的新功能。** 自 2.0 以來新增：**專精**（尚未花費的點數夠升什麼，以及離你最近、能給專精點數的成就）、**傳奇軍械庫**（你缺少的欄位、最適合你的和離你最近的傳奇裝備）、角色的**裝備檢查**和**生日**、沒有空缺步驟、也不再要求數百個每日寶箱的傳奇裝備**路線**、**你需要的元事件**，以及 3.0 時 Inicio（首頁）中的 **Tu cuenta en un vistazo**（帳號一覽）。**3.1 新增：** Alfa Wars **進入遊戲內**：遊戲圖示旁的狼會開啟它的選單（也就是以前的面板），你的指南路線會畫在地圖和小地圖上；**Metas**（目標）分頁（賺金幣、升級、傳奇裝備與收藏）；Inicio 中的 **Para ti**（為你推薦）；**Preparando Alfa Wars**（正在準備 Alfa Wars），在一切開始前先下載資料；只有一個視窗，卡片和分頁也更清楚。"},
+        {"t": "nota", "texto": "**到 3.2 為止的新功能。** 自 2.0 以來新增：**專精**（尚未花費的點數夠升什麼，以及離你最近、能給專精點數的成就）、**傳奇軍械庫**（你缺少的欄位、最適合你的和離你最近的傳奇裝備）、角色的**裝備檢查**和**生日**、沒有空缺步驟、也不再要求數百個每日寶箱的傳奇裝備**路線**、**你需要的元事件**，以及 3.0 時 Inicio（首頁）中的 **Tu cuenta en un vistazo**（帳號一覽）。**3.1 新增：** Alfa Wars **進入遊戲內**：遊戲圖示旁的狼會開啟它的選單（也就是以前的面板），你的指南路線會畫在地圖和小地圖上；**Metas**（目標）分頁（賺金幣、升級、傳奇裝備與收藏）；Inicio 中的 **Para ti**（為你推薦）；**Preparando Alfa Wars**（正在準備 Alfa Wars），在一切開始前先下載資料；只有一個視窗，卡片和分頁也更清楚。**3.2 新增：** Alfa Wars **自動更新**（視窗頂端會出現提示，附 **Actualizar ahora**（立即更新）按鈕）；**Calibrar con el juego**（與遊戲校準），讓路線落在正確位置；Ajustes（設定）中的**健康報告**；狼不再擋住黑獅貿易公司的圖示。"},
         {"t": "h", "texto": "它會做什麼、不會做什麼"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "juego", "titulo": "它是獨立程式", "texto": "它不會安裝進 GW2，也不會碰遊戲：狼、它的選單和路線都是疊在遊戲上方畫出來的，就像 Blish HUD 或 TacO 一樣。遊戲也不會幫你開啟它：請在玩之前自己開啟，或讓它隨 Windows 啟動。"},
@@ -117,7 +117,7 @@
       "icono": "panel",
       "bloques": [
         {"t": "intro", "texto": "當 GW2 設為「Ventana a pantalla completa」（無邊框視窗）時，Alfa Wars 會在遊戲左上角的圖示旁放一隻狼。點一下狼就能開啟或關閉 Alfa Wars 的選單，選單就在牠的正下方：目標的下一步、目前的指南與方向箭頭、你計畫中的下一步、即將到來的活動、你所在地圖還剩下什麼、寶庫、你的金幣和每日重置時間。遊戲上方不再有單獨浮動的小面板。"},
-        {"t": "lista", "titulo": "狼：", "items": ["點一下就能開啟或關閉選單；也可以按 [[Ctrl]]+[[Alt]]+[[O]]，或使用時鐘旁 Alfa Wars 圖示中的 **Menú dentro del juego**（遊戲內選單）；", "[[Shift]] + 拖曳可以移動牠，並會記住你放的位置；", "狼身上出現一個圓點，代表你有未讀的提醒：開啟選單就能閱讀；", "在 **Ajustes → Dentro del juego**（設定 → 遊戲內）中，可以顯示或隱藏牠，也可以 **Volver a poner el lobo en su sitio**（把狼放回原位）。"]},
+        {"t": "lista", "titulo": "狼：", "items": ["點一下就能開啟或關閉選單；也可以按 [[Ctrl]]+[[Alt]]+[[O]]，或使用時鐘旁 Alfa Wars 圖示中的 **Menú dentro del juego**（遊戲內選單）；", "[[Shift]] + 拖曳可以移動牠，並會記住你放的位置；", "牠從距離角落 334 px 處開始，位在遊戲圖示右邊，不會擋住黑獅貿易公司的圖示（3.2 之前是 292 px）；如果你自己移動過牠，牠會留在你放的位置；", "狼身上出現一個圓點，代表你有未讀的提醒：開啟選單就能閱讀；", "在 **Ajustes → Dentro del juego**（設定 → 遊戲內）中，可以顯示或隱藏牠，也可以 **Volver a poner el lobo en su sitio**（把狼放回原位）。"]},
         {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": [
           "標題列：按右鍵開啟它的選項。上面的按鈕可開啟視窗、摺疊選單和關閉選單。",
           "狀態：你的角色，以及最後一次讀取 API 的時間。",
@@ -133,8 +133,13 @@
         ], "pie": "Alfa Wars 的選單（在遊戲外擷取的畫面，所以顯示「Esperando a Guild Wars 2」（等待 Guild Wars 2））。"},
         {"t": "h", "texto": "路線，畫在遊戲地圖上"},
         {"t": "p", "texto": "當你正在進行一份探索指南（在 **Guías**（指南）中），Alfa Wars 會在遊戲中畫出它的路線：開啟大地圖時，上面會出現編號的點；想要的話，小地圖上也能顯示。就像 Blish HUD 或 TacO，它只會疊在上方畫出來：不碰遊戲，也不會按任何鍵。"},
-        {"t": "lista", "titulo": "在 **Ajustes → Dentro del juego**（設定 → 遊戲內）中：", "items": ["**Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)**（開啟遊戲地圖時，在上面畫出指南路線）；", "**También sobre el minimapa**（小地圖上也畫）；", "**Ajuste de la escala de la ruta**（路線比例調整）：如果點的位置不對，就拖動這個控制項（0.50 到 1.50），直到對齊為止。"]},
-        {"t": "nota", "texto": "路線只會出現在你正在跟隨的指南所在的地圖上。每個點的位置是依據遊戲公開的資訊（MumbleLink）計算的；如果在你的電腦上點和地圖對不起來，請使用比例調整。"},
+        {"t": "lista", "titulo": "在 **Ajustes → Dentro del juego**（設定 → 遊戲內）中：", "items": ["**Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)**（開啟遊戲地圖時，在上面畫出指南路線）；", "**También sobre el minimapa**（小地圖上也畫）；", "**Ajuste de la escala de la ruta**（路線比例調整）：如果點的位置不對，就使用 **Calibrar con el juego…**（與遊戲校準，見下文），或拖動這個控制項（0.50 到 1.50），直到對齊為止。"]},
+        {"t": "nota", "texto": "路線只會出現在你正在跟隨的指南所在的地圖上。每個點的位置是依據遊戲公開的資訊（MumbleLink）計算的；如果在你的電腦上點和地圖對不起來，請與遊戲校準，或使用比例調整。"},
+        {"t": "h", "texto": "與遊戲校準"},
+        {"t": "img", "img": "ajustes-juego", "pie": "Ajustes → Dentro del juego（設定 → 遊戲內）：路線比例調整，以及下方的「Calibrar con el juego…」。"},
+        {"t": "pasos", "items": ["在 **Ajustes → Dentro del juego**（設定 → 遊戲內）中，按下 **Calibrar con el juego…**（與遊戲校準）。", "切到遊戲，打開大地圖（[[M]]）。", "拖曳地圖，讓你的角色遠離中央。", "把滑鼠放在角色的箭頭正上方，按 [[Ctrl]]+[[Alt]]+[[C]]。路線比例會自動算出，Ajustes 中的滑桿也會移到對應的位置。"]},
+        {"t": "lista", "titulo": "校準時：", "items": ["地圖上方會有一條提示列告訴你該做什麼；它會讓滑鼠穿過，所以你可以拖曳地圖；", "只會讀取游標的位置：不會在遊戲中點擊或移動任何東西；", "如果這次點擊不合理（角色在中央、滑鼠在角色另一邊，或算出的比例超出正常範圍），會告訴你，而且不做任何變更；", "你有 3 分鐘；超過就會自動取消。這段期間，按鈕會顯示 **Cancelar la calibración**（取消校準）。"]},
+        {"t": "nota", "texto": "校準時，[[Ctrl]]+[[Alt]]+[[C]] 用來標記角色的位置，而不是複製下一個活動的傳送點。如果這個快捷鍵已被其他程式佔用（或和你鍵盤上的 [[AltGr]] 衝突），按鈕會告訴你：關閉那個程式並重新開啟 Alfa Wars，或手動拖動滑桿。"},
         {"t": "h", "texto": "En este mapa（這張地圖）"},
         {"t": "lista", "titulo": "選單上的一張卡片，進入地圖時會自動切換，告訴你這張地圖還剩下什麼：", "items": ["這張地圖的下一個大型活動（meta）；進行中時顯示「ahora」（現在），今天已完成時顯示「ya hoy」（今日已完成）；", "**你目前的角色**在這張地圖已完成的英雄挑戰（需要 `characters` 和 `progression` 權限）；", "你在 **Guías**（指南）探索這張地圖時已標記的內容；", "這張地圖有幾個專精洞察。"]},
         {"t": "p", "texto": "在碎層大廳（迷霧碎層）裡，它會改為顯示今日碎層。要隱藏或重新顯示：在選單標題列按右鍵 → **Mostrar «en este mapa» y los fractales del día**（顯示「這張地圖」和今日碎層）；**Ajustes → Dentro del juego** 裡也有同樣的選項。"},
@@ -159,7 +164,7 @@
           {"teclas": ["Ctrl", "Alt", "R"], "texto": "從你目前的位置重新排序探索路線。"},
           {"teclas": ["Ctrl", "Alt", "G"], "texto": "開啟 Oro（金幣）分頁。"},
           {"teclas": ["Ctrl", "Alt", "E"], "texto": "開啟 Eventos（活動）分頁。"},
-          {"teclas": ["Ctrl", "Alt", "C"], "texto": "複製下一個活動的傳送點，方便貼到聊天室。"},
+          {"teclas": ["Ctrl", "Alt", "C"], "texto": "複製下一個活動的傳送點，方便貼到聊天室。校準時：標記角色的位置。"},
           {"teclas": ["Ctrl", "Alt", "T"], "texto": "選單點擊穿透：點擊會傳到遊戲。"}
         ]},
         {"t": "consejo", "texto": "你在遊戲聊天室打字時，快捷鍵會暫時停用，以免干擾。使用西班牙文或拉丁美洲鍵盤時，[[AltGr]] 等於 [[Ctrl]]+[[Alt]]：如果某個快捷鍵會打出字元（例如 [[AltGr]]+[[E]] 的「€」），Alfa Wars 就不使用它，並在啟動時提醒你（開啟狼的選單就能看到）。在 Alfa Wars 視窗中，按 [[F1]] 可以查看所有快捷鍵。"}
@@ -444,8 +449,16 @@
       "icono": "ajustes",
       "bloques": [
         {"t": "dos", "img": "ajustes", "lado": "der", "prop": "40", "pie": "Ajustes：上方是金鑰和直播模式。", "bloques": [
-          {"t": "lista", "titulo": "在 Ajustes（設定）中你會找到：", "items": ["**Cuenta**（帳號）：API 金鑰、**Actualizar ahora**（立即更新）和直播模式。", "**Rutas y objetivos**（路線與目標）：分配庫存和新目標的模式。", "**Ayuda**（說明）：**Explicar cada pestaña al abrirla**（開啟分頁時說明，用兩句話，直到你按下「Entendido」（了解））和詞彙表。", "**Exploración**（探索）、**Colores**（顏色，8 種主題，包括一種淺色和一種高對比，以及強調色）和 **Dentro del juego**（遊戲內：狼、地圖上的路線和選單的選項）。", "**Windows**：Iniciar Alfa Wars con Windows（隨 Windows 啟動）。", "**Atajos de teclado**（快捷鍵）、**Enciclopedia**、**Tamaño del texto**（文字大小）、**Copias de seguridad**（備份）和 **Diagnóstico**（診斷）。"]}
+          {"t": "lista", "titulo": "在 Ajustes（設定）中你會找到：", "items": ["**Cuenta**（帳號）：API 金鑰、**Actualizar ahora**（立即更新）和直播模式。", "**Rutas y objetivos**（路線與目標）：分配庫存和新目標的模式。", "**Ayuda**（說明）：**Explicar cada pestaña al abrirla**（開啟分頁時說明，用兩句話，直到你按下「Entendido」（了解））和詞彙表。", "**Exploración**（探索）、**Colores**（顏色，8 種主題，包括一種淺色和一種高對比，以及強調色）和 **Dentro del juego**（遊戲內：狼、地圖上的路線和選單的選項）。", "**Windows**：Iniciar Alfa Wars con Windows（隨 Windows 啟動）。", "**Atajos de teclado**（快捷鍵）、**Enciclopedia**、**Tamaño del texto**（文字大小）、**Copias de seguridad**（備份）、**Salud de Alfa Wars y versión**（Alfa Wars 健康狀況與版本）和 **Diagnóstico**（診斷）。"]}
         ]},
+        {"t": "h", "texto": "新版本：自動更新"},
+        {"t": "img", "img": "inicio-version", "pie": "視窗頂端的新版本提示。"},
+        {"t": "lista", "titulo": "開啟時，Alfa Wars 會到 GitHub 檢查有沒有新版本（最多每 6 小時一次）。如果有，視窗頂端會出現提示，附三個按鈕：", "items": ["**Actualizar ahora**（立即更新）：下載安裝程式，確認完整後覆蓋安裝。你的資料、金鑰和選項都會保留。Alfa Wars 會自動關閉再重新開啟；", "**Novedades**（更新內容）：開啟 GitHub 上該版本的頁面；", "**Ahora no**（暫不）：不再提醒這個版本。"]},
+        {"t": "nota", "texto": "在 **Ajustes → Salud de Alfa Wars y versión**（設定 → Alfa Wars 健康狀況與版本）中，**Buscar versión nueva**（檢查新版本）會立即檢查，**Avisarme al abrir si hay versión nueva**（開啟時提醒新版本）可以開啟或關閉提示。此功能從 3.2 起生效：升級到 3.2 仍和以前一樣，用 **Instalar-AlfaWars.exe** 覆蓋安裝你現有的版本。"},
+        {"t": "h", "texto": "Alfa Wars 健康狀況"},
+        {"t": "img", "img": "ajustes-salud", "pie": "Ajustes → Salud de Alfa Wars y versión：正常的項目，以及用琥珀色標出、值得查看的項目。"},
+        {"t": "lista", "titulo": "在 **Ajustes → Salud de Alfa Wars y versión** 中，Alfa Wars 會用它已存在你電腦上的資訊檢查自己：", "items": ["帳號的快速副本有沒有存好、是不是最新的（就是它讓你的資料在開啟時立刻出現）；", "最近 7 天的錯誤，以及最後一個；", "重複 5 次以上的警告；", "啟動時資料花了多久才準備好。"]},
+        {"t": "p", "texto": "有問題的項目會以琥珀色顯示，並說明該怎麼做。需要協助時，**Copiar informe**（複製報告，在下方的 **Diagnóstico** 中）會把一切整理好，方便你求助時貼上，不含你的 API 金鑰。"},
         {"t": "h", "texto": "直播模式"},
         {"t": "p", "texto": "如果你在直播或分享螢幕，請開啟 **Modo para retransmitir**（直播模式，位於 Ajustes → Cuenta）：你的帳號、角色（顯示為「Personaje 1」、「Personaje 2」……）和公會都不會出現在視窗或遊戲內選單上，貼上的金鑰也會被隱藏。本手冊的截圖就是這樣拍的。"},
         {"t": "h", "texto": "給 OBS 用的文字"},
@@ -471,7 +484,7 @@
           {"q": "我在遊戲中看不到狼。", "a": "請把 GW2 設為 **Ventana a pantalla completa**（無邊框視窗）模式（*Opciones → Gráficos*（選項 → 圖形））：全螢幕模式下看不到。狼在載入畫面時或遊戲不在前景時不會出現。確認 **Ajustes → Dentro del juego**（設定 → 遊戲內）中已勾選顯示牠；如果你把牠移到奇怪的地方，請使用 **Volver a poner el lobo en su sitio**（把狼放回原位）。"},
           {"q": "我點了狼，卻看不到選單。", "a": "選單只能在遊戲中、角色已進入地圖時開啟。它會在載入畫面時和遊戲不在前景時自動隱藏；如果你開啟了相關選項，開著地圖或戰鬥中也會隱藏。記得遊戲不會幫你開啟 Alfa Wars：請先自己開啟，或保持勾選 **Iniciar Alfa Wars con Windows**（隨 Windows 啟動）。"},
           {"q": "出現「Preparando Alfa Wars」（正在準備 Alfa Wars），什麼都不能用。", "a": "第一次開啟時，以及百科全書下載或更新期間，這是正常的：請等它完成（第一次需要幾分鐘）。如果網路斷線，請按 **Intentar otra vez**（再試一次）。"},
-          {"q": "路線的點在地圖上的位置不對。", "a": "在 **Ajustes → Dentro del juego**（設定 → 遊戲內）中拖動 **Ajuste de la escala de la ruta**（路線比例調整），直到對齊為止。如果不想讓路線疊在上面，請取消勾選 **Pintar la ruta de tu guía sobre el mapa del juego**（在遊戲地圖上畫出指南路線）或 **También sobre el minimapa**（小地圖上也畫）。"},
+          {"q": "路線的點在地圖上的位置不對。", "a": "在 **Ajustes → Dentro del juego**（設定 → 遊戲內）中使用 **Calibrar con el juego…**（與遊戲校準）：打開大地圖，把滑鼠放在角色上，按 [[Ctrl]]+[[Alt]]+[[C]]（見「與遊戲校準」）。也可以手動拖動 **Ajuste de la escala de la ruta**（路線比例調整），直到對齊為止。如果不想讓路線疊在上面，請取消勾選 **Pintar la ruta de tu guía sobre el mapa del juego**（在遊戲地圖上畫出指南路線）或 **También sobre el minimapa**（小地圖上也畫）。"},
           {"q": "它說我的金鑰缺少某個權限。", "a": "建立金鑰時沒有勾選全部八個權限。到 https://account.arena.net/applications 重新建立一把全部勾選的金鑰，貼到 **Ajustes → Clave de API de Guild Wars 2**。沒有 `progression` 就看不到今日進度；沒有 `wallet` 看不到金幣；沒有 `builds` 看不到裝備；沒有 `tradingpost` 看不到你的訂單。"},
           {"q": "我剛做完的事還沒顯示出來。", "a": "官方 API 每隔幾分鐘才更新一次，Alfa Wars 每分鐘讀取一次（角色資料每 5 分鐘一次）。在主視窗按 [[F5]] 可立即讀取你的帳號。"},
           {"q": "為什麼「en este mapa」（這張地圖）沒有顯示我的英雄挑戰？", "a": "你的金鑰需要 `characters` 和 `progression` 權限。如果已經有了，可能是那張地圖的點位還沒下載：在 **Guías** 打開那張地圖一次。另外，這裡算的是你目前角色的進度，不是整個帳號。"},
@@ -479,6 +492,9 @@
           {"q": "某個快捷鍵沒有作用。", "a": "看看啟動時的提醒（開啟狼的選單）：它會告訴你是否有其他程式已經使用了這個快捷鍵，或在你的鍵盤上它會打出字元（[[AltGr]]）。你在遊戲聊天室打字時，快捷鍵不會作用。"},
           {"q": "怎麼關閉 Alfa Wars？", "a": "選單的 **×** 只會關閉它。要結束：在時鐘旁的圖示按右鍵 → **Salir**（結束），或在遊戲內選單的選項中（在它的標題列按右鍵）選 **Salir de Alfa Wars**。"},
           {"q": "我的資料存在哪裡？", "a": "在 `%APPDATA%\\AlfaWars`（Ajustes → Diagnóstico → **Abrir la carpeta de datos**）。動任何東西之前，先在 Ajustes → Copias de seguridad 做一份備份。如果出了問題，**Copiar informe**（複製報告，在 Diagnóstico 中）會收集求助所需的資訊。"},
+          {"q": "要怎麼更新 Alfa Wars？", "a": "從 3.2 起，有新版本時視窗頂端會出現提示：按下 **Actualizar ahora**（立即更新），它會自動覆蓋安裝，不會遺失你的資料、金鑰和選項。想自己檢查：**Ajustes → Salud de Alfa Wars y versión → Buscar versión nueva**（檢查新版本）。如果你的版本比 3.2 舊，請用 **Instalar-AlfaWars.exe** 覆蓋安裝。"},
+          {"q": "有些地方怪怪的，我想求助。", "a": "查看 **Ajustes → Salud de Alfa Wars y versión**（設定 → Alfa Wars 健康狀況與版本）：有問題的項目會以琥珀色顯示，並說明該怎麼做。求助時，按下 **Copiar informe**（複製報告，在 Diagnóstico 中）並貼到你的訊息裡：包含版本、系統和最近的錯誤，不含你的 API 金鑰。"},
+          {"q": "狼擋住了遊戲的某個圖示。", "a": "從 3.2 起，狼從距離角落 334 px 處開始，替遊戲圖示（包括黑獅貿易公司的圖示）留出空間。如果你自己移動過牠，牠會留在你放的位置：[[Shift]] + 拖曳可以移動牠，或使用 **Ajustes → Dentro del juego → Volver a poner el lobo en su sitio**（把狼放回原位）。"},
           {"q": "使用它會違反遊戲規則嗎？", "a": "Alfa Wars 只讀取 GW2 分享給外部程式的資訊和官方 API；不修改遊戲，也不做任何自動化，符合 ArenaNet 對第三方工具的規範。這是一個與 ArenaNet 無官方關係的粉絲專案。"},
           {"q": "我不小心移除了某樣東西。", "a": "你有 10 秒可以找回：按主視窗底部列的 **Deshacer (Ctrl+Z)**（復原），或按 [[Ctrl]]+[[Z]]。適用於待辦事項、每日例行、刷金紀錄和從計畫中移除的東西（從計畫中移除的東西在每日重置前也可以透過 **Devolver al plan lo que quitaste hoy**（把今天移除的放回計畫）找回）。"}
         ]}

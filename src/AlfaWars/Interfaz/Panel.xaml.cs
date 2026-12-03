@@ -28,6 +28,10 @@ public partial class Panel : Window
     private EstadoJugador? _jugador;
     private bool _leyendoApi, _ocultoPorUsuario = true, _completando;   // 3.1: el panel es el menú del lobo dentro del juego: empieza cerrado
     private Superposicion? _superposicion;
+    /// <summary>3.2: lo de dentro del juego (para calibrar desde Ajustes).</summary>
+    internal Superposicion? EnJuego => _superposicion;
+    /// <summary>3.2: ¿funciona Ctrl+Alt+C? (otro programa puede tenerlo, o chocar con AltGr). Sin él no se puede calibrar.</summary>
+    internal bool CalibrarPosible => !_atajosOcupados.Contains(11) && !_atajosChocan.Contains(11);
 
     public Panel()
     {
@@ -765,7 +769,7 @@ public partial class Panel : Window
                 case 8: if (_ventana is null || !_ventana.IsLoaded || !_ventana.IsVisible) AbrirVentana(); _ventana?.IrAOro(); break;
                 case 9: CambiarAtravesable(); break;
                 case 10: Eventos_Click(this, null!); break;
-                case 11: CopiarProximo(); break;
+                case 11: if (_superposicion is { Calibrando: true } sc) sc.ConfirmarCalibrar(); else CopiarProximo(); break;   // 3.2: al calibrar, «aquí está mi personaje»
             }
             manejado = true;
             return IntPtr.Zero;

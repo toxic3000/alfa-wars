@@ -20,8 +20,9 @@ if ($LASTEXITCODE) { throw 'Hay pruebas que fallan: no se genera el instalador' 
 # Sin comprimir a propósito: comprimido pesa 69 MB pero usa ~90 MB más de memoria al estar abierto junto al juego.
 Write-Host '1/2 Publicando la aplicación (un solo archivo, sin comprimir para usar menos memoria)...'
 & $dotnet publish $app -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true `
-    -p:IncludeNativeLibrariesForSelfExtract=true -o $salidaApp
+    -p:IncludeNativeLibrariesForSelfExtract=true "-p:PathMap=$raiz=C:\AlfaWars" -o $salidaApp
 if ($LASTEXITCODE) { throw 'Falló la publicación de la app' }
+# PathMap: las rutas de compilación que quedan dentro del .exe no llevan tu usuario de Windows (3.2)
 Get-ChildItem $salidaApp -Filter *.pdb | Remove-Item
 
 Write-Host '2/2 Preparando el instalador...'
