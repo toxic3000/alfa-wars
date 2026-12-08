@@ -1,0 +1,53 @@
+{
+ "_fuente": "ArenaNet, API oficial v1/event_details (centro de cada jefe) pasado a coordenadas del continente: [mapa, x, y]",
+ "Admiral Taidha Covington": [
+  73,
+  48870.8,
+  33547.1
+ ],
+ "Svanir Shaman Chief": [
+  28,
+  56082.1,
+  29387.5
+ ],
+ "Megadestroyer": [
+  39,
+  51936.6,
+  39388.3
+ ],
+ "Fire Elemental": [
+  35,
+  40349.8,
+  33744.5
+ ],
+ "The Shatterer": [
+  20,
+  62521.2,
+  29060.9
+ ],
+ "Great Jungle Wurm": [
+  34,
+  42366.7,
+  33177.1
+ ],
+ "Shadow Behemoth": [
+  15,
+  44825.8,
+  30045.2
+ ],
+ "Claw of Jormag": [
+  30,
+  55877.4,
+  25415.4
+ ],
+ "Golem Mark II": [
+  39,
+  53988.8,
+  38924.3
+ ],
+ "Tequatl the Sunless": [
+  53,
+  48440.4,
+  38557.6
+ ]
+}

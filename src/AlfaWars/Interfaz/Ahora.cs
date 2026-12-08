@@ -1,0 +1,157 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using AlfaWars.Api;
+using AlfaWars.Datos;
+using AlfaWars.Eventos;
+using AlfaWars.Exploracion;
+
+namespace AlfaWars.Interfaz;
+
+/// <summary>3.4: junta lo que hace falta para «¿Qué hago ahora?» (Inicio y el menú del lobo) y empieza lo elegido.</summary>
+internal static class Ahora
+{
+    private static Guias.Progreso A => Estado.Ajustes;
+
+    /// <summary>Las misiones hechas de un personaje, según la API (las pone quien las lea).</summary>
+    internal static (string personaje, HashSet<int>? hechas) Misiones;
+
+    private static int Nivel => Estado.Cuenta?.Personajes.FirstOrDefault(p => p.Nombre == Explorador.Personaje)?.Nivel ?? 80;
+
+    internal static List<Idea> Ideas(int minutos, bool soloFlechas)
+    {
+        var ahora = DateTime.UtcNow;
+        var j = Estado.Jugador;
+        var pj = Estado.Cuenta?.Personajes.FirstOrDefault(p => p.Nombre == Explorador.Personaje);
+        var mision = Misiones.personaje == Explorador.Personaje ? DatosMapas.Siguientes(Misiones.hechas, pj?.Raza, Nivel).FirstOrDefault(q => Explorador.Comienzo(q) is not null) : null;
+        var rutas = new List<RutaPosible>();
+        var aqui = j is null ? null : Mapas.Buscar(j.MapaId);
+        foreach (var modo in new[] { TipoRuta.Heroe, TipoRuta.Dominio, TipoRuta.Todo })
+        {
+            // Sin saber cuáles tienes ya, mandarte a por puntos que a lo mejor hiciste no ayuda
+            if (Explorador.TipoDe(modo) is { } t && !Explorador.Confirmado(t)) continue;
+            if (aqui is not null && Explorador.Quedan(aqui.Id, modo).quedan is > 0 and var q) rutas.Add(new(modo, aqui, q, true));
+            else if (Explorador.SiguienteMapa(modo, aqui?.Id ?? 0, Nivel) is { } s) rutas.Add(new(modo, s.mapa, s.quedan, false));
+        }
+        var tareas = new List<Tarea>();
+        if (!soloFlechas)
+        {
+            var hoy = Planificador.Dia(ahora);
+            tareas = PlanDeHoy.Calcular(Planificador.Datos(null, soloCalculadas: true).datos, 50).Where(t => t.Clave is null || A.PlanHoyNo.GetValueOrDefault(t.Clave) != hoy).ToList();
+        }
+        return QueHago.Ideas(minutos, ahora, EventosGuia.Proximas(ahora, 1, Nivel), A.EventosFavoritos, mision,
+            mision is null ? "" : Mapas.Buscar((uint)Explorador.Comienzo(mision)!.Mapa)?.Nombre ?? "", rutas, tareas, m => (VisualRuta.Icono(m), VisualRuta.Color(m)));
+    }
+
+    /// <summary>Empieza lo elegido con las flechas. False si no se pudo (o no es de las que llevan flechas).</summary>
+    internal static async Task<bool> Empezar(Idea i)
+    {
+        if (i.Evento is { } c) return c.O.FinUtc > DateTime.UtcNow && EventosGuia.Ir(c.O);
+        if (i.Mision is { } q) return Explorador.IniciarMision(q);
+        if (i.Ruta is { } r) return await Explorador.Iniciar(r.mapa, r.modo) == true;
+        return false;
+    }
+
+    /// <summary>Las misiones de tu personaje, para proponer la que sigue aunque el juego esté cerrado.</summary>
+    internal static async Task LeerMisiones()
+    {
+        var pj = Explorador.Personaje;
+        if (Misiones.personaje == pj || Estado.Cuenta is not { } c || !c.PermisosClave.Contains("progression") || !c.PermisosClave.Contains("characters") || !c.Personajes.Any(p => p.Nombre == pj)) return;
+        if (await ClienteGw2.MisionesHechas(pj) is { } h) Misiones = (pj, h);
+    }
+}
+
+public partial class VentanaAlfa
+{
+    private bool _ahoraAbierto;
+    private string? _ideaClave;
+
+    /// <summary>El botón grande «¿Qué hago ahora?» de Inicio o, abierto, la idea: un dibujo, una frase y «Llévame».</summary>
+    private void PintarAhora()
+    {
+        InicioAhora.Children.Clear();
+        if (!_ahoraAbierto)
+        {
+            var oscuro = Textos.Pincel("#101410");
+            var fila = new StackPanel
+            {
+                Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center,
+                Children =
+                {
+                    new TextBlock { Text = "✦", FontSize = 32, FontFamily = new FontFamily("Segoe UI Symbol"), Foreground = oscuro, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) },
+                    new StackPanel { Children =
+                    {
+                        new TextBlock { Text = "¿Qué hago ahora?", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = oscuro },
+                        new TextBlock { Text = "Dime cuánto tiempo tienes y elijo por ti", FontSize = 13, Foreground = oscuro },
+                    } },
+                },
+            };
+            var caja = new Border { Background = (Brush)FindResource("Acento"), CornerRadius = new CornerRadius(14), Padding = new Thickness(20, 14, 20, 14), Child = fila };
+            var b = Clic.Boton(caja, AbrirAhora, "¿Qué hago ahora? Dime cuánto tiempo tienes y elijo por ti");
+            b.Margin = new Thickness(0, 0, 12, 14);
+            InicioAhora.Children.Add(b);
+            return;
+        }
+        var ideas = Ahora.Ideas(A.AhoraMinutos, soloFlechas: false);
+        var i = QueHago.Actual(ideas, _ideaClave);
+        _ideaClave = i?.Clave;
+
+        var tiempos = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center };
+        foreach (var min in QueHago.Tiempos)
+        {
+            var t = new RadioButton { Content = min == 60 ? "1 hora" : $"{min} min", IsChecked = A.AhoraMinutos == min, GroupName = "AhoraTiempo", Style = (Style)FindResource("Pestana"), FontSize = 15, Margin = new Thickness(0, 0, 6, 0) };
+            t.Click += (_, _) => { A.AhoraMinutos = min; A.Guardar(); _ideaClave = null; PintarAhora(); };
+            tiempos.Children.Add(t);
+        }
+        var cerrar = new Button { Content = "✕", Padding = new Thickness(8, 2, 8, 2), ToolTip = "Cerrar", VerticalAlignment = VerticalAlignment.Top };
+        cerrar.Click += (_, _) => { _ahoraAbierto = false; PintarAhora(); };
+        DockPanel.SetDock(cerrar, Dock.Right);
+        var dentro = new StackPanel { Children = { new DockPanel { Children = { cerrar, tiempos } } } };
+        if (i is null)
+            dentro.Children.Add(new TextBlock { Text = "No encuentro nada para ese rato: prueba con más tiempo.", FontSize = 15, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 24, 0, 18) });
+        else
+        {
+            var color = Textos.Pincel(i.Color);
+            dentro.Children.Add(new TextBlock { Text = i.Icono, FontSize = 64, Foreground = color, FontFamily = new FontFamily("Segoe UI Symbol, Segoe UI Emoji"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 8, 0, 0) });
+            dentro.Children.Add(new TextBlock { Text = Privacidad.Texto(i.Titulo), FontSize = 24, FontWeight = FontWeights.Bold, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap });
+            dentro.Children.Add(new TextBlock { Text = Privacidad.Texto(i.Porque), FontSize = 14, Foreground = color, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+            dentro.Children.Add(new TextBlock { Text = $"unos {i.Minutos} min", Style = (Style)FindResource("TextoTenue"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 4, 0, 0) });
+            var ir = new Button { Content = i.ConFlechas ? "➤  Llévame" : "➤  Ver", Style = (Style)FindResource("BotonPrincipal"), FontSize = 18, Padding = new Thickness(36, 10, 36, 10) };
+            ir.Click += (_, _) => HacerIdea(i);
+            var otra = new Button { Content = "↻  Otra idea", FontSize = 15, Padding = new Thickness(16, 8, 16, 8), Margin = new Thickness(10, 0, 0, 0), IsEnabled = ideas.Count > 1, VerticalAlignment = VerticalAlignment.Center };
+            otra.Click += (_, _) => { _ideaClave = QueHago.Siguiente(ideas, i.Clave)?.Clave; PintarAhora(); };
+            dentro.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 2), Children = { ir, otra } });
+        }
+        InicioAhora.Children.Add(new Border
+        {
+            Background = (Brush)FindResource("Tarjeta"), BorderBrush = i is null ? (Brush)FindResource("Borde") : Textos.Pincel(i.Color), BorderThickness = new Thickness(2),
+            CornerRadius = new CornerRadius(14), Padding = new Thickness(20, 14, 20, 18), Margin = new Thickness(0, 0, 12, 14), Child = dentro,
+        });
+    }
+
+    private async void AbrirAhora()
+    {
+        _ahoraAbierto = true; _ideaClave = null;
+        PintarAhora();
+        try
+        {
+            await Mapas.Lista();
+            await Ahora.LeerMisiones(); await LeerHechos();
+            if (_ahoraAbierto && PagInicio.Visibility == Visibility.Visible) PintarAhora();
+        }
+        catch (Exception ex) { Registro.Escribir("¿Qué hago ahora?: " + ex.Message); }
+    }
+
+    private async void HacerIdea(Idea i)
+    {
+        if (i.Accion is { } a) { IrAComando(a); return; }
+        bool bien;
+        try { bien = await Ahora.Empezar(i); } catch (Exception ex) { Registro.Escribir("¿Qué hago ahora?: " + ex.Message); bien = false; }
+        if (!bien) { PieEstado.Text = "Eso ya no se puede hacer ahora: mira otra idea."; _ideaClave = null; PintarAhora(); return; }
+        _ahoraAbierto = false;
+        PieEstado.Text = TextoListo;
+        PintarMosaicos();
+    }
+
+    private static string TextoListo => Estado.Jugador is null ? "➤ Listo: abre Guild Wars 2 y sigue las flechas." : "➤ Listo: vuelve al juego y sigue las flechas.";
+}

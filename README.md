@@ -6,23 +6,41 @@
 
 ### Tu compañero para **Guild Wars 2** · hecho por La Jauría
 
-El lobo dentro del juego, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
+Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-3.1-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-3.4-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 3.1](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 3.4](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
-<img src="docs/capturas/inicio.png" width="900" alt="Inicio de Alfa Wars: tu plan de hoy, tu oro y la Bóveda del Brujo">
+<img src="docs/capturas/inicio.png" width="900" alt="Inicio de Alfa Wars: ocho botones grandes">
 
 </div>
 
 ---
+
+## ✦ Nuevo en la 3.4: ¿qué hago ahora?
+
+- **Abre sin esperas.** La enciclopedia viene dentro del instalador y se pone al día sola, en segundo plano.
+- **«¿Qué hago ahora?».** Di si tienes 15 min, 30 min o 1 hora: te propone **una** cosa, y «Llévame» la empieza. En Inicio y en el lobo del juego.
+- **Flechas hasta los eventos.** Alfa Wars te avisa antes de un jefe, te da el punto de ruta para viajar y te guía al llegar al mapa.
+
+<img src="docs/capturas/inicio-ahora.png" width="420" alt="¿Qué hago ahora?: una sola propuesta"> <img src="docs/capturas/eventos.png" width="420" alt="Eventos, con el botón Llévame">
+
+## ➤ Nuevo en la 3.3: sigue las flechas
+
+- **El camino dentro del juego.** Flechas en el suelo hasta tu destino; lo que ya andaste desaparece.
+- **Rutas de lo que tú quieras.** Solo puntos de héroe, solo de dominio, el mapa entero, una misión o un evento. Pulsa el lobo y elige un dibujo.
+- **Un cuadro pequeño de verdad.** Solo a dónde vas y el próximo paso.
+- **Inicio y Guías, muy visuales.** Ocho botones grandes y el mapa dibujado con tu ruta. Tus datos siguen en «Ver todos mis datos».
+- **El lobo**, más a la derecha, lejos del icono del León Negro.
+
+<img src="docs/capturas/juego-camino.png" width="420" alt="Flechas en el suelo (dibujo de muestra)"> <img src="docs/capturas/guias.png" width="420" alt="Guías: el mapa con tu ruta">
 
 ## 🛠 Nuevo en la 3.2: fiable en tu PC
 
@@ -91,7 +109,7 @@ Desde la 1.0, nueve versiones salidas de un estudio de qué usan y piden los mej
 ### 🗒 Tu plan de hoy, a tu medida
 Dile cuánto tiempo tienes y elige lo que cabe. Cada cosa dice cuánto tarda, **Ir →** te lleva justo a ella y **✕** la quita hasta el reinicio. Cuenta tu rutina, tus pendientes, tus eventos favoritos y lo que piden tus objetivos.
 
-<img src="docs/capturas/inicio.png" width="420" alt="Tu plan de hoy">
+<img src="docs/capturas/inicio-datos.png" width="420" alt="Tu plan de hoy">
 
 </td>
 <td width="50%" valign="top">

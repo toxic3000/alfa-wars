@@ -21,7 +21,9 @@ public sealed record EstadoJugador(
     int Especializacion = 0,
     // 3.1: para pintar dentro del juego (la ruta sobre el mapa y el minimapa)
     float MapaCentroX = 0, float MapaCentroY = 0, float MapaEscala = 0,
-    int BrujulaAncho = 0, int BrujulaAlto = 0, float BrujulaGiro = 0, bool BrujulaArriba = false, bool BrujulaRota = false)
+    int BrujulaAncho = 0, int BrujulaAlto = 0, float BrujulaGiro = 0, bool BrujulaArriba = false, bool BrujulaRota = false,
+    // 3.3: la cámara, para pintar el camino en el suelo
+    float CamX = 0, float CamY = 0, float CamZ = 0, float MiraY = 0, float Fov = 0)
 {
     /// <summary>Metros por unidad de continente (1 unidad = 24 pulgadas).</summary>
     public const float MetrosPorUnidad = 0.6096f;
@@ -106,7 +108,24 @@ public sealed class EnlaceMumble : IDisposable
         return Ultimo;
     }
 
-    internal sealed record Identidad(string Nombre, int Profesion, int Especializacion, int TamanoUi, bool Comandante);
+    /// <summary>
+    /// 3.3: solo dónde estás y hacia dónde mira la cámara, para pintar el camino con fluidez entre dos lecturas normales. No cambia
+    /// nada de lo que decide <see cref="Leer"/> (pantallas de carga, juego cerrado…). Null si aún no hay lecturas.
+    /// </summary>
+    private uint _tickCamara;
+    private DateTime _cambioCamara;
+    public EstadoJugador? LeerCamara()
+    {
+        if (_vista is null || Ultimo is null || Cargando) return null;
+        _vista.ReadArray(0, _bloque, 0, _bloque.Length);
+        // Con el juego parado (una pantalla de carga que empieza) tampoco hay nada que pintar; Leer espera 2 s para lo demás
+        uint tick = BitConverter.ToUInt32(_bloque, 4);
+        var ahora = _reloj();
+        if (tick != _tickCamara) { _tickCamara = tick; _cambioCamara = ahora; }
+        return tick == 0 || ahora - _cambioCamara > TimeSpan.FromMilliseconds(500) ? null : Interpretar(_bloque, _identidad);
+    }
+
+    internal sealed record Identidad(string Nombre, int Profesion, int Especializacion, int TamanoUi, bool Comandante, float Fov = 0);
 
     internal static Identidad LeerIdentidad(string json)
     {
@@ -116,7 +135,8 @@ public sealed class EnlaceMumble : IDisposable
             var r = doc.RootElement;
             int Entero(string p, int def) => r.TryGetProperty(p, out var x) && x.TryGetInt32(out var n) ? n : def;
             return new Identidad(r.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "", Entero("profession", 0), Entero("spec", 0), Entero("uisz", 1),
-                r.TryGetProperty("commander", out var c) && c.ValueKind == JsonValueKind.True);
+                r.TryGetProperty("commander", out var c) && c.ValueKind == JsonValueKind.True,
+                r.TryGetProperty("fov", out var fv) && fv.TryGetSingle(out var fov) ? fov : 0);
         }
         catch { return new Identidad("", 0, 0, 1, false); }
     }
@@ -145,7 +165,8 @@ public sealed class EnlaceMumble : IDisposable
             Especializacion: id.Especializacion,
             MapaCentroX: F(Contexto + 68), MapaCentroY: F(Contexto + 72), MapaEscala: F(Contexto + 76),
             BrujulaAncho: BitConverter.ToUInt16(b, Contexto + 52), BrujulaAlto: BitConverter.ToUInt16(b, Contexto + 54), BrujulaGiro: F(Contexto + 56),
-            BrujulaArriba: (ui & 0x02) != 0, BrujulaRota: (ui & 0x04) != 0);
+            BrujulaArriba: (ui & 0x02) != 0, BrujulaRota: (ui & 0x04) != 0,
+            CamX: F(556), CamY: F(560), CamZ: F(564), MiraY: F(572), Fov: id.Fov);
     }
 
     private static string Texto(byte[] b, int inicio, int caracteres)

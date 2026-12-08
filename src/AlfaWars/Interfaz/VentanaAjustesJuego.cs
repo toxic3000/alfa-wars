@@ -15,10 +15,16 @@ public partial class VentanaAlfa
             c.Click += (_, _) => { cambiar(c.IsChecked == true); A.Guardar(); };
             return c;
         }
-        AjustesJuego.Children.Add(Opcion("Enseñar el lobo dentro del juego (clic: abre el menú; Mayús + arrastrar: moverlo)", A.LoboEnJuego, v => A.LoboEnJuego = v));
+        AjustesJuego.Children.Add(Opcion("Enseñar el lobo dentro del juego (clic: abre el menú; arrástralo para moverlo)", A.LoboEnJuego, v => A.LoboEnJuego = v));
         var sitio = new Button { Content = "Volver a poner el lobo en su sitio", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
         sitio.Click += (_, _) => { A.LoboX = A.LoboY = -1; A.Guardar(); PieEstado.Text = "El lobo vuelve a su sitio, junto a los iconos del juego."; };
         AjustesJuego.Children.Add(sitio);
+        AjustesJuego.Children.Add(Opcion("Pintar el camino en el suelo del juego (flechas y faro)", A.CaminoEnJuego, v => A.CaminoEnJuego = v));
+        AjustesJuego.Children.Add(Opcion("Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)", A.GuiaEnJuego, v => A.GuiaEnJuego = v));
+        var sitioGuia = new Button { Content = "Volver a poner el cuadro en su sitio", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 10) };
+        sitioGuia.Click += (_, _) => { A.GuiaX = A.GuiaY = -1; A.Guardar(); PieEstado.Text = "El cuadro vuelve arriba, en el centro del juego."; };
+        AjustesJuego.Children.Add(sitioGuia);
+        AjustesJuego.Children.Add(Opcion("Proponerme ir a un jefe que va a empezar (como mucho una vez por hora) o a tus eventos favoritos", A.ProponerEventos, v => A.ProponerEventos = v));
         AjustesJuego.Children.Add(Opcion("Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)", A.RutaEnJuego, v => A.RutaEnJuego = v));
         AjustesJuego.Children.Add(Opcion("También sobre el minimapa", A.RutaEnMinimapa, v => A.RutaEnMinimapa = v));
         AjustesJuego.Children.Add(new TextBlock { Text = "Ajuste de la escala de la ruta (si los puntos no caen en su sitio)", Foreground = (System.Windows.Media.Brush)FindResource("Tenue") });

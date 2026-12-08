@@ -26,8 +26,9 @@ public partial class VentanaAlfa
 
     private static readonly Dictionary<TipoPunto, string> ColorTipo = new()
     {
-        [TipoPunto.PuntoRuta] = "#62A4DA", [TipoPunto.Interes] = "#E8EDE6", [TipoPunto.Vista] = "#B57BFF",
-        [TipoPunto.Corazon] = "#E0B04B", [TipoPunto.Desafio] = "#4BC0C0", [TipoPunto.Maestria] = "#8BE04E",
+        // 3.3: los mismos que dentro del juego y en el mapa
+        [TipoPunto.PuntoRuta] = VisualRuta.Color(TipoPunto.PuntoRuta), [TipoPunto.Interes] = VisualRuta.Color(TipoPunto.Interes), [TipoPunto.Vista] = VisualRuta.Color(TipoPunto.Vista),
+        [TipoPunto.Corazon] = VisualRuta.Color(TipoPunto.Corazon), [TipoPunto.Desafio] = VisualRuta.Color(TipoPunto.Desafio), [TipoPunto.Maestria] = VisualRuta.Color(TipoPunto.Maestria),
     };
 
     private int? _mapaPedido;
@@ -35,12 +36,14 @@ public partial class VentanaAlfa
     /// <summary>Abre Guías con ese mapa elegido (desde la paleta Ctrl+K).</summary>
     internal void AbrirMapa(int id)
     {
+        VerMisiones(false);
         _mapaPedido = id;
         if (TabGuias.IsChecked == true) _ = PintarMapas(); else TabGuias.IsChecked = true;
     }
 
     private async Task PintarMapas()
     {
+        _ = LeerHechos();   // 3.3
         ChkExplorarSolo.IsChecked = A.ExplorarAlEntrar;
         ChkOfrecer.IsChecked = !A.ExplorarAlEntrar && A.OfrecerExploracion;
         ExpNada.IsChecked = !A.ExplorarAlEntrar && !A.OfrecerExploracion;
@@ -83,7 +86,7 @@ public partial class VentanaAlfa
         string? region = FiltroRegion.SelectedIndex > 0 ? (string)FiltroRegion.SelectedItem : null;
         int nivel = Estado.Cuenta?.Personajes.FirstOrDefault(p => p.Nombre == Explorador.Personaje)?.Nivel ?? 80;
         var enJuego = Estado.Jugador?.MapaId;
-        var lista = _mapas.Where(m => (t.Length == 0 || cmp.IndexOf(m.Nombre, t, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
+        var lista = _mapas.Where(m => !m.Nombre.Contains("(públic") && (t.Length == 0 || cmp.IndexOf(m.Nombre, t, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0)
                                       && (region is null || m.Region == region)
                                       && (MapaMiNivel.IsChecked != true || (m.NivelMin <= nivel && m.NivelMax >= Math.Min(nivel, 80) - 15)))
             .Select(m =>
@@ -97,21 +100,21 @@ public partial class VentanaAlfa
             }).ToList();
         var antes = _mapaFicha?.Id;
         ListaMapas.ItemsSource = lista;
-        MapasResumen.Text = $"{Textos.N(lista.Count, "mapa", "mapas")}" + (Explorador.Personaje == "(sin personaje)" ? " · el progreso se guarda por personaje: abre el juego" : $" · progreso de {Datos.Privacidad.Personaje(Explorador.Personaje)}");
+        if (!_verMisiones) MapasResumen.Text = $"{Textos.N(lista.Count, "mapa", "mapas")}" + (Explorador.Personaje == "(sin personaje)" ? " · el progreso se guarda por personaje: abre el juego" : $" · progreso de {Datos.Privacidad.Personaje(Explorador.Personaje)}");
         if (antes is int a) ListaMapas.SelectedItem = lista.FirstOrDefault(v => v.Mapa.Id == a);
     }
 
     private void BuscarMapa_Cambio(object s, TextChangedEventArgs e)
     {
         PistaMapa.Visibility = BuscarMapa.Text.Length == 0 ? Visibility.Visible : Visibility.Hidden;
-        if (_mapas.Count > 0) FiltrarMapas();
+        if (_verMisiones) FiltrarMisiones(); else if (_mapas.Count > 0) FiltrarMapas();
     }
     private void FiltroMapa_Click(object s, RoutedEventArgs e) => FiltrarMapas();
     private void FiltroRegion_Cambio(object s, SelectionChangedEventArgs e) { if (!_llenandoRegiones && _mapas.Count > 0) FiltrarMapas(); }
 
     private async void ListaMapas_Cambio(object s, SelectionChangedEventArgs e)
     {
-        if (ListaMapas.SelectedItem is not MapaVM v) return;
+        if (ListaMapas.SelectedItem is not MapaVM v || _verMisiones) return;
         _mapaFicha = v.Mapa;
         MapaVacio.Visibility = Visibility.Collapsed;
         MapaFicha.Visibility = Visibility.Visible;
@@ -126,20 +129,25 @@ public partial class VentanaAlfa
 
     private void PintarFichaMapa()
     {
+        if (_verMisiones) { PintarFichaMision(); return; }
         if (_mapaFicha is not { } m) return;
-        var hechos = Explorador.Hechos(m.Id);
-        var (h, total) = Explorador.Cuenta(m.Id, _puntosFicha);
-        var orden = Mapas.Ordenar(_puntosFicha.Where(p => Explorador.Incluido(p.Tipo) && !hechos.Contains(p.Clave)).ToList(), null);
+        MapaNombre.Text = m.Nombre; MapaRegion.Text = m.Region.ToUpperInvariant();
+        // 3.3: hecho es también lo que la API dice que tienes (puntos de héroe y de dominio)
+        var hechos = _puntosFicha.Where(p => Explorador.EstaHecho(m.Id, p)).Select(p => p.Clave).ToHashSet();
+        var enRuta = _puntosFicha.Where(p => Explorador.EnRuta(_modoFicha, p.Tipo)).ToList();
+        int h = enRuta.Count(p => hechos.Contains(p.Clave)), total = enRuta.Count;
+        var orden = Mapas.Ordenar(enRuta.Where(p => !hechos.Contains(p.Clave)).ToList(), null);
         double metros = Mapas.Metros(orden);
         MapaInfoTexto.Text = _puntosFicha.Count == 0
             ? "Este mapa no tiene nada que explorar, o no se pudo leer ahora (¿sin conexión?): elígelo otra vez para reintentar."
-            : $"Niveles {m.NivelMin}–{m.NivelMax} · {h} de {total} hechos · te quedan ~{metros / 1000:0.0} km de recorrido";
+            : total == 0 ? $"Aquí no hay {Explorador.NombreModo(_modoFicha).ToLowerInvariant()}" : TextoRuta(total - h, metros);
         MapaBarra.Value = total == 0 ? 0 : h / (double)total;
-        BotonGuiar.Content = Explorador.Mapa?.Id == m.Id ? "✔  Guiando en el juego" : "▶  Guiar en el juego";
+        BotonGuiar.Content = Explorador.Mapa?.Id == m.Id && Explorador.Modo == _modoFicha ? "✔  Guiando en el juego" : "▶  Guiarme";
+        PintarRutaFicha(m);
 
         // Chips por tipo: clic para incluirlo o quitarlo de la ruta
         MapaTipos.Children.Clear();
-        foreach (var g in _puntosFicha.GroupBy(p => p.Tipo).OrderBy(g => g.Key))
+        foreach (var g in _puntosFicha.Where(p => p.Tipo != TipoPunto.Maestria).GroupBy(p => p.Tipo).OrderBy(g => g.Key))
         {
             bool incluido = Explorador.Incluido(g.Key);
             int hh = g.Count(p => hechos.Contains(p.Clave));
@@ -159,22 +167,28 @@ public partial class VentanaAlfa
             MapaTipos.Children.Add(b);
         }
 
-        var visibles = orden.Concat(_puntosFicha.Where(p => Explorador.Incluido(p.Tipo) && hechos.Contains(p.Clave)))
-                            .Concat(_puntosFicha.Where(p => !Explorador.Incluido(p.Tipo)));
+        bool Va(Punto p) => Explorador.EnRuta(_modoFicha, p.Tipo);
+        var visibles = orden.Concat(_puntosFicha.Where(p => Va(p) && hechos.Contains(p.Clave))).Concat(_puntosFicha.Where(p => !Va(p)));
         ListaPuntos.ItemsSource = visibles.Select(p => new PuntoVM(p, hechos.Contains(p.Clave), p.Icono,
-            Textos.Pincel(Explorador.Incluido(p.Tipo) ? ColorTipo[p.Tipo] : "#5A635A"),
-            p.Nombre, Punto.NombreTipo(p.Tipo) + (p.Nivel > 0 ? $" · nivel {p.Nivel}" : "") + (Explorador.Incluido(p.Tipo) ? "" : " · fuera de la ruta"),
+            Textos.Pincel(Va(p) ? ColorTipo[p.Tipo] : "#5A635A"),
+            p.Nombre, Punto.NombreTipo(p.Tipo) + (p.Nivel > 0 ? $" · nivel {p.Nivel}" : "") + (Va(p) ? "" : " · fuera de la ruta"),
             p.Chat ?? "")).ToList();
     }
 
     private async void GuiarMapa_Click(object s, RoutedEventArgs e)
     {
+        if (_verMisiones)
+        {
+            if (_misionFicha is { } q) PieEstado.Text = Explorador.IniciarMision(q) ? $"Te guío hasta «{q.Nombre}»: entra al juego y sigue las flechas" : "No se sabe dónde se hace esa misión";
+            PintarFichaMision();
+            return;
+        }
         if (_mapaFicha is null) return;
         // 0.9.13: si no se pudieron leer sus puntos (sin conexión), se dice (antes decía «Guiando» sin hacer nada)
         var mapa = _mapaFicha;
-        var r = await Explorador.Iniciar(mapa);
+        var r = await Explorador.Iniciar(mapa, _modoFicha);
         // 0.9.16: null = elegiste otro mientras se descargaba (no es «sin conexión»)
-        if (r is not null) PieEstado.Text = r == true ? $"Guiando «{mapa.Nombre}» en el panel del juego"
+        if (r is not null) PieEstado.Text = r == true ? $"Te guío por «{mapa.Nombre}»: entra al juego y sigue las flechas"
             : $"No se pudieron leer los puntos de «{mapa.Nombre}» (¿sin conexión?). Prueba otra vez en un rato.";
         PintarFichaMapa(); FiltrarMapas();
     }

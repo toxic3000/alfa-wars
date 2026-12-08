@@ -1,5 +1,23 @@
 [
   {
+    "version": "3.4.0",
+    "titulo": "¿Qué hago ahora?",
+    "puntos": [
+      "Un botón grande, «¿Qué hago ahora?»: dices si tienes 15, 30 o 60 minutos y te propone una sola cosa, con «Llévame». También en el menú del lobo, dentro del juego.",
+      "Flechas hasta los eventos: «Llévame» en la pestaña Eventos, con la cuenta atrás en el cuadro pequeño y el punto de ruta para viajar. Dentro del juego te propone algún jefe que va a empezar (se apaga en Ajustes).",
+      "Se abre sin esperas: la enciclopedia ya viene con Alfa Wars y se pone al día sola mientras la usas."
+    ]
+  },
+  {
+    "version": "3.3.0",
+    "titulo": "Sigue las flechas",
+    "puntos": [
+      "El camino dentro del juego: flechas en el suelo hacia tu destino. Las que ya pasaste desaparecen; si el destino queda a tu espalda, una flecha en el borde te dice hacia dónde girar.",
+      "Rutas de lo que tú quieras: solo puntos de héroe, solo de dominio, vistas… o una misión de tu historia. Pulsa el lobo del juego y elige un dibujo. El cuadro pequeño ya solo dice a dónde vas y el próximo paso.",
+      "Inicio y Guías, mucho más visuales: ocho botones grandes y el mapa dibujado con tu ruta. Tus datos siguen en «Ver todos mis datos». Y el lobo, más a la derecha, lejos del icono del León Negro."
+    ]
+  },
+  {
     "version": "3.2.0",
     "titulo": "Fiable en tu PC",
     "puntos": [

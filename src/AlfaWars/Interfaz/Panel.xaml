@@ -9,7 +9,7 @@
         <StackPanel>
             <!-- Cabecera: se arrastra desde aquí -->
             <DockPanel x:Name="Cabecera" Background="{DynamicResource Fondo2}" MouseLeftButtonDown="Cabecera_Arrastrar" ToolTip="Arrastra para mover · clic derecho: opciones del panel">
-                <Button DockPanel.Dock="Right" Content="✕" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Cerrar_Click" ToolTip="Ocultar el panel (Alfa Wars sigue en la bandeja; Ctrl+Alt+O lo vuelve a mostrar). Mayús + clic: cerrar Alfa Wars"/>
+                <Button DockPanel.Dock="Right" Content="✕" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Cerrar_Click" ToolTip="Ocultar el panel (vuelve con el lobo → Más → «Panel con todo»). Mayús + clic: cerrar Alfa Wars"/>
                 <Button DockPanel.Dock="Right" x:Name="BotonPlegar" Content="▾" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Plegar_Click" ToolTip="Plegar o desplegar"/>
                 <TextBlock DockPanel.Dock="Right" x:Name="Candado" Text="🔒" FontSize="11" VerticalAlignment="Center" Margin="0,0,4,0" Visibility="Collapsed" ToolTip="Posición bloqueada (clic derecho para desbloquear)"/>
                 <Button DockPanel.Dock="Right" Content="☰" Padding="8,2" BorderThickness="0" Background="Transparent" Click="Abrir_Click" ToolTip="Abrir Alfa Wars (Ctrl+Alt+A)"/>

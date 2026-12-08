@@ -3,6 +3,9 @@ using AlfaWars.Juego;
 
 namespace AlfaWars.Exploracion;
 
+/// <summary>3.3: qué ruta sigues: el mapa entero, solo un tipo de punto, una misión o un sitio suelto.</summary>
+public enum TipoRuta { Todo, Heroe, Dominio, PuntosRuta, Vistas, Corazones, Mision, Destino }
+
 /// <summary>La exploración en curso: qué mapa, en qué orden, qué falta. El progreso se guarda por personaje y mapa.</summary>
 public static class Explorador
 {
@@ -10,7 +13,7 @@ public static class Explorador
 
     public static MapaInfo? Mapa { get; private set; }
     public static List<Punto> Ruta { get; private set; } = new();
-    private static readonly HashSet<string> _saltados = new();
+    private static readonly List<string> _saltados = new();
 
     public static bool Activo => Mapa is not null;
 
@@ -47,11 +50,188 @@ public static class Explorador
         return cambio;
     }
 
-    // El panel pregunta esto 10 veces por segundo mientras exploras: los hechos se buscan una vez por pregunta, no una por punto
-    // (antes se montaba el texto «personaje|mapa» y se buscaba para cada uno de los 100–200 puntos, miles de veces por segundo)
+    // ---------------- 3.3: rutas por tipo, misiones y destinos ----------------
+
+    public static TipoRuta Modo { get; private set; } = TipoRuta.Todo;
+    public static Mision? Mision { get; private set; }
+    /// <summary>El nombre del destino suelto (un evento, por ejemplo) al que te lleva, si lo hay.</summary>
+    public static string? NombreDestino { get; private set; }
+
+    /// <summary>El tipo de punto que busca una ruta de un solo tipo (null: todos los que tengas elegidos).</summary>
+    public static TipoPunto? TipoDe(TipoRuta m) => m switch
+    {
+        TipoRuta.Heroe => TipoPunto.Desafio, TipoRuta.Dominio => TipoPunto.Maestria, TipoRuta.PuntosRuta => TipoPunto.PuntoRuta,
+        TipoRuta.Vistas => TipoPunto.Vista, TipoRuta.Corazones => TipoPunto.Corazon, TipoRuta.Mision or TipoRuta.Destino => TipoPunto.Destino, _ => null,
+    };
+
+    public static string NombreModo(TipoRuta m) => m switch
+    {
+        TipoRuta.Heroe => "Puntos de héroe", TipoRuta.Dominio => "Puntos de dominio", TipoRuta.PuntosRuta => "Puntos de ruta", TipoRuta.Vistas => "Vistas",
+        TipoRuta.Corazones => "Corazones", TipoRuta.Mision => "Misión", TipoRuta.Destino => "Destino", _ => "Todo el mapa",
+    };
+
+    /// <summary>«Puntos de héroe · Valle de la Reina»: qué estás haciendo, en una línea.</summary>
+    public static string Titulo => Modo switch
+    {
+        TipoRuta.Mision => Mision?.Nombre ?? "Misión",
+        TipoRuta.Destino => NombreDestino ?? "Destino",
+        _ => $"{NombreModo(Modo)} · {Mapa?.Nombre}",
+    };
+
+    private static bool EnRuta(TipoPunto t) => TipoDe(Modo) is { } solo ? t == solo : Incluido(t) && t is not (TipoPunto.Destino or TipoPunto.Maestria);
+    /// <summary>¿Cuenta este tipo en la ruta de ahora? Con «Todo el mapa», los que tengas elegidos en Guías.</summary>
+    internal static bool EnRuta(TipoRuta modo, TipoPunto t) => TipoDe(modo) is { } solo ? t == solo : Incluido(t) && t is not (TipoPunto.Destino or TipoPunto.Maestria);   // los de dominio no cuentan para el mapa: tienen su ruta
+
+    // Lo que dice la API que ya tienes: puntos de héroe (por personaje) y de dominio (de la cuenta)
+    private static (string personaje, HashSet<int> ids)? _heroe;
+    private static HashSet<int>? _dominio;
+
+    /// <summary>Lo que ya tienes según la API. Null = no se pudo leer (se queda lo de antes).</summary>
+    public static void Confirmar(string personaje, HashSet<int>? heroe, HashSet<int>? dominio)
+    {
+        bool cambio = false;
+        if (heroe is not null && !(_heroe is { } h && h.personaje == personaje && h.ids.SetEquals(heroe))) { _heroe = (personaje, heroe); cambio = true; }
+        if (dominio is not null && !(_dominio is { } d && d.SetEquals(dominio))) { _dominio = dominio; cambio = true; }
+        if (cambio) Cambio?.Invoke();
+    }
+    /// <summary>¿Se sabe por la API qué puntos de ese tipo tienes? (con qué personaje, si es de héroe)</summary>
+    public static bool Confirmado(TipoPunto t) => t == TipoPunto.Maestria ? _dominio is not null : t == TipoPunto.Desafio && _heroe is { } h && h.personaje == Personaje;
+
+    private static bool SegunApi(Punto p) => p.Tipo == TipoPunto.Desafio ? _heroe is { } h && h.ids.Contains(p.Id) && h.personaje == Personaje
+        : p.Tipo == TipoPunto.Maestria && _dominio?.Contains(p.Id) == true;
+
+    // Las paradas de una misión o un destino no se guardan: valen mientras dura la ruta
+    private static readonly HashSet<string> _visitados = new();
+    private static Dictionary<string, int> _mapaDeParada = new();
+
+    private static HashSet<string>? Marcados(int mapa) => A.Explorados.TryGetValue($"{Personaje}|{mapa}", out var h) ? h : null;
+
+    /// <summary>¿Está hecho ese punto? Porque lo marcaste (o llegaste) o porque lo dice la API.</summary>
+    public static bool EstaHecho(int mapa, Punto p) => p.Tipo == TipoPunto.Destino ? _visitados.Contains(p.Clave) : SegunApi(p) || Marcados(mapa)?.Contains(p.Clave) == true;
+
+    /// <summary>Lo que queda de la ruta, en orden; lo que dejaste para luego, al final.</summary>
+    public static List<Punto> Pendientes()
+    {
+        if (Mapa is not { } m) return new();
+        var h = Marcados(m.Id);   // una vez por pregunta, no una por punto: se pregunta 10 veces por segundo
+        var l = Ruta.Where(p => p.Tipo == TipoPunto.Destino ? !_visitados.Contains(p.Clave) : !(h?.Contains(p.Clave) == true || SegunApi(p))).ToList();
+        return _saltados.Count == 0 ? l : l.Where(p => !_saltados.Contains(p.Clave)).Concat(l.Where(p => _saltados.Contains(p.Clave)).OrderBy(p => _saltados.IndexOf(p.Clave))).ToList();
+    }
+
     // Lo que dejaste para el final vuelve cuando no queda nada más (antes no volvía nunca y el mapa salía como «¡explorado!» con puntos sin hacer)
-    public static Punto? Actual { get { if (Mapa is not { } m) return null; var h = Hechos(m.Id); return Ruta.FirstOrDefault(p => !h.Contains(p.Clave) && !_saltados.Contains(p.Clave)) ?? Ruta.FirstOrDefault(p => !h.Contains(p.Clave)); } }
-    public static Punto? Despues { get { if (Mapa is not { } m) return null; var h = Hechos(m.Id); return Ruta.Where(p => !h.Contains(p.Clave) && !_saltados.Contains(p.Clave)).Skip(1).FirstOrDefault(); } }
+    public static Punto? Actual => Pendientes().FirstOrDefault();
+    public static Punto? Despues => Pendientes().Skip(1).FirstOrDefault();
+
+    /// <summary>Cuánto llevas de la ruta de ahora (de ese tipo, o de las paradas de la misión).</summary>
+    public static (int hechos, int total) CuentaRuta()
+    {
+        if (Mapa is not { } m) return (0, 0);
+        return Modo == TipoRuta.Todo ? Cuenta(m.Id, _todos) : (Ruta.Count - Pendientes().Count, Ruta.Count);
+    }
+
+    /// <summary>Cuántos puntos de ese modo te quedan en un mapa, y de cuántos.</summary>
+    public static (int quedan, int total) Quedan(int mapa, TipoRuta modo)
+    {
+        var l = (Mapas.PuntosEnCache(mapa) ?? new()).Where(p => EnRuta(modo, p.Tipo)).ToList();
+        return (l.Count(p => !EstaHecho(mapa, p)), l.Count);
+    }
+
+    /// <summary>
+    /// El siguiente mapa al que ir con esa ruta: el más cercano con puntos pendientes, en tu continente y para tu nivel (primero, los de
+    /// tu misma región).
+    /// </summary>
+    public static (MapaInfo mapa, int quedan)? SiguienteMapa(TipoRuta modo, int desde, int nivel = 80)
+    {
+        if (Mapas.EnMemoria is not { } lista || TipoDe(modo) is TipoPunto.Destino) return null;
+        // Desde una instancia, la Niebla o un sitio que no se conoce: se cuenta desde Linde de la Divinidad
+        if (!DatosMapas.Mapas.TryGetValue(desde, out var aqui) || aqui.Continente != 1) aqui = DatosMapas.Mapas.GetValueOrDefault(18);
+        var region = Mapas.Buscar((uint)desde)?.Region;
+        (double x, double y) c0 = aqui is null ? (0, 0) : ((aqui.X0 + aqui.X1) / 2, (aqui.Y0 + aqui.Y1) / 2);
+        return lista.Where(m => m.Id != desde && m.NivelMin <= nivel && DatosMapas.SePuedeVisitar(m.Id, m.Nombre))
+            .Select(m => (m, q: Quedan(m.Id, modo).quedan, d: DatosMapas.Mapas[m.Id])).Where(x => x.q > 0)
+            .OrderByDescending(x => x.m.Region == region).ThenBy(x => Math.Pow((x.d.X0 + x.d.X1) / 2 - c0.x, 2) + Math.Pow((x.d.Y0 + x.d.Y1) / 2 - c0.y, 2))
+            .Select(x => ((MapaInfo, int)?)(x.m, x.q)).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Un punto de ruta por el que se llega antes: si el destino está lejos y hay uno que ahorra más de la mitad del camino. Con
+    /// los que marcaste como descubiertos primero; si no has marcado ninguno en el mapa, cualquiera (tú sabes si lo tienes).
+    /// </summary>
+    public static Punto? Atajo(EstadoJugador j)
+    {
+        if (Mapa is not { } m || Actual is not { } p || !Mapas.Es(j.MapaId, m.Id)) return null;
+        var (metros, _) = Mapas.Rumbo(j, p);
+        if (metros < 400) return null;
+        var wps = (Mapas.PuntosEnCache(m.Id) ?? new()).Where(x => x.Tipo == TipoPunto.PuntoRuta && x.Chat is not null && x.Clave != p.Clave).ToList();
+        var h = Marcados(m.Id);
+        if (h is not null && wps.Where(w => h.Contains(w.Clave)).ToList() is { Count: > 0 } mios) wps = mios;
+        else if (Modo is TipoRuta.Todo or TipoRuta.PuntosRuta) return null;   // explorando, los puntos de ruta son justo lo que aún no tienes
+        var w = wps.MinBy(w => Dist(w, p));
+        return w is not null && Dist(w, p) * EstadoJugador.MetrosPorUnidad < metros * 0.5 ? w : null;
+        static double Dist(Punto a, Punto b) => Math.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y));
+    }
+
+    /// <summary>Empieza una misión de la historia: te lleva hasta donde empieza (lo demás lo dice la estrella verde del juego). False si no se sabe dónde es.</summary>
+    public static bool IniciarMision(Mision q)
+    {
+        // La wiki da los sitios de la misión, no su orden: solo se usa el primero
+        if (Comienzo(q) is not { } c) return false;
+        var paradas = new[] { c };
+        IniciarParadas(TipoRuta.Mision, paradas.Select((x, i) => (Mapas.Buscar((uint)x.Mapa)!.Id, x.SoloMapa, x.X, x.Y, x.Nombre, (string?)null, q.Id * 100 + i)).ToList(), q, null);
+        return true;
+    }
+
+    /// <summary>Dónde empieza una misión: el primer sitio exacto de su primer mapa.</summary>
+    public static Parada? Comienzo(Mision q)
+    {
+        var l = q.Paradas.Where(x => Mapas.Buscar((uint)x.Mapa) is not null).ToList();
+        return l.FirstOrDefault(x => x.Mapa == l[0].Mapa && !x.SoloMapa) ?? l.FirstOrDefault();
+    }
+
+    /// <summary>Te lleva a un sitio suelto: el punto de ruta de un evento, por ejemplo.</summary>
+    public static bool IniciarDestino(string nombre, int mapa, Punto p, DateTime? empiezaUtc = null, DateTime? acabaUtc = null)
+    {
+        if (Mapas.Buscar((uint)mapa) is not { } m) return false;
+        _cita = empiezaUtc is { } i && acabaUtc is { } f ? (i, f) : null;
+        IniciarParadas(TipoRuta.Destino, new() { (m.Id, false, p.X, p.Y, nombre, p.Chat, 1) }, null, nombre);
+        return true;
+    }
+
+    private static readonly HashSet<string> _soloMapa = new();
+
+    // 3.4: si el destino es un evento, cuándo empieza y cuándo acaba (solo vale mientras la ruta es ese destino)
+    private static (DateTime empieza, DateTime acaba)? _cita;
+    public static (DateTime empieza, DateTime acaba)? Cita => Mapa is not null && Modo == TipoRuta.Destino ? _cita : null;
+
+    private static void IniciarParadas(TipoRuta modo, List<(int mapa, bool soloMapa, float x, float y, string nombre, string? chat, int id)> paradas, Mision? q, string? nombre)
+    {
+        _peticion++;
+        Modo = modo; Mision = q; NombreDestino = nombre;
+        _visitados.Clear(); _saltados.Clear(); _soloMapa.Clear(); _mapaDeParada = new(); _cerca = null;
+        Ruta = paradas.Select(x => new Punto(TipoPunto.Destino, x.id, x.nombre, x.x, x.y, 0, x.chat)).ToList();
+        for (int i = 0; i < paradas.Count; i++)
+        {
+            _mapaDeParada[Ruta[i].Clave] = paradas[i].mapa;
+            if (paradas[i].soloMapa) _soloMapa.Add(Ruta[i].Clave);
+        }
+        _todos = Ruta.ToList();
+        Mapa = Mapas.Buscar((uint)paradas[0].mapa);
+        A.RutaModo = modo.ToString(); A.RutaMision = q?.Id; A.ExplorandoMapa = null; A.Guardar();
+        Cambio?.Invoke();
+    }
+
+    /// <summary>Lo que queda de la ruta en el mapa donde estás (una misión puede tener paradas en otros mapas), con un sitio exacto.</summary>
+    public static IEnumerable<Punto> PendientesAqui(EstadoJugador j) =>
+        Pendientes().TakeWhile(p => !_mapaDeParada.TryGetValue(p.Clave, out var id) || p.Tipo != TipoPunto.Destino || Mapas.Es(j.MapaId, id)).Where(p => !SoloMapa(p));
+
+    /// <summary>La parada de ahora es «llega a este mapa» (no se sabe el sitio exacto).</summary>
+    public static bool SoloMapa(Punto p) => _soloMapa.Contains(p.Clave);
+
+    /// <summary>Al pasar de parada, el mapa es el de la siguiente.</summary>
+    private static void MapaDeLaParada()
+    {
+        if (Actual is { } p && _mapaDeParada.TryGetValue(p.Clave, out var id) && Mapa?.Id != id) Mapa = Mapas.Buscar((uint)id) ?? Mapa;
+    }
 
     public static (int hechos, int total) Cuenta(int mapa, IEnumerable<Punto> puntos)
     {
@@ -62,9 +242,9 @@ public static class Explorador
         foreach (var p in puntos)
         {
             if (ocultos.Count > 0 && ocultos.Contains(p.Tipo.ToString())) continue;
-            if (p.Tipo == TipoPunto.Maestria) continue;   // el juego no los cuenta para completar el mapa
+            if (p.Tipo is TipoPunto.Maestria or TipoPunto.Destino) continue;   // el juego no los cuenta para completar el mapa
             total++;
-            if (h.Contains(p.Clave)) hechos++;
+            if (h.Contains(p.Clave) || SegunApi(p)) hechos++;
         }
         return (hechos, total);
     }
@@ -73,7 +253,7 @@ public static class Explorador
 
     /// <summary>Empieza (o sigue) la exploración de un mapa, ordenando desde donde estás si estás en él.</summary>
     /// <returns>true si empezó; false si no se pudieron leer sus puntos; null si mientras tanto se pidió otro mapa (o se paró).</returns>
-    public static async Task<bool?> Iniciar(MapaInfo m)
+    public static async Task<bool?> Iniciar(MapaInfo m, TipoRuta modo = TipoRuta.Todo)
     {
         // 0.9.13: cada petición lleva su número; si mientras se descargaban los puntos de A entraste en B (que ya estaba en el PC),
         // al llegar A no te devuelve a A (antes: estabas en B y el panel decía «Viaja a A»)
@@ -81,9 +261,9 @@ public static class Explorador
         var puntos = await Mapas.Puntos(m);
         if (n != _peticion) return null;
         if (puntos.Count == 0) return false;   // no se pudieron leer: mejor nada que un «¡explorado!» falso
-        Mapa = m;
-        A.ExplorandoMapa = m.Id; A.Guardar();
-        _saltados.Clear();
+        Mapa = m; Modo = modo; Mision = null; NombreDestino = null;
+        A.ExplorandoMapa = m.Id; A.RutaModo = modo.ToString(); A.RutaMision = null; A.Guardar();
+        _saltados.Clear(); _cerca = null;
         Recalcular(puntos);
         return true;
     }
@@ -94,13 +274,13 @@ public static class Explorador
     public static void Recalcular(IReadOnlyList<Punto>? puntos = null)
     {
         if (Mapa is null) return;
+        if (TipoDe(Modo) is TipoPunto.Destino) { _ordenadoDesdeAqui = true; Cambio?.Invoke(); return; }   // las paradas de una misión van en su orden
         var todos = puntos ?? _todos;
-        var h = Hechos(Mapa.Id);
         var j = Estado.Jugador;
         (float, float)? desde = j is not null && Mapas.Es(j.MapaId, Mapa.Id) ? (j.ContX, j.ContY) : null;
         _ordenadoDesdeAqui = desde is not null;
-        var pendientes = todos.Where(p => Incluido(p.Tipo) && !h.Contains(p.Clave)).ToList();
-        Ruta = Mapas.Ordenar(pendientes, desde).Concat(todos.Where(p => Incluido(p.Tipo) && h.Contains(p.Clave))).ToList();
+        var pendientes = todos.Where(p => EnRuta(p.Tipo) && !EstaHecho(Mapa.Id, p)).ToList();
+        Ruta = Mapas.Ordenar(pendientes, desde).Concat(todos.Where(p => EnRuta(p.Tipo) && EstaHecho(Mapa.Id, p))).ToList();
         // Ruta guarda también los hechos (al final) para poder deshacer
         _todos = todos.ToList();
         Cambio?.Invoke();
@@ -111,11 +291,19 @@ public static class Explorador
     public static IReadOnlyList<Punto> Todos => _todos;
 
     public static void Terminar() { _peticion++; Mapa = null;   // 0.9.16: una descarga en marcha ya no vuelve a empezar la exploración que paraste
-        Ruta = new(); A.ExplorandoMapa = null; A.Guardar(); Cambio?.Invoke(); }
+        Ruta = new(); Modo = TipoRuta.Todo; Mision = null; NombreDestino = null; _visitados.Clear(); A.ExplorandoMapa = null; A.RutaMision = null; A.RutaModo = "Todo"; A.Guardar(); Cambio?.Invoke(); }
 
     public static void Marcar(Punto p, bool hecho)
     {
         if (Mapa is null) return;
+        if (p.Tipo == TipoPunto.Destino)
+        {
+            if (hecho) _visitados.Add(p.Clave); else _visitados.Remove(p.Clave);
+            MapaDeLaParada();
+            if (hecho && Actual is null) { A.RutaMision = null; A.RutaModo = "Todo"; A.Guardar(); }   // ya llegaste: al volver a abrir no te lleva otra vez
+            Cambio?.Invoke();
+            return;
+        }
         var h = Hechos(Mapa.Id);
         if (hecho) h.Add(p.Clave); else h.Remove(p.Clave);
         A.Guardar();
@@ -130,7 +318,7 @@ public static class Explorador
         if (Mapa?.Id == mapa) Cambio?.Invoke();
     }
 
-    public static void Saltar() { if (Actual is { } p) { _saltados.Add(p.Clave); Cambio?.Invoke(); } }
+    public static void Saltar() { if (Actual is { } p) { _saltados.Remove(p.Clave); _saltados.Add(p.Clave); MapaDeLaParada(); Cambio?.Invoke(); } }
     public static void Hecho() { if (Actual is { } p) Marcar(p, true); }
 
     public static void Reiniciar(int mapa)
@@ -158,6 +346,13 @@ public static class Explorador
         // La primera vez que estás en el mapa (al retomar o al elegirlo desde otro sitio), la ruta se ordena desde ti: antes
         // empezaba por el primer punto de ruta de la lista, que podía estar en la otra punta
         if (!_ordenadoDesdeAqui) Recalcular(_todos);
+        if (TipoDe(Modo) is TipoPunto.Destino)
+        {
+            if (Actual is { } parada && (SoloMapa(parada) || Mapas.Cerca(j, parada) || (Cita is not null && Mapas.Rumbo(j, parada).metros < 45))   /* un jefe ocupa mucho sitio */) { nuevos.Add(parada); Marcar(parada, true); }
+            return nuevos;
+        }
+        if (PasarDeLargo(j) is { } pasado) nuevos.Add(pasado);
+        int avisados = nuevos.Count;
         var h = Hechos(Mapa.Id);
         foreach (var p in Ruta)
             // Antes las vistas se marcaban al pasar por debajo (las coordenadas del mapa no tienen altura): ahora con «Hecho»
@@ -166,15 +361,47 @@ public static class Explorador
                 h.Add(p.Clave);
                 nuevos.Add(p);
             }
-        if (nuevos.Count > 0) { A.Guardar(); Cambio?.Invoke(); }
+        if (nuevos.Count > avisados) { A.Guardar(); Cambio?.Invoke(); }
         return nuevos;
+    }
+
+    // 3.3: los puntos que hay que hacer (héroe, dominio, vistas) no se pueden dar por hechos al llegar. Si estuviste un rato encima y te
+    // vas, seguramente lo hiciste: se pasa al siguiente sin pulsar nada. Si la API sabe cuáles tienes, decide ella (el punto vuelve a salir
+    // al final si no te lo dio); si no, se marca hecho (se puede desmarcar en Guías).
+    private static (string clave, DateTime desde)? _cerca;
+    internal static Func<DateTime> Reloj = () => DateTime.UtcNow;
+
+    /// <returns>El punto que se acaba de dar por hecho (para avisar), si lo hay.</returns>
+    private static Punto? PasarDeLargo(EstadoJugador j)
+    {
+        if (Actual is not { Tipo: TipoPunto.Desafio or TipoPunto.Maestria or TipoPunto.Vista or TipoPunto.Corazon } p || _saltados.Contains(p.Clave)) { _cerca = null; return null; }
+        var metros = Mapas.Rumbo(j, p).metros;
+        // Un corazón es una zona entera y lleva su rato
+        var (cerca, lejos, rato) = p.Tipo switch { TipoPunto.Corazon => (70, 120, 40), TipoPunto.Vista => (8, 35, 4), _ => (12, 35, 5) };
+        bool estuviste = _cerca is { } c && c.clave == p.Clave && c.desde == DateTime.MinValue;
+        if (metros <= cerca)
+        {
+            if (_cerca?.clave != p.Clave) _cerca = (p.Clave, Reloj());
+            else if (!estuviste && Reloj() - _cerca!.Value.desde >= TimeSpan.FromSeconds(rato)) _cerca = (p.Clave, DateTime.MinValue);
+        }
+        else if (metros > lejos)
+        {
+            _cerca = null;
+            if (!estuviste) return null;   // pasaste de largo en la montura
+            // Un corazón puede quedar a medias, y lo que sabe la API lo dice ella: vuelve a salir al final
+            if (p.Tipo == TipoPunto.Corazon || Confirmado(p.Tipo)) { Saltar(); return null; }
+            Marcar(p, true);
+            return p;
+        }
+        return null;
     }
 
     /// <summary>Al arrancar: retoma la exploración que dejaste a medias.</summary>
     public static async Task Retomar()
     {
+        if (A.RutaMision is int mision && DatosMapas.Misiones.FirstOrDefault(q => q.Id == mision) is { } q) { await Mapas.Lista(); IniciarMision(q); return; }
         if (A.ExplorandoMapa is not int id) return;
         var lista = await Mapas.Lista();
-        if (lista.FirstOrDefault(m => m.Id == id) is { } m) await Iniciar(m);
+        if (lista.FirstOrDefault(m => m.Id == id) is { } m) await Iniciar(m, Enum.TryParse<TipoRuta>(A.RutaModo, out var modo) && TipoDe(modo) is not TipoPunto.Destino ? modo : TipoRuta.Todo);
     }
 }

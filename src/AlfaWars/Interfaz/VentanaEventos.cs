@@ -178,6 +178,14 @@ public partial class VentanaAlfa
         };
         DockPanel.SetDock(estrella, Dock.Right);
         f.Children.Add(estrella);
+        if (EventosGuia.Sitio(o) is not null)
+        {
+            // 3.4: hasta allí con las flechas
+            var ir = new Button { Content = "➤ Llévame", Style = (Style)FindResource("BotonPrincipal"), Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Sigue las flechas dentro del juego hasta el evento", VerticalAlignment = VerticalAlignment.Center };
+            ir.Click += (_, _) => PieEstado.Text = EventosGuia.Ir(o) ? TextoListo : "No se sabe dónde es ese evento.";
+            DockPanel.SetDock(ir, Dock.Right);
+            f.Children.Add(ir);
+        }
         if (o.Fase.Chat is string chat)
         {
             var copiar = new Button { Content = "⧉", Padding = new Thickness(6, 0, 6, 0), Margin = new Thickness(6, 0, 0, 0), ToolTip = $"Copiar el punto de ruta {chat} para pegarlo en el chat", VerticalAlignment = VerticalAlignment.Center };

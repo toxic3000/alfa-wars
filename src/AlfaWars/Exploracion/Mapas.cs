@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using AlfaWars.Api;
@@ -7,7 +7,7 @@ using AlfaWars.Guias;
 namespace AlfaWars.Exploracion;
 
 /// <summary>Los números se guardan en tu progreso de exploración: nunca se cambian ni se reordenan.</summary>
-public enum TipoPunto { PuntoRuta = 0, Interes = 1, Vista = 2, Corazon = 3, Desafio = 4, Maestria = 5 }
+public enum TipoPunto { PuntoRuta = 0, Interes = 1, Vista = 2, Corazon = 3, Desafio = 4, Maestria = 5, /* 3.3: una misión, un evento… (no cuenta para explorar) */ Destino = 6 }
 
 /// <summary>Un mapa jugable con lo que cuenta para completarlo.</summary>
 public sealed record MapaInfo(int Id, string Nombre, string Region, int Continente, int Planta, int RegionId, int NivelMin, int NivelMax, string Tipo);
@@ -25,6 +25,7 @@ public sealed record Punto(TipoPunto Tipo, int Id, string Nombre, float X, float
     {
         TipoPunto.Corazon => 60,    // los corazones son zonas grandes
         TipoPunto.Vista => 6,       // las vistas hay que escalarlas
+        TipoPunto.Destino => 25,
         TipoPunto.Desafio or TipoPunto.Maestria => 10,
         _ => 18,
     };
@@ -32,7 +33,7 @@ public sealed record Punto(TipoPunto Tipo, int Id, string Nombre, float X, float
     public string Icono => Tipo switch
     {
         TipoPunto.PuntoRuta => "◆", TipoPunto.Interes => "◇", TipoPunto.Vista => "▲",
-        TipoPunto.Corazon => "♥", TipoPunto.Desafio => "✦", _ => "✧",
+        TipoPunto.Corazon => "♥", TipoPunto.Desafio => "✦", TipoPunto.Destino => "★", _ => "✧",
     };
 
     public static string NombreTipo(TipoPunto t, bool plural = false) => t switch
@@ -41,8 +42,9 @@ public sealed record Punto(TipoPunto Tipo, int Id, string Nombre, float X, float
         TipoPunto.Interes => plural ? "Puntos de interés" : "Punto de interés",
         TipoPunto.Vista => plural ? "Vistas" : "Vista",
         TipoPunto.Corazon => plural ? "Corazones" : "Corazón",
-        TipoPunto.Desafio => plural ? "Desafíos de héroe" : "Desafío de héroe",
-        _ => plural ? "Puntos de maestría" : "Punto de maestría",
+        TipoPunto.Desafio => plural ? "Puntos de héroe" : "Punto de héroe",
+        TipoPunto.Destino => plural ? "Destinos" : "Destino",
+        _ => plural ? "Puntos de dominio" : "Punto de dominio",
     };
 }
 
@@ -114,6 +116,7 @@ public static class Mapas
     public static List<Punto>? PuntosEnCache(int id)
     {
         if (_puntos.TryGetValue(id, out var p)) return p;
+        if (DatosMapas.Mapas.TryGetValue(id, out var incluido)) return _puntos[id] = incluido.Puntos;   // 3.3
         var f = Path.Combine(Carpeta, $"{id}.json");
         if (!File.Exists(f)) return null;
         try { return _puntos[id] = JsonSerializer.Deserialize<List<Punto>>(File.ReadAllText(f)) ?? new(); } catch { return null; }
@@ -134,6 +137,8 @@ public static class Mapas
     public static async Task<List<Punto>> Puntos(MapaInfo m)
     {
         if (_puntos.TryGetValue(m.Id, out var p)) return p;
+        // 3.3: los que vienen con Alfa Wars (completos y sin conexión). La API, solo para mapas nuevos que aún no estén incluidos
+        if (DatosMapas.Mapas.TryGetValue(m.Id, out var incluido)) return _puntos[m.Id] = incluido.Puntos;
         var f = Path.Combine(Carpeta, $"{m.Id}.json");
         if (File.Exists(f) && DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromDays(30))
         {

@@ -54,6 +54,10 @@
         </Setter>
         <Setter Property="AutomationProperties.HelpText" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
         <Setter Property="Foreground" Value="{DynamicResource SobreAcento}"/>
+        <!-- 3.3: el texto salía casi blanco sobre el verde (el estilo general de los textos ganaba al del botón) -->
+        <Setter Property="ContentTemplate">
+            <Setter.Value><DataTemplate><TextBlock Text="{Binding}" Foreground="{DynamicResource SobreAcento}" FontWeight="SemiBold"/></DataTemplate></Setter.Value>
+        </Setter>
         <Setter Property="Background" Value="{DynamicResource Acento}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Padding" Value="14,7"/>

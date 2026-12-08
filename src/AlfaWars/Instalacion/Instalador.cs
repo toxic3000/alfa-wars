@@ -506,7 +506,7 @@ public sealed class Asistente : Window
         s.Children.Add(Titulo("¡Listo! 🐺"));
         s.Children.Add(Parrafo($"Alfa Wars {Motor.Version} quedó instalado."));
         s.Children.Add(Aviso("Para empezar: abre Alfa Wars, conecta tu clave de API y descarga la enciclopedia (el asistente te guía).", Acento));
-        s.Children.Add(Parrafo("· GW2 no abre Alfa Wars: ábrelo antes de jugar (o deja marcado «Iniciar Alfa Wars con Windows»).\n· GW2 en «Ventana sin bordes» para ver el panel encima.\n· Ctrl+Alt+A abre la ventana; Ctrl+Alt+O muestra u oculta el panel."));
+        s.Children.Add(Parrafo("· GW2 no abre Alfa Wars: ábrelo antes de jugar (o deja marcado «Iniciar Alfa Wars con Windows»).\n· GW2 en «Ventana sin bordes» para ver el lobo y las flechas encima.\n· Ctrl+Alt+A abre la ventana; Ctrl+Alt+O abre el menú dentro del juego."));
         s.Children.Add(Suelto(_abrir));
         return s;
     }

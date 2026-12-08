@@ -75,7 +75,8 @@ public partial class Panel : Window
             RegistrarAtajos();
             AplicarPanel();
             CrearBandeja();
-            _superposicion = new Superposicion(AlternarPanelAqui);   // 3.1: el lobo y la ruta dentro del juego
+            _ajustes.MoverLobo33();
+            _superposicion = new Superposicion(AlternarMenu, _enlace.LeerCamara); CrearGuiaJuego();   // 3.1: el lobo y la ruta dentro del juego
             Closed += (_, _) => _superposicion?.Cerrar();
             MouseEnter += (_, _) => Desvanecer(false);
             MouseLeave += (_, _) => Desvanecer(true);
@@ -220,14 +221,16 @@ public partial class Panel : Window
             || _superposicion is { HayJuego: false };   // sin el juego a la vista (minimizado), tampoco el menú
         Visibility = ocultar ? Visibility.Hidden : Visibility.Visible;
         if (!ocultar && Opacity == 0) Opacity = _ajustes.Opacidad;
-        _superposicion?.Actualizar(_jugador, delante, _enlace.Cargando, _ajustes, _ocultoPorUsuario && _colaAvisos.Count > 0);
+        // 3.3: encima de la ventana de Alfa Wars no se pinta nada del juego
+        _superposicion?.Actualizar(_jugador, delante && !Application.Current.Windows.OfType<Window>().Any(w => w.IsActive && w is not (Panel or VentanaJuego)), _enlace.Cargando, _ajustes, _ocultoPorUsuario && _colaAvisos.Count > 0);
+        PintarGuiaJuego();
         PintarEventos();
         RevisarJuego();
 
         if (_jugador is null)
         {
             // 0.9.15: qué va a pasar (antes solo «Esperando a Guild Wars 2…»); y se ve también en modo compacto
-            Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2: ábrelo y este panel se pondrá encima. Ctrl+Alt+O lo oculta.";
+            Estado.Text = _enlace.Cargando ? "Cargando el mapa…" : "Esperando a Guild Wars 2: ábrelo y este panel se pondrá encima. ";
             if (Estado.Visibility != Visibility.Visible) Estado.Visibility = Visibility.Visible;
             Flecha.Visibility = Visibility.Hidden; Distancia.Text = ""; return;
         }
@@ -418,7 +421,10 @@ public partial class Panel : Window
         var m = Mapas.Buscar(_jugador.MapaId);
         _ofrecido = null;
         CajaOferta.Visibility = Visibility.Collapsed;
+        _guia?.QuitarOferta();
         if (m is null || Explorador.Mapa?.Id == m.Id) return;
+        // 3.3: de camino a una misión, o con una ruta de un solo tipo, ni se ofrece ni se empieza otra cosa
+        if (Explorador.Activo && Explorador.Actual is not null && (Explorador.Modo != TipoRuta.Todo || !_ajustes.ExplorarAlEntrar)) return;
         if (_ajustes.ExplorarAlEntrar) { _ = Explorador.Iniciar(m); return; }
         if (!_ajustes.OfrecerExploracion) return;
         // 3.1: los mapas que ya tienes completos (lo dijiste, o marcaste todos sus puntos) no se vuelven a ofrecer
@@ -427,6 +433,7 @@ public partial class Panel : Window
         _ofrecido = m;
         OfertaTexto.Text = $"{m.Nombre} (niveles {m.NivelMin}–{m.NivelMax}). ¿Te guío para explorarlo?";
         CajaOferta.Visibility = Visibility.Visible;
+        _guia?.Ofrecer($"¿Te guío por {m.Nombre}?", () => { CajaOferta.Visibility = Visibility.Collapsed; _ = Explorador.Iniciar(m); });
     }
 
     /// <summary>3.1: «Ya lo tengo completo»: no se vuelve a ofrecer este mapa con este personaje.</summary>
@@ -460,7 +467,7 @@ public partial class Panel : Window
         // cercano a ti: normalmente en el que ya estabas, y a veces uno aún sin descubrir)
         var hechos = Explorador.Hechos(Explorador.Mapa.Id);
         float ox = Explorador.Actual?.X ?? _jugador.ContX, oy = Explorador.Actual?.Y ?? _jugador.ContY;
-        var candidatos = Explorador.Todos.Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null).ToList();
+        var candidatos = (Mapas.PuntosEnCache(Explorador.Mapa.Id) ?? new()).Where(p => p.Tipo == TipoPunto.PuntoRuta && p.Chat is not null).ToList();
         var descubiertos = candidatos.Where(p => hechos.Contains(p.Clave)).ToList();
         var wp = (descubiertos.Count > 0 ? descubiertos : candidatos).MinBy(p => (p.X - ox) * (p.X - ox) + (p.Y - oy) * (p.Y - oy));
         if (wp is null) return;
@@ -475,8 +482,8 @@ public partial class Panel : Window
         Botones.Visibility = Explorador.Activo || _ajustes.PanelCompacto || !_ajustes.PanelVerGuia || _sinGuia ? Visibility.Collapsed : Visibility.Visible;
         if (Explorador.Mapa is not { } m) return false;
         SinGuia(false);
-        var (hechos, total) = Explorador.Cuenta(m.Id, Explorador.Todos);
-        TituloGuia.Text = $"EXPLORAR · {m.Nombre.ToUpperInvariant()}";
+        var (hechos, total) = Explorador.CuentaRuta();
+        TituloGuia.Text = (Explorador.Modo == TipoRuta.Todo ? $"EXPLORAR · {m.Nombre}" : Explorador.Titulo).ToUpperInvariant();
         Contador.Text = $"{hechos} / {total}";
         BarraGuia.Value = total == 0 ? 0 : hechos / (double)total;
         var p = Explorador.Actual;
@@ -484,13 +491,14 @@ public partial class Panel : Window
         {
             // 0.9.13: con todos los tipos de punto quitados no es «¡explorado!» (salía con 0 / 0)
             if (total == 0 && Explorador.Todos.Count > 0) { TextoPaso.Text = "No hay tipos de punto elegidos"; NotaPaso.Text = "Elige qué puntos seguir en ☰ → Guías."; }
+            else if (Explorador.Modo != TipoRuta.Todo && PasoGuia.Ahora(_jugador) is { } fin) { TextoPaso.Text = fin.Donde; NotaPaso.Text = fin.Que; }
             else { TextoPaso.Text = $"¡{m.Nombre} explorado! 🐺"; NotaPaso.Text = "Elige otro mapa en ☰ → Guías."; }
             Distancia.Text = ""; Proximo.Text = ""; Flecha.Visibility = Visibility.Hidden;
             return true;
         }
         TextoPaso.Text = $"{p.Icono} {p.Nombre}";
         NotaPaso.Text = Punto.NombreTipo(p.Tipo) + (p.Nivel > 0 ? $" · nivel {p.Nivel}" : "")
-            + (p.SeDescubreAlLlegar ? " · se marca solo al llegar" : " · pulsa «Hecho» al terminarlo");   // las vistas, a mano (hay que subir)
+            + (p.SeDescubreAlLlegar ? " · se marca solo al llegar" : p.Tipo == TipoPunto.Destino ? "" : " · pulsa «Hecho» al terminarlo");   // las vistas, a mano (hay que subir)
         var sig = Explorador.Despues;
         Proximo.Text = sig is null ? "" : $"Después: {sig.Icono} {sig.Nombre}";
         if (_jugador is null || !Mapas.Es(_jugador.MapaId, m.Id))   // cualquier versión del mapa
@@ -604,7 +612,7 @@ public partial class Panel : Window
     /// </summary>
     private void AnunciarExplorado()
     {
-        if (Explorador.Mapa is not { } m || Explorador.Actual is not null) return;
+        if (Explorador.Mapa is not { } m || Explorador.Modo != TipoRuta.Todo || Explorador.Actual is not null) return;
         var (hechos, total) = Explorador.Cuenta(m.Id, Explorador.Todos);
         if (total == 0 || hechos < total || !_anunciados.Add(m.Id)) return;
         Avisar($"🏆 ¡{m.Nombre} explorado!");
@@ -728,7 +736,7 @@ public partial class Panel : Window
         if (!_avisadoBandeja)
         {
             _avisadoBandeja = true;
-            _bandeja.ShowBalloonTip(5000, "Alfa Wars sigue abierto", "El panel está oculto. Ctrl+Alt+O lo vuelve a mostrar. Para salir: clic derecho en este icono → Salir.", System.Windows.Forms.ToolTipIcon.Info);
+            _bandeja.ShowBalloonTip(5000, "Alfa Wars sigue abierto", "El panel está oculto. En el juego, pulsa el lobo → Más → «Panel con todo» para volver a verlo. Para salir: clic derecho en este icono → Salir.", System.Windows.Forms.ToolTipIcon.Info);
         }
     }
 
@@ -760,7 +768,7 @@ public partial class Panel : Window
             switch (wp.ToInt32())
             {
                 case 1: AbrirVentana(); break;
-                case 2: AlternarPanelAqui(); break;
+                case 2: AlternarMenu(); break;
                 case 3: if (Explorador.Activo) Explorador.Saltar(); else Siguiente_Click(this, new RoutedEventArgs()); break;
                 case 4: Anterior_Click(this, new RoutedEventArgs()); break;
                 case 5: Hecho_Click(this, new RoutedEventArgs()); break;

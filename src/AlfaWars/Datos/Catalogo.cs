@@ -219,9 +219,30 @@ public sealed class Catalogo
     private static string RutaCache => Path.Combine(Rutas.Datos, "catalogo-es.json.gz");
     public static bool HayCache => File.Exists(RutaCache);
     /// <summary>Hay una enciclopedia guardada, pero de una versión anterior de Alfa Wars (hay que volver a bajarla).</summary>
-    public static bool CacheAnticuada => HayCache && CargarCache() is null;
+    public static bool CacheAnticuada => HayCache && LeerCache() is null;
 
-    public static Catalogo? CargarCache()
+    /// <summary>La enciclopedia guardada en el PC; si no hay (o no vale), la que viene dentro de Alfa Wars (3.4): nunca hay que esperar.</summary>
+    public static Catalogo? CargarCache() => LeerCache() ?? CargarIncluida();
+
+    internal const string RecursoIncluida = "enciclopedia/catalogo-es.json.gz";
+
+    /// <summary>3.4: la enciclopedia que viene con el instalador. Se pone al día sola, en segundo plano.</summary>
+    internal static Catalogo? CargarIncluida()
+    {
+        try
+        {
+            using var f = typeof(Catalogo).Assembly.GetManifestResourceStream(RecursoIncluida);
+            if (f is null) return null;
+            using var gz = new GZipStream(f, CompressionMode.Decompress);
+            var c = JsonSerializer.Deserialize<Catalogo>(gz);
+            if (c is null || c.Version != VersionCache) return null;
+            c.Indexar();
+            return c;
+        }
+        catch (Exception ex) { Api.Registro.Escribir("Enciclopedia incluida: " + ex.Message); return null; }
+    }
+
+    private static Catalogo? LeerCache()
     {
         try
         {
@@ -374,6 +395,12 @@ public sealed class Catalogo
                 k.GetProperty("achievements").EnumerateArray().Select(x => x.ValueKind == JsonValueKind.Number ? x.GetInt32() : x.GetProperty("id").GetInt32()).ToArray(),
                 grupoDe.GetValueOrDefault(k.GetProperty("id").GetInt32(), ""))).ToList();
 
+        // 3.3: los que la API no dio esta vez, de la enciclopedia que ya tenías
+        if (Estado.Catalogo is { } vieja && vieja.Logros.Count > c.Logros.Count)
+        {
+            var estan = c.Logros.Select(l => l.Id).ToHashSet();
+            c.Logros.AddRange(vieja.Logros.Where(l => estan.Add(l.Id)));
+        }
         progreso.Report(("Guardando", 1));
         c.Guardar();
         c.Indexar();
@@ -396,11 +423,11 @@ public sealed class Catalogo
 
     private static async Task Paginar(string ruta, string fase, IProgress<(string, double)> progreso, CancellationToken ct, Action<JsonElement> leer, int paralelo = 4)
     {
-        var sep = ruta.Contains('?') ? '&' : '?';
         // 0.9.7: cada página se guarda al llegar; si la descarga se corta, el siguiente intento empieza donde se quedó
         // 0.9.9: la primera página siempre se pide de nuevo: si el total de páginas cambió (un parche del juego entre un intento y
         // otro), lo guardado no vale y se empieza de cero; si no, faltaban los objetos nuevos hasta la siguiente actualización
-        var (texto0, paginas) = await PedirTexto($"{ruta}{sep}page_size=200&page=0", ct);
+        var salto = new SaltaRotos(ruta);
+        var (texto0, paginas) = await salto.Pagina(0, ct);
         var doc0 = Lista(texto0) ?? throw new InvalidDataException("La API devolvió algo que no es una lista.");
         var guardado0 = DescargaParcial.Leer(ruta, 0);
         if (guardado0 is { } g0 && g0.paginas != paginas) DescargaParcial.Borrar(ruta);
@@ -410,7 +437,7 @@ public sealed class Catalogo
         {
             // Una página guardada que no se lee bien se borra y se pide otra vez (antes se reintentaba 24 h con el mismo error)
             if (DescargaParcial.Leer(ruta, p) is { } g && Lista(g.texto) is { } guardada) return (guardada, g.paginas);
-            var (texto, pags) = await PedirTexto($"{ruta}{sep}page_size=200&page={p}", t);
+            var (texto, pags) = await salto.Pagina(p, t);
             // Solo se guarda lo que de verdad es una lista (una página de un proxy o cortada no)
             var doc = Lista(texto) ?? throw new InvalidDataException("La API devolvió algo que no es una lista.");
             DescargaParcial.Guardar(ruta, p, pags, texto);
@@ -435,6 +462,76 @@ public sealed class Catalogo
             });
     }
 
+    /// <summary>
+    /// 3.3: la API falla (500) con una página entera si uno solo de sus 200 elementos está roto en el servidor. Visto el 7 de diciembre
+    /// de 2026: 59 logros rotos hacían fallar casi todas las páginas y Alfa Wars no pasaba de «Preparando». Entonces se piden por su
+    /// número, partiendo en dos hasta dar con los rotos, y se sigue sin ellos (vuelven solos en la siguiente actualización).
+    /// </summary>
+    internal sealed class SaltaRotos
+    {
+        private readonly string _base, _extra, _sep;
+        private readonly Func<string, CancellationToken, Task<(string texto, string paginas)>> _pedir;
+        private readonly TimeSpan _espera;
+        private Task<int[]>? _ids;
+        private int _seguidos, _saltados;
+
+        public SaltaRotos(string ruta, Func<string, CancellationToken, Task<(string, string)>>? pedir = null, TimeSpan? espera = null)
+        {
+            var i = ruta.IndexOf('?');
+            _base = i < 0 ? ruta : ruta[..i]; _extra = ruta; _sep = i < 0 ? "?" : "&";
+            _pedir = pedir ?? ((r, ct) => PedirTexto(r, ct, reintentar500: false));
+            _espera = espera ?? TimeSpan.FromSeconds(1);
+        }
+
+        public int Saltados => _saltados;
+
+        // Solo el 500 («unknown error»): un 503 es mantenimiento y ahí no hay nada que partir
+        private static bool Roto(HttpRequestException ex) => ex.StatusCode == HttpStatusCode.InternalServerError;
+
+        public async Task<(string texto, string paginas)> Pagina(int p, CancellationToken ct)
+        {
+            try { var r = await _pedir($"{_extra}{_sep}page_size=200&page={p}", ct); Interlocked.Exchange(ref _seguidos, 0); return r; }
+            catch (HttpRequestException ex) when (Roto(ex)) { }
+            Task<int[]> t;
+            lock (this) t = _ids is null or { IsFaulted: true } or { IsCanceled: true } ? _ids = Numeros(ct) : _ids;
+            var ids = await t;
+            var trozos = new List<string>();
+            int antes = Volatile.Read(ref _saltados);
+            await Partir(ids.Skip(p * 200).Take(200).ToArray(), trozos, ct);
+            if (Volatile.Read(ref _saltados) > antes) Api.Registro.Escribir($"Enciclopedia: la API falla con algunos de {_base} (página {p}); se sigue sin ellos");
+            return ("[" + string.Join(",", trozos) + "]", ((ids.Length + 199) / 200).ToString());
+        }
+
+        private async Task<int[]> Numeros(CancellationToken ct) => JsonSerializer.Deserialize<int[]>((await _pedir(_base, ct)).texto) ?? Array.Empty<int>();
+
+        private async Task Partir(int[] ids, List<string> trozos, CancellationToken ct)
+        {
+            if (ids.Length == 0) return;
+            for (int vez = 0; ; vez++)
+            {
+                try
+                {
+                    var (texto, _) = await _pedir($"{_extra}{_sep}ids={string.Join(',', ids)}", ct);
+                    using var d = Lista(texto) ?? throw new InvalidDataException("La API devolvió algo que no es una lista.");
+                    foreach (var e in d.RootElement.EnumerateArray()) trozos.Add(e.GetRawText());
+                    Interlocked.Exchange(ref _seguidos, 0);
+                    return;
+                }
+                catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.NotFound && ids.Length == 1) { return; }
+                catch (HttpRequestException ex) when (Roto(ex))
+                {
+                    // Si no hay manera con ninguno, no son unos cuantos rotos: es la API entera
+                    if (Interlocked.Increment(ref _seguidos) > 80) throw;
+                    if (ids.Length > 1) break;
+                    if (vez >= 1) { if (Interlocked.Increment(ref _saltados) > 500) throw; return; }
+                    await Task.Delay(_espera, ct);   // uno solo: por si fue un tropiezo, otra vez
+                }
+            }
+            await Partir(ids[..(ids.Length / 2)], trozos, ct);
+            await Partir(ids[(ids.Length / 2)..], trozos, ct);
+        }
+    }
+
     /// <summary>El texto como lista JSON, o null si no lo es.</summary>
     private static JsonDocument? Lista(string texto)
     {
@@ -457,7 +554,7 @@ public sealed class Catalogo
         return (JsonDocument.Parse(texto), paginas);
     }
 
-    private static async Task<(string texto, string paginas)> PedirTexto(string ruta, CancellationToken ct)
+    private static async Task<(string texto, string paginas)> PedirTexto(string ruta, CancellationToken ct, bool reintentar500 = true)
     {
         for (int intento = 0; ; intento++)
         {
@@ -474,7 +571,7 @@ public sealed class Catalogo
             using var _res = res;
             // 0.9.12: 2 rondas, no 6: cada intento ya reintenta 3 veces por dentro (HttpApi). Antes, en mantenimiento, hasta 21 consultas
             // por página y ~50 s antes de decir que falló
-            if ((res.StatusCode == HttpStatusCode.TooManyRequests || (int)res.StatusCode >= 500) && intento < 2)
+            if ((res.StatusCode == HttpStatusCode.TooManyRequests || ((int)res.StatusCode >= 500 && (reintentar500 || res.StatusCode != HttpStatusCode.InternalServerError))) && intento < 2)
             {
                 await Task.Delay(2000 * (intento + 1), ct);
                 continue;

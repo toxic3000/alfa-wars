@@ -73,13 +73,17 @@ public static class Proyeccion
 
     /// <summary>
     /// El sitio por defecto del lobo: a la derecha de los iconos de arriba a la izquierda del juego, según el tamaño de su interfaz
-    /// (pequeña, normal, grande, más grande). Se puede mover con Mayús + arrastrar.
+    /// (pequeña, normal, grande, más grande). Se puede arrastrar.
     /// 3.1.2: en el juego, con la interfaz normal, la barra de iconos llega a unos 285 px (9 iconos, el último el del Bazar del León
     /// Negro) y el lobo a 292 se pegaba a él. Ahora deja sitio para un icono más y su aviso de «nuevo».
     /// </summary>
-    public static (double x, double y) LoboPorDefecto(int tamanoUi)
+    /// <remarks>
+    /// 3.3: más a la derecha todavía (400) y, con la pantalla escalada en Windows (125 %, 150 %…), en proporción: el juego también puede
+    /// agrandar sus iconos y por eso el lobo seguía cayendo encima del León Negro.
+    /// </remarks>
+    public static (double x, double y) LoboPorDefecto(int tamanoUi, double escalaWindows = 1)
     {
-        double f = FactorUi(tamanoUi);
-        return (Math.Round(334 * f), Math.Round(2 * f));
+        double f = FactorUi(tamanoUi) * Math.Clamp(escalaWindows, 1, 3);
+        return (Math.Round(400 * f), Math.Round(2 * f));
     }
 }

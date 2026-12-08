@@ -159,6 +159,18 @@
             <ScrollViewer x:Name="PagInicio" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <StackPanel x:Name="InicioNovedades"/>
+                    <!-- 3.3: «¿Qué quieres hacer hoy?»: mosaicos grandes; los datos, en «Ver todos mis datos» -->
+                    <DockPanel Margin="4,2,12,16">
+                        <Button x:Name="InicioParar" DockPanel.Dock="Right" Content="■  Dejar de guiarme" VerticalAlignment="Center" Visibility="Collapsed" Click="InicioParar_Click"/>
+                        <StackPanel>
+                            <TextBlock x:Name="InicioSaludo" FontSize="28" FontWeight="Bold" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="InicioSaludoSub" Style="{StaticResource TextoTenue}" FontSize="14" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel x:Name="InicioAhora"/>
+                    <i:RejillaAdaptable x:Name="InicioMosaicos" Columnas="4" AnchoMinimo="210"/>
+                    <Expander x:Name="InicioTodo" Header="Ver todos mis datos" FontSize="14" Foreground="{DynamicResource Texto}" Margin="0,6,0,0" Expanded="InicioTodo_Cambio" Collapsed="InicioTodo_Cambio">
+                    <StackPanel Margin="0,12,0,0" TextElement.FontSize="13">
                     <Border Background="{DynamicResource Tarjeta}" BorderBrush="{DynamicResource Acento}" BorderThickness="3,0,0,0" Padding="22">
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="20,0,0,0">
@@ -199,6 +211,8 @@
                     <TextBlock x:Name="InicioParaTiTitulo" Text="PARA TI" Style="{StaticResource Etiqueta}" Margin="4,10,0,0"/>
                     <i:RejillaAdaptable x:Name="InicioParaTi" Columnas="2" Margin="0,4,0,0"/>
 
+                    </StackPanel>
+                    </Expander>
                     <Border x:Name="CajaCatalogo" Background="{DynamicResource Tarjeta}" Padding="18" Margin="0,2,12,0">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" x:Name="BotonDescargar" Style="{StaticResource BotonPrincipal}" Content="⬇  Descargar enciclopedia" Click="Descargar_Click" VerticalAlignment="Center"/>
@@ -210,19 +224,7 @@
                         </DockPanel>
                     </Border>
 
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,18,0,8" Text="▍ Otras opciones"/>
-                    <i:RejillaAdaptable Columnas="3">
-                        <i:Tesela Icono="⚔" Titulo="Personajes" Texto="Equipo, atributos, build y plantillas de cada uno." Click="IrPersonajes_Click"/>
-                        <i:Tesela Icono="🏆" Titulo="Logros" Texto="Lo que tienes casi, colecciones y tus puntos." Click="IrLogros_Click"/>
-                        <i:Tesela Icono="☀" Titulo="Hoy" Texto="Bóveda del Brujo, jefes, reinicios y tus pendientes." Click="IrHoy_Click"/>
-                        <i:Tesela Icono="🛡" Titulo="Cuenta" Texto="Cartera, personajes, maestrías y Bazar." Click="IrCuenta_Click"/>
-                        <i:Tesela Icono="📖" Titulo="Enciclopedia" Texto="Todos los objetos del juego, aunque no los tengas." Click="IrEnciclopedia_Click"/>
-                        <i:Tesela Icono="🎯" Titulo="Mis objetivos" Texto="Lo que sigues y lo que te falta para conseguirlo." Click="IrObjetivos_Click"/>
-                        <i:Tesela Icono="💰" Titulo="Oro" Texto="Cómo ganar oro hoy: vender, fabricar, monedas y reventa." Click="IrOro_Click"/>
-                        <i:Tesela Icono="⏰" Titulo="Eventos" Texto="Qué empieza ahora, el tren de jefes y tus favoritos." Click="IrEventos_Click"/>
-                        <i:Tesela Icono="🧭" Titulo="Guías" Texto="Guías paso a paso y exploración de mapas." Click="IrGuias_Click"/>
-                    </i:RejillaAdaptable>
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,6,0,8" Text="▍ Búsquedas recientes y favoritos"/>
+                    <TextBlock x:Name="InicioAccesosTitulo" Style="{StaticResource Seccion}" Margin="0,12,0,8" Text="▍ Búsquedas recientes y favoritos"/>
                     <WrapPanel x:Name="InicioAccesos"/>
                 </StackPanel>
             </ScrollViewer>
@@ -666,16 +668,17 @@
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Explorar mapas" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource TextoTenue}" Margin="0,0,0,8"
-                               Text="Elige un mapa y el panel del juego te lleva punto por punto: puntos de ruta, de interés, vistas, corazones, desafíos y maestrías."/>
+                    <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,0,8">
+                        <RadioButton x:Name="GuiasMapas" GroupName="GuiasQue" Style="{StaticResource Pestana}" Content="🗺  Mapas" IsChecked="True" HorizontalContentAlignment="Center" Click="GuiasMapas_Click"/>
+                        <RadioButton x:Name="GuiasMisiones" GroupName="GuiasQue" Style="{StaticResource Pestana}" Content="★  Misiones" HorizontalContentAlignment="Center" Click="GuiasMisiones_Click"/>
+                    </UniformGrid>
                     <Border DockPanel.Dock="Top" Background="{DynamicResource Fondo2}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Margin="0,0,0,8">
                         <Grid>
                             <TextBlock x:Name="PistaMapa" Text="🔍  Buscar mapa…" Foreground="{DynamicResource Tenue}" Margin="10,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                             <TextBox x:Name="BuscarMapa" AutomationProperties.Name="Buscar un mapa" Background="Transparent" BorderThickness="0" TextChanged="BuscarMapa_Cambio"/>
                         </Grid>
                     </Border>
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <DockPanel x:Name="FiltrosMapa" DockPanel.Dock="Top" Margin="0,0,0,8">
                         <CheckBox DockPanel.Dock="Right" x:Name="MapaMiNivel" Content="Para mi nivel" Click="FiltroMapa_Click" VerticalAlignment="Center" Margin="10,0,0,0"/>
                         <ComboBox x:Name="FiltroRegion" SelectionChanged="FiltroRegion_Cambio"/>
                     </DockPanel>
@@ -693,6 +696,17 @@
                     </Expander>
                     <TextBlock DockPanel.Dock="Top" x:Name="MapasResumen" Style="{StaticResource TextoTenue}" Margin="2,0,0,6"/>
                     <Border Background="{DynamicResource Fondo2}" BorderBrush="{DynamicResource Borde}" BorderThickness="1">
+                        <Grid>
+                        <ListBox x:Name="ListaMisiones" Visibility="Collapsed" SelectionChanged="ListaMisiones_Cambio" VirtualizingPanel.IsVirtualizing="True">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,2">
+                                        <TextBlock Text="{Binding Nombre}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nombre}"/>
+                                        <TextBlock Text="{Binding Detalle}" FontSize="11" Foreground="{DynamicResource Tenue}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                         <ListBox x:Name="ListaMapas" SelectionChanged="ListaMapas_Cambio" VirtualizingPanel.IsVirtualizing="True">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
@@ -707,6 +721,7 @@
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
+                        </Grid>
                     </Border>
                 </DockPanel>
 
@@ -718,7 +733,7 @@
                             <DockPanel DockPanel.Dock="Top">
                                 <StackPanel x:Name="MapaBotones" DockPanel.Dock="Right" VerticalAlignment="Top">
                                     <Button x:Name="BotonGuiar" Style="{StaticResource BotonPrincipal}" Content="▶  Guiar en el juego" Click="GuiarMapa_Click"/>
-                                    <WrapPanel HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <WrapPanel x:Name="MapaExtra" HorizontalAlignment="Right" Margin="0,8,0,0">
                                         <Button Content="⧉ Puntos de ruta" Padding="8,3" Click="CopiarRutas_Click" ToolTip="Copia los códigos de chat de todos los puntos de ruta"/>
                                         <Button Content="↺ Reiniciar" Padding="8,3" Margin="6,0,0,0" Click="ReiniciarMapa_Click" ToolTip="Borra tu progreso en este mapa"/>
                                     </WrapPanel>
@@ -726,13 +741,15 @@
                                 <StackPanel>
                                     <TextBlock x:Name="MapaRegion" Style="{StaticResource Etiqueta}"/>
                                     <TextBlock x:Name="MapaNombre" FontSize="20" FontWeight="SemiBold"/>
-                                    <TextBlock x:Name="MapaInfoTexto" Style="{StaticResource TextoTenue}"/>
+                                    <TextBlock x:Name="MapaInfoTexto" Style="{StaticResource TextoTenue}" FontSize="13" TextWrapping="Wrap"/>
                                     <ProgressBar x:Name="MapaBarra" Maximum="1" Margin="0,8,0,0"/>
                                 </StackPanel>
                             </DockPanel>
-                            <WrapPanel DockPanel.Dock="Top" x:Name="MapaTipos" Margin="0,12,0,0"/>
-                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Seccion}" Margin="0,12,0,6" Text="▍ Puntos, en el orden de la ruta · marca los que ya hiciste"/>
-                            <ListBox x:Name="ListaPuntos" MouseDoubleClick="Punto_DobleClic">
+                            <WrapPanel DockPanel.Dock="Top" x:Name="MapaModos" Margin="0,14,0,2"/>
+                            <Expander x:Name="MapaDetalles" DockPanel.Dock="Bottom" Header="Ver la lista de puntos" Foreground="{DynamicResource Texto}" Margin="0,8,0,0">
+                            <DockPanel>
+                            <WrapPanel DockPanel.Dock="Top" x:Name="MapaTipos" Margin="0,8,0,4"/>
+                            <ListBox x:Name="ListaPuntos" Height="240" MouseDoubleClick="Punto_DobleClic">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <DockPanel>
@@ -747,6 +764,9 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
+                            </DockPanel>
+                            </Expander>
+                            <i:MapaDibujo x:Name="Dibujo" MinHeight="180" Margin="0,8,0,0"/>
                         </DockPanel>
                         </ScrollViewer>
                     </Grid>
@@ -796,7 +816,7 @@
                     <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Text="Como Blish HUD o TacO: el lobo junto a los iconos de arriba a la izquierda abre el menú de Alfa Wars, y la ruta de tu guía se pinta sobre el mapa y el minimapa. Pon GW2 en «Ventana a pantalla completa» (Opciones → Gráficos). Solo se dibuja encima: nada toca el juego."/>
                     <StackPanel x:Name="AjustesJuego" Margin="0,0,0,8"/>
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,12,0,8" Text="▍ Menú del lobo"/>
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,12,0,8" Text="▍ Panel con todo"/>
                     <TextBlock Text="Opacidad" Foreground="{DynamicResource Tenue}"/>
                     <DockPanel Margin="0,4,0,10">
                         <TextBlock DockPanel.Dock="Right" x:Name="OpacidadTexto" Width="50" TextAlignment="Right"/>
@@ -814,7 +834,7 @@
                     <TextBlock x:Name="AjAtajos" Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Atajos de teclado"/>
                     <TextBlock Foreground="{DynamicResource Tenue}" LineHeight="22" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left">
                         Ctrl+Alt+A   abrir o cerrar esta ventana<LineBreak/>
-                        Ctrl+Alt+O   mostrar u ocultar el panel del juego<LineBreak/>
+                        Ctrl+Alt+O   abrir el menú dentro del juego<LineBreak/>
                         Ctrl+Alt+→   siguiente paso de la guía (explorando: saltar este punto)<LineBreak/>
                         Ctrl+Alt+←   paso anterior<LineBreak/>
                         Ctrl+Alt+H   marcar como hecho el paso de tu objetivo<LineBreak/>
@@ -930,7 +950,7 @@
                     <StackPanel>
                         <TextBlock Text="5 · Cómo funciona con el juego" FontWeight="SemiBold"/>
                         <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,2,0,6"
-                                   Text="Alfa Wars es un programa aparte: no se mete dentro de GW2 y el juego no lo abre. Ábrelo antes de jugar (o marca la casilla) y su panel se pondrá encima del juego. Pon GW2 en «Ventana sin bordes» (Opciones → Gráficos) para verlo. Ctrl+Alt+A abre esta ventana; Ctrl+Alt+O muestra u oculta el panel."/>
+                                   Text="Alfa Wars es un programa aparte: no se mete dentro de GW2 y el juego no lo abre. Ábrelo antes de jugar (o marca la casilla) y el lobo saldrá encima del juego. Pon GW2 en «Ventana sin bordes» (Opciones → Gráficos) para verlo. Ctrl+Alt+A abre esta ventana; Ctrl+Alt+O abre el menú dentro del juego."/>
                         <CheckBox x:Name="AsisWindows" Content="Iniciar Alfa Wars con Windows (recomendado)" Foreground="{DynamicResource Texto}" Click="AsisWindows_Click"/>
                     </StackPanel>
                 </Border>
@@ -953,10 +973,12 @@
                 <TextBlock x:Name="PrepSub" Style="{StaticResource TextoTenue}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center"
                            Text="Antes de nada, Alfa Wars descarga lo que necesita para funcionar. Solo la primera vez tarda unos minutos; después se actualiza solo."/>
                 <ProgressBar x:Name="PrepBarra" Height="8" Margin="0,22,0,8" Maximum="1"/>
-                <TextBlock x:Name="PrepFase" FontSize="13" HorizontalAlignment="Center" Text="Empezando…"/>
+                <TextBlock x:Name="PrepFase" FontSize="13" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Text="Empezando…"/>
                 <StackPanel x:Name="PrepPasos" Margin="0,18,0,0"/>
                 <Button x:Name="PrepReintentar" Content="⟳  Intentar otra vez" Style="{StaticResource BotonPrincipal}" HorizontalAlignment="Center" Margin="0,16,0,0"
                         Visibility="Collapsed" Click="PrepReintentar_Click"/>
+                <Button x:Name="PrepEntrar" Content="Entrar de todas formas" HorizontalAlignment="Center" Margin="0,10,0,0" Padding="14,6"
+                        Visibility="Collapsed" Click="PrepEntrar_Click" ToolTip="Las flechas, los mapas y las misiones funcionan sin la enciclopedia"/>
             </StackPanel>
         </Border>
     </Grid>

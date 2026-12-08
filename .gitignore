@@ -490,3 +490,4 @@ instalador/AlfaWars.Instalador/carga.zip
 tools/.cache-wiki/
 tools/extraer.log
 tools/privado.txt
+src/AlfaWars/contenido/catalogo-es.json.gz

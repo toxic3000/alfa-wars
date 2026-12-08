@@ -1,0 +1,75 @@
+using AlfaWars.Juego;
+
+namespace AlfaWars.Exploracion;
+
+public enum EstadoGuia { Ir, OtroMapa, Terminado }
+
+/// <summary>
+/// 3.3: lo único que enseña el cuadro pequeño del juego: adónde ir, a cuánto está y qué viene después. Nada más.
+/// </summary>
+public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, string Donde, string Que, double Metros, double Angulo, string Luego, double Avance, Punto? Atajo)
+{
+    /// <summary>3.4: de camino a un evento, cuánto falta para que empiece («⏰ Empieza en 4 min»).</summary>
+    public string Reloj { get; init; } = "";
+
+    /// <summary>El paso de ahora, o null si no sigues ninguna ruta.</summary>
+    public static PasoGuia? Ahora(EstadoJugador? j)
+    {
+        if (Explorador.Mapa is not { } m) return null;
+        var (hechos, total) = Explorador.CuentaRuta();
+        double avance = total == 0 ? 0 : hechos / (double)total;
+        var pend = Explorador.Pendientes();
+        // 3.4: un evento: su cuenta atrás, y al acabar ya no tiene sentido ir
+        var ahora = Explorador.Reloj();
+        var reloj = "";
+        if (Explorador.Cita is { } cita)
+        {
+            if (ahora >= cita.acaba) return new(EstadoGuia.Terminado, "✔", null, "Ya se acabó", Explorador.NombreDestino ?? "", 0, 0, "", 1, null);
+            reloj = Eventos.EventosGuia.Reloj(cita.empieza, ahora);
+        }
+        if (pend.Count == 0)
+        {
+            var (donde, que) = Explorador.Modo switch
+            {
+                TipoRuta.Mision => ("¡Ya estás!", "Sigue la estrella verde del juego"),
+                TipoRuta.Destino when Explorador.Cita is { } c => ("¡Es aquí!", ahora < c.empieza ? "Espera por esta zona" : "Busca el círculo naranja del mapa"),
+                TipoRuta.Destino => ("¡Has llegado!", Explorador.NombreDestino ?? ""),
+                TipoRuta.Todo when total == 0 && Explorador.Todos.Count > 0 => ("Nada elegido", "Elige qué puntos seguir en Guías"),
+                TipoRuta.Todo => ("¡Mapa explorado!", m.Nombre),
+                var modo => ("¡Aquí ya no quedan!", $"{Explorador.NombreModo(modo)} · {m.Nombre}"),
+            };
+            return new(EstadoGuia.Terminado, "✔", null, donde, que, 0, 0, "", total == 0 ? 1 : avance, null) { Reloj = reloj };
+        }
+        // Dentro de la misión (una instancia que no está en el mapa): el juego ya te lleva
+        if (Explorador.Modo == TipoRuta.Mision && j is not null && Mapas.EnMemoria is not null && Mapas.Buscar(j.MapaId) is null) return null;
+        var p = pend[0];
+        string nombre = SinNombre(p) ? Punto.NombreTipo(p.Tipo) : p.Nombre;
+        if (j is null || !Mapas.Es(j.MapaId, m.Id) || Explorador.SoloMapa(p))
+            return new(EstadoGuia.OtroMapa, p.Icono, p.Tipo, m.Nombre, "Abre el mapa (M) y viaja allí", 0, 0, Explorador.SoloMapa(p) ? "" : nombre, avance, DelEvento(p) ?? PuntoDeRutaDe(m.Id, p)) { Reloj = reloj };
+        var luego = pend.Count > 1 ? (SinNombre(pend[1]) ? Punto.NombreTipo(pend[1].Tipo) : pend[1].Nombre) : "";
+        var (metros, ang) = Mapas.Rumbo(j, p);
+        return new(EstadoGuia.Ir, p.Icono, p.Tipo, nombre, Que1(p), metros, ang, luego, avance, Explorador.Atajo(j)) { Reloj = reloj };
+    }
+
+    /// <summary>Los que se llaman como su tipo («Punto de héroe», «Vista 3»): el nombre no dice nada que no diga el icono.</summary>
+    private static bool SinNombre(Punto p) => p.Tipo is TipoPunto.Desafio or TipoPunto.Maestria or TipoPunto.Vista;
+
+    /// <summary>Qué hacer al llegar, en pocas palabras.</summary>
+    public static string Que1(Punto p) => p.Tipo switch
+    {
+        TipoPunto.PuntoRuta => "Punto de ruta: pasa por encima",
+        TipoPunto.Interes => "Acércate para descubrirlo",
+        TipoPunto.Vista => "Sube y pulsa F",
+        TipoPunto.Corazon => "Ayuda en la zona",
+        TipoPunto.Desafio => "Pulsa F y supera el reto",
+        TipoPunto.Maestria => "Pulsa F para canalizarlo",
+        _ => Explorador.Modo == TipoRuta.Mision ? Explorador.Mision?.Nombre ?? "Tu misión" : "Ve hasta aquí",
+    };
+
+    /// <summary>El punto de ruta que trae el evento (el que usa todo el mundo para ir).</summary>
+    private static Punto? DelEvento(Punto p) => Explorador.Cita is not null && DatosMapas.DeChat(p.Chat) is { punto: { Tipo: TipoPunto.PuntoRuta } w } ? w with { Chat = p.Chat } : null;
+
+    /// <summary>El punto de ruta del mapa más cercano al destino (para copiarlo y viajar).</summary>
+    private static Punto? PuntoDeRutaDe(int mapa, Punto p) => (Mapas.PuntosEnCache(mapa) ?? new()).Where(x => x.Tipo == TipoPunto.PuntoRuta && x.Chat is not null)
+        .MinBy(x => (x.X - p.X) * (x.X - p.X) + (x.Y - p.Y) * (x.Y - p.Y));
+}

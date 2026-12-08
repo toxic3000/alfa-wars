@@ -746,9 +746,35 @@ public sealed partial class ClienteGw2
         try
         {
             using var doc = await Pedir($"characters/{Uri.EscapeDataString(personaje)}/heropoints", clave);
-            return doc.RootElement.EnumerateArray().Select(x => Exploracion.Mapas.IdDesafio(x.GetString())).OfType<int>().ToHashSet();
+            var h = doc.RootElement.EnumerateArray().Select(x => Exploracion.Mapas.IdDesafio(x.GetString())).OfType<int>().ToHashSet();
+            // 3.3: visto en diciembre de 2026: la API responde «ninguno» para todos los personajes, también los de nivel 80. Vacío es «no se sabe»
+            return h.Count == 0 ? null : h;
         }
         catch (Exception ex) { Registro.Escribir("Desafíos de héroe: " + ex.Message); return null; }
+    }
+
+    /// <summary>3.3: los puntos de dominio que ya tiene tu cuenta (sus números son los del mapa).</summary>
+    public static async Task<HashSet<int>?> DominioHechos()
+    {
+        if (AlmacenClave.Cargar() is not { } clave) return null;
+        try
+        {
+            using var doc = await Pedir("account/mastery/points", clave);
+            return doc.RootElement.TryGetProperty("unlocked", out var u) ? u.EnumerateArray().Select(x => x.GetInt32()).ToHashSet() : null;
+        }
+        catch (Exception ex) { Registro.Escribir("Puntos de dominio: " + ex.Message); return null; }
+    }
+
+    /// <summary>3.3: las misiones de la historia que ya hizo ese personaje.</summary>
+    public static async Task<HashSet<int>?> MisionesHechas(string personaje)
+    {
+        if (personaje.Length == 0 || AlmacenClave.Cargar() is not { } clave) return null;
+        try
+        {
+            using var doc = await Pedir($"characters/{Uri.EscapeDataString(personaje)}/quests", clave);
+            return doc.RootElement.EnumerateArray().Select(x => x.GetInt32()).ToHashSet();
+        }
+        catch (Exception ex) { Registro.Escribir("Misiones hechas: " + ex.Message); return null; }
     }
 
     private static async Task<JsonDocument> Pedir(string ruta, string? clave, string esquema = "2022-03-23T19:00:00.000Z")

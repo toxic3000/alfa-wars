@@ -25,6 +25,25 @@ public sealed class Progreso
     public bool RutaEnJuego { get; set; } = true;
     public bool RutaEnMinimapa { get; set; } = true;
     public double RutaAjuste { get; set; } = 1.0;   // por si la escala del mapa no cuadra en algún equipo
+    // 3.3: la ruta en marcha (todo el mapa, solo héroe, solo dominio, una misión…), el camino dentro del juego y la guía pequeña
+    public string RutaModo { get; set; } = "Todo";
+    public int? RutaMision { get; set; }
+    public bool CaminoEnJuego { get; set; } = true;      // las flechas en el suelo y el faro del destino
+    public bool GuiaEnJuego { get; set; } = true;        // el cuadro pequeño: adónde ir y qué sigue
+    public double GuiaX { get; set; } = -1;              // su sitio, en píxeles desde la esquina del juego (-1: arriba, en el centro)
+    public double GuiaY { get; set; } = -1;
+    public int AhoraMinutos { get; set; } = 30;          // 3.4: «¿Qué hago ahora?»: el tiempo que tienes
+    public bool ProponerEventos { get; set; } = true;    // 3.4: dentro del juego, «¿vamos a este jefe?» (como mucho una vez por hora)
+    public bool InicioTodo { get; set; }                 // Inicio: «Ver todos mis datos» abierto
+    public bool LoboMovido33 { get; set; }               // ya se pasó al sitio nuevo el lobo de versiones anteriores
+    /// <summary>3.3: si tenías el lobo guardado cerca de los iconos del juego, vuelve al sitio nuevo (una sola vez).</summary>
+    public void MoverLobo33()
+    {
+        if (LoboMovido33) return;
+        LoboMovido33 = true;
+        if (LoboX is >= 0 and < 400 && LoboY < 60) LoboX = LoboY = -1;
+        Guardar();
+    }
     public int MetaOro { get; set; } = 200;   // 3.1: tu meta de oro (Metas)
     public Dictionary<string, HashSet<int>> MapasCompletos { get; set; } = new();   // 3.1: por personaje, los mapas que dijiste tener completos
     // 3.2: buscar versiones nuevas en GitHub al abrir (como mucho cada 6 h) y la que dijiste «ahora no»

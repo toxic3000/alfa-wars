@@ -57,6 +57,7 @@ public partial class VentanaAlfa : Window
         TabEnciclopedia.Unchecked += (_, _) => { if (BuscarArriba.Text.Length == 0) return; _vaciandoArriba = true; BuscarArriba.Clear(); _vaciandoArriba = false; };   // 1.5
         _reloj.Tick += (_, _) => { PintarCabecera(); PintarPie(); if (PagInicio.Visibility == Visibility.Visible) PintarPlan(); if (PagHoy.Visibility == Visibility.Visible) { if (FirmaHoy() != _firmaHoy) PintarHoy(); else ActualizarCuentasAtrasHoy(); } if (PagEventos.Visibility == Visibility.Visible) _ = PintarEventos(); };
         _reloj.Start();
+        _relojVivo.Tick += (_, _) => PintarVivo(); IsVisibleChanged += (_, e) => _relojVivo.IsEnabled = e.NewValue is true; Closed += (_, _) => _relojVivo.Stop();   // 3.3
 
         FiltroTipo.ItemsSource = new[] { "Todo tipo" }.Concat(Textos.Tipos.Values.Distinct().OrderBy(x => x)).ToList();
         FiltroRareza.ItemsSource = new[] { "Toda rareza" }.Concat(Textos.Rarezas.Values.Select(r => r.nombre)).ToList();
@@ -97,7 +98,7 @@ public partial class VentanaAlfa : Window
         // antes solo salía «Actualizando la enciclopedia…» un momento en el panel y luego nada
         void AvanceEnciclopedia(string fase, double avance) => Dispatcher.BeginInvoke(() =>
         {
-            AvancePreparando(fase, avance);   // 3.1: mientras se descarga o actualiza, no se usa nada más
+            if (Estado.Catalogo is null) AvancePreparando(fase, avance);   // 3.4: con una enciclopedia puesta, se actualiza sin molestar
             CatBarra.Visibility = Visibility.Visible; CatBarra.Value = avance;
             if (Asistente.Visibility == Visibility.Visible) { AsisBarra.Visibility = Visibility.Visible; AsisBarra.Value = avance; }
             if (BotonDescargar.IsEnabled) { CatTitulo.Text = $"Actualizando la enciclopedia: {fase}… {avance:P0}"; PieEstado.Text = $"Enciclopedia: {fase} {avance:P0}"; }
@@ -126,7 +127,7 @@ public partial class VentanaAlfa : Window
         if (Asistente.Visibility == Visibility.Visible) MostrarAsistente();
         Refrescar();
         // 3.1: sin la enciclopedia (o descargándose), primero los datos: no se deja usar nada más hasta tenerlos
-        if (Estado.Catalogo is null || Catalogo.Descargando) _ = PrepararDatos();
+        if (Estado.Catalogo is null) _ = PrepararDatos();
         // 3.2: ¿versión nueva? Un poco después de abrir, para no frenar el arranque (y como mucho cada 6 h)
         _ = Task.Delay(TimeSpan.FromSeconds(8)).ContinueWith(_ => Dispatcher.BeginInvoke(async () => await BuscarVersionNueva()));
         // 0.9.7 · teclado: lo que antes solo se hacía con doble clic, también con Intro
@@ -285,16 +286,8 @@ public partial class VentanaAlfa : Window
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void IrEnciclopedia_Click(object s, RoutedEventArgs e) => TabEnciclopedia.IsChecked = true;
     private void InicioElegir_Click(object s, RoutedEventArgs e) => IrA(Destino.Enciclopedia);   // sin enciclopedia, la descarga
     private void IrObjetivos_Click(object s, RoutedEventArgs e) => TabObjetivos.IsChecked = true;
-    private void IrHoy_Click(object s, RoutedEventArgs e) => TabHoy.IsChecked = true;
-    private void IrLogros_Click(object s, RoutedEventArgs e) => TabLogros.IsChecked = true;
-    private void IrOro_Click(object s, RoutedEventArgs e) => TabOro.IsChecked = true;
-    private void IrEventos_Click(object s, RoutedEventArgs e) => TabEventos.IsChecked = true;
-    private void IrGuias_Click(object s, RoutedEventArgs e) => TabGuias.IsChecked = true;
-    private void IrPersonajes_Click(object s, RoutedEventArgs e) => TabPersonajes.IsChecked = true;
-    private void IrCuenta_Click(object s, RoutedEventArgs e) => TabCuenta.IsChecked = true;
 
     private void Clave_Click(object s, RoutedEventArgs e)
     {
@@ -432,8 +425,27 @@ public partial class VentanaAlfa : Window
         AsisEmpezar.Content = hay && Estado.Cuenta is not null ? "Empezar" : hay ? "Empezar sin clave" : "Empezar";
     }
 
-    /// <summary>3.1: descargar o actualizar a mano: pasa por «Preparando Alfa Wars», que no deja usar nada más mientras dura.</summary>
-    private async void Descargar_Click(object s, RoutedEventArgs e) => await PrepararDatos(forzar: true);
+    /// <summary>Descargar o actualizar a mano. 3.4: si ya hay una enciclopedia, en segundo plano (el avance sale abajo) y sigues usando la app.</summary>
+    private async void Descargar_Click(object s, RoutedEventArgs e)
+    {
+        if (Estado.Catalogo is null) { await PrepararDatos(forzar: true); return; }
+        try
+        {
+            PieEstado.Text = "Actualizando la enciclopedia: puedes seguir usando Alfa Wars…";
+            Estado.Catalogo = await Task.Run(() => Catalogo.Descargar(new Progress<(string, double)>(_ => { })));
+            _errorDescarga = null;
+            Lista.ItemsSource = null;
+            Estado.Avisar();
+            PieEstado.Text = "✔ Enciclopedia actualizada";
+        }
+        catch (Exception ex)
+        {
+            Registro.Escribir("Actualizar enciclopedia: " + ex.Message);
+            _errorDescarga = Textos.Error(ex);
+            PieEstado.Text = "⚠ No se pudo actualizar la enciclopedia: sigues con la que tenías.";
+            PintarCatalogo();
+        }
+    }
 
     private void Registro_Click(object s, RoutedEventArgs e)
     {
@@ -476,6 +488,8 @@ public partial class VentanaAlfa : Window
     private void PintarInicio()
     {
         PintarNovedades();
+        if (InicioTodo.IsExpanded != A.InicioTodo) { _abriendoTodo = true; InicioTodo.IsExpanded = A.InicioTodo; _abriendoTodo = false; }
+        PintarMosaicos();   // 3.3
         // Si el activo no está entre tus objetivos (o no hay), se muestra el primero que sigues:
         // antes decía «Aún no sigues ningún objeto» al lado de «Objetivos: 2»
         var id = A.ObjetivoMostrado;
@@ -1119,7 +1133,7 @@ public partial class VentanaAlfa : Window
         // Con poca altura, la ficha del mapa se desplaza entera y la lista de puntos tiene altura fija (con su barra)
         bool baja = e.NewSize.Height < 520;
         MapaScroll.VerticalScrollBarVisibility = baja ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
-        ListaPuntos.Height = baja ? 360 : double.NaN;
+        Dibujo.Height = baja ? 300 : double.NaN;   // 3.3: lo que crece ahora es el mapa dibujado
     }
 
     private bool _pintandoObjetivo;

@@ -7,6 +7,7 @@ using AlfaWars.Datos;
 namespace AlfaWars.Interfaz;
 
 /// <summary>
+/// 3.4: la enciclopedia viene dentro de Alfa Wars, así que esto solo se ve si faltara.
 /// 3.1: los datos, antes que nada. Mientras falta la enciclopedia (o se está descargando o actualizando), la ventana enseña
 /// «Preparando Alfa Wars» con su avance y no deja usar nada más: antes podías lanzar comandos a mitad de la descarga y la app
 /// se quedaba a medias. Se descarga sola al empezar (no hace falta pulsar nada) y se actualiza sola cuando toca.
@@ -32,8 +33,8 @@ public partial class VentanaAlfa
         {
             Paso("enc", "…");
             // La enciclopedia guardada la carga el panel al arrancar: se espera a esa carga (revisión 3.1: antes, 20 s a ciegas)
-            if (Estado.CargaCatalogo is { } carga) { try { await carga; } catch { } }
-            if (Catalogo.Descargando && !forzar) { try { await Catalogo.Descargar(new Progress<(string, double)>(_ => { })); } catch { } }
+            if (Estado.CargaCatalogo is { } carga) { try { await carga; if (carga is Task<Catalogo?> { Result: { } ya }) Estado.Catalogo ??= ya; } catch { } }
+            if (Estado.Catalogo is null && Catalogo.Descargando && !forzar) { try { await Catalogo.Descargar(new Progress<(string, double)>(_ => { })); } catch { } }
             if (Estado.Catalogo is null || forzar)
             {
                 var prog = new Progress<(string fase, double avance)>(_ => { });   // el avance lo pinta AvancePreparando (antes, dos a la vez)
@@ -49,8 +50,8 @@ public partial class VentanaAlfa
             PrepFase.Text = "Lo demás…";
             PrepBarra.Value = 0.9;
             var cat = Estado.Catalogo;
-            // Lo público que usan las tarjetas (no frena si la API no responde: cada cosa lo reintenta luego)
-            await Task.WhenAll(
+            // Lo público que usan las tarjetas, sin esperarlo (3.4): cada cosa lo reintenta luego
+            _ = Task.WhenAll(
                 Personajes.Fichas.PistasMaestria().ContinueWith(_ => { }),
                 Personajes.Fichas.PiezasLegendarias().ContinueWith(_ => { }));
             Paso("pub", "✓");
@@ -67,7 +68,7 @@ public partial class VentanaAlfa
         {
             Registro.Escribir("Preparar: " + ex);
             PrepFase.Text = "No se pudo descargar: " + Textos.Error(ex) + ". Comprueba tu conexión y pulsa «Intentar otra vez».";
-            PrepReintentar.Visibility = Visibility.Visible;
+            PrepReintentar.Visibility = PrepEntrar.Visibility = Visibility.Visible;
             _errorDescarga = Textos.Error(ex);
             PieEstado.Text = "⚠ No se pudo descargar la enciclopedia: " + Textos.Error(ex);
             // Con una enciclopedia que ya tenías, se puede seguir usando: no se bloquea por una actualización fallida (y se dice abajo)
@@ -78,8 +79,17 @@ public partial class VentanaAlfa
 
     private async void PrepReintentar_Click(object s, RoutedEventArgs e)
     {
-        PrepReintentar.Visibility = Visibility.Collapsed;
+        PrepReintentar.Visibility = PrepEntrar.Visibility = Visibility.Collapsed;
         await PrepararDatos();
+    }
+
+    /// <summary>3.3: sin la enciclopedia también se puede jugar con las flechas: un fallo de la API ya no deja fuera.</summary>
+    private void PrepEntrar_Click(object s, RoutedEventArgs e)
+    {
+        MostrarPreparando(false);
+        Asistente.Visibility = !A.AsistenteVisto && Estado.Cuenta is null ? Visibility.Visible : Visibility.Collapsed;
+        if (Asistente.Visibility == Visibility.Visible) MostrarAsistente();
+        Refrescar(); PintarCatalogo();
     }
 
     /// <summary>Enseña u oculta la pantalla de preparación y bloquea (o desbloquea) todo lo demás.</summary>
@@ -90,7 +100,7 @@ public partial class VentanaAlfa
         if (!si) { CatBarra.Visibility = AsisBarra.Visibility = Visibility.Collapsed; }   // revisión 3.1: la barra de Inicio no se queda puesta
         if (si)
         {
-            PrepReintentar.Visibility = Visibility.Collapsed;
+            PrepReintentar.Visibility = PrepEntrar.Visibility = Visibility.Collapsed;
             if (_errorDescarga is null) PrepSub.Text = "Antes de nada, Alfa Wars descarga lo que necesita para funcionar. Solo la primera vez tarda unos minutos; después se actualiza solo.";
             if (Asistente.Visibility == Visibility.Visible) Asistente.Visibility = Visibility.Collapsed;
             if (Paleta.Visibility == Visibility.Visible) CerrarPaleta();

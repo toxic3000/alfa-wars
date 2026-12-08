@@ -38,7 +38,9 @@ public partial class Panel
         if (_colaAvisos.Count == 0) { Aviso.Visibility = Visibility.Collapsed; _relojAviso = null; return; }
         // 0.9.10: con el panel oculto (mapa abierto, combate, carga, Ctrl+Alt+O) los avisos esperan a que vuelva a verse. Antes se
         // gastaban sus 4 s sin que nadie los viera. Como mucho se guardan los 10 últimos
-        if (!IsVisible)
+        // 3.3: salen en el juego, junto al cuadro pequeño, aunque el panel con todo esté cerrado
+        bool enJuego = AvisosEnJuego;
+        if (!IsVisible && !enJuego)
         {
             while (_colaAvisos.Count > 10) _colaAvisos.Dequeue();
             _relojAviso = null;
@@ -56,6 +58,7 @@ public partial class Panel
         }
         Aviso.Text = texto + (_colaAvisos.Count > 0 ? $"   (+{_colaAvisos.Count})" : "");
         Aviso.Visibility = Visibility.Visible;
+        if (enJuego && !IsVisible) _guia!.Aviso(Aviso.Text, TimeSpan.FromSeconds(_colaAvisos.Count > 2 ? 2 : 4));
         // Con cola, cada aviso dura menos para no quedarse atrás
         _relojAviso = new DispatcherTimer { Interval = TimeSpan.FromSeconds(_colaAvisos.Count > 2 ? 2 : 4) };
         _relojAviso.Tick += (_, _) => { _relojAviso!.Stop(); SiguienteAviso(); };
@@ -108,6 +111,7 @@ public partial class Panel
             if (_ajustes.SonidoEventos) Sonar(true);
             if (_ajustes.NotificarWindows && _bandeja is not null && (Visibility != Visibility.Visible || !JuegoDelante())) Notificar("Alfa Wars · evento", texto + (o.Fase.Chat is null ? "" : $"\nPunto de ruta: {o.Fase.Chat} (Ctrl+Alt+C lo copia)"));
         }
+        ProponerEvento(ahora);
         PintarExtras();
         PintarMapa(ahora);
         if (CajaEventos.Visibility != Visibility.Visible) return;
@@ -510,7 +514,7 @@ public partial class Panel
             Abierto = this;
             var menu = new System.Windows.Forms.ContextMenuStrip();
             menu.Items.Add("Abrir Alfa Wars (Ctrl+Alt+A)", null, (_, _) => Dispatcher.Invoke(TraerVentana));
-            _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Menú dentro del juego (Ctrl+Alt+O)", null, (_, _) => Dispatcher.Invoke(AlternarPanelAqui)) { CheckOnClick = false };
+            _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Menú dentro del juego (Ctrl+Alt+O)", null, (_, _) => Dispatcher.Invoke(AlternarMenu)) { CheckOnClick = false };
             menu.Items.Add(_bandejaPanel);
             _bandejaAtravesable = new System.Windows.Forms.ToolStripMenuItem("Panel atravesable (Ctrl+Alt+T)", null, (_, _) => Dispatcher.Invoke(CambiarAtravesable));
             menu.Items.Add(_bandejaAtravesable);
@@ -568,8 +572,7 @@ public partial class Panel
         Actualizar();
     }
 
-    public static void AlternarPanel() => _instancia?.AlternarPanelAqui();
-    private bool _avisadoOculto;
+    public static void AlternarPanel() => _instancia?.AlternarMenu();
 
     private static bool _avisadoCierre;
     /// <summary>0.9.15: la primera vez que cierras la ventana, se dice que Alfa Wars sigue abierto y cómo salir.</summary>
@@ -592,7 +595,6 @@ public partial class Panel
     {
         if (_bandeja is null) return;
         if (_bandejaAtravesable is not null) _bandejaAtravesable.Checked = _ajustes.PanelAtravesable;
-        if (_bandejaPanel is not null) _bandejaPanel.Checked = !_ocultoPorUsuario;
         var texto = TextoBandeja(_ajustes.PanelAtravesable, _ocultoPorUsuario, AlfaWars.Estado.Cuenta?.Oro, AlfaWars.Estado.Reinicios().diario);
         if (_bandeja.Text != texto) _bandeja.Text = texto;   // solo si cambia (se mira cada 5 s)
     }

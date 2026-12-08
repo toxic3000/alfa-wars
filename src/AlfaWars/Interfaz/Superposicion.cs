@@ -29,9 +29,15 @@ public sealed class Superposicion
     private Action<string, double?>? _alCalibrar;
     private EstadoJugador? _ultimo;
     private Rect _areaPx;
+    /// <summary>La zona del juego en la pantalla, en píxeles.</summary>
+    internal Rect AreaPx => _areaPx;
+    private double EscalaWindows => (PresentationSource.FromVisual(_lobo) ?? PresentationSource.FromVisual(Application.Current.MainWindow))?.CompositionTarget?.TransformToDevice.M11 ?? 1;
 
-    public Superposicion(Action alPulsarLobo)
+    private readonly CapaCamino _camino;
+
+    public Superposicion(Action alPulsarLobo, Func<EstadoJugador?> leerCamara)
     {
+        _camino = new CapaCamino(leerCamara);
         _lobo = new IconoLobo(alPulsarLobo);
         _capa = new CapaRuta();
     }
@@ -107,6 +113,7 @@ public sealed class Superposicion
             if (_lobo.IsVisible) _lobo.Hide();
             if (_capa.IsVisible) _capa.Hide();
             if (_calibrar.IsVisible) _calibrar.Hide();
+            _camino.Ocultar();
             return;
         }
         _ultimo = j; _areaPx = r;
@@ -114,12 +121,16 @@ public sealed class Superposicion
         // El lobo, junto a los iconos del juego
         if (a.LoboEnJuego)
         {
-            var (dx, dy) = a.LoboX >= 0 ? (a.LoboX, a.LoboY) : Proyeccion.LoboPorDefecto(j.TamanoUi);
+            var (dx, dy) = a.LoboX >= 0 ? (a.LoboX, a.LoboY) : Proyeccion.LoboPorDefecto(j.TamanoUi, EscalaWindows);
             var pos = APuntos(r.X + dx, r.Y + dy);
             _lobo.Colocar(pos, j.TamanoUi, r, (x, y) => { a.LoboX = x; a.LoboY = y; a.Guardar(); });
             if (!_lobo.IsVisible) _lobo.Show();
         }
         else if (_lobo.IsVisible) _lobo.Hide();
+        // 3.3: el camino en el suelo, con el mapa cerrado y fuera de PvP y McM
+        if (a.CaminoEnJuego && !j.MapaAbierto && !j.Competitivo && !(a.OcultarEnCombate && j.EnCombate) && Explorador.Mapa is { } mc && Mapas.Es(j.MapaId, mc.Id) && Explorador.PendientesAqui(j).FirstOrDefault() is { } destino)
+            _camino.Pintar(j, destino, r, new WindowInteropHelper(_lobo).Handle, APuntos(r.X, r.Y), APuntos(r.X + r.Width, r.Y + r.Height));
+        else _camino.Ocultar();
         // La ruta, solo con una guía de exploración en marcha
         bool ruta = a.RutaEnJuego && Explorador.Activo && Explorador.Mapa is { } m && Mapas.Es(j.MapaId, m.Id) && (j.MapaAbierto || a.RutaEnMinimapa);
         if (ruta)
@@ -135,7 +146,7 @@ public sealed class Superposicion
         else if (_capa.IsVisible) _capa.Hide();
     }
 
-    public void Cerrar() { _lobo.Close(); _capa.Close(); _calibrar.Close(); }
+    public void Cerrar() { _camino.Close(); _lobo.Close(); _capa.Close(); _calibrar.Close(); }
 
     // ---------------- la ventana del juego ----------------
 
@@ -174,7 +185,7 @@ public sealed class Superposicion
     }
 
     /// <summary>De píxeles de la pantalla a las unidades de WPF (con el escalado de Windows).</summary>
-    private Point APuntos(double x, double y)
+    internal Point APuntos(double x, double y)
     {
         var src = PresentationSource.FromVisual(_lobo) ?? PresentationSource.FromVisual(Application.Current.MainWindow);
         var m = src?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
@@ -197,13 +208,14 @@ public sealed class Superposicion
     }
 }
 
-/// <summary>3.1: el icono del lobo dentro del juego. Clic: abre o cierra el menú. Mayús + arrastrar: moverlo (se recuerda).</summary>
+/// <summary>3.1: el icono del lobo dentro del juego. Clic: abre o cierra el menú. Arrastrar: moverlo (se recuerda).</summary>
 public sealed class IconoLobo : Window
 {
     private readonly Action _alPulsar;
     private Action<double, double>? _guardar;
     private Rect _juego;
     private int _tamanoUi = -1;
+    private bool _arrastrando;
     private readonly Border _marco;
 
     public IconoLobo(Action alPulsar)
@@ -211,7 +223,7 @@ public sealed class IconoLobo : Window
         _alPulsar = alPulsar;
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true;
         ShowInTaskbar = false; ShowActivated = false; ResizeMode = ResizeMode.NoResize; Width = Height = 32;
-        ToolTip = "Alfa Wars: clic para abrir el menú · Mayús + arrastrar para moverlo";
+        ToolTip = "Alfa Wars: clic para abrir el menú · arrástralo para moverlo";
         _marco = new Border
         {
             CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), Padding = new Thickness(2),
@@ -225,15 +237,19 @@ public sealed class IconoLobo : Window
         MouseLeave += (_, _) => _marco.BorderBrush = new SolidColorBrush(Color.FromArgb(0x80, 0x8B, 0xE0, 0x4E));
         MouseLeftButtonDown += (_, e) =>
         {
-            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+            // 3.3: se arrastra sin más; si no se movió, era un clic (antes había que saberse lo de Mayús + arrastrar)
+            var antes = new Point(Left, Top);
+            _arrastrando = true;
+            try { DragMove(); } catch (InvalidOperationException) { }
+            _arrastrando = false;
+            if (Math.Abs(Left - antes.X) + Math.Abs(Top - antes.Y) > 5)
             {
-                try { DragMove(); } catch { }
                 // Se guarda en píxeles desde la esquina del juego (sirve aunque muevas la ventana del juego)
                 var src = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
                 var p = src.Transform(new Point(Left, Top));
                 _guardar?.Invoke(Math.Max(0, p.X - _juego.X), Math.Max(0, p.Y - _juego.Y));
             }
-            else _alPulsar();
+            else { Left = antes.X; Top = antes.Y; _alPulsar(); }
             e.Handled = true;
         };
     }
@@ -254,7 +270,7 @@ public sealed class IconoLobo : Window
     {
         _juego = juego; _guardar = guardar;
         if (tamanoUi != _tamanoUi) { _tamanoUi = tamanoUi; Width = Height = tamanoUi switch { 0 => 28, 2 => 36, 3 => 40, _ => 32 }; }
-        if (Mouse.LeftButton == MouseButtonState.Pressed && IsMouseOver) return;   // mientras lo arrastras, no se recoloca
+        if (_arrastrando) return;   // mientras lo arrastras, no se recoloca
         if (Math.Abs(Left - pos.X) > 0.5) Left = pos.X;
         if (Math.Abs(Top - pos.Y) > 0.5) Top = pos.Y;
     }
@@ -314,18 +330,17 @@ public sealed class CapaRuta : Window
         if (Math.Abs(Left - zona.X) > 0.5 || Math.Abs(Top - zona.Y) > 0.5 || Math.Abs(Width - zona.Width) > 0.5 || Math.Abs(Height - zona.Height) > 0.5)
         { Left = zona.X; Top = zona.Y; Width = zona.Width; Height = zona.Height; _firma = ""; }
         double fx = zona.Width / Math.Max(1, (j.MapaAbierto ? anchoPx : j.BrujulaAncho)), fy = zona.Height / Math.Max(1, (j.MapaAbierto ? altoPx : j.BrujulaAlto));   // píxeles → unidades de WPF
-        var h = Explorador.Mapa is { } m ? Explorador.Hechos(m.Id) : new HashSet<string>();
-        var pendientes = Explorador.Ruta.Where(p => !h.Contains(p.Clave)).Take(12).ToList();
+        var pendientes = Explorador.PendientesAqui(j).Take(12).ToList();   // solo lo que falta: lo que ya pasaste no se pinta
         // Solo se rehace si algo cambió (se mira 10 veces por segundo)
         // Redondeado (unas 2 unidades del continente): moverse un poco no redibuja la capa entera
-        var firma = $"{j.MapaAbierto}|{j.MapaCentroX / 2:0}|{j.MapaCentroY / 2:0}|{j.MapaEscala:0.00}|{j.BrujulaGiro:0.0}|{j.ContX / 2:0}|{j.ContY / 2:0}|{anchoPx}|{altoPx}|{ajuste}|{minimapa}|{string.Join(",", pendientes.Select(p => p.Clave))}";
+        var firma = $"{j.MapaAbierto}|{j.MapaCentroX / 2:0}|{j.MapaCentroY / 2:0}|{j.MapaEscala:0.00}|{j.BrujulaGiro:0.0}|{j.ContX / 2:0}|{j.ContY / 2:0}|{anchoPx}|{altoPx}|{ajuste}|{minimapa}|{Explorador.Modo}|{string.Join(",", pendientes.Select(p => p.Clave))}";
         if (firma == _firma) return _algo;
         _firma = firma;
         _lienzo.Children.Clear();
         Func<double, double, (double x, double y)?> proyectar = j.MapaAbierto
             ? (x, y) => Proyeccion.EnMapa(x, y, j, anchoPx, altoPx, ajuste)
             : minimapa ? (x, y) => Proyeccion.EnMinimapa(x, y, j, anchoPx, altoPx, ajuste) : (_, _) => null;
-        var acento = (Brush)Application.Current.FindResource("Acento");
+        var acento = Textos.Pincel(VisualRuta.Color(Explorador.Modo));   // 3.3: el color de lo que buscas
         var linea = new Polyline { Stroke = acento, StrokeThickness = j.MapaAbierto ? 3 : 2, StrokeDashArray = new DoubleCollection { 2, 1.5 }, Opacity = 0.9 };
         if (proyectar(j.ContX, j.ContY) is { } yo) linea.Points.Add(new Point((yo.x - origenX) * fx, (yo.y - origenY) * fy));
         int n = 0;

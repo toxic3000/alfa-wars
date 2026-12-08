@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "3.2.0"
+PUBLICACION = "3.4.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -68,7 +68,7 @@ IDIOMAS = {
 # Capturas (--capturas CARPETA): id -> archivo dentro de CARPETA. Se copian tal cual a
 # docs/manual/imagenes/<id>.png (la del instalador con la carpeta de usuario tapada).
 CAPTURAS = {
-    "panel": "capt310/00-panel.png", "inicio": "capt310/01-inicio.png", "inicio-meta": "capt310/01b-inicio-meta.png",
+    "panel": "capt310/00-panel.png", "inicio": "capt340/inicio.png", "inicio-meta": "capt310/01b-inicio-meta.png",
     "inicio-vistazo": "capt310/01b-inicio-vistazo.png", "inicio-parati": "capt310/01b-inicio-parati.png",
     "metas": "capt310/02-metas-oro.png", "metas-plan-oro": "capt310/02d-metas-plan-oro.png",
     "metas-nivel": "capt310/02c-metas-nivel.png", "metas-legendarias": "capt310/02b-metas-legendarias.png",
@@ -87,9 +87,9 @@ CAPTURAS = {
     "cuenta-armeria": "capt310/04-cuenta-armeria.png", "cuenta-armeria-huecos": "capt310/04b-cuenta-armeria-huecos.png",
     "paleta-armeria": "capt310/05-paleta-armeria.png",
     "hoy-plegadas": "capt180/02d-hoy-incursiones.png",
-    "eventos": "capt310/03-eventos.png", "cuenta": "capt310/04-cuenta.png",
+    "eventos": "capt340/eventos.png", "cuenta": "capt310/04-cuenta.png",
     "personajes": "capt310/05-personajes.png", "logros": "capt310/06-logros.png",
-    "objetivos": "capt310/07-objetivos.png", "guias": "capt310/08-guias.png", "ajustes": "capt310/09-ajustes.png",
+    "objetivos": "capt310/07-objetivos.png", "guias": "capt330/guias.png", "ajustes": "capt310/09-ajustes.png",
     "oro-resumen": "capt310/10-oro-resumen.png", "oro-vender": "capt310/11-oro-vender.png",
     "oro-fabricar": "capt310/12-oro-fabricar.png", "oro-reventa": "capt310/13-oro-reventa.png",
     "oro-bazar": "capt310/14-oro-bazar.png", "oro-seguimiento": "capt310/15-oro-seguimiento.png",
@@ -101,8 +101,11 @@ CAPTURAS = {
     "instalador-3": "inst310/instalador-3.png", "instalador-4": "inst310/instalador-4.png",
     "asistente": "capt310/asistente-1220x780.png",
     # 3.2: el aviso de versión nueva, «Calibrar con el juego» y la salud de Alfa Wars
-    "inicio-version": "capt320/01-inicio-version.png", "ajustes-juego": "capt320/09-ajustes-juego.png",
+    "inicio-version": "capt320/01-inicio-version.png", "ajustes-juego": "capt340/ajustes-juego.png",
     "ajustes-salud": "capt320/09b-ajustes-salud.png",
+    # 3.3: Guías con misiones y los dibujos de muestra de dentro del juego (no son capturas de GW2)
+    "guias-mision": "capt330/guias-mision.png", "juego-camino": "capt330/juego-camino.png",
+    "juego-menu": "capt340/juego-menu.png", "juego-cuadro": "capt330/juego-cuadro.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -123,7 +126,7 @@ RECORTES = {
     "personajes-revisar": (802, 381, 1321, 676),     # 2.4: la tarjeta «Revisar el equipo»
     "ficha-nota": (470, 128, 1125, 505),             # 2.5: la ficha con su nota de «Cómo se consigue»
     "instalador-1": INSTALADOR, "instalador-2": INSTALADOR, "instalador-3": INSTALADOR, "instalador-4": INSTALADOR,
-    "inicio": (0, 0, 1360, 752),                     # 3.0: hasta las cifras (debajo empieza «Tu cuenta en un vistazo»)
+    "inicio": (0, 0, 1360, 710),                     # 3.4: ¿Qué hago ahora?, los ocho botones y «Ver todos mis datos»
     "inicio-meta": (25, 272, 1328, 652),             # 2.9: «Tu plan de hoy» con el aviso del evento de mapa
     "inicio-vistazo": (20, 484, 1320, 618),          # 3.0: «Tu cuenta en un vistazo» y sus cuatro cifras
     "inicio-parati": (20, 368, 1320, 636),           # 3.1: «Para ti», las cuatro recomendaciones
@@ -139,7 +142,7 @@ RECORTES = {
     "hoy-mcm": (20, 120, 1320, 356),
     "cuenta-pilas": (20, 120, 1320, 526),
     "cuenta-jcj": (20, 481, 1320, 806),
-    "eventos": (0, 90, 1360, 600),
+    "eventos": (0, 90, 1360, 710),
     "cuenta": (0, 320, 1360, 802),
     "personajes": (0, 90, 1360, 820),
     "logros": (0, 90, 960, 700),
@@ -154,19 +157,22 @@ RECORTES = {
     "paleta": (340, 90, 1010, 560),
     "asistente": (331, 58, 889, 779),   # 2.0: solo el asistente (cinco pasos), legible
     "objetivos": (0, 90, 360, 820),
-    "guias": (0, 90, 420, 840),
+    "guias": (0, 98, 1360, 866),                     # 3.3: la lista, los tipos de ruta y el mapa dibujado
+    "juego-menu": (250, 0, 950, 470),                # 3.3: el lobo y su menú, legibles
+    "juego-cuadro": (500, 60, 1100, 440),            # 3.3: el cuadro pequeño al llegar
+    "juego-camino": (300, 0, 1300, 630),             # 3.3: el lobo, el cuadro y las flechas
     "ajustes": (0, 90, 720, 820),
     "inicio-version": (20, 108, 1340, 166),          # 3.2: el aviso de versión nueva, arriba de Inicio
-    "ajustes-juego": (15, 130, 720, 412),            # 3.2: «Dentro del juego» con «Calibrar con el juego…»
+    "ajustes-juego": (15, 440, 720, 838),            # 3.2: «Dentro del juego» con «Calibrar con el juego…»
     "ajustes-salud": (15, 226, 700, 518),            # 3.2: «Salud de Alfa Wars y versión»
 }
 # Llamadas numeradas sobre una captura: (id, juego) -> [(x, y)] en pixeles de la captura
 # ORIGINAL (antes del recorte). El JSON trae la leyenda en el mismo orden.
 MARCAS = {
-    # panel (3.1: el menú del lobo): botones, estado, oro y reinicio, Bóveda, guía, próximos jefes
+    # panel (3.3: el «Panel con todo»): botones, estado, oro y reinicio, Bóveda, guía, próximos jefes
     ("panel", "partes"): [(205, 17), (185, 80), (245, 97), (185, 131), (320, 149), (320, 183), (320, 259)],
-    # ventana: ¿Qué quieres hacer?, buscador, pestañas, tu objetivo, plan de hoy, cifras
-    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 143), (24, 276), (24, 690)],
+    # ventana (3.3): ¿Qué quieres hacer?, buscador, pestañas, ¿Qué hago ahora?, los ocho botones, «Ver todos mis datos»
+    ("inicio", "ventana"): [(722, 29), (930, 29), (24, 77), (24, 224), (24, 365), (24, 681)],
 }
 
 VERDE = "#8be04e"

@@ -13,6 +13,12 @@ $paquetes  = Join-Path $raiz 'paquetes'
 Remove-Item $salidaApp -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $paquetes | Out-Null
 
+# 3.4: la enciclopedia va dentro del instalador
+$enc = Join-Path $raiz 'src\AlfaWars\contenido\catalogo-es.json.gz'
+if (-not (Test-Path $enc)) { throw 'Falta la enciclopedia: dotnet run --project tools\enciclopedia' }
+$dias = ((Get-Date) - (Get-Item $enc).LastWriteTime).TotalDays
+if ($dias -gt 7) { Write-Warning ("La enciclopedia incluida tiene {0:0} días: dotnet run --project tools\enciclopedia" -f $dias) }
+
 Write-Host '0/2 Pasando las pruebas automáticas...'
 & $dotnet test (Join-Path $raiz 'pruebas\AlfaWars.Pruebas') -c Release --nologo -v q
 if ($LASTEXITCODE) { throw 'Hay pruebas que fallan: no se genera el instalador' }

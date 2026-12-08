@@ -7,9 +7,11 @@ $exe = Join-Path $raiz 'dist\app\AlfaWars.exe'
 if (-not (Test-Path $exe)) { throw "No está ${exe}: ejecuta antes construir.ps1" }
 $datos = Join-Path ([IO.Path]::GetTempPath()) ("alfawars-humo-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $datos | Out-Null
-# La enciclopedia ya descargada (si la hay), para no bajar 75.000 objetos en cada prueba. Nada más: ni tu clave ni tus datos
-$cat = Join-Path $env:APPDATA 'AlfaWars\catalogo-es.json.gz'
-if (Test-Path $cat) { Copy-Item $cat $datos }
+# 3.4: la enciclopedia va dentro del .exe, así que la carpeta de datos empieza vacía, como en un PC nuevo
+# La ventana, en el monitor de más a la derecha: el de la izquierda es el de jugar
+Add-Type -AssemblyName System.Windows.Forms
+$der = [Windows.Forms.Screen]::AllScreens | Sort-Object { $_.WorkingArea.X } | Select-Object -Last 1
+[IO.File]::WriteAllText((Join-Path $datos 'progreso.json'), (@{ VentanaX = $der.WorkingArea.X + 40; VentanaY = $der.WorkingArea.Y + 40; AsistenteVisto = $true; BuscarActualizaciones = $false } | ConvertTo-Json))
 $antes = $env:ALFAWARS_DATOS
 try {
     $env:ALFAWARS_DATOS = $datos

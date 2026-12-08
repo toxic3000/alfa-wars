@@ -30,7 +30,7 @@ python -I tools/manual.py esMX --html CARPETA      # además, el HTML para abrir
 
 Al final dice `RESULTADO: todo bien` o la lista de avisos de cada idioma. Necesita Microsoft Edge (viene con Windows) y, en el Python del sistema, `playwright`, `pymupdf`, `fonttools` y `Pillow`.
 
-**Versión de la portada:** sale de `<Version>` en `src/AlfaWars/AlfaWars.csproj`. Si ese número es menor que `PUBLICACION` (2.0.0, en `tools/manual.py`), manda `PUBLICACION`; `--version` lo fuerza. La portada dice la versión corta («1.0») y el pie la completa.
+**Versión de la portada:** sale de `<Version>` en `src/AlfaWars/AlfaWars.csproj`. Si ese número es menor que `PUBLICACION` (3.4.0, en `tools/manual.py`), manda `PUBLICACION`; `--version` lo fuerza. La portada dice la versión corta («1.0») y el pie la completa.
 
 ### Qué revisa solo
 
@@ -83,7 +83,7 @@ Son capturas reales de la app en español, con el modo para retransmitir (cuenta
 python -I tools/manual.py --capturas CARPETA
 ```
 
-Qué archivo usa cada una está en `CAPTURAS`. Al copiar la segunda pantalla del instalador se tapa la carpeta de instalación, que lleva el nombre de usuario de Windows. Si cambian de tamaño, revisa `RECORTES` y `MARCAS` (en pixeles de la captura original).
+Las de la 3.4 van en `capt340/` (inicio, eventos, ajustes-juego y juego-menu) y las de la 3.3, en `capt330/` (guias, guias-mision, juego-camino y juego-cuadro); las `juego-*` son dibujos de muestra, no capturas de GW2, y sus pies lo dicen. Qué archivo usa cada una está en `CAPTURAS`. Al copiar la segunda pantalla del instalador se tapa la carpeta de instalación, que lleva el nombre de usuario de Windows. Si cambian de tamaño, revisa `RECORTES` y `MARCAS` (en pixeles de la captura original).
 
 ## Agregar un idioma
 
