@@ -75,7 +75,7 @@ public partial class Panel : Window
             RegistrarAtajos();
             AplicarPanel();
             CrearBandeja();
-            _ajustes.MoverLobo33();
+            _ajustes.MoverLobo33(); _ajustes.MoverLobo36();
             _superposicion = new Superposicion(AlternarMenu, _enlace.LeerCamara); CrearGuiaJuego();   // 3.1: el lobo y la ruta dentro del juego
             Closed += (_, _) => _superposicion?.Cerrar();
             MouseEnter += (_, _) => Desvanecer(false);
@@ -222,7 +222,7 @@ public partial class Panel : Window
         Visibility = ocultar ? Visibility.Hidden : Visibility.Visible;
         if (!ocultar && Opacity == 0) Opacity = _ajustes.Opacidad;
         // 3.3: encima de la ventana de Alfa Wars no se pinta nada del juego
-        _superposicion?.Actualizar(_jugador, delante && !Application.Current.Windows.OfType<Window>().Any(w => w.IsActive && w is not (Panel or VentanaJuego)), _enlace.Cargando, _ajustes, _ocultoPorUsuario && _colaAvisos.Count > 0);
+        _superposicion?.Actualizar(_jugador, delante && !Application.Current.Windows.OfType<Window>().Any(w => w.IsActive && w is not (Panel or VentanaJuego or IconoLobo)), _enlace.Cargando, _ajustes, _ocultoPorUsuario && _colaAvisos.Count > 0);
         PintarGuiaJuego();
         PreguntarCalibrar(delante);
         VigilarMemoria();
@@ -430,7 +430,7 @@ public partial class Panel : Window
         if (_ajustes.ExplorarAlEntrar) { _ = Explorador.Iniciar(m); return; }
         if (!_ajustes.OfrecerExploracion || _ajustes.Silencio) return;   // 3.5: en silencio, tampoco
         // 3.1: los mapas que ya tienes completos (lo dijiste, o marcaste todos sus puntos) no se vuelven a ofrecer
-        if (_ajustes.MapasCompletos.TryGetValue(_jugador.Personaje, out var completos) && completos.Contains(m.Id)) return;
+        if (Explorador.Completo(m.Id, _jugador.Personaje)) return;   // 3.6: también si tus logros dicen que lo exploraste entero
         if (Mapas.PuntosEnCache(m.Id) is { Count: > 0 } pts && Explorador.Cuenta(m.Id, pts) is var (h, tot) && tot > 0 && h >= tot) return;
         _ofrecido = m;
         OfertaTexto.Text = $"{m.Nombre} (niveles {m.NivelMin}–{m.NivelMax}). ¿Te guío para explorarlo?";

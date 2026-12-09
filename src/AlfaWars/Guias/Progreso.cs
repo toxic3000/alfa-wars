@@ -59,8 +59,24 @@ public sealed class Progreso
         if (LoboX is >= 0 and < 400 && LoboY < 60) LoboX = LoboY = -1;
         Guardar();
     }
+    public bool LoboMovido36 { get; set; }
+    /// <summary>3.6: el sitio por defecto vuelve más cerca de los iconos del juego; si lo tenías arriba (lo moviste antes), vuelve a él (una vez).</summary>
+    public void MoverLobo36()
+    {
+        if (LoboMovido36) return;
+        LoboMovido36 = true;
+        if (LoboX >= 0 && LoboY < 60) LoboX = LoboY = -1;
+        Guardar();
+    }
     public int MetaOro { get; set; } = 200;   // 3.1: tu meta de oro (Metas)
     public Dictionary<string, HashSet<int>> MapasCompletos { get; set; } = new();   // 3.1: por personaje, los mapas que dijiste tener completos
+    // 3.6: el farmeo que sigues (un material de una meta en una ruta de un mapa): cuánto tenías al empezar y cuántas vueltas llevas
+    public int? FarmeoObjeto { get; set; }
+    public string? FarmeoRuta { get; set; }
+    public int FarmeoInicio { get; set; }
+    public int FarmeoFaltaban { get; set; }
+    public int FarmeoVueltas { get; set; }
+    public Dictionary<string, HashSet<int>> MapasIncompletos { get; set; } = new();   // 3.6: por personaje, los que dijiste que aún te falta algo (aunque tus logros digan que no)
     // 3.2: buscar versiones nuevas en GitHub al abrir (como mucho cada 6 h) y la que dijiste «ahora no»
     public bool BuscarActualizaciones { get; set; } = true;
     public DateTime UltimaBusquedaVersion { get; set; }

@@ -32,6 +32,7 @@ public sealed record FiltrosBusqueda(string Texto, string? Rareza, string? Tipo,
                 var v = N(valor);
                 if (v.Length == 0) { raros.Add(p); continue; }   // «r:.»: antes valía cualquiera
                 // Primero el nombre exacto y después por las primeras letras («t:arma» es Arma, no Armadura)
+                if (v is "comun" or "normal") v = "basico";   // 3.6: en el juego es «Básico», pero mucha gente dice «común»
                 var k = Interfaz.Textos.Rarezas.FirstOrDefault(r => N(r.Value.nombre) == v || N(r.Key) == v).Key
                      ?? Interfaz.Textos.Rarezas.FirstOrDefault(r => N(r.Value.nombre).StartsWith(v, StringComparison.Ordinal) || N(r.Key).StartsWith(v, StringComparison.Ordinal)).Key;
                 if (k is not null) rareza = k; else raros.Add(p);

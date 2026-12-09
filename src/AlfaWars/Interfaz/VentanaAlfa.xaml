@@ -555,6 +555,16 @@
                                 <TextBlock x:Name="ObjResumen" Style="{StaticResource TextoTenue}"/>
                                 <TextBlock x:Name="ObjPatitas" FontSize="15" Margin="0,6,0,0"/>
                                 <TextBlock x:Name="ObjHistorial" Style="{StaticResource TextoTenue}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                <Border x:Name="ObjFarmeo" Visibility="Collapsed" Margin="0,8,0,0" Padding="10,6" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource Acento}" Background="{DynamicResource Fondo2}" MaxWidth="720" HorizontalAlignment="Left">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                            <Button Content="➤ Llévame" Padding="8,2" Margin="0,0,6,0" Click="FarmeoLlevar_Click" ToolTip="Te lleva al punto de ruta donde empieza la vuelta"/>
+                                            <Button Content="✔ Vuelta hecha" Padding="8,2" Margin="0,0,6,0" Click="FarmeoVuelta_Click" ToolTip="Cuenta una vuelta más: con lo que llevas, Alfa Wars calcula cuánto te da cada vuelta de verdad"/>
+                                            <Button Content="■ Parar" Padding="8,2" Click="FarmeoParar_Click"/>
+                                        </StackPanel>
+                                        <TextBlock x:Name="ObjFarmeoTexto" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
                                 <i:Grafica x:Name="ObjGrafica" Height="64" Margin="0,4,0,0" Visibility="Collapsed" MaxWidth="520" HorizontalAlignment="Left" Width="520"/>
                                 <WrapPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="Cómo conseguirlo:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,4,0"/>
@@ -619,6 +629,10 @@
                                                 <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Hecho, Mode=OneWay}" Click="PasoManual_Click" Tag="{Binding}" AutomationProperties.Name="Marcar el paso como hecho" Margin="0,2,8,0" VerticalAlignment="Top" ToolTip="Marcar como hecho"/>
                                                 <TextBlock DockPanel.Dock="Left" Text="{Binding Numero}" Foreground="{DynamicResource Acento}" FontWeight="Bold" Width="34"/>
                                                 <Image DockPanel.Dock="Left" Width="22" Height="22" Margin="0,0,8,0" Source="{Binding Icono, Converter={StaticResource Icono}, TargetNullValue={x:Null}}" VerticalAlignment="Top"/>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,0">
+                                                    <Button Content="{Binding Boton1}" Visibility="{Binding VisBoton1}" Tag="{Binding}" CommandParameter="1" Click="PasoAccion_Click" Padding="6,1" FontSize="11" Margin="0,0,4,0"/>
+                                                    <Button Content="{Binding Boton2}" Visibility="{Binding VisBoton2}" Tag="{Binding}" CommandParameter="2" Click="PasoAccion_Click" Padding="6,1" FontSize="11"/>
+                                                </StackPanel>
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Texto}" TextWrapping="Wrap"/>
                                                     <TextBlock Text="{Binding Nota}" FontSize="11" Foreground="{Binding ColorNota}" TextWrapping="Wrap"/>
@@ -736,6 +750,8 @@
                                     <Button x:Name="BotonGuiar" Style="{StaticResource BotonPrincipal}" Content="▶  Guiar en el juego" Click="GuiarMapa_Click"/>
                                     <WrapPanel x:Name="MapaExtra" HorizontalAlignment="Right" Margin="0,8,0,0">
                                         <Button Content="⧉ Puntos de ruta" Padding="8,3" Click="CopiarRutas_Click" ToolTip="Copia los códigos de chat de todos los puntos de ruta"/>
+                                        <Button x:Name="BotonCompleto" Content="✔ Ya lo tengo al 100 %" Padding="8,3" Margin="6,0,0,0" Click="MapaCompletoFicha_Click"
+                                                ToolTip="Si en el juego ya tienes este mapa completo, no te lo vuelvo a pedir con este personaje"/>
                                         <Button Content="↺ Reiniciar" Padding="8,3" Margin="6,0,0,0" Click="ReiniciarMapa_Click" ToolTip="Borra tu progreso en este mapa"/>
                                     </WrapPanel>
                                 </StackPanel>

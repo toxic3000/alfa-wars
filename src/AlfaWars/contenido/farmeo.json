@@ -1,0 +1,209 @@
+{
+ "nota": "Por vuelta: lo típico, aproximado. Alfa Wars lo corrige con lo que consigas de verdad.",
+ "rutas": {
+  "orr": {
+   "nombre": "Ribera Maldita (Orr)",
+   "mapa": 62,
+   "chat": "[&BBkDAAA=]",
+   "x": 44208,
+   "y": 42598,
+   "minutos": 20,
+   "que": "Recorre la costa picando vetas de oricalco y talando madera antigua. Los eventos de los templos dan bolsas de nivel 80 y karma."
+  },
+  "gorja": {
+   "nombre": "Estrecho de Gorjaescarcha",
+   "mapa": 30,
+   "chat": "[&BHkCAAA=]",
+   "x": 53880,
+   "y": 27566,
+   "minutos": 20,
+   "que": "Pica las vetas de mithril y oricalco y tala madera antigua por el norte helado."
+  },
+  "vorago": {
+   "nombre": "Monte Vorágine",
+   "mapa": 39,
+   "chat": "[&BMwCAAA=]",
+   "x": 51797,
+   "y": 38108,
+   "minutos": 20,
+   "que": "Pica las vetas de mithril y tala madera ancestral por las islas."
+  },
+  "hierro": {
+   "nombre": "Fronteras de Hierro",
+   "mapa": 25,
+   "chat": "[&BO4BAAA=]",
+   "x": 60676,
+   "y": 26282,
+   "minutos": 20,
+   "que": "Pica las vetas de platino y tala madera sólida."
+  },
+  "paramos": {
+   "nombre": "Los Páramos Argentos",
+   "mapa": 1015,
+   "chat": "[&BH8HAAA=]",
+   "x": 38451,
+   "y": 31736,
+   "minutos": 30,
+   "que": "Defiende los fuertes con la gente del mapa y abre los cofres del laberinto. Las bolsas de nivel 80 dan materiales finos, polvo cristalino y equipo para reciclar (ectoplasma y cuero)."
+  },
+  "bosque": {
+   "nombre": "Costa de Bosquellovizna",
+   "mapa": 1371,
+   "chat": "[&BGQMAAA=]",
+   "x": 50992,
+   "y": 21878,
+   "minutos": 30,
+   "que": "Haz la meta del norte o del sur con la gente del mapa. Las cajas y bolsas de nivel 80 dan materiales finos y equipo para reciclar."
+  }
+ },
+ "materiales": {
+  "19701": [
+   [
+    "orr",
+    25
+   ],
+   [
+    "gorja",
+    20
+   ]
+  ],
+  "19700": [
+   [
+    "vorago",
+    20
+   ],
+   [
+    "gorja",
+    15
+   ]
+  ],
+  "19702": [
+   [
+    "hierro",
+    20
+   ]
+  ],
+  "19725": [
+   [
+    "orr",
+    15
+   ],
+   [
+    "gorja",
+    15
+   ]
+  ],
+  "19722": [
+   [
+    "vorago",
+    15
+   ]
+  ],
+  "19724": [
+   [
+    "hierro",
+    15
+   ]
+  ],
+  "19721": [
+   [
+    "paramos",
+    4
+   ],
+   [
+    "bosque",
+    4
+   ]
+  ],
+  "24357": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "24289": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "24351": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "24358": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "24295": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "24283": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "24300": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "24277": [
+   [
+    "paramos",
+    6
+   ],
+   [
+    "bosque",
+    5
+   ]
+  ],
+  "19732": [
+   [
+    "paramos",
+    10
+   ],
+   [
+    "bosque",
+    10
+   ]
+  ]
+ }
+}

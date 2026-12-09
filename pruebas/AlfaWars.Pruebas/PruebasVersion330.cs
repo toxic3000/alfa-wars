@@ -141,10 +141,10 @@ public class PruebasVersion330
     }
 
     [Theory]
-    [InlineData(1, 1.0, 400)]
-    [InlineData(1, 1.5, 600)]
-    [InlineData(1, 0.5, 400)]
-    [InlineData(3, 1.0, 488)]
+    [InlineData(1, 1.0, 328)]   // 3.6: un poco al lado del León Negro
+    [InlineData(1, 1.5, 492)]
+    [InlineData(1, 0.5, 328)]
+    [InlineData(3, 1.0, 400)]
     public void El_lobo_mas_a_la_derecha_y_en_proporcion(int ui, double windows, double x) => Assert.Equal(x, Proyeccion.LoboPorDefecto(ui, windows).x);
 
     [Fact]

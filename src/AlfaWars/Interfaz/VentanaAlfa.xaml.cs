@@ -28,6 +28,11 @@ public sealed record ObjetivoVM(int Id, string Nombre, string Icono, double Avan
 public sealed record PasoVM(string Numero, string Icono, string Texto, string Nota, bool Hecho, Brush ColorNota, NodoRuta Nodo, string Cabecera = "")
 {
     public Visibility VisCabecera => Cabecera.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    // 3.6: lo que se puede hacer con el paso: llevarte al vendedor, copiar el nombre para el Bazar o farmearlo
+    public string Boton1 { get; init; } = "";
+    public string Boton2 { get; init; } = "";
+    public Visibility VisBoton1 => Boton1.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility VisBoton2 => Boton2.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public override string ToString() => $"Paso {Numero}: {Texto}" + (Nota.Length > 0 ? $", {Nota}" : "") + (Hecho ? ", hecho" : "");
 }
 public sealed record CompraVM(string Icono, string Texto, string Precio, string Unidad = "", NodoRuta? Nodo = null)
@@ -60,7 +65,7 @@ public partial class VentanaAlfa : Window
         _relojVivo.Tick += (_, _) => PintarVivo(); IsVisibleChanged += (_, e) => _relojVivo.IsEnabled = e.NewValue is true; Closed += (_, _) => _relojVivo.Stop();   // 3.3
 
         FiltroTipo.ItemsSource = new[] { "Todo tipo" }.Concat(Textos.Tipos.Values.Distinct().OrderBy(x => x)).ToList();
-        FiltroRareza.ItemsSource = new[] { "Toda rareza" }.Concat(Textos.Rarezas.Values.Select(r => r.nombre)).ToList();
+        FiltroRareza.ItemsSource = new[] { "Toda rareza" }.Concat(Textos.Rarezas.Select(r => r.Key == "Basic" ? r.Value.nombre + " (común)" : r.Value.nombre)).ToList();
         FiltroTipo.SelectedIndex = 0; FiltroRareza.SelectedIndex = 0;
 
         Opacidad.Value = A.Opacidad;
@@ -824,7 +829,7 @@ public partial class VentanaAlfa : Window
         var escritos = FiltrosBusqueda.Separar(Buscar.Text);
         var texto = escritos.Texto.Trim();
         string? tipo = escritos.Tipo ?? (FiltroTipo.SelectedIndex > 0 ? (string)FiltroTipo.SelectedItem : null);
-        string? rareza = escritos.Rareza ?? (FiltroRareza.SelectedIndex > 0 ? Textos.Rarezas.First(r => r.Value.nombre == (string)FiltroRareza.SelectedItem).Key : null);
+        string? rareza = escritos.Rareza ?? (FiltroRareza.SelectedIndex > 0 ? Textos.Rarezas.ElementAt(FiltroRareza.SelectedIndex - 1).Key : null);
         var cuenta = Estado.Cuenta;
         bool fabricar = FiltroFabricar.IsChecked == true || escritos.Fabricar, tengo = FiltroTengo.IsChecked == true || escritos.Tengo, favs = FiltroFavoritos.IsChecked == true || escritos.Favoritos;
         bool conFiltros = tipo is not null || rareza is not null || fabricar || tengo || favs || escritos.Alguno;
@@ -851,8 +856,14 @@ public partial class VentanaAlfa : Window
         else
         {
             var b = BuscadorListo();
-            if (b is null) { Resultados.Text = "Preparando el buscador…"; return; }
-            (hallados, corregida) = b.Buscar(texto, Pasa, preferido: Preferido);
+            if (b is null)
+            {
+                // 3.6: mientras se prepara el buscador, los filtros ya mandan (antes la lista vieja se quedaba sin filtrar unos segundos
+                // y parecía que «Arma» o «Básico» no hacían nada)
+                var n = Buscador.Normalizar(texto);
+                hallados = Ordenados(cat).Where(o => Pasa(o) && Buscador.Normalizar(o.Nombre).Contains(n, StringComparison.Ordinal)).Take(400).Select(o => new Hallazgo(o, null, 0)).ToList();
+            }
+            else (hallados, corregida) = b.Buscar(texto, Pasa, preferido: Preferido);
         }
 
         var lista = hallados.Select(h => new FilaVM(h.Objeto.Id, h.Ingles is null ? h.Objeto.Nombre : $"{h.Objeto.Nombre}  ·  {h.Ingles}", h.Objeto.Rareza, Textos.Tipo(h.Objeto.Tipo), h.Objeto.Nivel, h.Objeto.Icono,
@@ -861,6 +872,7 @@ public partial class VentanaAlfa : Window
         if (lista.Count == 0 && (texto.Length > 0 || conFiltros)) PintarSinResultados(texto, conFiltros); else { SinResultados.Visibility = Visibility.Collapsed; SinResultados.Children.Clear(); }
         Resultados.Text = (corregida is not null ? $"Nada con «{texto}»: mostrando «{corregida}». " : "")
             + (lista.Count >= 400 ? "400 resultados o más: escribe más para afinar" : Textos.N(lista.Count, "resultado", "resultados"))
+            + (tipo is not null || rareza is not null ? $" · solo {string.Join(", ", new[] { tipo, rareza is null ? null : Textos.Rarezas[rareza].nombre }.Where(x => x is not null))}" : "")   // 3.6: que se vea que el filtro está puesto
             + (escritos.Alguno ? $" · filtro: {escritos.Resumen()}" : "")
             + (escritos.NoEntendidos.Count > 0 ? $" · no entiendo {string.Join(", ", escritos.NoEntendidos.Select(x => $"«{x}»"))} ({FiltrosBusqueda.Ayuda})" : "")
             + (Buscar.Text.Length == 0 ? $" · {FiltrosBusqueda.Ayuda}" : "")
@@ -1341,14 +1353,91 @@ public partial class VentanaAlfa : Window
             // El paso de comprarlo en el Bazar dice también que lo puedes sacar de la tienda de la Bóveda (antes solo al final de la lista de compras)
             var nota = Datos.Privacidad.Texto(p.Nota) + (p.Nodo.Fuente == Fuente.Bazar && p.Nodo.Objeto is not null && _pistasBoveda.TryGetValue(p.Nodo.Id, out var pista)
                 ? $" · 💡 {pista.Unidades:N0} en la tienda de la Bóveda por {pista.Aclamacion:N0} de aclamación (ahorras ~{GeneradorRuta.Moneda(pista.Ahorro)})" : "");
+            var (b1, b2) = BotonesPaso(p);
             lista.Add(new PasoVM($"{++i}.", p.Nodo.Icono, (ultimo ? "🏁 " : "") + p.Texto, nota, p.Nodo.Manual,
-                p.Nodo.SinDisciplina || p.Nodo.Fuente == Fuente.Desconocida ? rojo : tenue, p.Nodo, cab));
+                p.Nodo.SinDisciplina || p.Nodo.Fuente == Fuente.Desconocida ? rojo : tenue, p.Nodo, cab) { Boton1 = b1, Boton2 = b2 });
         }
         ListaPasos.ItemsSource = lista;
+        PintarFarmeo();
         // Antes, con el objetivo conseguido o un filtro sin pasos, el hueco quedaba en blanco
         PasosVacio.Text = TextoSinPasos(ruta.Hecho, PasosComprar.IsChecked == true ? "Comprar" : PasosVendedores.IsChecked == true ? "Vendedores" : PasosFabricar.IsChecked == true ? "Fabricar" : PasosColecciones.IsChecked == true ? "Colecciones" : null);
         PasosVacio.Visibility = lista.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    /// <summary>3.6: los botones de un paso: al vendedor, al Bazar o a farmearlo.</summary>
+    private static (string, string) BotonesPaso(PasoRuta p)
+    {
+        if ((int)p.Fase == 99 || p.Nodo.Faltan <= 0) return ("", "");
+        string b1 = p.Nodo.Fuente switch
+        {
+            Fuente.Vendedor when p.Nodo.Venta is { } v && SitiosVendedores.Donde(v.Vendedor) is not null => "➤ Llévame al vendedor",
+            Fuente.Bazar when p.Nodo.Objeto is not null => "⧉ Copiar para el Bazar",
+            _ => "",
+        };
+        string b2 = p.Nodo.Objeto is not null && Farmeo.Opciones(p.Nodo.Id).Count > 0 ? "🌾 Farmearlo" : "";
+        return (b1, b2);
+    }
+
+    private void PasoAccion_Click(object s, RoutedEventArgs e)
+    {
+        if (s is not Button { Tag: PasoVM p } b) return;
+        var texto = (string)b.Content;
+        if (texto.StartsWith("➤") && p.Nodo.Venta is { } v)
+        {
+            var sitio = SitiosVendedores.Donde(v.Vendedor);
+            PieEstado.Text = SitiosVendedores.Llevar(v.Vendedor)
+                ? $"Te llevo a {v.Vendedor}, en {sitio!.Zona}: sigue la flecha del juego. Al llegar, búscalo por la zona."
+                : $"No sé llegar a {v.Vendedor}: búscalo en la wiki.";
+        }
+        else if (texto.StartsWith("⧉"))
+        {
+            Textos.Copiar(p.Nodo.Nombre);
+            PieEstado.Text = $"«{p.Nodo.Nombre}» copiado: en el juego abre el Bazar (tecla O), pega el nombre en el buscador y compra {p.Nodo.Faltan:N0}.";
+        }
+        else if (texto.StartsWith("🌾"))
+        {
+            var opciones = Farmeo.Opciones(p.Nodo.Id);
+            var menu = new ContextMenu { PlacementTarget = b, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+            menu.Items.Add(new MenuItem { Header = $"¿Dónde farmear {p.Nodo.Faltan:N0} × {p.Nodo.Nombre}?", IsEnabled = false });
+            foreach (var o in opciones)
+            {
+                int vueltas = Farmeo.Vueltas(p.Nodo.Faltan, o.PorVuelta);
+                var item = new MenuItem
+                {
+                    Header = $"{o.Ruta.Nombre} · ~{o.PorVuelta} por vuelta · ~{vueltas} {(vueltas == 1 ? "vuelta" : "vueltas")} de {o.Ruta.Minutos} min",
+                    ToolTip = o.Ruta.Que,
+                };
+                item.Click += (_, _) =>
+                {
+                    bool llevo = Farmeo.Empezar(p.Nodo.Id, o, p.Nodo.Faltan, Estado.Cuenta);
+                    PintarFarmeo();
+                    PieEstado.Text = llevo ? $"Te llevo a {o.Ruta.Nombre}: {o.Ruta.Que}" : $"Farmeo apuntado. Viaja a {o.Ruta.Nombre}.";
+                };
+                menu.Items.Add(item);
+            }
+            menu.IsOpen = true;
+        }
+    }
+
+    /// <summary>3.6: el farmeo que sigues, encima de los pasos: cuánto llevas y cuántas vueltas faltan.</summary>
+    private void PintarFarmeo()
+    {
+        var t = Farmeo.Resumen(Estado.Cuenta);
+        ObjFarmeo.Visibility = t.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ObjFarmeoTexto.Text = t;
+    }
+
+    private void FarmeoLlevar_Click(object s, RoutedEventArgs e)
+        => PieEstado.Text = Farmeo.Llevar() ? "Te llevo al principio de la vuelta: sigue la flecha del juego." : "No sé llegar a ese mapa.";
+
+    private void FarmeoVuelta_Click(object s, RoutedEventArgs e)
+    {
+        Farmeo.OtraVuelta();
+        PintarFarmeo();
+        PieEstado.Text = "Vuelta apuntada. Lo que llevas se lee de tu cuenta (la API tarda unos minutos en verlo).";
+    }
+
+    private void FarmeoParar_Click(object s, RoutedEventArgs e) { Farmeo.Parar(); PintarFarmeo(); PieEstado.Text = "Farmeo parado."; }
 
     /// <summary>Qué decir cuando no hay pasos que enseñar: objetivo conseguido o un filtro que no deja ninguno.</summary>
     internal static string TextoSinPasos(bool conseguido, string? filtro) =>

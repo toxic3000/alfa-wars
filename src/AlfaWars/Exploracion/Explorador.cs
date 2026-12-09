@@ -36,6 +36,43 @@ public static class Explorador
 
     public static bool Incluido(TipoPunto t) => !A.TiposOcultos.Contains(t.ToString());
 
+    // ---------------- 3.6: mapas que ya tienes al 100 % ----------------
+
+    /// <summary>
+    /// ¿Tienes ese mapa completo? Porque lo dijiste («Ya lo tengo al 100 %») o porque tus logros «Explorador» dicen que exploraste
+    /// todas sus zonas (salvo que dijeras que aún te falta algo). Con el mapa completo, todos sus puntos cuentan como hechos.
+    /// </summary>
+    public static bool Completo(int mapa) => Completo(mapa, Personaje);
+    public static bool Completo(int mapa, string personaje)
+    {
+        if (A.MapasIncompletos.TryGetValue(personaje, out var no) && no.Contains(mapa)) return false;
+        if (A.MapasCompletos.TryGetValue(personaje, out var si) && si.Contains(mapa)) return true;
+        return Exploradores.Completo(mapa, Estado.Cuenta) == true;
+    }
+
+    /// <summary>Por qué se da por completo: «lo marcaste» o «según tus logros» (null si no lo está).</summary>
+    public static string? PorQueCompleto(int mapa)
+    {
+        if (!Completo(mapa)) return null;
+        return A.MapasCompletos.TryGetValue(Personaje, out var si) && si.Contains(mapa) ? "lo marcaste tú" : "según tus logros de exploración";
+    }
+
+    /// <summary>«Ya lo tengo al 100 %» (true) o «Aún me falta algo» (false), para el personaje de ahora.</summary>
+    public static void MarcarCompleto(int mapa, bool completo)
+    {
+        var pj = Personaje;
+        if (!A.MapasCompletos.TryGetValue(pj, out var si)) A.MapasCompletos[pj] = si = new();
+        if (!A.MapasIncompletos.TryGetValue(pj, out var no)) A.MapasIncompletos[pj] = no = new();
+        if (completo) { si.Add(mapa); no.Remove(mapa); }
+        else { si.Remove(mapa); if (Exploradores.Completo(mapa, Estado.Cuenta) == true) no.Add(mapa); }
+        A.Guardar();
+        if (Mapa?.Id == mapa) Recalcular(Todos);
+        Cambio?.Invoke();
+    }
+
+    /// <summary>Puntos que cuentan para completar el mapa (con el mapa completo, se dan por hechos).</summary>
+    private static bool CuentaParaMapa(Punto p) => p.Tipo is not (TipoPunto.Destino or TipoPunto.Maestria);
+
     /// <summary>
     /// 0.9.8: pasa los desafíos de héroe marcados por su orden («4:3») a su id estable («4:1000009») en todos tus personajes para ese
     /// mapa. Lo ya pasado no se toca. Devuelve si cambió algo.
@@ -111,14 +148,16 @@ public static class Explorador
     /// <summary>3.5: lo diste por hecho al pasar por encima, pero nadie lo ha confirmado (ni tú ni la API).</summary>
     public static bool EsDuda(int mapa, Punto p) => !SegunApi(p) && A.SinConfirmar.Contains(ClaveDuda(mapa, p));
 
-    public static bool EstaHecho(int mapa, Punto p) => p.Tipo == TipoPunto.Destino ? _visitados.Contains(p.Clave) : SegunApi(p) || Marcados(mapa)?.Contains(p.Clave) == true;
+    public static bool EstaHecho(int mapa, Punto p) => p.Tipo == TipoPunto.Destino ? _visitados.Contains(p.Clave)
+        : SegunApi(p) || Marcados(mapa)?.Contains(p.Clave) == true || CuentaParaMapa(p) && Completo(mapa);
 
     /// <summary>Lo que queda de la ruta, en orden; lo que dejaste para luego, al final.</summary>
     public static List<Punto> Pendientes()
     {
         if (Mapa is not { } m) return new();
         var h = Marcados(m.Id);   // una vez por pregunta, no una por punto: se pregunta 10 veces por segundo
-        var l = Ruta.Where(p => p.Tipo == TipoPunto.Destino ? !_visitados.Contains(p.Clave) : !(h?.Contains(p.Clave) == true || SegunApi(p))).ToList();
+        bool completo = Modo is not (TipoRuta.Mision or TipoRuta.Destino) && Completo(m.Id);   // 3.6
+        var l = Ruta.Where(p => p.Tipo == TipoPunto.Destino ? !_visitados.Contains(p.Clave) : !(h?.Contains(p.Clave) == true || SegunApi(p) || completo && CuentaParaMapa(p))).ToList();
         return _saltados.Count == 0 ? l : l.Where(p => !_saltados.Contains(p.Clave)).Concat(l.Where(p => _saltados.Contains(p.Clave)).OrderBy(p => _saltados.IndexOf(p.Clave))).ToList();
     }
 
@@ -242,13 +281,14 @@ public static class Explorador
         // 1.1: solo mirar (antes creaba una entrada vacía por cada mapa: el panel lo pregunta en cada mapa que visitas)
         var h = A.Explorados.TryGetValue($"{Personaje}|{mapa}", out var ya) ? ya : new HashSet<string>();
         var ocultos = A.TiposOcultos;
+        bool completo = Completo(mapa);   // 3.6
         int hechos = 0, total = 0;
         foreach (var p in puntos)
         {
             if (ocultos.Count > 0 && ocultos.Contains(p.Tipo.ToString())) continue;
             if (p.Tipo is TipoPunto.Maestria or TipoPunto.Destino) continue;   // el juego no los cuenta para completar el mapa
             total++;
-            if (h.Contains(p.Clave) || SegunApi(p)) hechos++;
+            if (completo || h.Contains(p.Clave) || SegunApi(p)) hechos++;
         }
         return (hechos, total);
     }

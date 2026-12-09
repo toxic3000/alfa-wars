@@ -84,6 +84,6 @@ public static class Proyeccion
     public static (double x, double y) LoboPorDefecto(int tamanoUi, double escalaWindows = 1)
     {
         double f = FactorUi(tamanoUi) * Math.Clamp(escalaWindows, 1, 3);
-        return (Math.Round(400 * f), Math.Round(2 * f));
+        return (Math.Round(328 * f), Math.Round(3 * f));   // 3.6: en la fila de iconos, justo después del León Negro (cada icono del juego va a ~30 px del anterior)
     }
 }

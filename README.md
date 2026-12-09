@@ -9,12 +9,12 @@
 Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-3.5-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-3.6-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 3.5](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 3.6](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -23,6 +23,15 @@ Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del 
 </div>
 
 ---
+
+## 🌾 Nuevo en la 3.6: te llevo a conseguirlo
+
+- **Plan de legendaria con seguimiento:** cada paso tiene **➤ Llévame al vendedor** (la flecha del juego te lleva a su zona), **⧉ Copiar para el Bazar** y **🌾 Farmearlo**: en qué mapa sale, cuánto da cada vuelta y cuántas vueltas te faltan. Tras la primera vuelta, la cuenta se ajusta con lo que sacas de verdad.
+- **Mapas al 100 %:** los que ya tienes completos (según tus logros de exploración) ya no te los propone. Si aún te falta algo, «Aún me falta algo».
+- **El lobo**, un poco al lado del León Negro y con el estilo de los iconos del juego; «Haz clic aquí» se queda hasta que lo pulses, y el menú ya no se cierra solo.
+- **Enciclopedia:** los filtros de tipo y rareza se notan siempre, y «común» es Básico.
+
+<img src="docs/capturas/metas-farmeo.png" width="820" alt="Crepúsculo: farmeando oricalco, con Llévame al vendedor, Copiar para el Bazar y Farmearlo en cada paso">
 
 ## 🔕 Nuevo en la 3.5: menos cosas, que no moleste
 

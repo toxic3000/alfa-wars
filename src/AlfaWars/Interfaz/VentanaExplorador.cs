@@ -94,9 +94,11 @@ public partial class VentanaAlfa
                 var puntos = Mapas.PuntosEnCache(m.Id);
                 var (h, total) = puntos is null ? (0, 0) : Explorador.Cuenta(m.Id, puntos);
                 double av = total == 0 ? 0 : h / (double)total;
+                bool completo = Explorador.Completo(m.Id);   // 3.6: también sin haber abierto el mapa aquí
+                if (completo && total == 0) { av = 1; total = -1; }
                 string niveles = m.NivelMin == m.NivelMax ? $"nivel {m.NivelMax}" : $"niveles {m.NivelMin}–{m.NivelMax}";
                 return new MapaVM(m, (enJuego is uint ej && Mapas.Es(ej, m.Id) ? "📍 " : "") + (Explorador.Mapa?.Id == m.Id ? "▶ " : "") + m.Nombre,
-                    $"{m.Region} · {niveles}" + (total > 0 ? $" · {h}/{total}" : ""), av, total == 0 ? "" : av >= 1 ? "✔" : $"{Math.Floor(av * 100):0} %");   // 199 de 200 es 99 %, no «100 %» sin ✔
+                    $"{m.Region} · {niveles}" + (total > 0 ? $" · {h}/{total}" : completo ? " · completo" : ""), av, total == 0 ? "" : av >= 1 ? "✔" : $"{Math.Floor(av * 100):0} %");   // 199 de 200 es 99 %, no «100 %» sin ✔
             }).ToList();
         var antes = _mapaFicha?.Id;
         ListaMapas.ItemsSource = lista;
@@ -142,6 +144,13 @@ public partial class VentanaAlfa
             ? "Este mapa no tiene nada que explorar, o no se pudo leer ahora (¿sin conexión?): elígelo otra vez para reintentar."
             : total == 0 ? $"Aquí no hay {Explorador.NombreModo(_modoFicha).ToLowerInvariant()}" : TextoRuta(total - h, metros);
         MapaBarra.Value = total == 0 ? 0 : h / (double)total;
+        // 3.6: un mapa que ya tienes al 100 % no se pide; si no cuadra con el juego, se puede decir
+        var porQue = Explorador.PorQueCompleto(m.Id);
+        if (porQue is not null && _puntosFicha.Count > 0)
+            MapaInfoTexto.Text = $"✔ Lo tienes completo ({porQue}). Si en el juego aún te falta algo, pulsa «Aún me falta algo».";
+        BotonCompleto.Content = porQue is null ? "✔ Ya lo tengo al 100 %" : "Aún me falta algo";
+        BotonCompleto.ToolTip = porQue is null ? "Si en el juego ya tienes este mapa completo, no te lo vuelvo a pedir con este personaje"
+            : "Vuelve a contar los puntos de este mapa como pendientes";
         BotonGuiar.Content = Explorador.Mapa?.Id == m.Id && Explorador.Modo == _modoFicha ? "✔  Guiando en el juego" : "▶  Guiarme";
         PintarRutaFicha(m);
 
@@ -191,6 +200,16 @@ public partial class VentanaAlfa
         // 0.9.16: null = elegiste otro mientras se descargaba (no es «sin conexión»)
         if (r is not null) PieEstado.Text = r == true ? $"Te guío por «{mapa.Nombre}»: entra al juego y sigue las flechas"
             : $"No se pudieron leer los puntos de «{mapa.Nombre}» (¿sin conexión?). Prueba otra vez en un rato.";
+        PintarFichaMapa(); FiltrarMapas();
+    }
+
+    /// <summary>3.6: «Ya lo tengo al 100 %» / «Aún me falta algo», para el personaje de ahora.</summary>
+    private void MapaCompletoFicha_Click(object s, RoutedEventArgs e)
+    {
+        if (_mapaFicha is not { } m) return;
+        bool completo = Explorador.PorQueCompleto(m.Id) is null;
+        Explorador.MarcarCompleto(m.Id, completo);
+        PieEstado.Text = completo ? $"✔ {m.Nombre}: lo das por completo; no te lo vuelvo a pedir con este personaje" : $"{m.Nombre}: vuelvo a contar lo que te falta";
         PintarFichaMapa(); FiltrarMapas();
     }
 

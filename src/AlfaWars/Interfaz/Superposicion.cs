@@ -35,11 +35,21 @@ public sealed class Superposicion
     private double EscalaWindows => (PresentationSource.FromVisual(_lobo) ?? PresentationSource.FromVisual(Application.Current.MainWindow))?.CompositionTarget?.TransformToDevice.M11 ?? 1;
 
     private readonly CapaCamino _camino;
+    private DateTime _presentarHasta = DateTime.UtcNow.AddMinutes(3);
+    private bool _saludado;
+
+    private void Presentado()
+    {
+        _presentarHasta = DateTime.MinValue;
+        if (_bocadillo.IsVisible) _bocadillo.Hide();
+        if (!Estado.Ajustes.LoboPresentado) { Estado.Ajustes.LoboPresentado = true; Estado.Ajustes.Guardar(); }
+    }
 
     public Superposicion(Action alPulsarLobo, Func<EstadoJugador?> leerCamara)
     {
         _camino = new CapaCamino(leerCamara);
-        _lobo = new IconoLobo(alPulsarLobo);
+        // 3.6: el «Haz clic aquí» se queda hasta que pulsas el lobo (antes se iba a los 12 segundos y ya no volvía)
+        _lobo = new IconoLobo(() => { Presentado(); alPulsarLobo(); });
         _capa = new CapaRuta();
     }
 
@@ -119,6 +129,7 @@ public sealed class Superposicion
         if (area is not { } r || j is null)
         {
             if (_lobo.IsVisible) _lobo.Hide();
+            if (_bocadillo.IsVisible) _bocadillo.Hide();
             if (_capa.IsVisible) _capa.Hide();
             if (_calibrar.IsVisible) _calibrar.Hide();
             _camino.Ocultar();
@@ -133,12 +144,17 @@ public sealed class Superposicion
             var pos = APuntos(r.X + dx, r.Y + dy);
             _lobo.Colocar(pos, j.TamanoUi, r, (x, y) => { a.LoboX = x; a.LoboY = y; a.Guardar(); });
             if (!_lobo.IsVisible) _lobo.Show();
-            // 3.5: la primera vez, el lobo se presenta: «Haz clic aquí» a su lado, unos segundos, y nada más
-            if (!a.LoboPresentado && !j.MapaAbierto && !j.EnCombate)
+            // 3.5: hasta que lo pulses por primera vez, el lobo se presenta: «Haz clic aquí» a su lado. 3.6: se queda hasta que lo
+            // pulses (como mucho 3 minutos por partida; con el mapa abierto o en combate se aparta y luego vuelve)
+            if (!a.LoboPresentado && _presentarHasta > DateTime.UtcNow)
             {
-                a.LoboPresentado = true; a.Guardar();
-                _bocadillo.Decir("👈  Haz clic aquí: el menú de Alfa Wars", new Point(_lobo.Left + _lobo.Width + 8, _lobo.Top), TimeSpan.FromSeconds(12));
-                _lobo.Saludar();
+                if (j.MapaAbierto || j.EnCombate) { if (_bocadillo.IsVisible) _bocadillo.Hide(); }
+                else if (!_bocadillo.IsVisible || Math.Abs(_bocadillo.Left - (_lobo.Left + _lobo.Width + 8)) > 1)
+                {
+                    bool primera = !_saludado;
+                    _bocadillo.Decir("👈  Haz clic aquí: el menú de Alfa Wars", new Point(_lobo.Left + _lobo.Width + 8, _lobo.Top), _presentarHasta - DateTime.UtcNow);
+                    if (primera) { _saludado = true; _lobo.Saludar(); }
+                }
             }
         }
         else if (_lobo.IsVisible) _lobo.Hide();
@@ -223,6 +239,36 @@ public sealed class Superposicion
     }
 }
 
+/// <summary>
+/// 3.6: arrastrar una ventana de encima del juego sin activarla. DragMove la activaba (como al mover una ventana normal): el juego
+/// perdía el foco y el teclado, y Alfa Wars, al ver que el juego ya no estaba delante, escondía el lobo y su menú.
+/// </summary>
+internal static class ArrastreSinFoco
+{
+    public static void Conectar(UIElement asa, Window w, Action<bool> alSoltar, Action<bool>? arrastrando = null)
+    {
+        Point? inicio = null; Point desde = default; bool movido = false;
+        asa.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.Handled) return;
+            inicio = w.PointToScreen(e.GetPosition(w)); desde = new Point(w.Left, w.Top); movido = false;
+            asa.CaptureMouse(); arrastrando?.Invoke(true); e.Handled = true;
+        };
+        asa.MouseMove += (_, e) =>
+        {
+            if (inicio is not { } i || e.LeftButton != MouseButtonState.Pressed) return;
+            var ahora = w.PointToScreen(e.GetPosition(w));
+            var m = PresentationSource.FromVisual(w)?.CompositionTarget?.TransformFromDevice ?? Matrix.Identity;
+            var d = m.Transform(new Vector(ahora.X - i.X, ahora.Y - i.Y));
+            if (!movido && Math.Abs(d.X) + Math.Abs(d.Y) < 5) return;   // un temblor al hacer clic no es arrastrar
+            movido = true; w.Left = desde.X + d.X; w.Top = desde.Y + d.Y;
+        };
+        void Soltar() { if (inicio is null) return; inicio = null; arrastrando?.Invoke(false); alSoltar(movido); }
+        asa.MouseLeftButtonUp += (_, e) => { if (inicio is null) return; e.Handled = true; Soltar(); asa.ReleaseMouseCapture(); };
+        asa.LostMouseCapture += (_, _) => Soltar();
+    }
+}
+
 /// <summary>3.1: el icono del lobo dentro del juego. Clic: abre o cierra el menú. Arrastrar: moverlo (se recuerda).</summary>
 public sealed class IconoLobo : Window
 {
@@ -232,6 +278,18 @@ public sealed class IconoLobo : Window
     private int _tamanoUi = -1;
     private bool _arrastrando;
     private readonly Border _marco;
+    private readonly Path _cabeza;
+
+    /// <summary>3.6: cabeza de lobo de frente (orejas, mejillas y hocico), con ojos y nariz recortados. Caja de 24×24.</summary>
+    internal const string SiluetaLobo =
+        "F0 M3,1.5 L8.2,6.6 L12,5.6 L15.8,6.6 L21,1.5 L20.2,9.6 L22.6,13 L16.4,15.8 L13.2,22.2 L12,23 L10.8,22.2 L7.6,15.8 L1.4,13 L3.8,9.6 Z " +
+        "M6.4,10.6 L10.4,11.9 L8,13.2 Z M17.6,10.6 L13.6,11.9 L16,13.2 Z M10.7,18.2 L13.3,18.2 L12,19.8 Z " +
+        "M5.2,4.6 L7.1,7.2 L5.9,8.6 Z M18.8,4.6 L16.9,7.2 L18.1,8.6 Z";
+
+    // Los iconos del juego son de un blanco roto, con un poco de degradado hacia abajo
+    private static readonly Brush PincelReposo = Congelar(new LinearGradientBrush(Color.FromRgb(0xCF, 0xC8, 0xB4), Color.FromRgb(0x9A, 0x92, 0x7E), 90));   // tan apagado como ellos
+    private static readonly Brush PincelEncima = Congelar(new LinearGradientBrush(Color.FromRgb(0xFF, 0xFB, 0xF0), Color.FromRgb(0xE6, 0xD3, 0xA6), 90));
+    private static Brush Congelar(Brush b) { b.Freeze(); return b; }
 
     public IconoLobo(Action alPulsar)
     {
@@ -239,34 +297,31 @@ public sealed class IconoLobo : Window
         WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; Topmost = true;
         ShowInTaskbar = false; ShowActivated = false; ResizeMode = ResizeMode.NoResize; Width = Height = 32;
         ToolTip = "Alfa Wars: clic para abrir el menú · arrástralo para moverlo";
-        _marco = new Border
+        // 3.6: como los iconos del juego: una silueta clara, sin caja, con sombra oscura; al pasar el ratón, más luz y un brillo dorado
+        _cabeza = new Path
         {
-            CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1), Padding = new Thickness(2),
-            Background = new SolidColorBrush(Color.FromArgb(0x99, 0x10, 0x13, 0x10)), BorderBrush = new SolidColorBrush(Color.FromArgb(0x80, 0x8B, 0xE0, 0x4E)),
-            Child = new Image { Source = (ImageSource)Application.Current.FindResource("Logo"), Stretch = Stretch.Uniform },
+            Data = Geometry.Parse(SiluetaLobo), Stretch = Stretch.Uniform, Fill = PincelReposo,
+            Effect = new System.Windows.Media.Effects.DropShadowEffect { Color = Colors.Black, BlurRadius = 4, ShadowDepth = 1, Opacity = 0.95, Direction = 270 },
         };
+        _marco = new Border { Background = Brushes.Transparent, Padding = new Thickness(4), Child = _cabeza };   // 3.6: la silueta del tamaño de los iconos del juego   // transparente pero clicable
         Content = new Grid { Children = { _marco, _punto } };
         AutomationProperties_Nombre();
         SourceInitialized += (_, _) => Superposicion.Estilo(this, atravesar: false);
-        MouseEnter += (_, _) => _marco.BorderBrush = new SolidColorBrush(Color.FromRgb(0x8B, 0xE0, 0x4E));
-        MouseLeave += (_, _) => _marco.BorderBrush = new SolidColorBrush(Color.FromArgb(0x80, 0x8B, 0xE0, 0x4E));
-        MouseLeftButtonDown += (_, e) =>
+        MouseEnter += (_, _) => { _cabeza.Fill = PincelEncima; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).Color = Color.FromRgb(0xF5, 0xC8, 0x6A); ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).ShadowDepth = 0; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).BlurRadius = 9; };
+        MouseLeave += (_, _) => { _cabeza.Fill = PincelReposo; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).Color = Colors.Black; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).ShadowDepth = 1; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).BlurRadius = 4; };
+        // 3.3: se arrastra sin más; si no se movió, era un clic. 3.6: sin DragMove, que activaba el lobo: el juego perdía el foco
+        // y Alfa Wars lo escondía todo (el menú se abría y se cerraba al momento)
+        ArrastreSinFoco.Conectar(this, this, movido =>
         {
-            // 3.3: se arrastra sin más; si no se movió, era un clic (antes había que saberse lo de Mayús + arrastrar)
-            var antes = new Point(Left, Top);
-            _arrastrando = true;
-            try { DragMove(); } catch (InvalidOperationException) { }
-            _arrastrando = false;
-            if (Math.Abs(Left - antes.X) + Math.Abs(Top - antes.Y) > 5)
+            if (movido)
             {
                 // Se guarda en píxeles desde la esquina del juego (sirve aunque muevas la ventana del juego)
                 var src = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
                 var p = src.Transform(new Point(Left, Top));
                 _guardar?.Invoke(Math.Max(0, p.X - _juego.X), Math.Max(0, p.Y - _juego.Y));
             }
-            else { Left = antes.X; Top = antes.Y; _alPulsar(); }
-            e.Handled = true;
-        };
+            else _alPulsar();
+        }, a => _arrastrando = a);
     }
 
     private readonly Ellipse _punto = new() { Width = 9, Height = 9, Fill = new SolidColorBrush(Color.FromRgb(0xE0, 0xB0, 0x4B)), HorizontalAlignment = HorizontalAlignment.Right,
@@ -294,7 +349,7 @@ public sealed class IconoLobo : Window
     public void Colocar(Point pos, int tamanoUi, Rect juego, Action<double, double> guardar)
     {
         _juego = juego; _guardar = guardar;
-        if (tamanoUi != _tamanoUi) { _tamanoUi = tamanoUi; Width = Height = tamanoUi switch { 0 => 28, 2 => 36, 3 => 40, _ => 32 }; }
+        if (tamanoUi != _tamanoUi) { _tamanoUi = tamanoUi; Width = Height = tamanoUi switch { 0 => 28, 2 => 36, 3 => 40, _ => 32 }; _marco.Padding = new Thickness(Width / 8); }
         if (_arrastrando) return;   // mientras lo arrastras, no se recoloca
         if (Math.Abs(Left - pos.X) > 0.5) Left = pos.X;
         if (Math.Abs(Top - pos.Y) > 0.5) Top = pos.Y;

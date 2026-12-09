@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.6.0",
+    "titulo": "Te llevo a conseguirlo",
+    "puntos": [
+      "Plan de legendaria con seguimiento: en cada paso, «➤ Llévame al vendedor» (la flecha del juego te lleva a su zona), «⧉ Copiar para el Bazar» y «🌾 Farmearlo»: dónde se saca, cuánto da cada vuelta y cuántas vueltas te faltan. Tras tu primera vuelta, la cuenta se ajusta con lo que sacas de verdad.",
+      "Los mapas que ya tienes al 100 % (según tus logros de exploración) ya no te los propone. Si en el juego aún te falta algo, «Aún me falta algo» en Guías.",
+      "El lobo: un poco al lado del León Negro, con el estilo de los iconos del juego. «Haz clic aquí» se queda hasta que lo pulses, y al pulsarlo el menú ya no se cierra solo. En la Enciclopedia, los filtros de tipo y rareza se notan siempre (y «común» es Básico)."
+    ]
+  },
+  {
     "version": "3.5.0",
     "titulo": "Menos cosas, que no moleste",
     "puntos": [
@@ -141,7 +150,7 @@
       "Busca cualquier pista de maestría con Ctrl+K (por ejemplo «garrabélica» o «pesca»), y sigue tus puntos de maestría en «Tu progreso»."
     ]
   },
-{
+  {
     "version": "2.0.0",
     "titulo": "Alfa Wars 2.0 🐺",
     "puntos": [

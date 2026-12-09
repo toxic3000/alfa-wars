@@ -33,6 +33,9 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
             {
                 TipoRuta.Mision => ("¡Ya estás!", "Sigue la estrella verde del juego"),
                 TipoRuta.Destino when Explorador.Cita is { } c => ("¡Es aquí!", ahora < c.empieza ? "Espera por esta zona" : "Busca el círculo naranja del mapa"),
+                // 3.6: farmeando, al llegar: qué hacer en el mapa
+                TipoRuta.Destino when Objetivos.Farmeo.Actual is { } f && Explorador.NombreDestino?.StartsWith("Farmear ", StringComparison.Ordinal) == true
+                    => ("¡A farmear!", f.opcion.Ruta.Que),
                 TipoRuta.Destino => ("¡Has llegado!", Explorador.NombreDestino ?? ""),
                 TipoRuta.Todo when total == 0 && Explorador.Todos.Count > 0 => ("Nada elegido", "Elige qué puntos seguir en Guías"),
                 TipoRuta.Todo => ("¡Mapa explorado!", m.Nombre),

@@ -120,17 +120,14 @@ public sealed class GuiaJuego : VentanaJuego
 
         MouseEnter += (_, _) => VerBotones(true);
         MouseLeave += (_, _) => VerBotones(false);
-        _marco.MouseLeftButtonDown += (_, _) =>
+        // 3.6: sin DragMove (activaba el cuadro y el juego perdía el teclado)
+        ArrastreSinFoco.Conectar(_marco, this, movido =>
         {
-            var antes = new Point(Left, Top);
-            _arrastrando = true;
-            try { DragMove(); } catch (InvalidOperationException) { }
-            _arrastrando = false;
-            if (Math.Abs(Left - antes.X) + Math.Abs(Top - antes.Y) < 3) return;   // un clic sin mover no lo deja fijo
+            if (!movido) return;   // un clic sin mover no lo deja fijo
             var m = PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
             var p = m.Transform(new Point(Left, Top));
             _guardar?.Invoke(Math.Max(0, p.X - _juego.X), Math.Max(0, p.Y - _juego.Y));
-        };
+        }, a => _arrastrando = a);
         _relojAviso.Tick += (_, _) => { _relojAviso.Stop(); _cajaAviso.Visibility = Visibility.Collapsed; };
     }
 
