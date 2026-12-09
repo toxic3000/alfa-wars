@@ -39,7 +39,7 @@ public sealed record DatosPlan(
     public (string nombre, string? mapa, TimeSpan falta)? Favorito { get; init; }
     public List<string> Rutina { get; init; } = new();
     public List<string> Pendientes { get; init; } = new();
-    /// <summary>Días mínimos que piden tus objetivos por lo que se fabrica 1 vez al día, y qué es.</summary>
+    /// <summary>Días mínimos que piden tus metas por lo que se fabrica 1 vez al día, y qué es.</summary>
     public int DiasObjetivos { get; init; }
     /// <summary>2.1: puntos de maestría sin gastar que ya te llegan para un nivel: la región (con su nombre), los puntos y para qué.</summary>
     public (string region, int sinGastar, string pista, string nivel, int puntos)? Maestria { get; init; }
@@ -49,7 +49,7 @@ public sealed record DatosPlan(
     public (int id, string nombre, int hechos, int total, string region)? LogroMaestria { get; init; }
     /// <summary>2.4: los personajes que cumplen años hoy (nombre tal como se enseña, y los años).</summary>
     public List<(string nombre, int anos, string real)> Cumpleanos { get; init; } = new();
-    /// <summary>2.9: un metaevento que da algo que le falta a tu objetivo y empieza pronto (o está en marcha).</summary>
+    /// <summary>2.9: un metaevento que da algo que le falta a tu meta y empieza pronto (o está en marcha).</summary>
     public (string evento, string mapa, string objeto, int faltan, string objetivo, TimeSpan falta)? MetaObjetivo { get; init; }
     public string? PorQueDias { get; init; }
 }
@@ -106,7 +106,7 @@ public static class PlanDeHoy
             r.Add(new("★", $"{f.nombre} empieza en {Math.Max(1, (int)Math.Ceiling(f.falta.TotalMinutes))} min", (f.mapa is { Length: > 0 } fm ? fm + " · " : "") + "es uno de tus favoritos",
                 Destino.Eventos, f.falta <= TimeSpan.FromMinutes(15) ? 2 : 5) { Accion = "evento:" + f.nombre, Minutos = 15, Clave = "favorito:" + f.nombre });
 
-        // 2.9: un metaevento que da algo que le falta a tu objetivo (si es tu favorito, ya sale arriba)
+        // 2.9: un metaevento que da algo que le falta a tu meta (si es tu favorito, ya sale arriba)
         if (d.MetaObjetivo is { } mo && mo.evento != d.Favorito?.nombre)
         {
             int min = mo.falta > TimeSpan.Zero ? Math.Max(1, (int)Math.Ceiling(mo.falta.TotalMinutes)) : 0;   // revisión: como los favoritos
@@ -116,7 +116,7 @@ public static class PlanDeHoy
         }
 
         if (d.SiguientePaso is { Length: > 0 } paso)
-            r.Add(new("🎯", paso, d.Objetivo is { Length: > 0 } o ? $"Siguiente paso de tu objetivo «{o}»" : "Siguiente paso de tu objetivo", Destino.Objetivos, 3)
+            r.Add(new("🎯", paso, d.Objetivo is { Length: > 0 } o ? $"Siguiente paso de tu meta «{o}»" : "Siguiente paso de tu meta", Destino.Objetivos, 3)
                 { Accion = d.ObjetivoId is int oid ? "objetivo:" + oid : null, Minutos = 15, Clave = "paso:" + (d.ObjetivoId?.ToString() ?? paso) });   // el texto cambia con las cantidades
 
         if (d.BovedaDiaria is { } b)
@@ -164,10 +164,10 @@ public static class PlanDeHoy
             r.Add(new("🏆", $"Te falta poco: «{c.nombre}»", $"Llevas {c.hechos} de {c.total}", Destino.Logros, 5)
                 { Accion = d.LogroCasi is int lid ? "logro:" + lid : null, Minutos = 20, Clave = "casi:" + c.nombre });
 
-        // 1.6: si tus objetivos piden lo que se fabrica 1 vez al día, sube (cada día sin hacerlo es un día más de espera)
+        // 1.6: si tus metas piden lo que se fabrica 1 vez al día, sube (cada día sin hacerlo es un día más de espera)
         if (d.ArtesaniaPendiente > 0)
             r.Add(new("⚒", $"Artesanía diaria: {(d.ArtesaniaPendiente == 1 ? "1 material" : $"{d.ArtesaniaPendiente} materiales")} por fabricar",
-                d.DiasObjetivos > 1 && d.PorQueDias is { } pq ? $"Tus objetivos piden {pq}: te quedan al menos {d.DiasObjetivos} días de fabricarlo" : "Cada uno se puede fabricar una vez al día: míralos en Hoy.",
+                d.DiasObjetivos > 1 && d.PorQueDias is { } pq ? $"Tus metas piden {pq}: te quedan al menos {d.DiasObjetivos} días de fabricarlo" : "Cada uno se puede fabricar una vez al día: míralos en Hoy.",
                 Destino.Hoy, d.DiasObjetivos > 1 ? 4 : 7) { Accion = "hoy:ARTESANÍA DIARIA", Minutos = 5, Clave = "artesania" });
 
         // 1.6: tu rutina y tus pendientes
@@ -203,12 +203,12 @@ public static class PlanDeHoy
                 Destino.Enciclopedia, 10) { Accion = "objeto:" + leg.id, Minutos = 20, Clave = "legendaria:" + leg.id });
 
         if (d.OroParaVender is long oro && oro >= 10_000)
-            r.Add(new("💰", $"Tienes ~{Objetivos.GeneradorRuta.Moneda(oro)} en cosas que no necesitas", "Lo que no piden tus objetivos, a la mejor oferta del Bazar.", Destino.Oro, 9)
+            r.Add(new("💰", $"Tienes ~{Objetivos.GeneradorRuta.Moneda(oro)} en cosas que no necesitas", "Lo que no piden tus metas, a la mejor oferta del Bazar.", Destino.Oro, 9)
                 { Accion = "oro:Vender", Minutos = 5, Clave = "vender" });
 
-        // Sin objetivo y sin nada más que hacer: elegir uno (si hay otras cosas, ya lo dice la tarjeta de tu objetivo, justo encima)
+        // Sin objetivo y sin nada más que hacer: elegir uno (si hay otras cosas, ya lo dice la tarjeta de tu meta, justo encima)
         if (r.Count == 0 && d.HayEnciclopedia && d.Objetivo is null && d.SiguientePaso is null)
-            r.Add(new("🎯", "Elige algo que quieras conseguir", "Busca un objeto en la Enciclopedia y pulsa «Seguir como objetivo»: Alfa Wars arma la ruta entera.", Destino.Enciclopedia, 8));
+            r.Add(new("🎯", "Elige algo que quieras conseguir", "Busca un objeto en la Enciclopedia y pulsa «Seguir como meta»: Alfa Wars arma la ruta entera.", Destino.Enciclopedia, 8));
 
         return r.OrderBy(t => t.Prioridad).Take(maximo).ToList();
     }

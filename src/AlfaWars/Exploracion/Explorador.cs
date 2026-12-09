@@ -107,6 +107,10 @@ public static class Explorador
     private static HashSet<string>? Marcados(int mapa) => A.Explorados.TryGetValue($"{Personaje}|{mapa}", out var h) ? h : null;
 
     /// <summary>¿Está hecho ese punto? Porque lo marcaste (o llegaste) o porque lo dice la API.</summary>
+    private static string ClaveDuda(int mapa, Punto p) => $"{Personaje}|{mapa}|{p.Clave}";
+    /// <summary>3.5: lo diste por hecho al pasar por encima, pero nadie lo ha confirmado (ni tú ni la API).</summary>
+    public static bool EsDuda(int mapa, Punto p) => !SegunApi(p) && A.SinConfirmar.Contains(ClaveDuda(mapa, p));
+
     public static bool EstaHecho(int mapa, Punto p) => p.Tipo == TipoPunto.Destino ? _visitados.Contains(p.Clave) : SegunApi(p) || Marcados(mapa)?.Contains(p.Clave) == true;
 
     /// <summary>Lo que queda de la ruta, en orden; lo que dejaste para luego, al final.</summary>
@@ -306,6 +310,7 @@ public static class Explorador
         }
         var h = Hechos(Mapa.Id);
         if (hecho) h.Add(p.Clave); else h.Remove(p.Clave);
+        A.SinConfirmar.Remove(ClaveDuda(Mapa.Id, p));   // lo dijiste tú
         A.Guardar();
         Cambio?.Invoke();
     }
@@ -314,6 +319,7 @@ public static class Explorador
     {
         var h = Hechos(mapa);
         if (hecho) h.Add(p.Clave); else h.Remove(p.Clave);
+        A.SinConfirmar.Remove(ClaveDuda(mapa, p));
         A.Guardar();
         if (Mapa?.Id == mapa) Cambio?.Invoke();
     }
@@ -391,6 +397,7 @@ public static class Explorador
             // Un corazón puede quedar a medias, y lo que sabe la API lo dice ella: vuelve a salir al final
             if (p.Tipo == TipoPunto.Corazon || Confirmado(p.Tipo)) { Saltar(); return null; }
             Marcar(p, true);
+            A.SinConfirmar.Add(ClaveDuda(Mapa!.Id, p)); A.Guardar();   // 3.5: «¿hecho?» hasta que lo confirmes tú o la API
             return p;
         }
         return null;

@@ -71,6 +71,27 @@ public static partial class Salud
         return r;
     }
 
+    /// <summary>3.5: la memoria, lo que más usas (contado solo en tu PC) y las flechas que apuntaban mal.</summary>
+    internal static List<PuntoSalud> LoTuyo(Guias.Progreso a, long memoriaMb, bool enciclopedia, long? cerradaMb = null)
+    {
+        // Esto se mira con la ventana abierta: la cifra que importa es la de con la ventana cerrada (mientras juegas)
+        bool bien = cerradaMb is null or <= 150;
+        var r = new List<PuntoSalud>
+        {
+            new(bien, cerradaMb is { } c ? $"Memoria con la ventana cerrada: {c} MB" + (bien ? "" : " (la meta es menos de 150 MB)") : $"Memoria: {memoriaMb} MB con la ventana abierta",
+                $"Ahora, con la ventana abierta, {memoriaMb} MB" + (enciclopedia ? " (la enciclopedia ocupa unos 60–90 MB)" : "") +
+                ". Al cerrarla, Alfa Wars suelta lo que no usa, y lo vuelve a mirar cada 5 minutos mientras juegas."),
+        };
+        var (mas, _) = Usos.Resumen(a.Usos, Array.Empty<string>(), 6);
+        r.Add(new(true, mas.Count == 0 ? "Lo que más usas: aún nada contado" : "Lo que más usas: " + string.Join(" · ", mas.Select(u => $"{u.que} ({u.veces})")),
+            "Se cuenta solo en tu PC y no sale de aquí. Sirve para saber qué sobra y qué falta (si copias el informe, va dentro)."));
+        if (a.FlechasMal.Count > 0)
+            r.Add(new(false, $"La flecha apuntó mal {a.FlechasMal.Count} {(a.FlechasMal.Count == 1 ? "vez" : "veces")} (👎)", "La última: " + a.FlechasMal[0].Replace("|", " · ") + ". «Copiar informe» lo incluye para arreglarlo."));
+        if (a.SinConfirmar.Count > 0)
+            r.Add(new(true, $"{a.SinConfirmar.Count} puntos de exploración dados por hechos al pasar, sin confirmar (salen con «¿hecho?» en Rutas)"));
+        return r;
+    }
+
     /// <summary>Lo de verdad, desde tus archivos.</summary>
     public static List<PuntoSalud> Revisar(bool hayClave)
     {

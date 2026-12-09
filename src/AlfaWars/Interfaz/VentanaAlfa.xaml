@@ -77,8 +77,8 @@
                     <!-- 0.9.1: la paleta «¿Qué quieres hacer?» (también con Ctrl+K) -->
                     <Button x:Name="BotonPaleta" DockPanel.Dock="Right" Height="34" Padding="12,0" Margin="0,0,10,0" Click="Paleta_Click"
                             WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Ir a cualquier sitio, hacer algo o saber qué significa una palabra del juego (Ctrl+K)"
-                            AutomationProperties.Name="Qué quieres hacer (Ctrl+K)">
-                        <TextBlock><Run Text="✦ ¿Qué quieres hacer?"/><Run Text="  Ctrl+K" Foreground="{DynamicResource Tenue}" FontSize="11"/></TextBlock>
+                            AutomationProperties.Name="Buscar o ir a (Ctrl+K)">
+                        <TextBlock><Run Text="🔍 Buscar o ir a…"/><Run Text="  Ctrl+K" Foreground="{DynamicResource Tenue}" FontSize="11"/></TextBlock>
                     </Button>
                     <Border BorderBrush="{DynamicResource Oro}" BorderThickness="2,0,0,0" Padding="12,4" Background="{DynamicResource Fondo}" VerticalAlignment="Center" HorizontalAlignment="Left" x:Name="CabCaja">
                         <DockPanel>
@@ -93,18 +93,19 @@
                         </DockPanel>
                     </Border>
                 </DockPanel>
-                <WrapPanel Orientation="Horizontal" Margin="12,0" x:Name="Pestanas">
-                    <RadioButton x:Name="TabInicio" Tag="Inicio" ToolTip="Inicio: tu plan de hoy, tu objetivo y tus cifras (Ctrl+1)" Style="{StaticResource Pestana}" Content="⌂  Inicio" IsChecked="True" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabMetas" Tag="Metas" ToolTip="Metas: hacer oro, subir de nivel, legendarias y colecciones, con recomendaciones para ti" Style="{StaticResource Pestana}" Content="🚩  Metas" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabHoy" Tag="Hoy" ToolTip="Hoy: Bóveda del Brujo, fractales, rutina, jefes, incursiones y lo que se reinicia (Ctrl+2)" Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabEventos" Tag="Eventos" ToolTip="Eventos: horarios de metaeventos y jefes del mundo (Ctrl+3)" Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabCuenta" Tag="Cuenta" ToolTip="Cuenta: cartera, colección, tu progreso, ¿dónde lo tengo? y JcJ (Ctrl+4)" Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabPersonajes" Tag="Personajes" ToolTip="Personajes: equipo, atributos y builds (y compararlas con una guía) (Ctrl+5)" Style="{StaticResource Pestana}" Content="⚔  Personajes" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabLogros" Tag="Logros" ToolTip="Logros: los que tienes casi, colecciones y los que sigues (Ctrl+6)" Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabOro" Tag="Oro" ToolTip="Oro: qué vender, fabricar, revender, sesión de farmeo y tu valor (Ctrl+7)" Style="{StaticResource Pestana}" Content="◉  Oro" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" ToolTip="Enciclopedia: todos los objetos del juego, cómo se consiguen y su ruta (Ctrl+8)" Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabObjetivos" Tag="Objetivos" ToolTip="Mis objetivos: la ruta de lo que sigues, paso a paso (Ctrl+9)" Style="{StaticResource Pestana}" Content="🎯  Mis objetivos" Checked="Tab_Cambio"/>
-                    <RadioButton x:Name="TabGuias" Tag="Guias" ToolTip="Guías: exploración de mapas y guías paso a paso (Ctrl+0)" Style="{StaticResource Pestana}" Content="🧭  Guías" Checked="Tab_Cambio"/>
+                <WrapPanel Orientation="Horizontal" Margin="12,0" x:Name="Grupos"/>
+                <WrapPanel Orientation="Horizontal" Margin="28,0,12,0" x:Name="Pestanas">
+                    <RadioButton x:Name="TabInicio" Tag="Inicio" ToolTip="Para ti: ¿qué hago ahora?, tu plan de hoy y tus cifras" Style="{StaticResource Pestana}" Content="✦  Para ti" IsChecked="True" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabMetas" Tag="Metas" ToolTip="Ideas: hacer oro, subir de nivel, legendarias y colecciones, con recomendaciones para ti" Style="{StaticResource Pestana}" Content="💡  Ideas" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabHoy" Tag="Hoy" ToolTip="Hoy: Bóveda del Brujo, fractales, rutina, jefes, incursiones y lo que se reinicia " Style="{StaticResource Pestana}" Content="☀  Hoy" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEventos" Tag="Eventos" ToolTip="Eventos: horarios de metaeventos y jefes del mundo " Style="{StaticResource Pestana}" Content="⏰  Eventos" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabCuenta" Tag="Cuenta" ToolTip="Cuenta: cartera, colección, tu progreso, ¿dónde lo tengo? y JcJ " Style="{StaticResource Pestana}" Content="🛡  Cuenta" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabPersonajes" Tag="Personajes" ToolTip="Personajes: equipo, atributos y builds (y compararlas con una guía) " Style="{StaticResource Pestana}" Content="⚔  Personajes" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabLogros" Tag="Logros" ToolTip="Logros: los que tienes casi, colecciones y los que sigues " Style="{StaticResource Pestana}" Content="🏆  Logros" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabOro" Tag="Oro" ToolTip="Oro: qué vender, fabricar, revender, sesión de farmeo y tu valor " Style="{StaticResource Pestana}" Content="◉  Oro" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabEnciclopedia" Tag="Enciclopedia" ToolTip="Enciclopedia: todos los objetos del juego, cómo se consiguen y su ruta " Style="{StaticResource Pestana}" Content="📖  Enciclopedia" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabObjetivos" Tag="Objetivos" ToolTip="Mis metas: la ruta de lo que sigues, paso a paso" Style="{StaticResource Pestana}" Content="🎯  Mis metas" Checked="Tab_Cambio"/>
+                    <RadioButton x:Name="TabGuias" Tag="Guias" ToolTip="Rutas: exploración de mapas, misiones y guías paso a paso" Style="{StaticResource Pestana}" Content="🧭  Rutas" Checked="Tab_Cambio"/>
                     <RadioButton x:Name="TabAjustes" Tag="Ajustes" ToolTip="Ajustes: clave de API, panel del juego, temas y copias (Ctrl+,)" Style="{StaticResource Pestana}" Content="⚙  Ajustes" Checked="Tab_Cambio"/>
                 </WrapPanel>
             </StackPanel>
@@ -362,7 +363,7 @@
                                     <ProgressBar x:Name="LogroBarra" Maximum="1" Margin="0,10,0,2"/>
                                     <TextBlock x:Name="LogroAvance" Style="{StaticResource TextoTenue}"/>
                                     <WrapPanel Margin="0,10,0,0">
-                                        <Button x:Name="BotonSeguirLogro" Style="{StaticResource BotonPrincipal}" Content="🎯  Seguir como objetivo" Click="SeguirLogro_Click" Margin="0,0,8,6"/>
+                                        <Button x:Name="BotonSeguirLogro" Style="{StaticResource BotonPrincipal}" Content="🎯  Seguir como meta" Click="SeguirLogro_Click" Margin="0,0,8,6"/>
                                         <Button Content="🌐  Wiki" Click="WikiLogro_Click" Margin="0,0,8,6"/>
                                     </WrapPanel>
                                     <TextBlock x:Name="LogroTituloPremios" Text="RECOMPENSAS" Style="{StaticResource Etiqueta}" Margin="0,8,0,6"/>
@@ -446,7 +447,7 @@
                                 </StackPanel>
                             </DockPanel>
                             <WrapPanel DockPanel.Dock="Top" Margin="0,12,0,0">
-                                <Button x:Name="BotonSeguir" Style="{StaticResource BotonPrincipal}" Content="🎯  Seguir como objetivo" Click="Seguir_Click" Margin="0,0,8,6"/>
+                                <Button x:Name="BotonSeguir" Style="{StaticResource BotonPrincipal}" Content="🎯  Seguir como meta" Click="Seguir_Click" Margin="0,0,8,6"/>
                                 <Button x:Name="BotonFavorito" Content="☆  Favorito" Click="Favorito_Click" Margin="0,0,8,6"/>
                                 <Button Content="🌐  Wiki" Click="Wiki_Click" Margin="0,0,8,6"/>
                                 <Button Content="⧉  Código de chat" Click="Chat_Click" Margin="0,0,8,6" ToolTip="Copia el enlace del objeto para pegarlo en el chat del juego"/>
@@ -496,7 +497,7 @@
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button x:Name="BotonSubir" Content="▲" Padding="8,2" Margin="0,0,4,0" Click="Subir_Click" ToolTip="Subir prioridad (los objetivos de arriba usan primero tu inventario)"/>
+                            <Button x:Name="BotonSubir" Content="▲" Padding="8,2" Margin="0,0,4,0" Click="Subir_Click" ToolTip="Subir prioridad (las metas de arriba usan primero tu inventario)"/>
                             <Button x:Name="BotonBajar" Content="▼" Padding="8,2" Click="Bajar_Click" ToolTip="Bajar prioridad"/>
                         </StackPanel>
                         <TextBlock Text="Lo que sigues" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -508,7 +509,7 @@
                             <StackPanel x:Name="Sugerencias"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock DockPanel.Dock="Top" x:Name="ObjVacio" Style="{StaticResource TextoTenue}" Text="Todavía no sigues nada. Ve a la Enciclopedia y pulsa «Seguir como objetivo»."/>
+                    <TextBlock DockPanel.Dock="Top" x:Name="ObjVacio" Style="{StaticResource TextoTenue}" Text="Todavía no sigues nada. Ve a la Enciclopedia y pulsa «Seguir como meta»."/>
                     <TextBlock DockPanel.Dock="Bottom" x:Name="ObjTotal" Foreground="{DynamicResource Oro}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap"/>
                     <ListBox x:Name="ListaObjetivos" SelectionChanged="ListaObjetivos_Cambio">
                         <ListBox.ItemTemplate>
@@ -537,7 +538,7 @@
                         <DockPanel DockPanel.Dock="Top">
                             <StackPanel x:Name="ObjBotones" DockPanel.Dock="Right" VerticalAlignment="Top">
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource BotonPrincipal}" Content="📌 En el panel" ToolTip="Mostrar este objetivo en el panel del juego: te irá diciendo el siguiente paso" Click="Activar_Click" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource BotonPrincipal}" Content="📌 En el panel" ToolTip="Mostrar esta meta en el panel del juego: te irá diciendo el siguiente paso" Click="Activar_Click" Margin="0,0,8,0"/>
                                     <Button Content="Dejar de seguir" Click="Quitar_Click"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
@@ -593,8 +594,8 @@
                                     <DockPanel Margin="0,6,0,0">
                                         <Button DockPanel.Dock="Right" Content="⧉ Copiar ruta" Padding="8,3" Margin="8,0,0,0" Click="CopiarRuta_Click" ToolTip="Copia todos los pasos al portapapeles"/>
                                         <Grid>
-                                            <TextBlock x:Name="PistaNotas" Text="  Tus notas para este objetivo…" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                                            <TextBox x:Name="ObjNotas" AutomationProperties.Name="Notas del objetivo" Background="Transparent" LostFocus="Notas_Cambio" TextChanged="Notas_Escribe"/>
+                                            <TextBlock x:Name="PistaNotas" Text="  Tus notas para esta meta…" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                            <TextBox x:Name="ObjNotas" AutomationProperties.Name="Notas de la meta" Background="Transparent" LostFocus="Notas_Cambio" TextChanged="Notas_Escribe"/>
                                         </Grid>
                                     </DockPanel>
                                 </StackPanel>
@@ -776,19 +777,40 @@
             <!-- ============ AJUSTES ============ -->
             <ScrollViewer x:Name="PagAjustes" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                 <StackPanel MaxWidth="680" HorizontalAlignment="Left">
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,0,0,8" Text="▍ Cuenta"/>
+                    <!-- 3.5: lo básico arriba (lo que casi todos tocan); el resto, en «Más opciones», con buscador -->
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,0,0,8" Text="▍ Lo básico"/>
                     <WrapPanel>
                         <Button Style="{StaticResource BotonPrincipal}" Content="🔑  Clave de API de Guild Wars 2" Click="Clave_Click" Margin="0,0,8,0"/>
                         <Button Content="⟳  Actualizar ahora" Click="Actualizar_Click"/>
                     </WrapPanel>
-                    <CheckBox x:Name="ChkOcultarCuenta" Margin="0,10,0,0" Click="OcultarCuenta_Click"
-                              Content="Modo para retransmitir: cambiar los nombres de mi cuenta y de mis personajes («Personaje 1»…) y ocultar la clave al pegarla"/>
+                    <CheckBox x:Name="ChkOcultarCuenta" Margin="0,10,0,8" Click="OcultarCuenta_Click">
+                        <TextBlock TextWrapping="Wrap" Text="Modo para retransmitir: cambiar los nombres de mi cuenta y de mis personajes («Personaje 1»…) y ocultar la clave al pegarla"/>
+                    </CheckBox>
+                    <CheckBox x:Name="ChkWindows" Content="Iniciar Alfa Wars con Windows (así estará listo cuando abras el juego)" Click="IniciarWindows_Click" Margin="0,0,0,8"/>
+                    <StackPanel x:Name="AjBasico"/>
+                    <DockPanel Margin="0,4,0,4">
+                        <TextBlock Text="Tamaño del texto" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBlock DockPanel.Dock="Right" x:Name="EscalaTexto" Width="50" TextAlignment="Right"/>
+                        <Slider x:Name="Escala" Minimum="0.85" Maximum="1.3" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="Escala_Cambio" AutomationProperties.Name="Tamaño del texto"/>
+                    </DockPanel>
+                    <WrapPanel x:Name="AjVolverFila" Margin="0,8,0,0" Visibility="Collapsed">
+                        <Button x:Name="AjVolver" Click="VolverVersion_Click" Margin="0,0,8,0"/>
+                        <TextBlock Style="{StaticResource TextoTenue}" VerticalAlignment="Center" Text="si la nueva te da problemas (tus datos no se tocan)"/>
+                    </WrapPanel>
 
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Rutas y objetivos"/>
-                    <CheckBox x:Name="ChkCompartir" Content="Repartir mi inventario entre objetivos por prioridad (sin contar dos veces)" Click="AjRutas_Click" Margin="0,0,0,8"/>
-                    <CheckBox x:Name="ChkSiguiente" Content="Al conseguir el objetivo del panel, pasar solo al siguiente" Click="AjRutas_Click" Margin="0,0,0,8"/>
+                    <DockPanel Margin="0,22,0,8">
+                        <Button x:Name="AjMasBoton" Content="⚙  Más opciones  ▾" Padding="12,5" Click="AjMas_Click" Margin="0,0,12,0"/>
+                        <TextBlock Text="🔍 Buscar un ajuste:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox x:Name="AjBuscar" TextChanged="AjBuscar_Cambio" AutomationProperties.Name="Buscar en los ajustes" ToolTip="Escribe para buscar un ajuste (por ejemplo: sonido, copia, panel)"/>
+                    </DockPanel>
+                    <TextBlock x:Name="AjSinResultados" Style="{StaticResource TextoTenue}" Visibility="Collapsed" Text="Ningún ajuste tiene esas palabras."/>
+                    <StackPanel x:Name="AjMas" Visibility="Collapsed">
+
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Rutas y metas"/>
+                    <CheckBox x:Name="ChkCompartir" Content="Repartir mi inventario entre metas por prioridad (sin contar dos veces)" Click="AjRutas_Click" Margin="0,0,0,8"/>
+                    <CheckBox x:Name="ChkSiguiente" Content="Al conseguir la meta del panel, pasar solo al siguiente" Click="AjRutas_Click" Margin="0,0,0,8"/>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Cómo conseguir los objetivos nuevos:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Cómo conseguir las metas nuevas:" Foreground="{DynamicResource Tenue}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ComboBox x:Name="ModoDefecto" Width="200" SelectionChanged="ModoDefecto_Cambio"/>
                     </StackPanel>
                     <TextBlock x:Name="AjWiki" Style="{StaticResource TextoTenue}" Margin="0,8,0,0"/>
@@ -800,7 +822,7 @@
                         <Button Content="✦ Glosario (Ctrl+K)" Padding="10,3" Click="AyudaGlosario_Click"/>
                     </WrapPanel>
                     <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,8,0,0"
-                               Text="Atajos: Ctrl+K buscar en todo · Ctrl+F la búsqueda de la pestaña · Ctrl+1…0 cambiar de pestaña · Ctrl+Tab la siguiente · F5 actualizar tu cuenta · Ctrl+Z deshacer · F1 todos los atajos · Ctrl+, ajustes"/>
+                               Text="Atajos: Ctrl+K buscar o ir a… · Ctrl+F la búsqueda de la pestaña · Ctrl+1…6 cambiar de grupo · Ctrl+Tab la siguiente · F5 actualizar tu cuenta · Ctrl+Z deshacer · F1 todos los atajos · Ctrl+, ajustes"/>
 
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Exploración"/>
                     <!-- Tres opciones que se excluyen (antes, dos casillas que se contradecían: con las dos, ganaba una sin decirlo) -->
@@ -816,6 +838,9 @@
                     <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,0,0,8"
                                Text="Como Blish HUD o TacO: el lobo junto a los iconos de arriba a la izquierda abre el menú de Alfa Wars, y la ruta de tu guía se pinta sobre el mapa y el minimapa. Pon GW2 en «Ventana a pantalla completa» (Opciones → Gráficos). Solo se dibuja encima: nada toca el juego."/>
                     <StackPanel x:Name="AjustesJuego" Margin="0,0,0,8"/>
+                    <TextBlock Style="{StaticResource Seccion}" Margin="0,12,0,8" Text="▍ Avisos y sonidos"/>
+                    <StackPanel x:Name="AjAvisos"/>
+                    <StackPanel x:Name="AjPanelViejo" Visibility="Collapsed">
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,12,0,8" Text="▍ Panel con todo"/>
                     <TextBlock Text="Opacidad" Foreground="{DynamicResource Tenue}"/>
                     <DockPanel Margin="0,4,0,10">
@@ -825,28 +850,27 @@
                     <CheckBox x:Name="OcultarMapa" Content="Ocultar el panel con el mapa del juego abierto" Click="OcultarMapa_Click" Margin="0,0,0,8"/>
                     <CheckBox x:Name="Compacto" Content="Modo compacto: solo la flecha y el paso" Click="Compacto_Click"/>
                     <StackPanel x:Name="AjustesPanel2" Margin="0,8,0,0"/>
-
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Windows"/>
-                    <CheckBox x:Name="ChkWindows" Content="Iniciar Alfa Wars con Windows" Click="IniciarWindows_Click"/>
-                    <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,4,0,0"
-                               Text="Así estará listo cuando abras GW2 (el juego no lo abre). Si no, ábrelo tú antes de jugar. Se queda junto al reloj; para salir: clic derecho en su icono → Salir."/>
+                    </StackPanel>
 
                     <TextBlock x:Name="AjAtajos" Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Atajos de teclado"/>
+                    <CheckBox x:Name="ChkAtajosTodos" Click="AtajosTodos_Click" Margin="0,0,0,8"
+                              Content="Usar todos los atajos (si no, solo Ctrl+Alt+A, Ctrl+Alt+O y Ctrl+Alt+C: menos choques con otros programas)"/>
                     <TextBlock Foreground="{DynamicResource Tenue}" LineHeight="22" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left">
+                        Siempre:<LineBreak/>
                         Ctrl+Alt+A   abrir o cerrar esta ventana<LineBreak/>
                         Ctrl+Alt+O   abrir el menú dentro del juego<LineBreak/>
+                        Ctrl+Alt+C   copiar el punto de ruta del próximo evento (y calibrar)<LineBreak/>
+                        Con «todos los atajos»:<LineBreak/>
                         Ctrl+Alt+→   siguiente paso de la guía (explorando: saltar este punto)<LineBreak/>
                         Ctrl+Alt+←   paso anterior<LineBreak/>
-                        Ctrl+Alt+H   marcar como hecho el paso de tu objetivo<LineBreak/>
+                        Ctrl+Alt+H   marcar como hecho el paso de tu meta<LineBreak/>
                         Ctrl+Alt+J   marcar como hecho el corazón o desafío que exploras<LineBreak/>
                         Ctrl+Alt+R   reordenar la exploración desde donde estás<LineBreak/>
                         Ctrl+Alt+G   abrir la pestaña Oro<LineBreak/>
                         Ctrl+Alt+E   abrir la pestaña Eventos<LineBreak/>
-                        Ctrl+Alt+C   copiar el punto de ruta del próximo evento<LineBreak/>
-                        Ctrl+Alt+T   panel atravesable (los clics van al juego)<LineBreak/>
                         (Con teclado español, Ctrl+Alt+E es AltGr + E, el «€»: si ese atajo choca, Alfa Wars no lo usa)<LineBreak/>
-                        Mientras escribes en el chat del juego, estos atajos no se usan. Si alguno no funciona, mira el aviso del panel al arrancar.<LineBreak/>
-                        En esta ventana: Ctrl+F la búsqueda de la pestaña en la que estás (Esc la vacía) · Ctrl+K buscar en todo · Ctrl+1…9 y Ctrl+0 cambiar de pestaña · Ctrl+, ajustes · F1 estos atajos<LineBreak/>
+                        Mientras escribes en el chat del juego, estos atajos no se usan. Si alguno no funciona, mira el aviso que sale al arrancar.<LineBreak/>
+                        En esta ventana: Ctrl+F la búsqueda de la pestaña en la que estás (Esc la vacía) · Ctrl+K buscar o ir a… · Ctrl+1…6 cambiar de grupo · Ctrl+, ajustes · F1 estos atajos<LineBreak/>
                         Ctrl+Z deshacer lo último que quitaste (pendientes, rutina, sesiones, «Hoy no» del plan) · clic en el título de una tarjeta: plegarla o desplegarla<LineBreak/>
                         Ctrl+Tab / Ctrl+Mayús+Tab pestaña siguiente o anterior · Ctrl+AvPág / RePág sección siguiente o anterior (Oro) · F5 o Ctrl+R actualizar
                     </TextBlock>
@@ -859,15 +883,9 @@
                         <Button Content="✨  Ver las novedades" Click="VerNovedades_Click"/>
                     </WrapPanel>
 
-                    <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Tamaño del texto"/>
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" x:Name="EscalaTexto" Width="50" TextAlignment="Right"/>
-                        <Slider x:Name="Escala" Minimum="0.85" Maximum="1.3" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="Escala_Cambio" AutomationProperties.Name="Tamaño del texto"/>
-                    </DockPanel>
-
                     <TextBlock Style="{StaticResource Seccion}" Margin="0,20,0,8" Text="▍ Copias de seguridad"/>
                     <TextBlock Style="{StaticResource TextoTenue}" Margin="0,0,0,8"
-                               Text="Cada día se guarda sola una copia de tus ajustes, objetivos, historial y guías (las 7 últimas). La clave de API nunca se copia."/>
+                               Text="Cada día se guarda sola una copia de tus ajustes, metas, historial y guías (las 7 últimas). La clave de API nunca se copia."/>
                     <WrapPanel>
                         <Button Content="💾  Guardar una copia…" Click="CopiaCrear_Click" Margin="0,0,8,0"/>
                         <Button Content="↺  Restaurar una copia…" Click="CopiaRestaurar_Click" Margin="0,0,8,0"/>
@@ -893,6 +911,7 @@
                         <Button Content="🧹  Limpiar cachés" Click="DiagLimpiar_Click" Margin="0,0,8,6" ToolTip="Borra mapas, nombres y vendedores guardados (se vuelven a pedir solos). No toca tus ajustes."/>
                     </WrapPanel>
                     <TextBlock x:Name="DiagResultado" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
@@ -908,7 +927,7 @@
             <StackPanel>
                 <Image Source="{StaticResource Logo}" Width="56" Height="56" HorizontalAlignment="Left"/>
                 <TextBlock x:Name="AsisTitulo" Text="Bienvenido a Alfa Wars" FontSize="24" FontWeight="SemiBold" Margin="0,8,0,4"/>
-                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Cinco pasos y listo. Todo se puede cambiar luego en Ajustes."/>
+                <TextBlock Style="{StaticResource TextoTenue}" FontSize="13" Text="Dos preguntas y listo (un minuto). Todo se puede cambiar luego en Ajustes."/>
 
                 <Border Style="{StaticResource TarjetaAlfa}" Margin="0,18,0,8">
                     <DockPanel>
@@ -919,7 +938,7 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
+                <Border x:Name="AsisCajaEnciclopedia" Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8" Visibility="Collapsed">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" x:Name="AsisDescargar" Content="⬇  Descargar" Click="Descargar_Click" VerticalAlignment="Center"/>
                         <StackPanel>
@@ -929,7 +948,7 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
+                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8" Visibility="Collapsed">
                     <StackPanel>
                         <TextBlock Text="3 · ¿Cuánto juegas a Guild Wars 2?" FontWeight="SemiBold"/>
                         <RadioButton x:Name="AsisNovato" GroupName="Experiencia" IsChecked="True" Foreground="{DynamicResource Texto}" Margin="0,6,0,0"
@@ -940,20 +959,14 @@
                 </Border>
                 <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
                     <StackPanel>
-                        <TextBlock Text="4 · ¿Qué juegas?" FontWeight="SemiBold"/>
+                        <TextBlock Text="2 · ¿Qué juegas?" FontWeight="SemiBold"/>
                         <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,2,0,4"
                                    Text="Lo que no marques sale plegado en Hoy y en Cuenta (un clic en su título lo despliega). Puedes marcar varios."/>
                         <StackPanel x:Name="AsisJuegas"/>
                     </StackPanel>
                 </Border>
-                <Border Style="{StaticResource TarjetaAlfa}" Margin="0,0,0,8">
-                    <StackPanel>
-                        <TextBlock Text="5 · Cómo funciona con el juego" FontWeight="SemiBold"/>
-                        <TextBlock Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,2,0,6"
-                                   Text="Alfa Wars es un programa aparte: no se mete dentro de GW2 y el juego no lo abre. Ábrelo antes de jugar (o marca la casilla) y el lobo saldrá encima del juego. Pon GW2 en «Ventana sin bordes» (Opciones → Gráficos) para verlo. Ctrl+Alt+A abre esta ventana; Ctrl+Alt+O abre el menú dentro del juego."/>
-                        <CheckBox x:Name="AsisWindows" Content="Iniciar Alfa Wars con Windows (recomendado)" Foreground="{DynamicResource Texto}" Click="AsisWindows_Click"/>
-                    </StackPanel>
-                </Border>
+                <TextBlock x:Name="AsisEnciclopedia" Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="2,2,0,6"/>
+                <CheckBox x:Name="AsisWindows" Content="Iniciar Alfa Wars con Windows (recomendado: estará listo cuando abras el juego)" Foreground="{DynamicResource Texto}" Click="AsisWindows_Click" Margin="2,0,0,4"/>
                 <TextBlock x:Name="AsisSinClave" Style="{StaticResource TextoTenue}" TextWrapping="Wrap" Margin="0,4,0,0"
                            Text="Sin clave de API también puedes usar la Enciclopedia, Eventos, las guías de mapas y Oro (Revender, Fabricar para ganar y el cambio de gemas)."/>
                 <Button x:Name="AsisEmpezar" Style="{StaticResource BotonPrincipal}" Content="Empezar" HorizontalAlignment="Right" Margin="0,10,0,0" Click="CerrarAsistente_Click" IsDefault="True"/>
@@ -990,8 +1003,8 @@
             <StackPanel>
                 <Border Background="{DynamicResource Fondo}" Style="{StaticResource CajaBuscar}" BorderThickness="1" CornerRadius="3" Height="40">
                     <Grid>
-                        <TextBlock x:Name="PaletaPista" Text="✦  Escribe lo que buscas: «vender», «jefes», «karma», «copia»…" Foreground="{DynamicResource Tenue}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-                        <TextBox x:Name="PaletaTexto" AutomationProperties.Name="Qué quieres hacer" Background="Transparent" BorderThickness="0" FontSize="15" Padding="8,0"
+                        <TextBlock x:Name="PaletaPista" Text="🔍  Buscar o ir a…: «vender», «jefes», «karma», «copia»…" Foreground="{DynamicResource Tenue}" Margin="12,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                        <TextBox x:Name="PaletaTexto" AutomationProperties.Name="Buscar o ir a" Background="Transparent" BorderThickness="0" FontSize="15" Padding="8,0"
                                  VerticalContentAlignment="Center" TextChanged="PaletaTexto_Cambio" PreviewKeyDown="PaletaTexto_Tecla"/>
                     </Grid>
                 </Border>

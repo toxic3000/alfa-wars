@@ -9,20 +9,30 @@
 Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-3.4-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-3.5-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 3.4](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 3.5](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
-<img src="docs/capturas/inicio.png" width="900" alt="Inicio de Alfa Wars: ocho botones grandes">
+<img src="docs/capturas/inicio.png" width="900" alt="Alfa Wars: los 7 grupos, «¿Qué hago ahora?» y ocho botones grandes">
 
 </div>
 
 ---
+
+## 🔕 Nuevo en la 3.5: menos cosas, que no moleste
+
+- **7 grupos en vez de 12 pestañas:** Ahora, Eventos, Mi cuenta, Oro, Metas, Enciclopedia y Ajustes. Lo que quieres conseguir son **Metas**; cómo llegar, **Rutas**. [Ctrl+K] es «Buscar o ir a…».
+- **Ajustes en dos niveles:** lo básico arriba y «Más opciones» con un buscador.
+- **No molesta:** como mucho 3 propuestas por partida, ninguna más ese día si dejas pasar 2, y un modo **Silencio** en el lobo. Solo 3 atajos de teclado (Ctrl+Alt+A, O y C); el resto, si los activas.
+- **Aprende de ti:** «¿Qué hago ahora?» sube lo que sueles elegir, y con 1 hora arma un **plan** en el que las flechas pasan solas de una cosa a la siguiente.
+- **Más tranquilo:** el asistente de bienvenida, en dos preguntas; «¿Te llevó bien la flecha? 👍 👎» en el juego; lo que se da por hecho al pasar sale como «¿hecho?»; y si una versión te da problemas, **Volver a la versión anterior** en Ajustes.
+
+<img src="docs/capturas/inicio-plan.png" width="560" alt="¿Qué hago ahora? con 1 hora y el plan de la sesión"> <img src="docs/capturas/ajustes-basico.png" width="300" alt="Ajustes: lo básico y Más opciones">
 
 ## ✦ Nuevo en la 3.4: ¿qué hago ahora?
 
@@ -90,7 +100,7 @@ Los huecos que cubren tus legendarias y los que te faltan. **«Lo que más te si
 Las rutas de las 205 legendarias ya no tienen pasos «no se sabe de dónde sale», ni piden cientos de cofres diarios. Además, suman todo el oro que piden los vendedores.
 
 ### 🗺 El metaevento que te hace falta (2.9)
-Tu plan de hoy te avisa cuando empieza el metaevento que da lo que le falta a tu objetivo.
+Tu plan de hoy te avisa cuando empieza el metaevento que da lo que le falta a tu meta.
 
 </td>
 </tr>
@@ -169,10 +179,10 @@ Pega el código de build de Snow Crows, MetaBattle o Hardstuck y te dice qué es
 <tr>
 <td width="50%" valign="top">
 
-### 🐺 El panel, encima del juego
-Tus próximos jefes, tu guía con flecha, tu objetivo, el oro y la Bóveda del Brujo. Se oculta solo con el mapa, en las cargas o si cambias de ventana.
+### 🐺 El lobo, dentro del juego
+Un clic en el lobo y eliges: explorar, puntos de héroe, una misión, un evento o «¿Qué hago ahora?». El cuadro pequeño te dice adónde ir, con flechas en el suelo.
 
-<img src="docs/capturas/panel.png" width="300" alt="Panel del juego">
+<img src="docs/capturas/juego-menu.png" width="300" alt="El menú del lobo (dibujo de muestra)">
 
 </td>
 <td width="50%" valign="top">
@@ -257,12 +267,11 @@ Los que casi tienes, las colecciones que puedes terminar comprando, tu cartera c
 | Atajo | Qué hace |
 |---|---|
 | `Ctrl+Alt+A` | Abre la ventana de Alfa Wars |
-| `Ctrl+Alt+O` | Muestra u oculta el panel del juego |
-| `Ctrl+Alt+T` | Panel atravesable: los clics van al juego |
-| `Ctrl+Alt+→ / ←` | Paso siguiente o anterior de la guía |
-| `Ctrl+Alt+E` / `G` | Eventos / Oro |
+| `Ctrl+Alt+O` | Abre o cierra el menú del lobo dentro del juego |
 | `Ctrl+Alt+C` | Copia el punto de ruta del próximo evento favorito |
-| `Ctrl+K` | «¿Qué quieres hacer?»: busca cualquier cosa de la app |
+| `Ctrl+K` | «Buscar o ir a…»: cualquier cosa de la app |
+
+Los demás atajos (paso siguiente o anterior, marcar como hecho, abrir Eventos u Oro…) vienen apagados para no chocar con otros programas: actívalos en **Ajustes → Más opciones → Atajos de teclado**.
 
 ## 📖 Manual de usuario
 
@@ -279,7 +288,7 @@ El manual completo, con capturas, en 10 idiomas (la app está en español; el ma
 - **Tu clave de API** se guarda cifrada con tu usuario de Windows y solo viaja a la API oficial de ArenaNet.
 - **Modo para retransmitir**: cambia los nombres de tu cuenta, tus personajes y tu gremio en todo lo que se ve.
 - **Solo lectura**: Alfa Wars lee lo que GW2 publica para programas externos (MumbleLink) y la API oficial. No inyecta nada en el juego ni automatiza acciones.
-- **Tus datos** (ajustes, objetivos, historial de oro) se guardan en tu PC con copia de seguridad diaria.
+- **Tus datos** (ajustes, metas, historial de oro) se guardan en tu PC con copia de seguridad diaria.
 
 ---
 
@@ -293,15 +302,15 @@ El manual completo, con capturas, en 10 idiomas (la app está en español; el ma
   - colecciones y logros, con las instrucciones de cada paso y cuáles ya hiciste (también los pasos que piden desbloquear un aspecto o una mini: con el objeto que lo da);
   - objetos que salen de reciclar otros, de cofres de premio o de abrir una caja (libros de recetas, cajas «a elegir»…; de la wiki);
   - el Bazar, con precio actual y lista de compras.
-- **Mis objetivos**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
+- **Mis metas**: sigue varios objetos a la vez, con barra de avance, pasos en orden y coste total en el Bazar.
 - **Hoy**: Bóveda del Brujo diaria y semanal, y su tienda (qué te queda, las destacadas y qué da más oro por cada punto de aclamación), cuenta atrás de los reinicios, y lo hecho y lo que te falta: los 15 jefes del mundo, los 19 cofres de metaevento, las 33 rutas de mazmorra, los 30 encuentros de incursión de la semana y la artesanía diaria; además, tu lista de pendientes.
 - **Personajes**: equipo puesto con prefijos, runas, sellos e infusiones, atributos como en el panel de héroe (base de nivel 80, equipo y runas) con crítico, daño crítico, salud, armadura y duraciones, resistencia a la agonía, build activa con rasgos y habilidades, plantillas, qué falta para ascendido y comparar personajes.
 - **Logros**: las colecciones que puedes terminar comprando (solo con oro, con las monedas que ya tienes o subiendo una disciplina, y qué disciplina te abre más), tus puntos de logro como los cuenta el juego (con repetibles y los antiguos diarios y mensuales), los que tienes casi (sin los retirados que ya no se pueden hacer), colecciones en curso, las 360 categorías del juego y la ficha de cada logro; cualquier logro se puede seguir como objetivo.
-- **Oro**: valor de tu cuenta, qué vender (sin tocar lo de tus objetivos, con el precio al que ponerlo a la venta o lo que te pagan ya, por lugar o por valor), recetas que dejan beneficio, tus órdenes e historial del Bazar, precios que vigilas con aviso en el juego, y gemas y monedas.
+- **Oro**: valor de tu cuenta, qué vender (sin tocar lo de tus metas, con el precio al que ponerlo a la venta o lo que te pagan ya, por lugar o por valor), recetas que dejan beneficio, tus órdenes e historial del Bazar, precios que vigilas con aviso en el juego, y gemas y monedas.
 - **Cuenta**: tu colección (aspectos, minis, tintes, monturas, alas, remates, atuendos, títulos, armería legendaria… cuántos tienes de cuántos hay) lo que puedes desbloquear ya con objetos que guardas, y los aspectos, minis, tintes, novedades y carteros que te faltan más baratos del Bazar; cartera completa, personajes con profesión y disciplinas, maestrías (por expansión: los niveles que llevas, tus puntos sin gastar, para qué te llegan y los logros que dan punto que tienes más cerca), armería legendaria (los huecos que cubres y te faltan, y la legendaria que tienes más cerca de cada tipo), bazar y «¿dónde lo tengo?», que entiende lo mismo que el buscador de la Enciclopedia (también lo que llevas puesto, la armería legendaria y lo que espera en la entrega del Bazar).
 - **Eventos**: jefes del mundo y metaeventos de todas las expansiones con sus nombres oficiales en español (los de la wiki oficial en español), cuenta atrás, hora local y UTC, mapa y punto de ruta, código de chat para copiar, ✔ en los jefes y metas que ya hiciste hoy, buscador, filtros, favoritos con aviso en el juego y notificación de Windows, tren de jefes con los que te faltan, exportar a tu calendario (.ics), el horario de cada evento y una línea de tiempo.
 - **Colores a tu gusto**: en Ajustes → Colores eliges entre 8 temas (Jauría, Océano, Amatista, Brasa, Carmesí, Grafito, Alto contraste —negro, blanco y amarillo para ver mejor— y Claro, con los colores de oro, rarezas y avisos oscurecidos solos para leerse sobre fondo claro) y el color de acento, de una paleta o escribiendo su código (#RRGGBB); cambia la ventana y el panel del juego al momento, sin reiniciar. Todos los temas cumplen el contraste WCAG para el texto, y el texto encima del acento se pone oscuro o blanco solo para que se lea. Los colores con significado (verde hecho, dorado oro, rojo aviso) son los mismos en todos.
-- **Panel en el juego**: el siguiente paso de tu objetivo, la guía activa con flecha, tus próximos eventos, tu oro y el reinicio diario. Se oculta solo si cambias de ventana, abres el mapa o (si quieres) en combate; se puede hacer atravesable (Ctrl+Alt+T), bloquear, cambiar de tamaño y elegir qué secciones muestra (clic derecho en la cabecera). También muestra la Bóveda del Brujo, tus pendientes del día, el tiempo de sesión y tu montura; tiene perfiles (Completo, Raid, Explorar, Mínimo), recuerda su sitio por monitor y tiene icono en la bandeja de Windows (con tu oro y el reinicio al pasar el ratón). La ✕ del panel lo oculta en la bandeja; Mayús + clic, o «Salir» en la bandeja, cierra Alfa Wars. Dice tu especialización de élite (Guardián · Cazadragones). Lee del juego si tiene el foco, si estás en PvP o McM (perfil automático), si escribes en el chat (los atajos se sueltan) y el tamaño de la interfaz (el panel lo sigue); se oculta en las pantallas de carga. Los atajos Ctrl+Alt que chocan con AltGr en tu teclado no se registran.
+- **Dentro del juego**: el lobo y su menú, el cuadro pequeño con adónde ir y flechas en el suelo hasta tu destino. Se oculta solo si cambias de ventana, en las cargas o (si quieres) en combate; nada toca el juego.
 
 ## Fácil para quien empieza, rápida para quien juega mucho
 

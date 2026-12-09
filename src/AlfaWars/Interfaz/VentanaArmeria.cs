@@ -206,7 +206,7 @@ public partial class VentanaAlfa
                     botones.Children.Add(ver);
                     bool sigues = A.Objetivos.Contains(id);
                     var seguir = new Button { Content = sigues ? "★ La sigues" : "☆ Seguir", Padding = new Thickness(8, 1, 8, 1), Margin = new Thickness(6, 0, 0, 0),
-                        ToolTip = sigues ? "Ya es uno de tus objetivos: ir a ella" : "Añadirla a tus objetivos" };
+                        ToolTip = sigues ? "Ya es una de tus metas: ir a ella" : "Añadirla a tus metas" };
                     seguir.Click += (_, _) =>
                     {
                         if (!A.Objetivos.Contains(id)) { Estado.Seguir(id); A.ObjetivoActivo = id; A.Guardar(); Estado.Avisar(); }
@@ -282,7 +282,7 @@ public partial class VentanaAlfa
                 otraVez = true;
             }
             if (otraVez) r = Calcular(cat, c, candidatas, new HashSet<int>(), tuyas);
-            // 2.5: lo que «no se sabe de dónde sale», a la wiki (vendedores y cajas), como hacen tus objetivos. Sin esperar (revisión):
+            // 2.5: lo que «no se sabe de dónde sale», a la wiki (vendedores y cajas), como hacen tus metas. Sin esperar (revisión):
             // cuando acaba, lo calculado se olvida y la tarjeta se recalcula en la siguiente vuelta, ya con lo que dijo la wiki
             if (disp is not null && sinFuente.Count > 0)
                 _ = disp.InvokeAsync(async () =>

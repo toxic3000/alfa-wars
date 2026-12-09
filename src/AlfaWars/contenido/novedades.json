@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.5.0",
+    "titulo": "Menos cosas, que no moleste",
+    "puntos": [
+      "De 12 pestañas a 7 grupos: Ahora, Eventos, Mi cuenta, Oro, Metas, Enciclopedia y Ajustes. Ajustes en dos niveles: lo básico arriba y «Más opciones» con un buscador. Ctrl+K es «Buscar o ir a…».",
+      "No molesta: como mucho 3 propuestas por partida, ninguna más ese día si dejas pasar 2, y un modo «Silencio» en el lobo. Solo 3 atajos de teclado (Ctrl+Alt+A, O y C); el resto, si los activas. Y si una versión te da problemas, «Volver a la versión anterior» en Ajustes.",
+      "Aprende de ti: «¿Qué hago ahora?» sube lo que sueles elegir, y con 1 hora te arma un plan (jefe → historia → ruta) en el que las flechas pasan solas de una cosa a la siguiente. En el juego, «¿Te llevó bien la flecha? 👍 👎»."
+    ]
+  },
+  {
     "version": "3.4.0",
     "titulo": "¿Qué hago ahora?",
     "puntos": [

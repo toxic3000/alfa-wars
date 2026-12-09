@@ -25,6 +25,7 @@ public sealed class Superposicion
     private uint _pidJuego;
 
     private readonly CapaCalibrar _calibrar = new();
+    private readonly Bocadillo _bocadillo = new();
     private DateTime _calibrarHasta = DateTime.MinValue;
     private Action<string, double?>? _alCalibrar;
     private EstadoJugador? _ultimo;
@@ -65,23 +66,30 @@ public sealed class Superposicion
     /// 3.2: empieza a calibrar (durante 3 minutos): en cuanto abres el mapa del juego, sale una capa que pide un clic encima de tu
     /// personaje. <paramref name="resultado"/> recibe el texto y el ajuste (o null si hay que repetir o se canceló).
     /// </summary>
-    public void EmpezarCalibrar(Action<string, double?> resultado)
+    public void EmpezarCalibrar(Action<string, double?> resultado, bool primeraVez = false)
     {
-        _alCalibrar = resultado;
-        _calibrarHasta = DateTime.UtcNow.AddMinutes(3);
+        _alCalibrar = resultado; _primeraVez = primeraVez;
+        _calibrarHasta = DateTime.UtcNow.AddMinutes(primeraVez ? 1 : 3);
     }
+    private bool _primeraVez;   // 3.5: la que sale sola la primera vez: al cerrar el mapa se olvida, sin más
 
     public bool Calibrando => DateTime.UtcNow < _calibrarHasta;
 
     private void PintarCalibrar(EstadoJugador j, Rect r)
     {
         if (!Calibrando) { if (_calibrar.IsVisible) _calibrar.Hide(); return; }
-        if (!j.MapaAbierto) { if (_calibrar.IsVisible) _calibrar.Hide(); return; }
+        if (!j.MapaAbierto)
+        {
+            if (_calibrar.IsVisible) _calibrar.Hide();
+            if (_primeraVez && _calibrar.Tag is true) { _calibrarHasta = DateTime.MinValue; _alCalibrar = null; _calibrar.Tag = null; }   // cerraste el mapa: no pasa nada
+            return;
+        }
         var esq = APuntos(r.X, r.Y); var fin = APuntos(r.X + r.Width, r.Y + r.Height);
         if (Math.Abs(_calibrar.Left - esq.X) > 0.5) _calibrar.Left = esq.X;
         if (Math.Abs(_calibrar.Top - esq.Y) > 0.5) _calibrar.Top = esq.Y;
         if (Math.Abs(_calibrar.Width - (fin.X - esq.X)) > 0.5) _calibrar.Width = fin.X - esq.X;
         if (Math.Abs(_calibrar.Height - (fin.Y - esq.Y)) > 0.5) _calibrar.Height = fin.Y - esq.Y;
+        if (!_calibrar.IsVisible && _primeraVez) { _calibrar.Tag = true; _calibrar.Mensaje("¿Cuadra la ruta con tu mapa? Pon el ratón justo encima de la flecha de tu personaje y pulsa Ctrl+Alt+C. Si no quieres, cierra el mapa."); _calibrar.Show(); }
         if (!_calibrar.IsVisible) { _calibrar.Mensaje("Calibrar: arrastra el mapa para que tu personaje quede lejos del centro, pon el ratón justo encima de su flecha y pulsa Ctrl+Alt+C"); _calibrar.Show(); }
     }
 
@@ -125,6 +133,13 @@ public sealed class Superposicion
             var pos = APuntos(r.X + dx, r.Y + dy);
             _lobo.Colocar(pos, j.TamanoUi, r, (x, y) => { a.LoboX = x; a.LoboY = y; a.Guardar(); });
             if (!_lobo.IsVisible) _lobo.Show();
+            // 3.5: la primera vez, el lobo se presenta: «Haz clic aquí» a su lado, unos segundos, y nada más
+            if (!a.LoboPresentado && !j.MapaAbierto && !j.EnCombate)
+            {
+                a.LoboPresentado = true; a.Guardar();
+                _bocadillo.Decir("👈  Haz clic aquí: el menú de Alfa Wars", new Point(_lobo.Left + _lobo.Width + 8, _lobo.Top), TimeSpan.FromSeconds(12));
+                _lobo.Saludar();
+            }
         }
         else if (_lobo.IsVisible) _lobo.Hide();
         // 3.3: el camino en el suelo, con el mapa cerrado y fuera de PvP y McM
@@ -264,6 +279,16 @@ public sealed class IconoLobo : Window
         if (_punto.Visibility != v) _punto.Visibility = v;
     }
 
+    /// <summary>3.5: un pequeño salto, para que se vea dónde está (solo la primera vez).</summary>
+    public void Saludar()
+    {
+        var escala = new ScaleTransform(1, 1, Width / 2, Height / 2);
+        _marco.RenderTransform = escala;
+        var anim = new System.Windows.Media.Animation.DoubleAnimation(1, 1.35, TimeSpan.FromMilliseconds(260)) { AutoReverse = true, RepeatBehavior = new System.Windows.Media.Animation.RepeatBehavior(3) };
+        escala.BeginAnimation(ScaleTransform.ScaleXProperty, anim);
+        escala.BeginAnimation(ScaleTransform.ScaleYProperty, anim);
+    }
+
     private void AutomationProperties_Nombre() => System.Windows.Automation.AutomationProperties.SetName(this, "Abrir el menú de Alfa Wars");
 
     public void Colocar(Point pos, int tamanoUi, Rect juego, Action<double, double> guardar)
@@ -365,5 +390,26 @@ public sealed class CapaRuta : Window
         if (linea.Points.Count > 1) _lienzo.Children.Insert(0, linea);
         _algo = _lienzo.Children.Count > 0;
         return _algo;
+    }
+}
+
+/// <summary>3.5: un bocadillo de texto junto al lobo, unos segundos (no recibe clics ni quita el teclado al juego).</summary>
+public sealed class Bocadillo : VentanaJuego
+{
+    private readonly TextBlock _texto = Texto(14, Blanco, true);
+    private readonly System.Windows.Threading.DispatcherTimer _reloj = new();
+
+    public Bocadillo()
+    {
+        Title = "Alfa Wars (aviso)"; SizeToContent = SizeToContent.WidthAndHeight; IsHitTestVisible = false;
+        Content = new Border { Background = Fondo, CornerRadius = new CornerRadius(10), BorderBrush = Pincel("#8BE04E"), BorderThickness = new Thickness(1.5), Padding = new Thickness(12, 7, 12, 7), Child = _texto };
+        _reloj.Tick += (_, _) => { _reloj.Stop(); Hide(); };
+    }
+
+    public void Decir(string texto, Point donde, TimeSpan dura)
+    {
+        _texto.Text = texto; Left = donde.X; Top = donde.Y;
+        Show();
+        _reloj.Stop(); _reloj.Interval = dura; _reloj.Start();
     }
 }

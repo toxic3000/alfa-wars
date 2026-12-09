@@ -353,7 +353,7 @@ public sealed partial class ClienteGw2
 
     /// <param name="anterior">
     /// La lectura anterior (de la misma clave): lo que falle esta vez se toma de ahí. Antes, si el banco o los logros fallaban un
-    /// minuto (429, 503), durante ese minuto desaparecían de las rutas, «¿dónde lo tengo?» y el avance de tus objetivos.
+    /// minuto (429, 503), durante ese minuto desaparecían de las rutas, «¿dónde lo tengo?» y el avance de tus metas.
     /// </param>
     public static async Task<DatosCuenta> Leer(string clave, DatosCuenta? anterior = null)
     {

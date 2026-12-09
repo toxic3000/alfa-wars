@@ -100,7 +100,7 @@ public partial class Panel
         CajaEventos.Visibility = _ajustes.PanelVerEventos && !_ajustes.PanelCompacto ? Visibility.Visible : Visibility.Collapsed;
 
         // Avisos de favoritos (aunque la caja esté oculta); sin favoritos no hay nada que buscar
-        if (hayFav)
+        if (hayFav && !_ajustes.Silencio)   // 3.5: en silencio, nada que no pidas
         foreach (var o in Calendario.Proximos(ahora, (Math.Max(1, _ajustes.AvisoEventosMin) * 60 + 5) / 3600.0).Where(o => _ajustes.EventosFavoritos.Contains(o.Clave) && !Calendario.Hecho(o)))   // 0.9.10: no avisar de lo ya hecho hoy
         {
             var id = $"{o.Clave}@{o.InicioUtc:O}";
@@ -240,7 +240,7 @@ public partial class Panel
         m.Items.Add(Opcion("Modo compacto", _ajustes.PanelCompacto, () => _ajustes.PanelCompacto = !_ajustes.PanelCompacto));
         m.Items.Add(new Separator());
         m.Items.Add(Opcion("Mostrar personaje, API y oro", _ajustes.PanelVerEstado, () => _ajustes.PanelVerEstado = !_ajustes.PanelVerEstado));
-        m.Items.Add(Opcion("Mostrar el objetivo", _ajustes.PanelVerObjetivo, () => _ajustes.PanelVerObjetivo = !_ajustes.PanelVerObjetivo));
+        m.Items.Add(Opcion("Mostrar la meta", _ajustes.PanelVerObjetivo, () => _ajustes.PanelVerObjetivo = !_ajustes.PanelVerObjetivo));
         m.Items.Add(Opcion("Mostrar la guía y la flecha", _ajustes.PanelVerGuia, () => _ajustes.PanelVerGuia = !_ajustes.PanelVerGuia));
         m.Items.Add(Opcion("Mostrar los próximos eventos", _ajustes.PanelVerEventos, () => _ajustes.PanelVerEventos = !_ajustes.PanelVerEventos));
         m.Items.Add(Opcion("Mostrar la Bóveda del Brujo", _ajustes.PanelVerBoveda, () => _ajustes.PanelVerBoveda = !_ajustes.PanelVerBoveda));
@@ -517,7 +517,7 @@ public partial class Panel
             _bandejaPanel = new System.Windows.Forms.ToolStripMenuItem("Menú dentro del juego (Ctrl+Alt+O)", null, (_, _) => Dispatcher.Invoke(AlternarMenu)) { CheckOnClick = false };
             menu.Items.Add(_bandejaPanel);
             _bandejaAtravesable = new System.Windows.Forms.ToolStripMenuItem("Panel atravesable (Ctrl+Alt+T)", null, (_, _) => Dispatcher.Invoke(CambiarAtravesable));
-            menu.Items.Add(_bandejaAtravesable);
+            if (_ajustes.AtajosTodos && !_ocultoPorUsuario) menu.Items.Add(_bandejaAtravesable);   // 3.5: el panel viejo ya no se ofrece
             var perfiles = new System.Windows.Forms.ToolStripMenuItem("Perfil del panel");
             perfiles.DropDownOpening += (_, _) =>
             {
@@ -527,9 +527,9 @@ public partial class Panel
                     perfiles.DropDownItems.Add(new System.Windows.Forms.ToolStripMenuItem(n, null, (_, _) => Dispatcher.Invoke(() => UsarPerfil(n))) { Checked = _ajustes.PerfilActivo == n });
             };
             perfiles.DropDownItems.Add("…");
-            menu.Items.Add(perfiles);
-            menu.Items.Add("Eventos (Ctrl+Alt+E)", null, (_, _) => Dispatcher.Invoke(() => Eventos_Click(this, null!)));
-            menu.Items.Add("Oro (Ctrl+Alt+G)", null, (_, _) => Dispatcher.Invoke(() => { TraerVentana(); _ventana?.IrAOro(); }));
+            if (!_ocultoPorUsuario) menu.Items.Add(perfiles);
+            menu.Items.Add("Eventos", null, (_, _) => Dispatcher.Invoke(() => Eventos_Click(this, null!)));
+            menu.Items.Add("Oro", null, (_, _) => Dispatcher.Invoke(() => { TraerVentana(); _ventana?.IrAOro(); }));
             menu.Items.Add("Copiar el punto de ruta del próximo evento (Ctrl+Alt+C)", null, (_, _) => Dispatcher.Invoke(CopiarProximo));
             menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
             menu.Items.Add("Salir", null, (_, _) => Dispatcher.Invoke(() => Application.Current.Shutdown()));
@@ -658,6 +658,11 @@ public partial class Panel
         (7, 0x52, "R"), (8, 0x47, "G"), (9, 0x54, "T"), (10, 0x45, "E"), (11, 0x43, "C"),
     };
 
+    /// <summary>3.5: de los 11, solo se usan Ctrl+Alt+A (ventana), O (menú) y C (copiar el punto de ruta); el resto si lo activas en Ajustes.</summary>
+    internal static bool AtajoBasico(string tecla) => tecla is "A" or "O" or "C";
+    private bool Usar((int id, uint vk, string tecla) a) => AtajoBasico(a.tecla) || _ajustes.AtajosTodos;
+    internal void ReactivarAtajos() { ActivarAtajos(false); ActivarAtajos(true); }
+
     private readonly HashSet<int> _atajosChocan = new();
     private readonly HashSet<int> _atajosOcupados = new();
     private bool _atajosActivos;
@@ -693,7 +698,7 @@ public partial class Panel
         var layout = GetKeyboardLayout(hilo);
         if (layout == IntPtr.Zero) layout = GetKeyboardLayout(0);
         _atajosChocan.Clear(); _atajosOcupados.Clear();
-        foreach (var a in Atajos)
+        foreach (var a in Atajos.Where(Usar))
         {
             if (EscribeCaracter(a.vk, layout)) { _atajosChocan.Add(a.id); continue; }
             if (!RegisterHotKey(h, a.id, CtrlAlt, a.vk)) _atajosOcupados.Add(a.id);   // otro programa ya lo usa

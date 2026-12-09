@@ -20,7 +20,7 @@
     "titulo": "Alfa Wars in drei Schritten",
     "items": [
       {"titulo": "Installieren", "texto": "Öffne **Instalar-AlfaWars.exe** und lass «Iniciar Alfa Wars con Windows» (Mit Windows starten) aktiviert."},
-      {"titulo": "Assistent ausfüllen", "texto": "Der Assistent fragt nach deinem API-Schlüssel (optional), wie viel du spielst, was du spielst und wie es mit dem Spiel funktioniert."},
+      {"titulo": "Assistent ausfüllen", "texto": "Der Assistent fragt dich nur zwei Dinge: deinen API-Schlüssel (optional) und was du spielst. Danach öffnet sich **¿Qué hago ahora?** (Was mache ich jetzt?)."},
       {"titulo": "Guild Wars 2 öffnen", "texto": "Im Modus «Ventana a pantalla completa» (Fenster-Vollbild). Klick auf den Wolf oben links, um das Menü zu öffnen; [[Ctrl]]+[[Alt]]+[[A]] öffnet das Fenster."}
     ]
   },
@@ -33,33 +33,55 @@
       "bloques": [
         {"t": "intro", "texto": "Alfa Wars ist ein Windows-Programm, das dich beim Spielen von Guild Wars 2 begleitet: Es sagt dir, was sich heute lohnt, wann jeder Weltboss beginnt, was dein Besitz wert ist, wie du deine Ziele erreichst und welcher Weg zu jedem Gegenstand führt, vom Material bis zur Legendären. Im Spiel öffnet ein Wolf neben den Symbolen oben links sein Menü: Du wählst, was du tun willst, und folgst den Pfeilen am Boden."},
         {"t": "ilustracion", "id": "flujo", "e": {"juego": "Guild Wars 2", "juego_tx": "Dein Spiel, unangetastet", "mumble": "MumbleLink: Karte, Position und Charakter", "alfa": "Alfa Wars", "alfa_tx": "Das Fenster, der Wolf und sein Menü, auf deinem Computer", "api": "Offizielle API: dein Account (mit deinem Schlüssel)", "anet": "ArenaNet", "anet_tx": "Die offizielle API von Guild Wars 2", "nunca": "Alfa Wars liest nur: Es schreibt nie ins Spiel und drückt keine Tasten für dich."}, "pie": "Woher Alfa Wars sein Wissen hat."},
-        {"t": "nota", "texto": "**Neu bis 3.4.** Seit 2.0 kamen: **Beherrschungen** (wofür deine nicht ausgegebenen Punkte reichen und die Erfolge mit Beherrschungspunkt, die dir am nächsten sind), die **Legendäre Waffenkammer** (die fehlenden Plätze, was dir am meisten hilft und deine nächste Legendäre), die **Ausrüstungsprüfung** deiner Charaktere und ihre **Geburtstage**, legendäre **Routen** ohne Lücken oder Hunderte täglicher Truhen, das **Meta-Event, das dir fehlt**, und in 3.0 **Tu cuenta en un vistazo** (Dein Account auf einen Blick) in **Inicio** (Start). **Neu in 3.1:** Alfa Wars **im Spiel**: Der Wolf neben den Spielsymbolen öffnet sein Menü (das frühere Panel), und die Route deines Führers wird auf Karte und Minikarte gezeichnet; der Reiter **Metas** (Ziele: Gold verdienen, aufleveln, Legendäre und Sammlungen); **Para ti** (Für dich) in Inicio; **Preparando Alfa Wars** (Alfa Wars wird vorbereitet), das vor allem anderen die Daten lädt; ein einziges Fenster sowie klarere Karten und Reiter. **Neu in 3.2:** Alfa Wars **aktualisiert sich selbst** (ein Hinweis oben im Fenster, mit **Actualizar ahora**, Jetzt aktualisieren), **Calibrar con el juego** (Mit dem Spiel kalibrieren), damit die Route an ihrer Stelle liegt, der **Gesundheitsbericht** in Ajustes (Einstellungen), und der Wolf verdeckt nicht mehr das Symbol der Schwarzlöwen-Handelsgesellschaft. **Neu in 3.3:** **Pfeile am Boden** im Spiel bis zu deinem Ziel, Routen für alles, was du willst (Heldenpunkte, Missionen, Events…), und viel anschaulichere Reiter **Inicio** und **Guías** (Führer). **Neu in 3.4:** **Start ohne Warten**, der Knopf **¿Qué hago ahora?** (Was mache ich jetzt?) und **Llévame** (Bring mich hin) bis zu den Events."},
+        {
+          "t": "nota",
+          "texto": "**Neu bis 3.5.** Seit 2.0 kamen: **Beherrschungen** (wofür deine nicht ausgegebenen Punkte reichen und die Erfolge mit Beherrschungspunkt, die dir am nächsten sind), die **Legendäre Waffenkammer** (die fehlenden Plätze, was dir am meisten hilft und deine nächste Legendäre), die **Ausrüstungsprüfung** deiner Charaktere und ihre **Geburtstage**, legendäre **Routen** ohne Lücken oder Hunderte täglicher Truhen, das **Meta-Event, das dir fehlt**, und in 3.0 **Tu cuenta en un vistazo** (Dein Account auf einen Blick) in **Inicio** (Start). **Neu in 3.1:** Alfa Wars **im Spiel**: Der Wolf neben den Spielsymbolen öffnet sein Menü (das frühere Panel), und die Route deines Führers wird auf Karte und Minikarte gezeichnet; der Reiter **Metas** (Ziele: Gold verdienen, aufleveln, Legendäre und Sammlungen); **Para ti** (Für dich) in Inicio; **Preparando Alfa Wars** (Alfa Wars wird vorbereitet), das vor allem anderen die Daten lädt; ein einziges Fenster sowie klarere Karten und Reiter. **Neu in 3.2:** Alfa Wars **aktualisiert sich selbst** (ein Hinweis oben im Fenster, mit **Actualizar ahora**, Jetzt aktualisieren), **Calibrar con el juego** (Mit dem Spiel kalibrieren), damit die Route an ihrer Stelle liegt, der **Gesundheitsbericht** in Ajustes (Einstellungen), und der Wolf verdeckt nicht mehr das Symbol der Schwarzlöwen-Handelsgesellschaft. **Neu in 3.3:** **Pfeile am Boden** im Spiel bis zu deinem Ziel, Routen für alles, was du willst (Heldenpunkte, Missionen, Events…), und viel anschaulichere Reiter **Inicio** und **Guías** (Führer). **Neu in 3.4:** **Start ohne Warten**, der Knopf **¿Qué hago ahora?** (Was mache ich jetzt?) und **Llévame** (Bring mich hin) bis zu den Events. **Neu in 3.5:** weniger auf einmal und nichts, was stört: **7 Gruppen** statt 12 Reitern, **Ajustes** in zwei Ebenen, nur noch 3 Tastenkürzel, ein Modus **Silencio** (Stille), höchstens 3 Vorschläge pro Spielsitzung und **Volver a la versión anterior** (Zurück zur vorherigen Version); außerdem lernt **¿Qué hago ahora?** aus deiner Wahl und stellt einen **1-Stunden-Plan** zusammen."
+        },
         {"t": "h", "texto": "Was es tut und was nicht"},
-        {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "juego", "titulo": "Ein eigenes Programm", "texto": "Es wird nicht in GW2 installiert und rührt das Spiel nicht an: Wolf, Menü und Route werden darübergezeichnet, wie bei Blish HUD oder TacO. Das Spiel öffnet es auch nicht: Öffne es selbst vor dem Spielen oder lass es mit Windows starten."},
-          {"icono": "ojo", "titulo": "Liest nur", "texto": "Was GW2 mit externen Programmen teilt (MumbleLink: Karte, Position, ob du im Kampf bist) und die offizielle API von ArenaNet."},
-          {"icono": "check", "titulo": "Automatisiert nichts", "texto": "Es spielt nicht für dich, drückt keine Tasten und rührt die Spieldateien nicht an. So hält es die Regeln von ArenaNet für Drittanbieter-Tools ein."},
-          {"icono": "llave", "titulo": "API-Schlüssel ist optional", "texto": "Ohne Schlüssel hast du schon die Enzyklopädie, Events, die Kartenführer und einen Teil von Gold. Mit Schlüssel weiß Alfa Wars, was du hast, und zieht ab, was du schon erledigt hast."}
-        ]},
-        {"t": "h", "texto": "Die Reiter des Fensters"},
-        {"t": "p", "texto": "Alfa Wars hat ein einziges Fenster: Es öffnet sich beim Start, und du kannst es auf einen anderen Monitor ziehen. Oben sind seine Reiter; **Metas** (Ziele) ist der zweite."},
-        {"t": "ilustracion", "id": "pestanas", "e": {"items": [
-          {"icono": "inicio", "es": "Inicio", "texto": "Start: acht große Knöpfe"},
-          {"icono": "metas", "es": "Metas", "texto": "Ziele: Gold verdienen, aufleveln und Legendäre"},
-          {"icono": "hoy", "es": "Hoy", "texto": "Heute: Tägliches und Wöchentliches"},
-          {"icono": "eventos", "es": "Eventos", "texto": "Bosse und Meta-Events mit Uhrzeit"},
-          {"icono": "cuenta", "es": "Cuenta", "texto": "Account: was du hast und wo"},
-          {"icono": "personajes", "es": "Personajes", "texto": "Charaktere: Ausrüstung und Build"},
-          {"icono": "logros", "es": "Logros", "texto": "Erfolge und Sammlungen"},
-          {"icono": "oro", "es": "Oro", "texto": "Gold: Accountwert, Gold verdienen"},
-          {"icono": "libro", "es": "Enciclopedia", "texto": "Alle Gegenstände des Spiels"},
-          {"icono": "objetivo", "es": "Mis objetivos", "texto": "Meine Ziele: deine Route"},
-          {"icono": "mapa", "es": "Guías", "texto": "Führer: Karten und Missionen"},
-          {"icono": "ajustes", "es": "Ajustes", "texto": "Einstellungen: Schlüssel, im Spiel, Farben, Sicherungen"},
-          {"icono": "paleta", "es": "¿Qué quieres hacer?", "texto": "Was willst du tun? ([[Ctrl]]+[[K]])"}
-        ]}, "pie": "Jeder Reiter mit seinem Namen, wie er auf dem Bildschirm steht."},
-        {"t": "consejo", "texto": "Du weißt nicht, wo etwas ist? Drück im Fenster [[Ctrl]]+[[K]] und tippe, was du suchst (auf Spanisch): «vender», «jefes», «karma», «copia»… Es bringt dich zum Reiter, zur Aktion oder zum Gegenstand. Mit «qué es» (was ist) erklärt es Begriffe aus dem Spiel."},
-        {"t": "teclas", "titulo": "Tastenkürzel (im Fenster)", "items": [{"teclas": ["F1"], "texto": "Alle Tastenkürzel ansehen (in **Ajustes**)."}, {"teclas": ["Ctrl", "K"], "texto": "**¿Qué quieres hacer?** (Was möchtest du tun?): nach allem suchen."}, {"teclas": ["Ctrl", "F"], "texto": "Die Suche des Reiters, in dem du gerade bist."}, {"teclas": ["Ctrl", "1…0"], "texto": "Zu einem Reiter springen, von Inicio bis Guías (**Metas** hat keine Nummer)."}, {"teclas": ["Ctrl", "Tab"], "texto": "Der nächste Reiter."}, {"teclas": ["F5"], "texto": "Dein Konto sofort neu lesen."}, {"teclas": ["Ctrl", "Z"], "texto": "Das zuletzt Entfernte zurückholen (10 Sekunden lang)."}, {"teclas": ["Ctrl", ","], "texto": "**Ajustes** (Einstellungen) öffnen."}]}
+        {
+          "t": "tarjetas",
+          "cols": 2,
+          "items": [
+            {"icono": "juego", "titulo": "Ein eigenes Programm", "texto": "Es wird nicht in GW2 installiert und rührt das Spiel nicht an: Wolf, Menü und Route werden darübergezeichnet, wie bei Blish HUD oder TacO. Das Spiel öffnet es auch nicht: Öffne es selbst vor dem Spielen oder lass es mit Windows starten."},
+            {"icono": "ojo", "titulo": "Liest nur", "texto": "Was GW2 mit externen Programmen teilt (MumbleLink: Karte, Position, ob du im Kampf bist) und die offizielle API von ArenaNet."},
+            {"icono": "check", "titulo": "Automatisiert nichts", "texto": "Es spielt nicht für dich, drückt keine Tasten und rührt die Spieldateien nicht an. So hält es die Regeln von ArenaNet für Drittanbieter-Tools ein."},
+            {"icono": "llave", "titulo": "API-Schlüssel ist optional", "texto": "Ohne Schlüssel hast du schon die Enzyklopädie, Events, die **Rutas** (Routen) über die Karten und einen Teil von Gold. Mit Schlüssel weiß Alfa Wars, was du hast, und zieht ab, was du schon erledigt hast."}
+          ]
+        },
+        {"t": "h", "texto": "Die Gruppen des Fensters"},
+        {"t": "p", "texto": "Alfa Wars hat ein einziges Fenster: Es öffnet sich beim Start, und du kannst es auf einen anderen Monitor ziehen. Oben sind seine **7 Gruppen**; Gruppen mit mehreren Bereichen zeigen diese darunter (zum Beispiel **Metas** (Ziele): **Ideas** (Ideen), **Mis metas** (Meine Ziele) und **Rutas** (Routen))."},
+        {
+          "t": "ilustracion",
+          "id": "pestanas",
+          "e": {
+            "items": [
+              {"icono": "inicio", "es": "Ahora", "texto": "Jetzt: Para ti (Für dich: Was mache ich jetzt? und acht Knöpfe) und Hoy (Heute: Tägliches und Wöchentliches)"},
+              {"icono": "eventos", "es": "Eventos", "texto": "Events: Bosse und Meta-Events mit Uhrzeit"},
+              {"icono": "cuenta", "es": "Mi cuenta", "texto": "Mein Account: Cuenta, Personajes und Logros (Account, Charaktere, Erfolge)"},
+              {"icono": "oro", "es": "Oro", "texto": "Gold: Accountwert, Gold verdienen"},
+              {"icono": "metas", "es": "Metas", "texto": "Ziele: Ideas (Gold, Level, Legendäre), Mis metas (Route zu dem, was du verfolgst) und Rutas (Karten und Missionen, mit Pfeilen)"},
+              {"icono": "libro", "es": "Enciclopedia", "texto": "Enzyklopädie: alle Gegenstände des Spiels"},
+              {"icono": "ajustes", "es": "Ajustes", "texto": "Einstellungen: das Wichtigste oben, der Rest unter «Más opciones» (Weitere Optionen), mit Suche"},
+              {"icono": "paleta", "es": "Buscar o ir a…", "texto": "Suchen oder gehen zu: überallhin springen oder alles suchen ([[Ctrl]]+[[K]])"}
+            ]
+          },
+          "pie": "Jede Gruppe mit ihrem Namen, wie er auf dem Bildschirm steht."
+        },
+        {"t": "consejo", "texto": "Du weißt nicht, wo etwas ist? Drück [[Ctrl]]+[[K]] (**Buscar o ir a…**, Suchen oder gehen zu) und tippe, was du suchst (auf Spanisch): «vender», «jefes», «karma», «copia»… Es bringt dich zur Gruppe, zur Aktion oder zum Gegenstand. Mit «qué es» (was ist) erklärt es Begriffe aus dem Spiel."},
+        {
+          "t": "teclas",
+          "titulo": "Tastenkürzel (im Fenster)",
+          "items": [
+            {"teclas": ["F1"], "texto": "Alle Tastenkürzel ansehen (in **Ajustes**)."},
+            {"teclas": ["Ctrl", "K"], "texto": "**Buscar o ir a…** (Suchen oder gehen zu): überallhin springen oder nach allem suchen."},
+            {"teclas": ["Ctrl", "F"], "texto": "Die Suche des Bereichs, in dem du gerade bist."},
+            {"teclas": ["Ctrl", "1…6"], "texto": "Zu einer Gruppe springen, von **Ahora** (Jetzt) bis **Enciclopedia**."},
+            {"teclas": ["Ctrl", "Tab"], "texto": "Der nächste Bereich."},
+            {"teclas": ["F5"], "texto": "Dein Konto sofort neu lesen."},
+            {"teclas": ["Ctrl", "Z"], "texto": "Das zuletzt Entfernte zurückholen (10 Sekunden lang)."},
+            {"teclas": ["Ctrl", ","], "texto": "**Ajustes** (Einstellungen) öffnen."}
+          ]
+        }
       ]
     },
     {
@@ -68,7 +90,7 @@
       "lema": "Vom Download zum Wolf im Spiel in wenigen Minuten.",
       "icono": "instalar",
       "bloques": [
-        {"t": "intro", "texto": "Du brauchst Windows und Guild Wars 2. Das Installationsprogramm verlangt keine Administratorrechte und dauert ein paar Sekunden; danach macht ein Assistent alles fertig."},
+        {"t": "intro", "texto": "Du brauchst Windows und Guild Wars 2. Das Installationsprogramm verlangt keine Administratorrechte und dauert ein paar Sekunden; danach macht ein Assistent mit zwei Fragen alles fertig."},
         {"t": "pasos", "items": [
           "Lade **Instalar-AlfaWars.exe** von der Versionsseite (*Releases*) des Projekts auf GitHub herunter.",
           "Öffne die Datei und folge den vier Bildschirmen. Es wird für deinen Benutzer installiert und legt Verknüpfungen auf dem Desktop und im Startmenü an.",
@@ -85,10 +107,24 @@
         {"t": "lista", "titulo": "Die Enzyklopädie steckt im Installationsprogramm, deshalb ist Alfa Wars sofort bereit:", "items": ["Gegenstände, Rezepte, Erfolge und Sammlungen, von Anfang an;", "neue Daten werden von selbst im Hintergrund geladen;", "währenddessen kannst du alles benutzen;", "schlägt der Download fehl, behältst du die vorhandene Enzyklopädie."]},
         {"t": "nota", "texto": "Das kommt kaum noch vor. Erscheint **Preparando Alfa Wars** (Alfa Wars wird vorbereitet), war die Enzyklopädie nicht lesbar und wird neu geladen: Warte ein paar Minuten oder klick auf **Intentar otra vez** (Noch einmal versuchen)."},
         {"t": "h", "texto": "Der Willkommensassistent"},
-        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "Der Willkommensassistent (Screenshot einer älteren Version).", "bloques": [
-          {"t": "p", "texto": "Beim ersten Mal begrüßt dich ein Assistent. Alles, was du wählst, kannst du später in **Ajustes** (Einstellungen) ändern."},
-          {"t": "pasos", "items": ["**Account verbinden** (optional): Füge deinen API-Schlüssel ein.", "**Die Enzyklopädie**: Sie ist schon geladen; der Schritt bestätigt es nur.", "**Wie viel spielst du?** «Estoy empezando» (Ich fange an) erklärt jeden Reiter beim Öffnen; «Ya juego bastante» (Ich spiele schon viel) kommt direkt zur Sache.", "**Was spielst du?** Hak an, was du spielst, gern mehreres: offene Welt (Weltbosse, Meta-Events, Truhen und Erkundung), WvW, PvP sowie Schlachtzüge, Fraktale und Verliese. Was du nicht anhakst, steht in **Hoy** und **Cuenta** eingeklappt: Ein Klick auf den Titel klappt es aus.", "**Wie es mit dem Spiel arbeitet**: Aktiviere **Iniciar Alfa Wars con Windows** (empfohlen)."]}
-        ]},
+        {
+          "t": "dos",
+          "img": "asistente",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "Der Willkommensassistent: zwei Fragen, fertig.",
+          "bloques": [
+            {"t": "p", "texto": "Beim ersten Mal begrüßt dich ein Assistent mit nur zwei Fragen. Alles kannst du später in **Ajustes** (Einstellungen) ändern."},
+            {
+              "t": "pasos",
+              "items": [
+                "**Conecta tu cuenta** (Verbinde deinen Account, optional): Füge deinen API-Schlüssel ein.",
+                "**¿Qué juegas?** (Was spielst du?) Markiere, was du spielst, auch mehreres: offene Welt (Weltbosse, Meta-Events, Truhen und Erkundung), WvW, PvP sowie Schlachtzüge, Fraktale und Verliese. Was du nicht markierst, erscheint in **Hoy** (Heute) und **Cuenta** (Account) eingeklappt: Ein Klick auf den Titel klappt es aus.",
+                "Mit **Empezar** (Loslegen) öffnet sich **¿Qué hago ahora?** (Was mache ich jetzt?). Die Enzyklopädie ist schon bei Alfa Wars dabei; darunter kannst du **Iniciar Alfa Wars con Windows** (Alfa Wars mit Windows starten, empfohlen) ankreuzen."
+              ]
+            }
+          ]
+        },
         {"t": "consejo", "texto": "Anders überlegt? Öffne den Assistenten jederzeit wieder: [[Ctrl]]+[[K]] und «asistente» eingeben. Kommst du von einer älteren Version, ist angehakt, was du schon ausgeklappt hattest, und es ändert sich nur, was du änderst."},
         {"t": "h", "texto": "Dein API-Schlüssel"},
         {"t": "pasos", "items": [
@@ -117,63 +153,173 @@
       "icono": "panel",
       "bloques": [
         {"t": "intro", "texto": "Mit GW2 im Modus «Ventana a pantalla completa» (Fenster-Vollbild) setzt Alfa Wars einen Wolf neben die Symbole oben links im Spiel. Klick ihn an, wähl eine Kachel und folg den Pfeilen."},
-        {"t": "dos", "img": "juego-menu", "lado": "izq", "prop": "50", "pie": "Das Menü des Wolfs (Beispielzeichnung, kein GW2-Screenshot).", "bloques": [{"t": "lista", "titulo": "**¿Qué quieres hacer?** (Was willst du tun?)", "items": ["**¿Qué hago ahora?** (Was mache ich jetzt?): Sag, ob du 15 min, 30 min oder 1 Stunde hast, und du bekommst genau einen Vorschlag. **Llévame** (Bring mich hin) startet ihn; **Otra idea** (Andere Idee) bringt einen anderen.", "**Explorar el mapa** (Karte erkunden), **Puntos de héroe** (Heldenpunkte) oder **Puntos de dominio** (Beherrschungspunkte): beginnt auf deiner Karte; ist dort nichts mehr übrig, geht es zu einer anderen.", "**Misión** (Mission): die nächsten deiner Geschichte, oder such eine andere nach Namen.", "**Ir a un evento** (Zu einem Event): die nächsten, auf direktem Weg.", "**Más** (Mehr): **Puntos de ruta** (Wegmarken), **Vistas** (Aussichtspunkte), **Corazones** (Herzen), **Panel con todo** (Panel mit allem), **Abrir Alfa Wars** (öffnen) und **Ajustes** (Einstellungen).", "Wirst du schon geführt, entfernt **Parar** (Stopp) die Route."]}]},
-        {"t": "lista", "titulo": "Der Wolf:", "items": ["ein Klick öffnet oder schließt das Menü; ebenso [[Ctrl]]+[[Alt]]+[[O]] oder **Menú dentro del juego** (Menü im Spiel) im Alfa-Wars-Symbol neben der Uhr;", "zum Verschieben einfach ziehen; er merkt sich, wo du ihn gelassen hast;", "er startet 400 px von der Ecke entfernt (mehr, wenn Windows die Anzeige vergrößert), damit er das Schwarzlöwen-Symbol nicht verdeckt;", "ein Punkt auf dem Wolf heißt, dass Hinweise warten: Sie erscheinen von selbst unter dem kleinen Feld, sobald es geht;", "unter **Ajustes → Dentro del juego** (Einstellungen → Im Spiel) kannst du ihn ein- oder ausblenden und **Volver a poner el lobo en su sitio** (Wolf an seinen Platz zurücksetzen)."]},
+        {
+          "t": "dos",
+          "img": "juego-menu",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "Das Menü des Wolfs (Beispielzeichnung, kein GW2-Screenshot).",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "**¿Qué quieres hacer?** (Was willst du tun?)",
+              "items": [
+                "**¿Qué hago ahora?** (Was mache ich jetzt?): Sag, ob du 15 min, 30 min oder 1 Stunde hast, und du bekommst genau einen Vorschlag. **Llévame** (Bring mich hin) startet ihn; **Otra idea** (Andere Idee) bringt einen anderen.",
+                "**Explorar el mapa** (Karte erkunden), **Puntos de héroe** (Heldenpunkte) oder **Puntos de dominio** (Beherrschungspunkte): beginnt auf deiner Karte; ist dort nichts mehr übrig, geht es zu einer anderen.",
+                "**Misión** (Mission): die nächsten deiner Geschichte, oder such eine andere nach Namen.",
+                "**Ir a un evento** (Zu einem Event): die nächsten, auf direktem Weg.",
+                "**Más** (Mehr): **Puntos de ruta** (Wegmarken), **Vistas** (Aussichtspunkte), **Corazones** (Herzen), **Silencio** (Stille: im Spiel nichts, worum du nicht bittest), **Abrir Alfa Wars** (öffnen) und **Ajustes** (Einstellungen).",
+                "Wirst du schon geführt, entfernt **Parar** (Stopp) die Route."
+              ]
+            }
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "Der Wolf:",
+          "items": [
+            "ein Klick öffnet oder schließt das Menü; ebenso [[Ctrl]]+[[Alt]]+[[O]] oder **Menú dentro del juego** (Menü im Spiel) im Alfa-Wars-Symbol neben der Uhr;",
+            "zum Verschieben einfach ziehen; er merkt sich, wo du ihn gelassen hast;",
+            "er startet 400 px von der Ecke entfernt (mehr, wenn Windows die Anzeige vergrößert), damit er das Schwarzlöwen-Symbol nicht verdeckt;",
+            "ein Punkt auf dem Wolf heißt, dass Hinweise warten: Sie erscheinen von selbst unter dem kleinen Feld, sobald es geht;",
+            "unter **Ajustes → Lo básico** (Einstellungen → Das Wichtigste) kannst du ihn ein- oder ausblenden; **Volver a poner el lobo en su sitio** (Wolf an seinen Platz zurücksetzen) ist unter **Más opciones → Dentro del juego** (Weitere Optionen → Im Spiel);",
+            "wenn du ihn zum ersten Mal siehst, macht der Wolf einen kleinen Hüpfer und sagt «Haz clic aquí» (Klick hier)."
+          ]
+        },
         {"t": "h", "texto": "Der Weg am Boden"},
-        {"t": "dos", "img": "juego-camino", "lado": "der", "prop": "50", "pie": "Die Pfeile zu einem Heldenpunkt (Beispielzeichnung).", "bloques": [{"t": "lista", "items": ["**Farbige Pfeile** von deinen Füßen bis zum nächsten Punkt: golden für Heldenpunkte, türkis für Beherrschungspunkte, rosa für Missionen…", "**Eine Lichtsäule** markiert das Ziel.", "Was du schon gelaufen bist, verschwindet.", "Ziel nicht im Bild? Ein Pfeil am Rand zeigt, wohin du dich drehen musst.", "Abschalten: **Ajustes → Dentro del juego** → **Pintar el camino en el suelo del juego (flechas y faro)** (Weg am Boden zeichnen)."]}]},
+        {
+          "t": "dos",
+          "img": "juego-camino",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Die Pfeile zu einem Heldenpunkt (Beispielzeichnung).",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "**Farbige Pfeile** von deinen Füßen bis zum nächsten Punkt: golden für Heldenpunkte, türkis für Beherrschungspunkte, rosa für Missionen…",
+                "**Eine Lichtsäule** markiert das Ziel.",
+                "Was du schon gelaufen bist, verschwindet.",
+                "Ziel nicht im Bild? Ein Pfeil am Rand zeigt, wohin du dich drehen musst.",
+                "Abschalten: **Ajustes → Lo básico** → **Pintar el camino en el suelo del juego (flechas y faro)** (Weg am Boden zeichnen: Pfeile und Leuchtfeuer)."
+              ]
+            }
+          ]
+        },
         {"t": "nota", "texto": "Der Weg verläuft immer in gerader Linie: Er umgeht keine Berge und weiß nicht, ob du hinaufklettern oder in eine Höhle hinuntermusst. Stehst du vor einer Wand, such dir selbst den Durchgang. In PvP und WvW erscheint er nicht."},
         {"t": "h", "texto": "Das kleine Feld"},
-        {"t": "dos", "img": "juego-cuadro", "lado": "izq", "prop": "50", "pie": "Am Ziel: was zu tun ist, und die Knöpfe (Beispielzeichnung).", "bloques": [{"t": "lista", "items": ["Es sagt nur, **wohin du gehst und was danach kommt**, mit Entfernung und Pfeil.", "Kommst du näher oder fährst mit der Maus darüber, erscheinen die Knöpfe: **Hecho** (Erledigt, weiter zum nächsten), **Luego** (Später, ans Ende) und **Parar** (Stopp, entfernt die Route).", "Zieh es, wohin du willst.", "Hinweise erscheinen direkt darunter.", "Abschalten: **Ajustes → Dentro del juego** → **Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)** (Das kleine Feld zeigen)."]}]},
-        {"t": "h", "texto": "Panel con todo (Panel mit allem)"},
-        {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": ["Die Kopfzeile: Rechtsklick öffnet ihre Optionen. Ihre Knöpfe öffnen das Fenster, klappen das Panel ein und schließen es.", "Der Status: dein Charakter und der letzte API-Abruf.", "Dein Gold und die Zeit bis zum täglichen Reset.", "Sitzungsdauer und Hexenmeistergewölbe.", "Das Nächste aus deinem Plan für heute (die ersten 2 Punkte). Ein Klick öffnet Inicio (Start).", "Dein Führer oder Ziel, mit Pfeil. Klick hier, um einen Führer zu wählen oder eine Karte zu erkunden.", "Die nächsten Weltbosse und deine Favoriten."], "bloques": [{"t": "p", "texto": "Das frühere Panel gibt es weiterhin: Wolf → **Más** (Mehr) → **Panel con todo**. Es bündelt Ziel, Plan, Events, Gewölbe und Gold."}, {"t": "p", "texto": "Es blendet sich in Ladebildschirmen aus, wenn das Spiel nicht im Vordergrund ist und, wenn du willst, bei offener Karte oder im Kampf."}], "pie": "Das Panel mit allem (Screenshot außerhalb des Spiels, daher steht dort «Esperando a Guild Wars 2», Warte auf Guild Wars 2)."},
+        {
+          "t": "dos",
+          "img": "juego-cuadro",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "Am Ziel: was zu tun ist, und die Knöpfe (Beispielzeichnung).",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "Es sagt nur, **wohin du gehst und was danach kommt**, mit Entfernung und Pfeil.",
+                "Kommst du näher oder fährst mit der Maus darüber, erscheinen die Knöpfe: **Hecho** (Erledigt, weiter zum nächsten), **Luego** (Später, ans Ende) und **Parar** (Stopp, entfernt die Route).",
+                "Zieh es, wohin du willst.",
+                "Hinweise erscheinen direkt darunter.",
+                "Abschalten: **Ajustes → Más opciones → Dentro del juego** → **Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)** (Das kleine Feld zeigen)."
+              ]
+            }
+          ]
+        },
+        {"t": "h", "texto": "Damit es nicht stört"},
+        {
+          "t": "dos",
+          "img": "juego-voto",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Beim ersten Mal auf jeder Route: «¿Te llevó bien la flecha?» (Hat dich der Pfeil richtig geführt?), Beispielzeichnung.",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "**Höchstens 3 Vorschläge pro Spielsitzung** («… empieza en 6 min. ¿Vamos?», … beginnt in 6 Min. Los?); lässt du 2 hintereinander verstreichen, bis zum nächsten Tag keiner mehr. Nie in Verliesen, Fraktalen, Schlachtzügen, WvW oder PvP.",
+                "**Silencio** (Stille; Wolf → **Más**, oder **Ajustes → Lo básico**): Im Spiel kommt nichts, worum du nicht bittest, weder Hinweise noch Vorschläge.",
+                "**¿Te llevó bien la flecha?** (Hat dich der Pfeil richtig geführt?) Nahe dem ersten Punkt jeder Route: **Sí** (Ja) oder **No** (Nein). Ein **No** notiert auf deinem PC die Karte, den Punkt und wohin der Pfeil zeigte, damit es behoben werden kann (steht in **Ajustes → Salud**, Einstellungen → Zustand).",
+                "**Punkte, die beim Vorbeigehen als erledigt gelten** (Punkte, die das Spiel nicht bestätigt), erscheinen in **Rutas** (Routen) als **«¿hecho?»** (erledigt?), nicht durchgestrichen, bis du sie selbst abhakst oder die API sie bestätigt.",
+                "Ist Guild Wars 2 im Vordergrund, **nimmt Alfa Wars ihm nie die Tastatur weg**, wenn es sich von selbst öffnet."
+              ]
+            }
+          ]
+        },
         {"t": "h", "texto": "Die Route auf der Spielkarte"},
-        {"t": "p", "texto": "Läuft ein Erkundungsführer (in **Guías**, Führer), zeichnet Alfa Wars seine Route ins Spiel: nummerierte Punkte auf der großen Karte, wenn du sie öffnest, und auf Wunsch auch auf der Minikarte. Wie Blish HUD oder TacO zeichnet es nur darüber: Es rührt das Spiel nicht an und drückt nichts."},
-        {"t": "lista", "titulo": "Unter **Ajustes → Dentro del juego** (Einstellungen → Im Spiel):", "items": ["**Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)** (Route deines Führers beim Öffnen auf die Spielkarte zeichnen);", "**También sobre el minimapa** (Auch auf der Minikarte);", "**Ajuste de la escala de la ruta** (Maßstab der Route anpassen): Liegen die Punkte nicht an ihrer Stelle, nutze **Calibrar con el juego…** (Mit dem Spiel kalibrieren, siehe unten) oder verschieb diesen Regler (von 0,50 bis 1,50), bis sie passen."]},
+        {"t": "p", "texto": "Läuft ein Erkundungsführer (in **Rutas**, Routen), zeichnet Alfa Wars seine Route ins Spiel: nummerierte Punkte auf der großen Karte, wenn du sie öffnest, und auf Wunsch auch auf der Minikarte. Wie Blish HUD oder TacO zeichnet es nur darüber: Es rührt das Spiel nicht an und drückt nichts."},
+        {
+          "t": "lista",
+          "titulo": "Unter **Ajustes → Más opciones → Dentro del juego** (Einstellungen → Weitere Optionen → Im Spiel):",
+          "items": [
+            "**Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)** (Route deines Führers beim Öffnen auf die Spielkarte zeichnen);",
+            "**También sobre el minimapa** (Auch auf der Minikarte);",
+            "**Ajuste de la escala de la ruta** (Maßstab der Route anpassen): Liegen die Punkte nicht an ihrer Stelle, nutze **Calibrar con el juego…** (Mit dem Spiel kalibrieren, siehe unten) oder verschieb diesen Regler (von 0,50 bis 1,50), bis sie passen."
+          ]
+        },
         {"t": "nota", "texto": "Die Route erscheint nur auf der Karte des Führers, dem du folgst. Wo jeder Punkt liegt, wird aus dem berechnet, was das Spiel teilt (MumbleLink); passen die Punkte auf deinem System nicht zur Karte, kalibriere mit dem Spiel oder nutze die Maßstabsanpassung."},
         {"t": "h", "texto": "Mit dem Spiel kalibrieren"},
-        {"t": "img", "img": "ajustes-juego", "pie": "Ajustes → Dentro del juego (Einstellungen → Im Spiel): der Maßstab der Route und darunter «Calibrar con el juego…»."},
-        {"t": "pasos", "items": ["Drück unter **Ajustes → Dentro del juego** (Einstellungen → Im Spiel) auf **Calibrar con el juego…** (Mit dem Spiel kalibrieren).", "Geh ins Spiel und öffne die große Karte ([[M]]).", "Zieh die Karte so, dass dein Charakter weit weg von der Mitte liegt.", "Halte die Maus genau über den Pfeil deines Charakters und drück [[Ctrl]]+[[Alt]]+[[C]]. Der Maßstab der Route wird von selbst eingestellt, und der Regler in Ajustes springt an die passende Stelle."]},
+        {"t": "p", "texto": "**Beim ersten Mal**, wenn du die große Karte mit laufender Route öffnest, startet die Kalibrierung von selbst: Halte die Maus über den Pfeil deines Charakters und drück [[Ctrl]]+[[Alt]]+[[C]], oder schließ die Karte, wenn du nicht willst."},
+        {"t": "img", "img": "ajustes-juego", "pie": "Ajustes → Más opciones → Dentro del juego (Einstellungen → Weitere Optionen → Im Spiel): der Maßstab der Route und darunter «Calibrar con el juego…»."},
+        {
+          "t": "pasos",
+          "items": [
+            "Drück unter **Ajustes → Más opciones → Dentro del juego** (Einstellungen → Weitere Optionen → Im Spiel) auf **Calibrar con el juego…** (Mit dem Spiel kalibrieren).",
+            "Geh ins Spiel und öffne die große Karte ([[M]]).",
+            "Zieh die Karte so, dass dein Charakter weit weg von der Mitte liegt.",
+            "Halte die Maus genau über den Pfeil deines Charakters und drück [[Ctrl]]+[[Alt]]+[[C]]. Der Maßstab der Route wird von selbst eingestellt, und der Regler in Ajustes springt an die passende Stelle."
+          ]
+        },
         {"t": "lista", "titulo": "Während du kalibrierst:", "items": ["ein Streifen über der Karte sagt dir, was zu tun ist; er lässt die Maus durch, du kannst die Karte also ziehen;", "es wird nur gelesen, wo der Mauszeiger ist: Im Spiel wird nichts geklickt oder bewegt;", "ergibt der Klick keinen Sinn (dein Charakter in der Mitte, die Maus auf der falschen Seite oder ein ungewöhnlicher Wert), sagt es das und ändert nichts;", "du hast 3 Minuten, danach bricht es von selbst ab. So lange zeigt der Knopf **Cancelar la calibración** (Kalibrierung abbrechen)."]},
         {"t": "nota", "texto": "Während du kalibrierst, markiert [[Ctrl]]+[[Alt]]+[[C]], wo dein Charakter ist, statt die Wegmarke des nächsten Events zu kopieren. Belegt ein anderes Programm dieses Kürzel (oder kollidiert es mit [[AltGr]] auf deiner Tastatur), sagt es dir der Knopf: Schließ das Programm und öffne Alfa Wars neu, oder stell den Regler von Hand ein."},
-        {"t": "h", "texto": "En este mapa (Auf dieser Karte)"},
-        {"t": "lista", "titulo": "Eine Karte im Panel, die sich von selbst ändert, wenn du eine Karte betrittst. Sie zeigt, was dir dort noch fehlt:", "items": ["das nächste Meta-Event der Karte, oder «ahora» (jetzt), wenn es läuft, und «ya hoy» (heute erledigt), wenn du es schon gemacht hast;", "die Heldenherausforderungen dieser Karte, die **dein aktueller Charakter** schon erledigt hat (braucht die Berechtigungen `characters` und `progression`);", "was du beim Erkunden der Karte in **Guías** (Führer) schon markiert hast;", "wie viele Beherrschungs-Einsichten sie hat."]},
-        {"t": "p", "texto": "In der Fraktal-Lobby (Fraktale der Nebel) zeigt sie stattdessen die Tagesfraktale. Aus- oder wieder einblenden: Rechtsklick auf die Kopfzeile des Panels → **Mostrar «en este mapa» y los fractales del día** («Auf dieser Karte» und Tagesfraktale zeigen); dieselbe Option steht unter **Ajustes → Dentro del juego** (Einstellungen → Im Spiel)."},
-        {"t": "h", "texto": "Das Nächste aus deinem Plan"},
-        {"t": "p", "texto": "Unter dem Gewölbe zeigt das Panel das Nächste aus deinem **Plan für heute**: die ersten 2 Punkte (nicht im Kompaktmodus). Ein Klick darauf öffnet **Inicio** (Start) mit dem ganzen Plan. Aus- oder wieder einblenden: **Ajustes → Dentro del juego** (Einstellungen → Im Spiel) → **Mostrar lo siguiente de tu plan de hoy** (Das Nächste aus dem Plan für heute zeigen)."},
-        {"t": "nota", "texto": "Im Streaming-Modus erscheint, was du selbst schreibst (deine Routine und deine To-dos), ohne Charakternamen, im Panel im Spiel und in Inicio."},
-        {"t": "h", "texto": "Nach deinem Geschmack"},
-        {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "raton", "titulo": "Rechtsklick auf die Kopfzeile", "texto": "Position sperren, durchklickbar, Kompaktmodus, sichtbare Bereiche, Größe, Breite, in eine Ecke setzen, Töne, wann ausblenden und **Salir de Alfa Wars** (Beenden)."},
-          {"icono": "panel", "titulo": "Profile", "texto": "Ändern auf einen Schlag, was du siehst: Completo, Raid, Explorar oder Mínimo (Voll, Raid, Erkunden, Minimal). In PvP und WvW wechselt das Profil von selbst."},
-          {"icono": "ojo", "titulo": "Durchklickbar", "texto": "Mit [[Ctrl]]+[[Alt]]+[[T]] gehen Klicks ans Spiel durch, und das Panel stört nicht; sein Rahmen ändert die Farbe. Dasselbe Kürzel schaltet es zurück."},
-          {"icono": "bandeja", "titulo": "Symbol neben der Uhr", "texto": "Fährst du mit der Maus darüber, siehst du dein Gold und den Reset. Sein Menü öffnet das Fenster, öffnet oder schließt das **Menú dentro del juego** (Menü im Spiel), schaltet durchklickbar um und hat **Salir** (Beenden)."}
-        ]},
-        {"t": "nota", "texto": "Das **×** des Panels schließt es nur: Alfa Wars bleibt neben der Uhr geöffnet, und Wolf → **Más** → **Panel con todo** öffnet das Panel wieder. Alfa Wars ganz beenden: Rechtsklick auf das Symbol neben der Uhr → **Salir** (Beenden), **Salir de Alfa Wars** (Alfa Wars beenden) in den Panel-Optionen oder [[Umschalt]] + Klick auf das **×**."},
-        {"t": "teclas", "titulo": "Tastenkürzel (mit dem Spiel im Vordergrund)", "items": [
-          {"teclas": ["Ctrl", "Alt", "A"], "texto": "Fenster von Alfa Wars öffnen oder schließen."},
-          {"teclas": ["Ctrl", "Alt", "O"], "texto": "Menü im Spiel öffnen oder schließen."},
-          {"teclas": ["Ctrl", "Alt", "→"], "texto": "Nächster Schritt des Führers. Beim Erkunden: Punkt überspringen."},
-          {"teclas": ["Ctrl", "Alt", "←"], "texto": "Vorheriger Schritt des Führers."},
-          {"teclas": ["Ctrl", "Alt", "H"], "texto": "Schritt deines Ziels als erledigt markieren."},
-          {"teclas": ["Ctrl", "Alt", "J"], "texto": "Erkundetes Herz oder Herausforderung als erledigt markieren."},
-          {"teclas": ["Ctrl", "Alt", "R"], "texto": "Erkundung ab deinem Standort neu ordnen."},
-          {"teclas": ["Ctrl", "Alt", "G"], "texto": "Reiter Oro (Gold) öffnen."},
-          {"teclas": ["Ctrl", "Alt", "E"], "texto": "Reiter Eventos (Events) öffnen."},
-          {"teclas": ["Ctrl", "Alt", "C"], "texto": "Wegmarke des nächsten Events für den Chat kopieren. Beim Kalibrieren: markiert, wo dein Charakter ist."},
-          {"teclas": ["Ctrl", "Alt", "T"], "texto": "Durchklickbares Panel: Klicks gehen ans Spiel."}
-        ]},
+        {
+          "t": "teclas",
+          "titulo": "Tastenkürzel (mit dem Spiel im Vordergrund)",
+          "items": [
+            {"teclas": ["Ctrl", "Alt", "A"], "texto": "Fenster von Alfa Wars öffnen oder schließen."},
+            {"teclas": ["Ctrl", "Alt", "O"], "texto": "Menü im Spiel öffnen oder schließen."},
+            {"teclas": ["Ctrl", "Alt", "C"], "texto": "Wegmarke des nächsten Events für den Chat kopieren. Beim Kalibrieren: markiert, wo dein Charakter ist."}
+          ]
+        },
+        {"t": "nota", "texto": "Die übrigen Kürzel (nächster Schritt, als erledigt markieren, Oro oder Eventos öffnen…) sind ausgeschaltet, damit sie nicht mit anderen Programmen kollidieren: Schalte sie ein unter **Ajustes → Más opciones → Atajos de teclado** (Einstellungen → Weitere Optionen → Tastenkürzel) → **Usar todos los atajos** (Alle Kürzel verwenden)."},
         {"t": "consejo", "texto": "Während du im Spielchat schreibst, werden die Kürzel freigegeben, damit sie nicht stören. Mit spanischer oder lateinamerikanischer Tastatur entspricht [[AltGr]] [[Ctrl]]+[[Alt]]: Würde ein Kürzel ein Zeichen schreiben (wie das «€» von [[AltGr]]+[[E]]), nutzt Alfa Wars es nicht und sagt es dir beim Start (der Hinweis erscheint im Spiel). Im Fenster von Alfa Wars zeigt dir [[F1]] alle Kürzel."}
       ]
     },
     {
       "id": "hoy",
-      "titulo": "Inicio und Hoy",
+      "titulo": "Ahora: Para ti und Hoy",
       "lema": "Was sich heute lohnt, auf einen Blick.",
       "icono": "hoy",
       "bloques": [
-        {"t": "intro", "texto": "**Inicio** (Start) ist dein Ausgangspunkt: acht große Knöpfe, um zu wählen, was du tust. **Hoy** (Heute) bündelt alles, was täglich und wöchentlich zurückgesetzt wird."},
-        {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": ["**¿Qué quieres hacer?** (Was willst du tun?, [[Ctrl]]+[[K]]): Reiter, Aktionen, Gegenstände und Spielbegriffe.", "Das Feld oben ([[Ctrl]]+[[F]]): in der Enciclopedia sucht es Gegenstände, in jedem anderen Reiter sucht es überall, ohne dass du den Reiter verlässt.", "Die Reiter ([[Ctrl]]+[[1]]…[[0]] oder [[Ctrl]]+[[Tab]]). Fährst du mit der Maus darüber, sagt dir jeder, wofür er da ist.", "**¿Qué hago ahora?** (Was mache ich jetzt?): Sag, wie viel Zeit du hast, und du bekommst genau einen Vorschlag.", "**Die acht Knöpfe**: Wähl, was du tun willst.", "**Ver todos mis datos** (Alle meine Daten zeigen): Ein Klick zeigt dein Ziel, deinen Plan für heute und deine Zahlen."]},
-        {"t": "lista", "titulo": "Die acht Knöpfe:", "items": ["**Explorar un mapa** (Karte erkunden), **Puntos de héroe** (Heldenpunkte), **Puntos de dominio** (Beherrschungspunkte) und **Hacer una misión** (Mission machen) öffnen **Guías** (Führer): Du wählst und folgst im Spiel den Pfeilen;", "**Mi objetivo** (Mein Ziel) öffnet die Route dessen, dem du folgst, **Ir a un evento** (Zu einem Event) die nächsten Events;", "**Tareas de hoy** (Aufgaben für heute) öffnet **Hoy**, **Ganar oro** (Gold verdienen) den Reiter **Oro** (Gold)."]},
+        {"t": "intro", "texto": "**Para ti** (Für dich, in der Gruppe **Ahora**, Jetzt) ist dein Ausgangspunkt: «Hola» (Hallo), wie es um Tyria steht, **¿Qué hago ahora?** (Was mache ich jetzt?) und acht große Knöpfe, um zu wählen, was du tust. **Hoy** (Heute) bündelt alles, was täglich und wöchentlich zurückgesetzt wird."},
+        {
+          "t": "img",
+          "img": "inicio",
+          "marcas": "ventana",
+          "leyenda": [
+            "**Buscar o ir a…** (Suchen oder gehen zu, [[Ctrl]]+[[K]]): Gruppen, Aktionen, Gegenstände und Spielbegriffe.",
+            "Das Feld oben ([[Ctrl]]+[[F]]): in der Enciclopedia sucht es Gegenstände, in jedem anderen Reiter sucht es überall, ohne dass du den Reiter verlässt.",
+            "Die Gruppen und darunter ihre Bereiche ([[Ctrl]]+[[1]]…[[6]] oder [[Ctrl]]+[[Tab]]). Fährst du mit der Maus darüber, sagt dir jeder, wofür er da ist.",
+            "**¿Qué hago ahora?** (Was mache ich jetzt?): Sag, wie viel Zeit du hast, und du bekommst genau einen Vorschlag.",
+            "**Die acht Knöpfe**: Wähl, was du tun willst.",
+            "**Ver todos mis datos** (Alle meine Daten zeigen): Ein Klick zeigt dein Ziel, deinen Plan für heute und deine Zahlen."
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "Die acht Knöpfe:",
+          "items": [
+            "**Explorar un mapa** (Karte erkunden), **Puntos de héroe** (Heldenpunkte), **Puntos de dominio** (Beherrschungspunkte) und **Hacer una misión** (Mission machen) öffnen **Rutas** (Routen): Du wählst und folgst im Spiel den Pfeilen;",
+            "**Mi meta** (Mein Ziel) öffnet die Route dessen, dem du folgst, **Ir a un evento** (Zu einem Event) die nächsten Events;",
+            "**Tareas de hoy** (Aufgaben für heute) öffnet **Hoy**, **Ganar oro** (Gold verdienen) den Reiter **Oro** (Gold)."
+          ]
+        },
+        {
+          "t": "p",
+          "texto": "Mit **1 hora** (1 Stunde) bietet dir **¿Qué hago ahora?** (Was mache ich jetzt?) auch einen **Plan de 1 hora** (1-Stunden-Plan): bis zu drei verschiedene Dinge, die zusammenpassen (ein Boss, der gleich beginnt, deine Geschichte, eine Route…). Was eine feste Uhrzeit hat, kommt zuerst, und nach jedem Teil wechseln die Pfeile von selbst zum nächsten. Und es lernt: Was du oft mit **Llévame** (Bring mich hin) wählst, rückt nach oben, und was du mit **Otra idea** (Andere Idee) überspringst, nach unten (nur auf deinem PC gespeichert)."
+        },
+        {"t": "img", "img": "inicio-plan", "pie": "«¿Qué hago ahora?» mit 1 Stunde und darunter der Plan: ein Boss und danach deine Geschichte."},
         {"t": "nota", "texto": "Alles, was früher in Inicio stand, ist noch da, unter **Ver todos mis datos**: **Tu plan de hoy** (Dein Plan für heute), **Tu cuenta en un vistazo** (Dein Account auf einen Blick) und **Para ti** (Für dich), weiter unten erklärt."},
         {"t": "h", "texto": "Einklappbare Karten"},
         {"t": "img", "img": "hoy-plegadas", "pie": "Hoy mit zwei eingeklappten Karten: «Cofres de mapa» (Kartentruhen) und «Mazmorras» (Verliese)."},
@@ -194,12 +340,16 @@
         {"t": "img", "img": "inicio-parati", "pie": "«Para ti» (Für dich) in Inicio: «¿Quieres completar «Amanecer»?» (Willst du Sonnenaufgang vervollständigen?, du hast ja schon «Alba», Morgendämmerung), die nächste Legendäre, eine fast fertige Sammlung und ein Gegenstand, der ein Schritt einer Sammlung ist."},
         {"t": "h", "texto": "Hoy (Heute)"},
         {"t": "img", "img": "hoy", "pie": "Hoy: die Resets und das tägliche und wöchentliche Hexenmeistergewölbe."},
-        {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "estrella", "titulo": "Hexenmeistergewölbe", "texto": "Tägliche, wöchentliche und saisonale Aufgaben mit ihrer Astralen Anerkennung. Hast du eine Aufgabe erledigt, aber im Spiel nicht abgeholt, steht dort **«¡Reclámala!»** (Abholen!). Dazu der Laden: was dir bleibt und was am meisten Gold pro Punkt bringt."},
-          {"icono": "eventos", "titulo": "Bosse und Kartentruhen", "texto": "Die 15 Weltbosse und die 19 Meta-Event-Truhen: was du heute schon hast und was noch fehlt."},
-          {"icono": "ruta", "titulo": "Verliese und Schlachtzüge", "texto": "Die 33 Verlieswege des Tages und die 30 Schlachtzug-Begegnungen der Woche."},
-          {"icono": "martillo", "titulo": "Tägliches Handwerk und To-dos", "texto": "Die Materialien, die sich nur einmal am Tag herstellen lassen, und deine To-do-Liste: Die ersten drei erscheinen auch im **Panel con todo** im Spiel, zum Abhaken. Löschst du eins aus Versehen, holt [[Ctrl]]+[[Z]] es zurück."}
-        ]},
+        {
+          "t": "tarjetas",
+          "cols": 2,
+          "items": [
+            {"icono": "estrella", "titulo": "Hexenmeistergewölbe", "texto": "Tägliche, wöchentliche und saisonale Aufgaben mit ihrer Astralen Anerkennung. Hast du eine Aufgabe erledigt, aber im Spiel nicht abgeholt, steht dort **«¡Reclámala!»** (Abholen!). Dazu der Laden: was dir bleibt und was am meisten Gold pro Punkt bringt."},
+            {"icono": "eventos", "titulo": "Bosse und Kartentruhen", "texto": "Die 15 Weltbosse und die 19 Meta-Event-Truhen: was du heute schon hast und was noch fehlt."},
+            {"icono": "ruta", "titulo": "Verliese und Schlachtzüge", "texto": "Die 33 Verlieswege des Tages und die 30 Schlachtzug-Begegnungen der Woche."},
+            {"icono": "martillo", "titulo": "Tägliches Handwerk und To-dos", "texto": "Die Materialien, die sich nur einmal am Tag herstellen lassen, und deine To-do-Liste. Löschst du eins aus Versehen, holt [[Ctrl]]+[[Z]] es zurück."}
+          ]
+        },
         {"t": "nota", "texto": "Erledigtes wird nur automatisch markiert, wenn dein Schlüssel die Berechtigung **progression** hat; ohne sie sagt Hoy das und zeigt die Listen nur zur Orientierung. Die Reset-Zeiten stehen in deiner Ortszeit."},
         {"t": "h", "texto": "Esta semana (Diese Woche)"},
         {"t": "img", "img": "hoy-semana", "pie": "Die Karte «Esta semana» (Diese Woche) in Hoy."},
@@ -330,9 +480,25 @@
         {"t": "lista", "titulo": "Außerdem:", "items": ["Der Code wird für jeden Charakter gespeichert: Kommst du zurück, erscheint der Vergleich von selbst;", "enthält der Code Waffen, nennt sie dir die Waffen des Guides;", "**Copiar el código de tu build** (Code deines Builds kopieren) kopiert den Code deines aktiven Builds, zum Einfügen im Spiel oder zum Weitergeben."]},
         {"t": "nota", "texto": "Der Build-Code des Spiels enthält keine Ausrüstung (Werte, Runen, Sigillen). Deshalb zeigt dir die Karte die Werte, die du trägst (zum Beispiel «de berserker ×13», 13 Teile Berserker), damit du sie selbst mit dem Guide vergleichst. Kann sie die Spieldaten nicht lesen (offline) oder erkennt sie etwas im Guide nicht, sagt sie dir das, statt beide für gleich zu erklären."},
         {"t": "h", "texto": "Logros (Erfolge)"},
-        {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros: die fast fertigen, mit Fortschritt.", "bloques": [
-          {"t": "lista", "items": ["**Casi completados** (Fast fertig): ab 75 %, ohne die, die nicht mehr machbar sind. Meist am leichtesten abzuschließen.", "**Termínalas comprando** (Per Kauf beenden): Sammlungen, die du nur mit Gold, deinen Währungen oder einer Handwerksdisziplin abschließt.", "**Deine Erfolgspunkte** wie im Spiel gezählt, laufende Sammlungen, alle Kategorien und die Karte jedes Erfolgs.", "**Seguir** (Verfolgen): Jeder Erfolg lässt sich als Ziel verfolgen, und sein nächster Schritt erscheint im **Panel con todo** im Spiel.", "**Suchen**: wie in der Enciclopedia, Wörter in beliebiger Reihenfolge und ohne Akzente. Sie findet auch, was ein Erfolg verlangt (seine Beschreibung), und Treffer im Namen stehen vorne."]}
-        ]}
+        {
+          "t": "dos",
+          "img": "logros",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Logros: die fast fertigen, mit Fortschritt.",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "**Casi completados** (Fast fertig): ab 75 %, ohne die, die nicht mehr machbar sind. Meist am leichtesten abzuschließen.",
+                "**Termínalas comprando** (Per Kauf beenden): Sammlungen, die du nur mit Gold, deinen Währungen oder einer Handwerksdisziplin abschließt.",
+                "**Deine Erfolgspunkte** wie im Spiel gezählt, laufende Sammlungen, alle Kategorien und die Karte jedes Erfolgs.",
+                "**Seguir** (Verfolgen): Jeder Erfolg lässt sich als Ziel verfolgen, mit seiner Route in **Mis metas** (Meine Ziele).",
+                "**Suchen**: wie in der Enciclopedia, Wörter in beliebiger Reihenfolge und ohne Akzente. Sie findet auch, was ein Erfolg verlangt (seine Beschreibung), und Treffer im Namen stehen vorne."
+              ]
+            }
+          ]
+        }
       ]
     },
     {
@@ -363,75 +529,105 @@
         {"t": "lista", "titulo": "In **Resumen** (Übersicht) zeichnet die Karte **Tu valor día a día** (Dein Wert Tag für Tag) den Wert deines Accounts über **7 días**, **30 días**, **90 días** oder **1 año** (7, 30, 90 Tage oder 1 Jahr):", "items": ["darunter stehen dein bester und dein schlechtester Tag und die Summe des Zeitraums (sie zählt nur aufeinanderfolgende Tage, die gleich gerechnet wurden);", "fahr mit der Maus über die Grafik, um den Wert jedes Tages zu sehen;", "eine gestrichelte Linie markiert die Tage, an denen sich die Zählweise (oder der Account) geändert hat: dieser Unterschied ist weder gewonnenes noch verlorenes Gold;", "weiter unten stehen wie bisher die letzten 7 Tage, jeder mit seiner Änderung."]},
         {"t": "h", "texto": "Sesión de farmeo (Farm-Sitzung)"},
         {"t": "img", "img": "oro-sesion", "pie": "Sesión de farmeo vor dem Start: der (optionale) Name und deine gespeicherten Sitzungen."},
-        {"t": "pasos", "items": ["Öffne **Oro → Sesión de farmeo** (Gold → Farm-Sitzung) und schreib, wenn du willst, was du farmen willst: so kannst du deine Sitzungen später vergleichen.", "Drück **Empezar sesión** (Sitzung starten). Vorher liest Alfa Wars deinen Account neu; ist der Abruf unvollständig, bittet es dich, es in einer Minute noch mal zu versuchen.", "Spiel. Alfa Wars vergleicht deinen Account mit dem Stand zu Beginn: Gold, Gegenstände rein und raus (bewertet mit «si vendes ya», bei Sofortverkauf, abzüglich 15 %, und «si lo pones a la venta», beim Einstellen), die Währungen der Geldbörse und Gold pro Stunde. Die Sitzungszeile im **Panel con todo** im Spiel zeigt dir, wie es läuft. Deine Sitzungen dienen auch für die geschätzte Zeit in **Metas → Hacer oro** (Ziele → Gold verdienen).", "Am Ende legt **Terminar y guardar** (Beenden und speichern) sie unter **Tus sesiones** (Deine Sitzungen) ab; die mit dem meisten Gold pro Stunde heißt «la que más rinde» (die ertragreichste). **Descartar** (Verwerfen) wirft sie ohne Speichern weg. Löschst du eine aus **Tus sesiones** aus Versehen, holt sie [[Ctrl]]+[[Z]] zurück."]},
+        {
+          "t": "pasos",
+          "items": [
+            "Öffne **Oro → Sesión de farmeo** (Gold → Farm-Sitzung) und schreib, wenn du willst, was du farmen willst: so kannst du deine Sitzungen später vergleichen.",
+            "Drück **Empezar sesión** (Sitzung starten). Vorher liest Alfa Wars deinen Account neu; ist der Abruf unvollständig, bittet es dich, es in einer Minute noch mal zu versuchen.",
+            "Spiel. Alfa Wars vergleicht deinen Account mit dem Stand zu Beginn: Gold, Gegenstände rein und raus (bewertet mit «si vendes ya», bei Sofortverkauf, abzüglich 15 %, und «si lo pones a la venta», beim Einstellen), die Währungen der Geldbörse und Gold pro Stunde. Deine Sitzungen dienen auch für die geschätzte Zeit in **Metas → Hacer oro** (Ziele → Gold verdienen).",
+            "Am Ende legt **Terminar y guardar** (Beenden und speichern) sie unter **Tus sesiones** (Deine Sitzungen) ab; die mit dem meisten Gold pro Stunde heißt «la que más rinde» (die ertragreichste). **Descartar** (Verwerfen) wirft sie ohne Speichern weg. Löschst du eine aus **Tus sesiones** aus Versehen, holt sie [[Ctrl]]+[[Z]] zurück."
+          ]
+        },
         {"t": "p", "texto": "Sitzungen mit demselben Namen werden unter **Por farmeo** (Nach Farm) zusammengefasst: ihr echter Durchschnitt an Gold pro Stunde (das ganze Gold durch alle Stunden), die beste Sitzung und die Stunden insgesamt. So siehst du, welche Farm am meisten bringt, nicht nur eine Sitzung mit Glück."},
         {"t": "nota", "texto": "Die Zeit zählt nur bei offenem Spiel: Lässt du die Sitzung über Nacht laufen, verdirbt das dein Gold pro Stunde nicht. Die API braucht ein paar Minuten, um deine Beute zu zeigen, daher ändern sich die Zahlen in Schritten. Kaufen oder Einstellen im Handelsposten während der Sitzung zählt wie ein Sofortverkauf (mit 15 %). Die Sitzung wird auf deinem PC gespeichert, auch wenn du das Spiel oder Alfa Wars schließt."}
       ]
     },
     {
       "id": "enciclopedia",
-      "titulo": "Enciclopedia und Mis objetivos",
+      "titulo": "Enciclopedia und Mis metas",
       "lema": "Jeder Gegenstand des Spiels und der Weg dorthin.",
       "icono": "libro",
       "bloques": [
-        {"t": "intro", "texto": "Die **Enciclopedia** (Enzyklopädie) enthält alle Gegenstände des Spiels (über 74.000), auch die, die du nicht hast. Wähle einen, drück **Seguir como objetivo** (Als Ziel folgen), und Alfa Wars baut die ganze Route dorthin, abzüglich dessen, was du schon hast."},
-        {"t": "dos", "img": "ficha-legendaria", "lado": "der", "prop": "50", "pie": "Die Karte einer Legendären: Jeder Schritt sagt, woher er kommt.", "bloques": [
-          {"t": "lista", "titulo": "Die Suche versteht Akzente, beliebige Wortfolgen und Tippfehler, außerdem:", "items": [
-            "englische Namen („Glob of Ectoplasm“);",
-            "aus dem Spiel kopierte Chat-Codes und Gegenstands-IDs;",
-            "Filter nach Typ und Seltenheit, «Lo que puedo fabricar» (Herstellbar), «Lo que tengo» (Was ich habe) und Favoriten, auch direkt in die Suche getippt (siehe unten)."
-          ]},
-          {"t": "lista", "titulo": "Die Karte jedes Gegenstands:", "items": [
-            "sein Preis im Handelsposten und dein Erlös ohne die 15 %;",
-            "wo du ihn hast und wofür er gebraucht wird;",
-            "**Cómo se consigue** (Wie man ihn bekommt): der Schrittbaum;",
-            "**Seguir como objetivo**, Favorito, Wiki, Código de chat (Chat-Code) und Vigilar precio (Preis beobachten)."
-          ]}
-        ]},
+        {"t": "intro", "texto": "Die **Enciclopedia** (Enzyklopädie) enthält alle Gegenstände des Spiels (über 74.000), auch die, die du nicht hast. Wähle einen, drück **Seguir como meta** (Als Ziel verfolgen), und Alfa Wars baut die ganze Route dorthin, abzüglich dessen, was du schon hast."},
+        {
+          "t": "dos",
+          "img": "ficha-legendaria",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Die Karte einer Legendären: Jeder Schritt sagt, woher er kommt.",
+          "bloques": [
+            {"t": "lista", "titulo": "Die Suche versteht Akzente, beliebige Wortfolgen und Tippfehler, außerdem:", "items": ["englische Namen („Glob of Ectoplasm“);", "aus dem Spiel kopierte Chat-Codes und Gegenstands-IDs;", "Filter nach Typ und Seltenheit, «Lo que puedo fabricar» (Herstellbar), «Lo que tengo» (Was ich habe) und Favoriten, auch direkt in die Suche getippt (siehe unten)."]},
+            {"t": "lista", "titulo": "Die Karte jedes Gegenstands:", "items": ["sein Preis im Handelsposten und dein Erlös ohne die 15 %;", "wo du ihn hast und wofür er gebraucht wird;", "**Cómo se consigue** (Wie man ihn bekommt): der Schrittbaum;", "**Seguir como meta**, Favorito, Wiki, Código de chat (Chat-Code) und Vigilar precio (Preis beobachten)."]}
+          ]
+        },
         {"t": "h", "texto": "Getippte Filter"},
         {"t": "dos", "img": "enciclopedia-filtros", "lado": "izq", "prop": "40", "pie": "Exotische Schwerter der Stufe 80, die im Handelsposten verkauft werden, mit getippten Filtern.", "bloques": [{"t": "p", "texto": "Tipp die Filter neben deinen Suchbegriff, in beliebiger Reihenfolge, ohne Akzente und nur mit den ersten Buchstaben. Die Filter sind spanische Wörter wie die App; bei Seltenheit und Typ gehen auch die englischen Namen (`r:exotic`, `t:weapon`). Zum Beispiel: «espada r:exo #bazar n:80» (exotische Schwerter der Stufe 80 im Handelsposten)."}, {"t": "lista", "titulo": "Die Filter:", "items": ["`r:exótico`, `r:leg`: Seltenheit (Exotisch, Legendär …);", "`t:arma`, `t:mat`: Typ (Waffe, Material …);", "`n:80`, `n:>=60`, `n:70-80`: Stufe (genau diese, mindestens oder zwischen zwei);", "`#tengo`: was du hast (*tengo*, ich habe);", "`#fab`: was du herstellen kannst (*fabricar*);", "`#fav`: deine Favoriten;", "`#bazar`: was im Handelsposten (*Bazar*) verkauft wird."]}]},
         {"t": "lista", "titulo": "Außerdem:", "items": ["Die Trefferzahl sagt, welche Filter erkannt wurden («filtro: exótico, nivel 80…»), und was nicht verstanden wird, wird dir gesagt;", "**Deins kommt zuerst**: Passen zwei Treffer gleich gut, stehen deine Favoriten, verfolgten Ziele und was du hast vorne;", "Ist das Feld leer, erscheinen deine **letzten Suchen** als Knöpfe: Ein Klick wiederholt eine, **Borrar** (Löschen) entfernt sie;", "Ohne Treffer schlägt sie **Quitar los filtros** (Filter entfernen), **Buscar en todo** (Überall suchen) oder **Buscar en la wiki** (Im Wiki suchen) vor."]},
-        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] springt zur Suche des Reiters, in dem du bist (Enciclopedia, Logros oder Guías; in den anderen zum Feld oben), und [[Esc]] leert sie. In der Enciclopedia öffnet [[Eingabe]] den ersten Treffer und [[↓]] springt in die Liste."},
-        {"t": "h", "texto": "Mis objetivos (Meine Ziele)"},
-        {"t": "p", "texto": "In **Mis objetivos** (Meine Ziele) siehst du die Route dessen, dem du folgst, in Reihenfolge: was kaufen, was herstellen, was tun, mit dem fehlenden Gold. Das **Panel con todo** im Spiel zeigt dir den nächsten Schritt. Folgst du noch nichts, schlägt es dir die nächsten Legendären vor, je nachdem, was du schon hast."},
+        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] springt zur Suche des Reiters, in dem du bist (Enciclopedia, Logros oder Rutas; in den anderen zum Feld oben), und [[Esc]] leert sie. In der Enciclopedia öffnet [[Eingabe]] den ersten Treffer und [[↓]] springt in die Liste."},
+        {"t": "h", "texto": "Mis metas (Meine Ziele)"},
+        {"t": "p", "texto": "In **Mis metas** (Meine Ziele) siehst du die Route dessen, dem du folgst, in Reihenfolge: was kaufen, was herstellen, was tun, mit dem fehlenden Gold. Folgst du noch nichts, schlägt es dir die nächsten Legendären vor, je nachdem, was du schon hast."},
         {"t": "tarjetas", "cols": 3, "items": [
           {"icono": "ruta", "titulo": "Woher jeder Schritt kommt", "texto": "Rezepte (und das vorher zu lernende Rezeptblatt), Mystische Schmiede, Händler mit ihrer Währung, Sammlungen und Erfolge, Truhen, Wiederverwertung und Handelsposten."},
           {"icono": "carrito", "titulo": "Lista de compras (Einkaufsliste)", "texto": "Alles, was im Handelsposten zu kaufen ist, mit Gesamtkosten. **Copiar** (Kopieren) legt sie in die Zwischenablage."},
           {"icono": "ajustes", "titulo": "Drei Modi", "texto": "**Lo más barato** (Am günstigsten) wählt Schritt für Schritt; **Fabricar todo** und **Comprar todo** (Alles herstellen/kaufen) erzwingen einen Weg. Der Modus neuer Ziele wird in Ajustes gewählt."}
         ]},
         {"t": "lista", "titulo": "Jedes Ziel zeigt dir außerdem:", "items": ["die **Mindestzahl an Tagen**: Was man pro Account nur einmal am Tag herstellen kann (die aufgestiegenen Materialien), gibt das Tempo vor, auch wenn du das ganze Gold hast;", "eine **Grafik** seines Fortschritts und, nach deinem Tempo der letzten 30 Tage, wann du es hättest: «a este ritmo, lo tendrías en ~3 semanas» (in diesem Tempo hättest du es in etwa 3 Wochen);", "der Verlauf seines Fortschritts reicht ein Jahr zurück: die letzten 60 Tage täglich, davor ein Wert pro Woche;", "was man nicht mit Gold kaufen kann und erspielen muss: das **Geschenk der Erkundung** (die Weltkarte abschließen; 2 pro Charakter bei 100 %), das **Geschenk der Schlacht** (WvW-Belohnungspfade), Sammlungen und die anderen accountgebundenen Schritte."]},
-        {"t": "p", "texto": "Bei mehreren Zielen wird dein Inventar nach Priorität aufgeteilt, damit dasselbe Material nicht doppelt zählt, und hast du das Ziel erreicht, das das **Panel con todo** im Spiel zeigt, geht es von selbst zum nächsten (beides änderst du unter **Ajustes → Rutas y objetivos**, Einstellungen → Routen und Ziele)."},
+        {"t": "p", "texto": "Bei mehreren Zielen wird dein Inventar nach Priorität aufgeteilt, damit dasselbe Material nicht doppelt zählt, und hast du das aktive Ziel erreicht, geht es von selbst zum nächsten (beides änderst du unter **Ajustes → Más opciones → Rutas y metas**, Einstellungen → Weitere Optionen → Routen und Ziele)."},
         {"t": "h", "texto": "Hinweise aus dem Wiki in den Routen"},
         {"t": "dos", "img": "ficha-nota", "lado": "der", "prop": "50", "pie": "Die Reclaimed Metal Plate: Der Hinweis sagt, woher sie kommt (Wiederverwertung zurückgewonnener Waffen).", "bloques": [{"t": "p", "texto": "Seit 2.5 haben die Routen der Legendären keine Schritte mehr mit «no se sabe de dónde sale» (man weiß nicht, woher es kommt), sobald das Wiki abgefragt wurde. 50 neue, im Wiki geprüfte Hinweise sagen dir, woher jedes Teil kommt; du siehst sie im Baum von **Cómo se consigue** (Wie man ihn bekommt) und in der Route deines Ziels."}, {"t": "lista", "titulo": "Zum Beispiel:", "items": ["die legendäre PvP-Rüstung (die Teile des glorreichen Helden): Sie steckt in einer Rüstungskiste, die man mit PvP-Turniertickets kauft;", "die Runensteine von Aurora und die Meditationstagebücher von Vision (wo du dich auf jeder Karte hinsetzt und wem du das Buch gibst);", "Legendary Insight, Gift of the Warclaw, die Gegenstände der Fraktal-Sammlungen, Legendary Spike (englische Namen) und mehr."]}]},
         {"t": "nota", "texto": "Die Hinweise sagen dir auch, wenn etwas außer Reichweite ist oder nicht mehr zu bekommen ist: Zum Beispiel gibt es die PvP-Turniertickets nur in den monatlichen automatischen Turnieren oder bei Sonderevents. Außerdem fragt Alfa Wars das Wiki nach bis zu 160 Gegenständen auf einmal (vorher 40), so werden deine Routen schneller vollständig, und **Las que tienes más cerca** (Die dir am nächsten sind) in der Karte **Armería legendaria** (Legendäre Waffenkammer) fragt das Wiki ebenfalls nach dem, was unbekannt ist, und rechnet neu, sobald die Antwort da ist. Beim ersten Mal kann, bis das Wiki antwortet, noch ein «no se sabe de dónde sale» auftauchen."},
         {"t": "lista", "titulo": "Neu in 2.6: Die Routen von 17 Legendären der zweiten Generation verlangten Hunderte tägliche cofres de elección (Auswahltruhen), um an die Kartenmaterialien von Heart of Thorns zu kommen. Jetzt sagen sie, was wirklich nötig ist und wo man es sammelt:", "items": ["**Ley Line Sparks** sammelst du in Tangled Depths, **Bottles of Airship Oil** in Verdant Brink und **Piles of Auric Dust** in Auric Basin; **Lumps of Crystalline Ore** kommen aus den Kapseln, Truhen und Belohnungspfaden von Heart of Thorns (englische Namen);", "eine Auswahltruhe aus dem Wiki zählt nicht mehr als Händler (das heißt, eine Truhe zu öffnen, die es nur einmal am Tag gibt), weder in den Routen noch in der Karte des Gegenstands;", "**Reclaimed Metal Plate** bekommst du beim Wiederverwerten zurückgewonnener Waffen, und **Prismatic Champion's Regalia** sagt jetzt, wie man es bekommt: mit dem Meta-Erfolg «Temporadas de los dragones» (Saisons der Drachen);", "ein Erfolg, der einen Gegenstand nur einmal gibt (zum Beispiel 3 Crystalline Ore), wird nicht mehr vorgeschlagen, wenn die Route viele davon braucht;", "**Las que tienes más cerca** (Die dir am nächsten sind) in **Armería legendaria** (Legendäre Waffenkammer) vergleicht mit diesen korrigierten Routen: Für Chuka und Champawat heißt es zum Beispiel «232 × Chispa de línea ley; 179 × Botella de aceite de aeronave…» (Ley Line Spark, Bottle of Airship Oil)."]},
-        {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», Suche nach „ecto“.", "bloques": [
-          {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
-          {"t": "p", "texto": "Das Kürzel für alles: Tippe, und es bringt dich zu Reitern und Aktionen, deinen Zielen, Gegenständen, Erfolgen, Karten und Events, deinen Charakteren und Währungen. Zuletzt Genutztes steht oben."},
-          {"t": "p", "texto": "Mit «qué es» (was ist) erklärt es Spielbegriffe: Karma, Mystische Schmiede, accountgebunden… Ideal für Einsteiger."}
-        ]},
+        {
+          "t": "dos",
+          "img": "paleta",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "«Buscar o ir a…», Suche nach „ecto“.",
+          "bloques": [
+            {"t": "h", "texto": "Buscar o ir a… ([[Ctrl]]+[[K]])"},
+            {"t": "p", "texto": "Suchen oder gehen zu: das Kürzel für alles. Tippe, und es bringt dich zu Gruppen und Aktionen, deinen Zielen, Gegenständen, Erfolgen, Karten und Events, deinen Charakteren und Währungen. Zuletzt Genutztes steht oben."},
+            {"t": "p", "texto": "Mit «qué es» (was ist) erklärt es Spielbegriffe: Karma, Mystische Schmiede, accountgebunden… Ideal für Einsteiger."}
+          ]
+        },
         {"t": "h", "texto": "Überall suchen, aus jedem Reiter"},
-        {"t": "dos", "img": "buscar-en-todo", "lado": "der", "prop": "50", "pie": "Die Suche überall, aus Hoy (Heute) geöffnet, mit „mística“.", "bloques": [{"t": "lista", "titulo": "Außerhalb der Enciclopedia öffnet das Tippen ins Feld oben die Suche überall (dasselbe Fenster wie **¿Qué quieres hacer?**), und du bleibst im Reiter, in dem du warst:", "items": ["Sie sucht gleichzeitig Gegenstände, Erfolge, Karten, Events, deine Charaktere und deine Geldbörse;", "bei jedem Gegenstand steht, wie viele du hast;", "[[↓]] wählt, [[Eingabe]] öffnet und [[Esc]] schließt. In der Enciclopedia sucht das Feld oben weiter Gegenstände, wie bisher."]}]}
+        {
+          "t": "dos",
+          "img": "buscar-en-todo",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Die Suche überall, aus Hoy (Heute) geöffnet, mit „mística“.",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "Außerhalb der Enciclopedia öffnet das Tippen ins Feld oben die Suche überall (dasselbe Fenster wie **Buscar o ir a…**), und du bleibst im Reiter, in dem du warst:",
+              "items": [
+                "Sie sucht gleichzeitig Gegenstände, Erfolge, Karten, Events, deine Charaktere und deine Geldbörse;",
+                "bei jedem Gegenstand steht, wie viele du hast;",
+                "[[↓]] wählt, [[Eingabe]] öffnet und [[Esc]] schließt. In der Enciclopedia sucht das Feld oben weiter Gegenstände, wie bisher."
+              ]
+            }
+          ]
+        }
       ]
     },
     {
       "id": "guias",
-      "titulo": "Guías und Kartenerkundung",
+      "titulo": "Rutas und Kartenerkundung",
       "lema": "Karten Punkt für Punkt abschließen, mit einem Pfeil.",
       "icono": "mapa",
       "bloques": [
-        {"t": "intro", "texto": "In **Guías** (Führer) wählst du eine Karte oder eine Mission, und Alfa Wars führt dich im Spiel mit Pfeilen. Oben links gibt es zwei Listen: **Mapas** (Karten) und **Misiones** (Missionen)."},
-        {"t": "img", "img": "guias", "pie": "Guías: die Liste der Karten und rechts die offizielle Karte mit deiner Route."},
+        {"t": "intro", "texto": "In **Metas → Rutas** (Ziele → Routen) wählst du eine Karte oder eine Mission, und Alfa Wars führt dich im Spiel mit Pfeilen. Oben links gibt es zwei Listen: **Mapas** (Karten) und **Misiones** (Missionen)."},
+        {"t": "img", "img": "guias", "pie": "Rutas: die Liste der Karten und rechts die offizielle Karte mit deiner Route."},
         {"t": "pasos", "items": ["Wähl unter **Mapas** eine Karte. Filtern kannst du nach Region oder mit «Para mi nivel» (Für mein Level).", "Wähl die Route: **Todo el mapa** (Ganze Karte), **Puntos de héroe** (Heldenpunkte), **Puntos de dominio** (Beherrschungspunkte), **Vistas** (Aussichtspunkte), **Corazones** (Herzen) oder **Puntos de ruta** (Wegmarken). Jeder Knopf sagt, wie viele noch fehlen, und die Route wird auf die Karte gezeichnet.", "Drück den grünen Knopf **Guiarme** (Führe mich), geh ins Spiel und folg den Pfeilen.", "Wegmarken, Sehenswürdigkeiten und Aussichtspunkte werden beim Erreichen von selbst markiert. Herzen markierst du mit **Hecho** (Erledigt) im kleinen Feld oder mit [[Ctrl]]+[[Alt]]+[[J]].", "Einer klappt nicht? **Luego** (Später, [[Ctrl]]+[[Alt]]+[[→]]) schiebt ihn ans Ende, [[Ctrl]]+[[Alt]]+[[R]] ordnet den Rest ab deinem Standort. Am Ende bringt dich **Seguir** (Weiter) zur nächsten Karte."]},
-        {"t": "nota", "texto": "Der Fortschritt wird pro Charakter und Karte gespeichert; hörst du mittendrin auf, geht es beim Zurückkommen weiter. Unter **Ajustes → Exploración** (Einstellungen → Erkundung) wählst du, was beim Betreten einer neuen Karte passiert: nichts, nachfragen oder den Führer direkt starten."},
+        {"t": "nota", "texto": "Der Fortschritt wird pro Charakter und Karte gespeichert; hörst du mittendrin auf, geht es beim Zurückkommen weiter. Unter **Ajustes → Más opciones → Exploración** (Einstellungen → Weitere Optionen → Erkundung) wählst du, was beim Betreten einer neuen Karte passiert: nichts, nachfragen oder den Führer direkt starten."},
         {"t": "h", "texto": "Heldenpunkte und Beherrschungspunkte"},
         {"t": "p", "texto": "Welche **Beherrschungspunkte** du hast, weiß es aus der API, wenn dein Schlüssel die Berechtigung `progression` hat. Bei **Heldenpunkten** nicht: Derzeit antwortet die API für jeden Charakter «keine». Alfa Wars zählt sie als erledigt, wenn du darauf stehen bleibst und weitergehst, oder wenn du **Hecho** (Erledigt) drückst."},
         {"t": "h", "texto": "Misiones (Missionen)"},
         {"t": "dos", "img": "guias-mision", "lado": "izq", "prop": "60", "pie": "Die Liste der Missionen mit Suchfeld.", "bloques": [{"t": "p", "texto": "Such unter **Misiones** eine nach Namen und drück **Guiarme** (Führe mich). Alfa Wars bringt dich **dorthin, wo sie beginnt**; ab da folgst du dem grünen Stern des Spiels."}, {"t": "p", "texto": "Missionen ohne bekannten Ort im Wiki fehlen in der Liste, und bei manchen ist nur die Karte bekannt."}]},
         {"t": "h", "texto": "«¿Te guío por…?» (Soll ich dich führen?)"},
-        {"t": "p", "texto": "Hast du unter **Ajustes → Exploración** (Einstellungen → Erkundung) Nachfragen gewählt, bietet dir das kleine Feld beim Betreten einer Karte an, dich zu führen: **Sí, guíame** (Ja, führe mich) oder **Ahora no** (Jetzt nicht). Im **Panel con todo** sorgt **Ya lo tengo completo** (Habe ich schon komplett) dafür, dass dir diese Karte mit diesem Charakter nicht mehr angeboten wird. Auch eine Karte, auf der du schon alle Punkte markiert hast, wird nicht angeboten."},
+        {"t": "p", "texto": "Hast du unter **Ajustes → Más opciones → Exploración** (Einstellungen → Weitere Optionen → Erkundung) Nachfragen gewählt, bietet dir das kleine Feld beim Betreten einer Karte an, dich zu führen: **Sí, guíame** (Ja, führe mich) oder **Ahora no** (Jetzt nicht). Auch eine Karte, auf der du schon alle Punkte markiert hast, wird nicht angeboten."},
         {"t": "h", "texto": "Eigene Führer"},
-        {"t": "p", "texto": "Führer sind `.json`-Dateien in `%APPDATA%\\AlfaWars\\guias` und erscheinen unter **Tus guías** (Deine Führer) am Ende der Liste. Geh im Spiel zu einem Punkt und drück **Copiar posición** (Position kopieren) im **Panel con todo** im Spiel: Ein fertiger Schritt zum Einfügen in deinen Führer wird kopiert. Ein Schritt kann beim Ankommen weitergehen, per Weiter-Knopf oder wenn die API meldet, dass du einen Erfolg oder Gegenstand hast. Das Format erklärt das README des Projekts."},
+        {"t": "p", "texto": "Führer sind `.json`-Dateien in `%APPDATA%\\AlfaWars\\guias` und erscheinen unter **Tus guías** (Deine Führer) am Ende der Liste. Ein Schritt kann beim Ankommen weitergehen, per Weiter-Knopf oder wenn die API meldet, dass du einen Erfolg oder Gegenstand hast. Das Format erklärt das README des Projekts."},
         {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[→]] und [[Ctrl]]+[[Alt]]+[[←]] gehen in einem Führer vor und zurück, ohne das Spiel loszulassen."}
       ]
     },
@@ -441,21 +637,49 @@
       "lema": "Dein Schlüssel, deine Farben und deine Daten, sicher.",
       "icono": "ajustes",
       "bloques": [
-        {"t": "dos", "img": "ajustes", "lado": "der", "prop": "40", "pie": "Ajustes: oben der Schlüssel und der Streaming-Modus.", "bloques": [
-          {"t": "lista", "titulo": "In Ajustes (Einstellungen) findest du:", "items": ["**Cuenta** (Account): API-Schlüssel, **Actualizar ahora** (Jetzt aktualisieren) und Streaming-Modus.", "**Rutas y objetivos** (Routen und Ziele): Inventar aufteilen und Modus neuer Ziele.", "**Ayuda** (Hilfe): **Explicar cada pestaña al abrirla** (jeden Reiter in zwei Sätzen erklären, bis du «Entendido» drückst) und das Glossar.", "**Exploración** (Erkundung), **Colores** (Farben: 8 Themen, darunter ein helles und eins mit hohem Kontrast, plus Akzentfarbe) und **Dentro del juego** (Im Spiel: der Wolf, die Route auf der Karte und die Menüoptionen).", "**Windows**: Iniciar Alfa Wars con Windows.", "**Atajos de teclado** (Kürzel), **Enciclopedia**, **Tamaño del texto** (Textgröße), **Copias de seguridad** (Sicherungen), **Salud de Alfa Wars y versión** (Gesundheit von Alfa Wars und Version) und **Diagnóstico**."]}
-        ]},
+        {
+          "t": "dos",
+          "img": "ajustes",
+          "lado": "der",
+          "prop": "40",
+          "pie": "Ajustes: oben das Wichtigste, darunter «Más opciones» (Weitere Optionen) mit seiner Suche.",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "Ajustes (Einstellungen) hat zwei Ebenen:",
+              "items": [
+                "**Lo básico** (Das Wichtigste), oben: der API-Schlüssel, **Actualizar ahora** (Jetzt aktualisieren), der Streaming-Modus, **Iniciar Alfa Wars con Windows** (Mit Windows starten), **Silencio** (Stille), der Wolf, der Weg am Boden, die Event-Vorschläge und die Textgröße.",
+                "**Más opciones** (Weitere Optionen), mit Suchfeld (tippe «sonido», «copia», «calibrar»…): **Rutas y metas** (Routen und Ziele), **Ayuda** (Hilfe), **Exploración** (Erkundung), **Colores** (Farben), **Dentro del juego** (Im Spiel), **Avisos y sonidos** (Hinweise und Töne), **Atajos de teclado** (Tastenkürzel), **Enciclopedia**, **Copias de seguridad** (Sicherungen), **Salud de Alfa Wars y versión** (Zustand von Alfa Wars und Version) und **Diagnóstico** (Diagnose).",
+                "**Volver a la versión …** (Zurück zur Version …): Macht dir eine neue Version Probleme, kehrst du mit einem Klick zur vorherigen zurück (erscheint nach einem Update; deine Daten bleiben unberührt)."
+              ]
+            }
+          ]
+        },
         {"t": "h", "texto": "Neue Version: Sie aktualisiert sich selbst"},
         {"t": "img", "img": "inicio-version", "pie": "Der Hinweis auf eine neue Version, oben im Fenster."},
         {"t": "lista", "titulo": "Beim Öffnen schaut Alfa Wars auf GitHub nach einer neuen Version (höchstens alle 6 Stunden). Gibt es eine, erscheint oben im Fenster ein Hinweis mit drei Knöpfen:", "items": ["**Actualizar ahora** (Jetzt aktualisieren): lädt das Installationsprogramm, prüft, ob es vollständig angekommen ist, und installiert es darüber. Deine Daten, dein Schlüssel und deine Optionen bleiben. Alfa Wars schließt sich und öffnet sich von selbst wieder;", "**Novedades** (Neuigkeiten): öffnet die Seite der Version auf GitHub;", "**Ahora no** (Jetzt nicht): weist auf diese Version nicht mehr hin."]},
         {"t": "nota", "texto": "Unter **Ajustes → Salud de Alfa Wars y versión** (Einstellungen → Gesundheit von Alfa Wars und Version) sucht **Buscar versión nueva** (Nach neuer Version suchen) sofort, und **Avisarme al abrir si hay versión nueva** (Beim Öffnen auf neue Version hinweisen) schaltet den Hinweis ein oder aus. Das funktioniert ab 3.2: Zu 3.2 kommst du wie immer, mit **Instalar-AlfaWars.exe** über deine bisherige Version."},
         {"t": "h", "texto": "Gesundheit von Alfa Wars"},
         {"t": "img", "img": "ajustes-salud", "pie": "Ajustes → Salud de Alfa Wars y versión: was in Ordnung ist und, in Bernstein, was du dir ansehen solltest."},
-        {"t": "lista", "titulo": "Unter **Ajustes → Salud de Alfa Wars y versión** prüft sich Alfa Wars selbst, mit dem, was es schon auf deinem PC speichert:", "items": ["ob die Schnellkopie deines Accounts gespeichert wird und aktuell ist (sie sorgt dafür, dass deine Daten beim Öffnen sofort da sind);", "die Fehler der letzten 7 Tage, mit dem letzten;", "Warnungen, die sich 5-mal oder öfter wiederholen;", "wie lange deine Daten beim Start brauchten, bis sie bereit waren."]},
+        {
+          "t": "lista",
+          "titulo": "Unter **Ajustes → Salud de Alfa Wars y versión** prüft sich Alfa Wars selbst, mit dem, was es schon auf deinem PC speichert:",
+          "items": [
+            "ob die Schnellkopie deines Accounts gespeichert wird und aktuell ist (sie sorgt dafür, dass deine Daten beim Öffnen sofort da sind);",
+            "die Fehler der letzten 7 Tage, mit dem letzten;",
+            "Warnungen, die sich 5-mal oder öfter wiederholen;",
+            "wie lange deine Daten beim Start brauchten, bis sie bereit waren.",
+            "**was du am meisten nutzt** (nur auf deinem PC gezählt; verlässt ihn nie), Pfeile, die falsch gezeigt haben (**No**), und der Speicherverbrauch bei geschlossenem Fenster."
+          ]
+        },
         {"t": "p", "texto": "Was nicht passt, erscheint in Bernstein, mit dem, was zu tun ist. Brauchst du Hilfe, fasst **Copiar informe** (Bericht kopieren, unter **Diagnóstico** direkt darunter) alles zusammen, damit du es beim Fragen einfügen kannst, ohne deinen API-Schlüssel."},
         {"t": "h", "texto": "Streaming-Modus"},
-        {"t": "p", "texto": "Streamst du oder teilst den Bildschirm, aktiviere den **Modo para retransmitir** (Streaming-Modus, Ajustes → Cuenta): Account, Charaktere («Personaje 1», «Personaje 2»…) und Gilde werden weder im Fenster noch im Menü im Spiel gezeigt, und der Schlüssel wird verdeckt eingefügt. Die Screenshots dieses Handbuchs sind so entstanden."},
+        {"t": "p", "texto": "Streamst du oder teilst den Bildschirm, aktiviere den **Modo para retransmitir** (Streaming-Modus, Ajustes → Lo básico): Account, Charaktere («Personaje 1», «Personaje 2»…) und Gilde werden weder im Fenster noch im Menü im Spiel gezeigt, und der Schlüssel wird verdeckt eingefügt. Die Screenshots dieses Handbuchs sind so entstanden."},
         {"t": "h", "texto": "Text für OBS"},
-        {"t": "p", "texto": "In **Ajustes → Dentro del juego** (Einstellungen → Im Spiel) schreibt die Option **Escribir obs.txt para OBS o Discord** (obs.txt für OBS oder Discord schreiben) alle 5 Sekunden eine Datei `obs.txt` in den Datenordner von Alfa Wars (`%APPDATA%\\AlfaWars`): mit deiner Sitzung, dem nächsten Event und der Karte, auf der du bist. In OBS fügst du eine Quelle **Text** hinzu und aktivierst **Aus Datei lesen**. Der Streaming-Modus gilt auch hier. Schaltest du die Option aus, wird die Datei gelöscht."},
+        {
+          "t": "p",
+          "texto": "In **Ajustes → Más opciones → Avisos y sonidos** (Einstellungen → Weitere Optionen → Hinweise und Töne) schreibt die Option **Escribir obs.txt para OBS o Discord** (obs.txt für OBS oder Discord schreiben) alle 5 Sekunden eine Datei `obs.txt` in den Datenordner von Alfa Wars (`%APPDATA%\\AlfaWars`): mit deiner Sitzung, dem nächsten Event und der Karte, auf der du bist. In OBS fügst du eine Quelle **Text** hinzu und aktivierst **Aus Datei lesen**. Der Streaming-Modus gilt auch hier. Schaltest du die Option aus, wird die Datei gelöscht."
+        },
         {"t": "h", "texto": "Sicherungen"},
         {"t": "p", "texto": "Täglich wird automatisch eine Kopie deiner Einstellungen, Ziele, Historie und Führer gespeichert (die letzten 7). Mit **Guardar una copia…** (Kopie speichern) machst du eine eigene (eine .zip), mit **Restaurar una copia…** (Kopie wiederherstellen) holst du sie zurück, etwa auf einem anderen PC. Der API-Schlüssel wird nie kopiert. Zudem speichert es deine Dateien absturzsicher: Ist eine beschädigt, wird sie aus ihrer Kopie geholt."},
         {"t": "h", "texto": "Datenschutz"},
@@ -473,31 +697,52 @@
       "lema": "Wenn etwas nicht klappt wie erwartet.",
       "icono": "ayuda",
       "bloques": [
-        {"t": "faq", "items": [
-          {"q": "Ich sehe den Wolf im Spiel nicht.", "a": "Stell GW2 auf **Ventana a pantalla completa** (Fenster-Vollbild; *Optionen → Grafikoptionen*): Im Vollbild ist er unsichtbar. Der Wolf erscheint nicht in Ladebildschirmen und nicht, wenn das Spiel nicht im Vordergrund ist. Prüf, ob unter **Ajustes → Dentro del juego** (Einstellungen → Im Spiel) das Anzeigen aktiviert ist; hast du ihn an eine seltsame Stelle verschoben, nutze **Volver a poner el lobo en su sitio** (Wolf an seinen Platz zurücksetzen)."},
-          {"q": "Ich klicke auf den Wolf und sehe kein Menü.", "a": "Das Menü öffnet sich nur im Spiel, mit einem Charakter auf der Karte. Es schließt sich bei offener großer Karte, in Ladebildschirmen und wenn das Spiel nicht im Vordergrund ist. Das Spiel öffnet Alfa Wars nicht: Öffne es vorher selbst oder lass **Iniciar Alfa Wars con Windows** (Mit Windows starten) aktiviert."},
-          {"q": "«Preparando Alfa Wars» erscheint, und ich kann nichts benutzen.", "a": "Das kommt kaum noch vor. Erscheint **Preparando Alfa Wars** (Alfa Wars wird vorbereitet), war die Enzyklopädie nicht lesbar und wird neu geladen: Warte ein paar Minuten oder klick auf **Intentar otra vez** (Noch einmal versuchen)."},
-          {"q": "Die Punkte der Route liegen nicht an ihrer Stelle auf der Karte.", "a": "Nutze **Calibrar con el juego…** (Mit dem Spiel kalibrieren) unter **Ajustes → Dentro del juego** (Einstellungen → Im Spiel): Halte bei offener großer Karte die Maus über deinen Charakter und drück [[Ctrl]]+[[Alt]]+[[C]] (siehe «Mit dem Spiel kalibrieren»). Du kannst **Ajuste de la escala de la ruta** (Maßstab der Route anpassen) auch von Hand verschieben, bis sie passen. Willst du die Route nicht über dem Spiel, deaktiviere **Pintar la ruta de tu guía sobre el mapa del juego** (Route deines Führers auf die Spielkarte zeichnen) oder **También sobre el minimapa** (Auch auf der Minikarte)."},
-          {"q": "Meinem Schlüssel fehlt eine Berechtigung.", "a": "Der Schlüssel wurde ohne eine der acht Berechtigungen erstellt. Erstelle auf https://account.arena.net/applications einen neuen mit allen und füge ihn unter **Ajustes → Clave de API de Guild Wars 2** ein. Ohne `progression` siehst du nicht, was heute erledigt ist; ohne `wallet` dein Gold; ohne `builds` die Ausrüstung; ohne `tradingpost` deine Aufträge."},
-          {"q": "Was ich gerade gemacht habe, erscheint noch nicht.", "a": "Die offizielle API aktualisiert sich alle paar Minuten, und Alfa Wars liest sie einmal pro Minute (Charaktere alle 5 Minuten). Drück [[F5]] im Fenster, um deinen Account sofort zu lesen."},
-          {"q": "Warum erscheinen meine Heldenherausforderungen nicht in «en este mapa» (Auf dieser Karte)?", "a": "Weil die API derzeit für jeden Charakter «keine» antwortet (außerdem braucht dein Schlüssel die Berechtigungen `characters` und `progression`). Auf Routen mit **Puntos de héroe** (Heldenpunkte) zählt Alfa Wars sie als erledigt, wenn du darauf stehen bleibst und weitergehst, oder mit **Hecho** (Erledigt)."},
-          {"q": "Meine Farm-Sitzung bewegt sich nicht.", "a": "Die API braucht ein paar Minuten, um deine Beute zu zeigen, daher steigen die Zahlen in Schritten; **Leer la cuenta ahora** (Account jetzt lesen) fordert einen neuen Abruf an. Zeit bei geschlossenem Spiel zählt nicht für Gold pro Stunde."},
-          {"q": "Ein Tastenkürzel funktioniert nicht.", "a": "Sieh dir die Hinweise beim Start an (sie erscheinen im Spiel): Sie sagen, ob ein anderes Programm das Kürzel schon nutzt oder ob es auf deiner Tastatur ein Zeichen schreibt ([[AltGr]]). Während du im Spielchat schreibst, sind die Kürzel aus."},
-          {"q": "Wie beende ich Alfa Wars?", "a": "Das **×** des Panels schließt es nur. Zum Beenden: Rechtsklick auf das Symbol neben der Uhr → **Salir** (Beenden), oder **Salir de Alfa Wars** (Alfa Wars beenden) in den Optionen dieses Panels (Rechtsklick auf seine Kopfzeile)."},
-          {"q": "Wo werden meine Daten gespeichert?", "a": "In `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Speichere vorher eine Kopie unter Ajustes → Copias de seguridad. Klappt etwas nicht, sammelt **Copiar informe** (Bericht kopieren, in Diagnóstico) alles für eine Hilfeanfrage."},
-          {"q": "Wie aktualisiere ich Alfa Wars?", "a": "Ab 3.2 erscheint bei einer neuen Version oben im Fenster ein Hinweis: Drück **Actualizar ahora** (Jetzt aktualisieren), und sie installiert sich selbst darüber, ohne deine Daten, deinen Schlüssel oder deine Optionen zu verlieren. Selbst suchen: **Ajustes → Salud de Alfa Wars y versión → Buscar versión nueva** (Nach neuer Version suchen). Hast du eine Version vor 3.2, starte **Instalar-AlfaWars.exe** über deiner bisherigen."},
-          {"q": "Etwas stimmt nicht und ich möchte um Hilfe bitten.", "a": "Schau unter **Ajustes → Salud de Alfa Wars y versión** (Einstellungen → Gesundheit von Alfa Wars und Version): Was nicht passt, erscheint in Bernstein, mit dem, was zu tun ist. Um Hilfe zu bitten, drück **Copiar informe** (Bericht kopieren, unter Diagnóstico) und füg es in deine Nachricht ein: Version, System und die letzten Fehler, ohne deinen API-Schlüssel."},
-          {"q": "Der Wolf verdeckt ein Spielsymbol.", "a": "Zieh ihn woandershin: Er bleibt, wo du ihn lässt. Ab 3.3 startet er weiter rechts (400 px von der Ecke), weg vom Schwarzlöwen-Symbol; hattest du ihn schon verschoben, nutze **Ajustes → Dentro del juego → Volver a poner el lobo en su sitio** (Wolf an seinen Platz zurücksetzen)."},
-          {"q": "Verstößt es gegen die Spielregeln?", "a": "Alfa Wars liest nur, was GW2 mit externen Programmen teilt, und die offizielle API; es verändert das Spiel nicht und automatisiert nichts, wie es die Regeln von ArenaNet für Drittanbieter-Tools verlangen. Es ist ein Fanprojekt ohne offizielle Verbindung zu ArenaNet."},
-          {"q": "Ich habe aus Versehen etwas entfernt.", "a": "Du hast 10 Sekunden, um es zurückzuholen: Klick auf **Deshacer (Ctrl+Z)** (Rückgängig) in der unteren Leiste des Fensters oder drück [[Ctrl]]+[[Z]]. Das gilt für To-dos, deine tägliche Routine, Farm-Sitzungen und alles, was du aus dem Plan genommen hast (das kommt bis zum täglichen Reset auch über **Devolver al plan lo que quitaste hoy**, Heute Entferntes in den Plan zurückholen, zurück)."}
-        ]}
+        {
+          "t": "faq",
+          "items": [
+            {
+              "q": "Ich sehe den Wolf im Spiel nicht.",
+              "a": "Stell GW2 auf **Ventana a pantalla completa** (Fenster-Vollbild; *Optionen → Grafikoptionen*): Im Vollbild ist er unsichtbar. Der Wolf erscheint nicht in Ladebildschirmen und nicht, wenn das Spiel nicht im Vordergrund ist. Prüf, ob unter **Ajustes → Dentro del juego** (Einstellungen → Im Spiel) das Anzeigen aktiviert ist; hast du ihn an eine seltsame Stelle verschoben, nutze **Volver a poner el lobo en su sitio** (Wolf an seinen Platz zurücksetzen)."
+            },
+            {"q": "Ich klicke auf den Wolf und sehe kein Menü.", "a": "Das Menü öffnet sich nur im Spiel, mit einem Charakter auf der Karte. Es schließt sich bei offener großer Karte, in Ladebildschirmen und wenn das Spiel nicht im Vordergrund ist. Das Spiel öffnet Alfa Wars nicht: Öffne es vorher selbst oder lass **Iniciar Alfa Wars con Windows** (Mit Windows starten) aktiviert."},
+            {"q": "«Preparando Alfa Wars» erscheint, und ich kann nichts benutzen.", "a": "Das kommt kaum noch vor. Erscheint **Preparando Alfa Wars** (Alfa Wars wird vorbereitet), war die Enzyklopädie nicht lesbar und wird neu geladen: Warte ein paar Minuten oder klick auf **Intentar otra vez** (Noch einmal versuchen)."},
+            {
+              "q": "Die Punkte der Route liegen nicht an ihrer Stelle auf der Karte.",
+              "a": "Nutze **Calibrar con el juego…** (Mit dem Spiel kalibrieren) unter **Ajustes → Más opciones → Dentro del juego** (Einstellungen → Weitere Optionen → Im Spiel; beim ersten Mal kalibriert es sich von selbst): Halte bei offener großer Karte die Maus über deinen Charakter und drück [[Ctrl]]+[[Alt]]+[[C]] (siehe «Mit dem Spiel kalibrieren»). Du kannst **Ajuste de la escala de la ruta** (Maßstab der Route anpassen) auch von Hand verschieben, bis sie passen. Willst du die Route nicht über dem Spiel, deaktiviere **Pintar la ruta de tu guía sobre el mapa del juego** (Route deines Führers auf die Spielkarte zeichnen) oder **También sobre el minimapa** (Auch auf der Minikarte)."
+            },
+            {
+              "q": "Meinem Schlüssel fehlt eine Berechtigung.",
+              "a": "Der Schlüssel wurde ohne eine der acht Berechtigungen erstellt. Erstelle auf https://account.arena.net/applications einen neuen mit allen und füge ihn unter **Ajustes → Clave de API de Guild Wars 2** ein. Ohne `progression` siehst du nicht, was heute erledigt ist; ohne `wallet` dein Gold; ohne `builds` die Ausrüstung; ohne `tradingpost` deine Aufträge."
+            },
+            {"q": "Was ich gerade gemacht habe, erscheint noch nicht.", "a": "Die offizielle API aktualisiert sich alle paar Minuten, und Alfa Wars liest sie einmal pro Minute (Charaktere alle 5 Minuten). Drück [[F5]] im Fenster, um deinen Account sofort zu lesen."},
+            {
+              "q": "Warum erscheinen meine Heldenherausforderungen nicht in «en este mapa» (Auf dieser Karte)?",
+              "a": "Weil die API derzeit für jeden Charakter «keine» antwortet (außerdem braucht dein Schlüssel die Berechtigungen `characters` und `progression`). Auf Routen mit **Puntos de héroe** (Heldenpunkte) zählt Alfa Wars sie als erledigt, wenn du darauf stehen bleibst und weitergehst, oder mit **Hecho** (Erledigt)."
+            },
+            {"q": "Meine Farm-Sitzung bewegt sich nicht.", "a": "Die API braucht ein paar Minuten, um deine Beute zu zeigen, daher steigen die Zahlen in Schritten; **Leer la cuenta ahora** (Account jetzt lesen) fordert einen neuen Abruf an. Zeit bei geschlossenem Spiel zählt nicht für Gold pro Stunde."},
+            {"q": "Ein Tastenkürzel funktioniert nicht.", "a": "Sieh dir die Hinweise beim Start an (sie erscheinen im Spiel): Sie sagen, ob ein anderes Programm das Kürzel schon nutzt oder ob es auf deiner Tastatur ein Zeichen schreibt ([[AltGr]]). Während du im Spielchat schreibst, sind die Kürzel aus."},
+            {"q": "Wie beende ich Alfa Wars?", "a": "Zum Beenden: Rechtsklick auf das Symbol von Alfa Wars neben der Uhr → **Salir** (Beenden). Das Fenster zu schließen, versteckt es nur: Der Wolf bleibt im Spiel."},
+            {"q": "Wo werden meine Daten gespeichert?", "a": "In `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Speichere vorher eine Kopie unter Ajustes → Copias de seguridad. Klappt etwas nicht, sammelt **Copiar informe** (Bericht kopieren, in Diagnóstico) alles für eine Hilfeanfrage."},
+            {
+              "q": "Wie aktualisiere ich Alfa Wars?",
+              "a": "Ab 3.2 erscheint bei einer neuen Version oben im Fenster ein Hinweis: Drück **Actualizar ahora** (Jetzt aktualisieren), und sie installiert sich selbst darüber, ohne deine Daten, deinen Schlüssel oder deine Optionen zu verlieren. Selbst suchen: **Ajustes → Salud de Alfa Wars y versión → Buscar versión nueva** (Nach neuer Version suchen). Hast du eine Version vor 3.2, starte **Instalar-AlfaWars.exe** über deiner bisherigen."
+            },
+            {
+              "q": "Etwas stimmt nicht und ich möchte um Hilfe bitten.",
+              "a": "Schau unter **Ajustes → Salud de Alfa Wars y versión** (Einstellungen → Gesundheit von Alfa Wars und Version): Was nicht passt, erscheint in Bernstein, mit dem, was zu tun ist. Um Hilfe zu bitten, drück **Copiar informe** (Bericht kopieren, unter Diagnóstico) und füg es in deine Nachricht ein: Version, System und die letzten Fehler, ohne deinen API-Schlüssel."
+            },
+            {"q": "Der Wolf verdeckt ein Spielsymbol.", "a": "Zieh ihn woandershin: Er bleibt, wo du ihn lässt. Ab 3.3 startet er weiter rechts (400 px von der Ecke), weg vom Schwarzlöwen-Symbol; hattest du ihn schon verschoben, nutze **Ajustes → Dentro del juego → Volver a poner el lobo en su sitio** (Wolf an seinen Platz zurücksetzen)."},
+            {"q": "Verstößt es gegen die Spielregeln?", "a": "Alfa Wars liest nur, was GW2 mit externen Programmen teilt, und die offizielle API; es verändert das Spiel nicht und automatisiert nichts, wie es die Regeln von ArenaNet für Drittanbieter-Tools verlangen. Es ist ein Fanprojekt ohne offizielle Verbindung zu ArenaNet."},
+            {
+              "q": "Ich habe aus Versehen etwas entfernt.",
+              "a": "Du hast 10 Sekunden, um es zurückzuholen: Klick auf **Deshacer (Ctrl+Z)** (Rückgängig) in der unteren Leiste des Fensters oder drück [[Ctrl]]+[[Z]]. Das gilt für To-dos, deine tägliche Routine, Farm-Sitzungen und alles, was du aus dem Plan genommen hast (das kommt bis zum täglichen Reset auch über **Devolver al plan lo que quitaste hoy**, Heute Entferntes in den Plan zurückholen, zurück)."
+            },
+            {"q": "Eine neue Version macht mir Probleme", "a": "Drück unter **Ajustes → Lo básico** (Einstellungen → Das Wichtigste) auf **Volver a la versión …** (Zurück zur Version …): Alfa Wars schließt sich, installiert die vorherige Version und öffnet sich von selbst wieder. Deine Daten bleiben unberührt, und die neue Version wird dir erst wieder angeboten, wenn du selbst danach suchst."},
+            {"q": "Es schlägt mir beim Spielen zu viel vor", "a": "Klick auf den Wolf → **Más** (Mehr) → **Silencio** (Stille): Im Spiel kommt nichts, worum du nicht bittest. Ohne das schlägt es dir höchstens 3 Dinge pro Spielsitzung vor, und lässt du 2 hintereinander verstreichen, bis zum nächsten Tag keins mehr."}
+          ]
+        }
       ]
     }
   ],
-  "contraportada": {
-    "titulo": "Wir sehen uns in Tyria",
-    "texto": "Alfa Wars ist ein Projekt von La Jauría, von Grund auf für Guild Wars 2 gemacht. Danke, dass du mit uns spielst.",
-    "enlace": "Downloads und Neuigkeiten:",
-    "pie": "Alfa Wars {v} · Von toxic3000 für La Jauría\nGuild Wars 2 ist eine Marke von ArenaNet / NCSOFT. Alfa Wars ist ein Fanprojekt ohne offizielle Verbindung zu ihnen."
-  }
+  "contraportada": {"titulo": "Wir sehen uns in Tyria", "texto": "Alfa Wars ist ein Projekt von La Jauría, von Grund auf für Guild Wars 2 gemacht. Danke, dass du mit uns spielst.", "enlace": "Downloads und Neuigkeiten:", "pie": "Alfa Wars {v} · Von toxic3000 für La Jauría\nGuild Wars 2 ist eine Marke von ArenaNet / NCSOFT. Alfa Wars ist ein Fanprojekt ohne offizielle Verbindung zu ihnen."}
 }

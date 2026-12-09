@@ -24,7 +24,8 @@ public static class QueHago
 
     /// <summary>Las ideas que caben en ese tiempo, la mejor primero.</summary>
     public static List<Idea> Ideas(int minutos, DateTime ahora, IEnumerable<Cita> eventos, ICollection<string> favoritos, Mision? mision, string mapaMision,
-        IEnumerable<RutaPosible> rutas, IEnumerable<Tarea> tareas, Func<TipoRuta, (string icono, string color)>? visual = null)
+        IEnumerable<RutaPosible> rutas, IEnumerable<Tarea> tareas, Func<TipoRuta, (string icono, string color)>? visual = null,
+        IReadOnlyDictionary<string, int>? elegidas = null, IReadOnlyDictionary<string, int>? saltadas = null)
     {
         visual ??= _ => ("⛰", "#8BE04E");
         var r = new List<Idea>();
@@ -61,7 +62,38 @@ public static class QueHago
                
                 t.Clave?.EndsWith("-premio") == true ? 110 : t.Prioridad switch { <= 2 => 70, 3 => 46, 4 => 52, 5 => 44, 6 => 38, _ => 30 }) { Accion = t.Accion });
         // Lo que no cabe, fuera; y de lo que cabe, mejor lo que aprovecha el rato
-        return r.Where(i => i.Minutos <= minutos).OrderByDescending(i => i.Valor + 8.0 * i.Minutos / minutos).ToList();
+        // 3.5: y lo que sueles elegir sube; lo que sueles saltar, baja (solo un poco: un favorito o un premio siguen delante)
+        return r.Where(i => i.Minutos <= minutos).OrderByDescending(i => i.Valor + 8.0 * i.Minutos / minutos + Gusto(Tipo(i), elegidas, saltadas)).ToList();
+    }
+
+    /// <summary>3.5: de qué tipo es una idea, para aprender: «evento», «mision», «plan» o «ruta:Heroe»…</summary>
+    public static string Tipo(Idea i)
+    {
+        var p = i.Clave.Split(':');
+        return p[0] == "ruta" && p.Length > 1 ? "ruta:" + p[1] : p[0];
+    }
+
+    /// <summary>3.5: cuánto sube o baja un tipo según lo que elegiste («Llévame») y lo que saltaste («Otra idea»). Entre −12 y +12.</summary>
+    public static double Gusto(string tipo, IReadOnlyDictionary<string, int>? elegidas, IReadOnlyDictionary<string, int>? saltadas)
+    {
+        int e = elegidas?.GetValueOrDefault(tipo) ?? 0, s = saltadas?.GetValueOrDefault(tipo) ?? 0;
+        return Math.Clamp(4 * Math.Log(1 + e) - 3 * Math.Log(1 + s), -12, 12);
+    }
+
+    /// <summary>
+    /// 3.5: el plan de una sesión: hasta 3 cosas distintas con flechas que caben juntas en el rato (un jefe, tu historia, una ruta…).
+    /// Lo que tiene hora va primero; al acabar una, las flechas pasan a la siguiente.
+    /// </summary>
+    public static List<Idea> Plan(List<Idea> ideas, int minutos)
+    {
+        var r = new List<Idea>(); int total = 0; var tipos = new HashSet<string>();
+        foreach (var i in ideas.Where(i => i.ConFlechas))
+        {
+            if (total + i.Minutos > minutos || !tipos.Add(Tipo(i).Split(':')[0])) continue;
+            r.Add(i); total += i.Minutos;
+            if (r.Count == 3) break;
+        }
+        return r.OrderBy(i => i.Evento is null ? 1 : 0).ThenBy(i => i.Mision is null ? 1 : 0).ToList();
     }
 
     /// <summary>La que sigue a esa («Otra idea»); al acabarse, vuelve a la primera.</summary>

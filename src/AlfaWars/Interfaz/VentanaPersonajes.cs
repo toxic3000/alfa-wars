@@ -318,7 +318,7 @@ public partial class VentanaAlfa
             s.Children.Add(tb);
         }
         s.Children.Add(new TextBlock { Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap,
-            Text = "Solo lo que lleva puesto en esta plantilla. Para una pieza ascendida, búscala en la Enciclopedia y síguela como objetivo: tendrás su ruta." });
+            Text = "Solo lo que lleva puesto en esta plantilla. Para una pieza ascendida, búscala en la Enciclopedia y síguela como meta: tendrás su ruta." });
         return s;
     }
 

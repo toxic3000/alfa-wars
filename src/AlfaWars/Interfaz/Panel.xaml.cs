@@ -110,11 +110,11 @@ public partial class Panel : Window
             if (AlfaWars.Estado.Catalogo is null)
             {
                 if (Catalogo.HayCache) _ = ActualizarCatalogo(Catalogo.Danada ? "⚠ La enciclopedia guardada estaba dañada: descargándola de nuevo…" : "⟳ Esta versión trae datos nuevos: actualizando la enciclopedia…");
-                else TraerVentana(); // primera vez: que vea la bienvenida
+                else TraerVentana(sola: true); // primera vez: que vea la bienvenida
             }
             // 0.9.15: abierto a mano (no al encender el PC), la ventana: antes solo salía el panelito y parecía que no se había abierto nada.
             // 0.9.16: «traer», no alternar: si mientras cargaba ya la abriste (Ctrl+Alt+A o abriéndolo otra vez), se escondía
-            else if (!Arranque.ConWindows) TraerVentana();
+            else if (!Arranque.ConWindows) TraerVentana(sola: true);
             AplicarCompacto();
             PintarObjetivo();
             PintarCuenta();
@@ -224,6 +224,8 @@ public partial class Panel : Window
         // 3.3: encima de la ventana de Alfa Wars no se pinta nada del juego
         _superposicion?.Actualizar(_jugador, delante && !Application.Current.Windows.OfType<Window>().Any(w => w.IsActive && w is not (Panel or VentanaJuego)), _enlace.Cargando, _ajustes, _ocultoPorUsuario && _colaAvisos.Count > 0);
         PintarGuiaJuego();
+        PreguntarCalibrar(delante);
+        VigilarMemoria();
         PintarEventos();
         RevisarJuego();
 
@@ -256,7 +258,7 @@ public partial class Panel : Window
         RevisarMapa();
         foreach (var punto in Explorador.Actualizar(_jugador))
         {
-            Avisar($"✔ {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre}");
+            Avisar(Explorador.Mapa is { } mh && Explorador.EsDuda(mh.Id, punto) ? $"¿Hecho? {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre} (si no, búscalo en Rutas)" : $"✔ {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre}");
             Sonar();
         }
         AnunciarExplorado();
@@ -360,7 +362,7 @@ public partial class Panel : Window
             if (_primeraLectura) Diagnostico.Marca("api: avisos del Bazar");
             _primeraLectura = false;
             var despues = ObjetivoPasosPendientes();
-            if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu objetivo: " + (d == 1 ? "queda 1 paso" : $"quedan {d} pasos"));
+            if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu meta: " + (d == 1 ? "queda 1 paso" : $"quedan {d} pasos"));
             Pintar();
             }
             finally { _completando = false; }
@@ -426,7 +428,7 @@ public partial class Panel : Window
         // 3.3: de camino a una misión, o con una ruta de un solo tipo, ni se ofrece ni se empieza otra cosa
         if (Explorador.Activo && Explorador.Actual is not null && (Explorador.Modo != TipoRuta.Todo || !_ajustes.ExplorarAlEntrar)) return;
         if (_ajustes.ExplorarAlEntrar) { _ = Explorador.Iniciar(m); return; }
-        if (!_ajustes.OfrecerExploracion) return;
+        if (!_ajustes.OfrecerExploracion || _ajustes.Silencio) return;   // 3.5: en silencio, tampoco
         // 3.1: los mapas que ya tienes completos (lo dijiste, o marcaste todos sus puntos) no se vuelven a ofrecer
         if (_ajustes.MapasCompletos.TryGetValue(_jugador.Personaje, out var completos) && completos.Contains(m.Id)) return;
         if (Mapas.PuntosEnCache(m.Id) is { Count: > 0 } pts && Explorador.Cuenta(m.Id, pts) is var (h, tot) && tot > 0 && h >= tot) return;
@@ -672,22 +674,43 @@ public partial class Panel : Window
     }
 
     /// <summary>Muestra la ventana y la pone delante (sin el «abrir o cerrar» de Ctrl + Alt + A): al abrir Alfa Wars cuando ya está abierto.</summary>
-    public void TraerVentana()
+    public void TraerVentana(bool sola = false)
     {
-        if (_ventana is null || !_ventana.IsLoaded) AbrirVentana();
-        else _ventana.Show();
-        if (_ventana is null) return;
+        // 3.5: si se abre sola (al arrancar) con Guild Wars 2 delante, se enseña sin quitarle el teclado al juego
+        bool sinFoco = sola && JuegoConFoco();
+        if (_ventana is null || !_ventana.IsLoaded) AbrirVentana(sinFoco);
+        else { _ventana.ShowActivated = !sinFoco; _ventana.Show(); }
+        if (_ventana is null || sinFoco) return;
         if (_ventana.WindowState == WindowState.Minimized) _ventana.WindowState = WindowState.Normal;
         // Aunque Windows no le dé el foco, que se vea encima del resto (cuando ya se ha dibujado)
         var v = _ventana;
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => { v.Topmost = true; v.Topmost = false; v.Activate(); });
     }
 
-    private void AbrirVentana()
+    /// <summary>3.5: ¿tiene el teclado Guild Wars 2 (no Alfa Wars)?</summary>
+    internal bool JuegoConFoco()
+    {
+        GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
+        return pid != PidPropio && JuegoDelante();
+    }
+
+    // 3.5: con la ventana cerrada, por debajo de 150 MB: cada 5 minutos se mira y, si ha vuelto a crecer, se suelta lo que no se usa
+    internal const long MemoriaObjetivoMb = 150;
+    private DateTime _memoriaMirada = DateTime.UtcNow;
+    private void VigilarMemoria()
+    {
+        if (DateTime.UtcNow - _memoriaMirada < TimeSpan.FromMinutes(5)) return;
+        _memoriaMirada = DateTime.UtcNow;
+        if (_ventana is { IsLoaded: true, IsVisible: true } || _menu is { IsVisible: true }) return;
+        if (Diagnostico.MemoriaMb() > MemoriaObjetivoMb) Diagnostico.SoltarMemoria("más de 150 MB con la ventana cerrada");
+    }
+
+    private void AbrirVentana() => AbrirVentana(false);
+    private void AbrirVentana(bool sinFoco)
     {
         if (_ventana is null || !_ventana.IsLoaded)
         {
-            _ventana = new VentanaAlfa();
+            _ventana = new VentanaAlfa { ShowActivated = !sinFoco };
             _ventana.Closed += (_, _) => VentanaOculta();
             _ventana.IsVisibleChanged += (_, e) => { if (e.NewValue is false) VentanaOculta(); };
             _ventana.Show();
@@ -736,7 +759,7 @@ public partial class Panel : Window
         if (!_avisadoBandeja)
         {
             _avisadoBandeja = true;
-            _bandeja.ShowBalloonTip(5000, "Alfa Wars sigue abierto", "El panel está oculto. En el juego, pulsa el lobo → Más → «Panel con todo» para volver a verlo. Para salir: clic derecho en este icono → Salir.", System.Windows.Forms.ToolTipIcon.Info);
+            _bandeja.ShowBalloonTip(5000, "Alfa Wars sigue abierto", "En el juego, pulsa el lobo para abrir su menú; Ctrl+Alt+A abre la ventana. Para salir: clic derecho en este icono → Salir.", System.Windows.Forms.ToolTipIcon.Info);
         }
     }
 

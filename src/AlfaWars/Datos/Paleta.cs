@@ -13,10 +13,10 @@ public static class Paleta
 {
     public static readonly Comando[] Fijos =
     {
-        new("⌂", "Inicio", "Ir a", "tab:Inicio", "home principal resumen plan de hoy"),
-        new("☀", "Hoy: tareas diarias y semanales", "Ir a", "tab:Hoy", "daily weekly diarias bóveda artesania jefes"),
+        new("✦", "Ahora: para ti", "Ir a", "tab:Inicio", "home principal resumen plan de hoy inicio qué hago ahora"),
+        new("☀", "Ahora: hoy (tareas diarias y semanales)", "Ir a", "tab:Hoy", "daily weekly diarias bóveda artesania jefes"),
         new("⏰", "Eventos y jefes del mundo", "Ir a", "tab:Eventos", "events world boss meta temporizador horario"),
-        new("🛡", "Tu cuenta: inventario y cartera", "Ir a", "tab:Cuenta", "account bank banco inventario materiales cartera wallet"),
+        new("🛡", "Mi cuenta: inventario y cartera", "Ir a", "tab:Cuenta", "account bank banco inventario materiales cartera wallet"),
         new("⚔", "Personajes", "Ir a", "tab:Personajes", "characters equipo build"),
         new("🏆", "Logros y colecciones", "Ir a", "tab:Logros", "achievements collections puntos"),
         new("◉", "Oro: resumen", "Ir a", "tab:Oro", "gold dinero valor"),
@@ -28,8 +28,9 @@ public static class Paleta
         new("💎", "Oro: gemas y monedas", "Ir a", "oro:Gemas", "gems cambio de gemas"),
         new("⏱", "Oro: sesión de farmeo (oro por hora)", "Ir a", "oro:Sesion", "farm session gold per hour tracker sesion farmeo"),
         new("📖", "Enciclopedia: buscar un objeto", "Ir a", "tab:Enciclopedia", "items objetos recetas wiki"),
-        new("🎯", "Mis objetivos", "Ir a", "tab:Objetivos", "goals ruta legendaria"),
-        new("🧭", "Guías de mapas y exploración", "Ir a", "tab:Guias", "guides map completion exploracion mapa vistas"),
+        new("💡", "Metas: ideas (hacer oro, subir de nivel, legendarias)", "Ir a", "tab:Metas", "metas ideas hacer oro subir de nivel legendarias colecciones"),
+        new("🎯", "Metas: mis metas", "Ir a", "tab:Objetivos", "goals ruta legendaria objetivos mis objetivos"),
+        new("🧭", "Metas: rutas por los mapas", "Ir a", "tab:Guias", "guides map completion exploracion mapa vistas guias guías"),
         new("🎓", "Tus maestrías: lo que llevas y para qué te llegan los puntos", "Ir a", "cuenta:MAESTRÍAS", "mastery masteries maestria puntos de maestria entrenar montura planeo"),
         new("🏆", "Logros que dan puntos de maestría: los que tienes más cerca", "Ir a", "cuenta:MAESTRÍAS#logros", "mastery points achievements logros puntos de maestria conseguir donde"),
         new("⚜", "Tu armería legendaria: huecos que te faltan y la legendaria que tienes más cerca", "Ir a", "cuenta:ARMERÍA LEGENDARIA", "legendary armory legendarias armeria legendaria siguiente cual fabricar"),

@@ -169,9 +169,10 @@ public partial class VentanaAlfa
 
         bool Va(Punto p) => Explorador.EnRuta(_modoFicha, p.Tipo);
         var visibles = orden.Concat(_puntosFicha.Where(p => Va(p) && hechos.Contains(p.Clave))).Concat(_puntosFicha.Where(p => !Va(p)));
-        ListaPuntos.ItemsSource = visibles.Select(p => new PuntoVM(p, hechos.Contains(p.Clave), p.Icono,
+        ListaPuntos.ItemsSource = visibles.Select(p => new PuntoVM(p, hechos.Contains(p.Clave) && !Explorador.EsDuda(m.Id, p), p.Icono,
             Textos.Pincel(Va(p) ? ColorTipo[p.Tipo] : "#5A635A"),
-            p.Nombre, Punto.NombreTipo(p.Tipo) + (p.Nivel > 0 ? $" · nivel {p.Nivel}" : "") + (Va(p) ? "" : " · fuera de la ruta"),
+            p.Nombre, Punto.NombreTipo(p.Tipo) + (p.Nivel > 0 ? $" · nivel {p.Nivel}" : "") + (Va(p) ? "" : " · fuera de la ruta")
+                + (Explorador.EsDuda(m.Id, p) ? " · ¿hecho? Lo di por hecho al pasar: márcalo si lo hiciste" : ""),
             p.Chat ?? "")).ToList();
     }
 

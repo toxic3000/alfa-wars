@@ -71,6 +71,8 @@ public sealed class GuiaJuego : VentanaJuego
     private bool _haySeguir, _varios;
 
     public Action? AlHecho, AlSaltar, AlParar, AlSeguir;
+    public Action<bool>? AlVotar;   // 3.5: 👍 / 👎 a la flecha
+    private readonly Border _voto;
     public Action<Punto>? AlCopiar;
 
     public GuiaJuego()
@@ -96,6 +98,14 @@ public sealed class GuiaJuego : VentanaJuego
         _barra = new Border { CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, Height = 4 };
         _ruta.Children.Add(new Grid { Height = 4, Margin = new Thickness(0, 8, 0, 0), Children = { new Border { CornerRadius = new CornerRadius(2), Background = Suave }, _barra } });
         _ruta.Children.Add(_botones);
+        // 3.5: la primera vez en cada ruta, ¿te llevó bien la flecha? Un 👎 guarda dónde, para arreglarlo
+        var bien = Boton(Centro("👍 Sí", "#FFFFFF"), () => AlVotar?.Invoke(true), "Sí, me llevó bien");
+        var mal = Boton(Centro("👎 No", "#FFFFFF"), () => AlVotar?.Invoke(false), "No: apuntaba mal");
+        bien.Width = mal.Width = 64; mal.Margin = new Thickness(6, 0, 0, 0);
+        var pregunta = Texto(12.5, Tenue); pregunta.Text = "¿Te llevó bien la flecha?"; pregunta.VerticalAlignment = VerticalAlignment.Center;
+        var votos = new StackPanel { Orientation = Orientation.Horizontal, Children = { bien, mal } }; DockPanel.SetDock(votos, Dock.Right);
+        _voto = new Border { Margin = new Thickness(0, 8, 0, 0), Visibility = Visibility.Collapsed, Child = new DockPanel { Children = { votos, pregunta } } };
+        _ruta.Children.Add(_voto);
 
         _ofertaTexto = Texto(14.5, Blanco, true); _ofertaTexto.TextWrapping = TextWrapping.Wrap;
         var si = Boton(Centro("✔  Sí, guíame", "#101410"), () => { var a = _si; QuitarOferta(); a?.Invoke(); }, "Sí, guíame", 8, "#8BE04E");
@@ -147,6 +157,13 @@ public sealed class GuiaJuego : VentanaJuego
             if (varios) Uno("⏭ Luego", "Dejarlo para el final", () => AlSaltar?.Invoke());
             Uno("■ Parar", "Dejar de guiarme", () => AlParar?.Invoke());
         }
+    }
+
+    /// <summary>3.5: enseña o quita la pregunta «¿Te llevó bien la flecha?».</summary>
+    public void PedirVoto(bool ver)
+    {
+        var v = ver ? Visibility.Visible : Visibility.Collapsed;
+        if (_voto.Visibility != v) _voto.Visibility = v;
     }
 
     /// <summary>Un aviso, unos segundos, debajo del cuadro (o solo, si no hay ruta).</summary>

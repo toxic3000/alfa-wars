@@ -40,7 +40,7 @@ public class PruebasVender071
 
     [Fact]
     public void Lo_que_guardas_para_tus_objetivos_va_delante() =>
-        Assert.StartsWith("guardas 5 para tus objetivos · véndelo ya", Analisis.MotivoVenta(P(1000, 1050), 5, 10));
+        Assert.StartsWith("guardas 5 para tus metas · véndelo ya", Analisis.MotivoVenta(P(1000, 1050), 5, 10));
 
     [Fact]
     public void Las_incursiones_salen_con_su_nombre_oficial_en_espanol()

@@ -20,7 +20,7 @@
     "titulo": "Alfa Wars en tres pasos",
     "items": [
       {"titulo": "Instálalo", "texto": "Abre **Instalar-AlfaWars.exe** y deja marcado «Iniciar Alfa Wars con Windows»."},
-      {"titulo": "Contesta el asistente", "texto": "El asistente te pide tu clave de API (opcional), cuánto juegas, qué juegas y cómo funciona con el juego."},
+      {"titulo": "Contesta el asistente", "texto": "El asistente solo te pregunta dos cosas: tu clave de API (opcional) y qué juegas. Al terminar se abre **¿Qué hago ahora?**."},
       {"titulo": "Abre Guild Wars 2", "texto": "En «Ventana a pantalla completa». Haz clic en el lobo de arriba a la izquierda para abrir el menú; [[Ctrl]]+[[Alt]]+[[A]] abre la ventana."}
     ]
   },
@@ -33,33 +33,55 @@
       "bloques": [
         {"t": "intro", "texto": "Alfa Wars es un programa para Windows que te acompaña mientras juegas Guild Wars 2: te dice qué te conviene hacer hoy, cuándo empieza cada jefe del mundo, cuánto vale lo que tienes, cómo llegar a tus metas y qué camino seguir para conseguir cualquier objeto, desde un material hasta una legendaria. Dentro del juego, un lobo junto a los iconos de arriba a la izquierda abre su menú: eliges qué hacer y sigues las flechas del suelo."},
         {"t": "ilustracion", "id": "flujo", "e": {"juego": "Guild Wars 2", "juego_tx": "Tu juego, sin tocarlo", "mumble": "MumbleLink: mapa, posición y personaje", "alfa": "Alfa Wars", "alfa_tx": "La ventana, el lobo y su menú, en tu ordenador", "api": "API oficial: tu cuenta (con tu clave)", "anet": "ArenaNet", "anet_tx": "La API oficial de Guild Wars 2", "nunca": "Alfa Wars solo lee: nunca escribe en el juego ni pulsa teclas por ti."}, "pie": "De dónde saca Alfa Wars lo que sabe."},
-        {"t": "nota", "texto": "**Lo nuevo hasta la 3.4.** Desde la 2.0 llegaron: las **maestrías** (para qué te alcanzan tus puntos sin gastar y los logros que dan punto de maestría que tienes más cerca), la **armería legendaria** (los huecos que te faltan, lo que más te sirve y la legendaria que tienes más cerca), **revisar el equipo** de tus personajes y sus **cumpleaños**, **rutas** de legendarias sin huecos ni cientos de cofres diarios, el **metaevento que te hace falta** y, en la 3.0, **Tu cuenta en un vistazo**, en Inicio. **En la 3.1:** Alfa Wars **dentro del juego**: el lobo junto a los iconos del juego abre su menú (lo que antes era el panel) y la ruta de tu guía se pinta sobre el mapa y el minimapa; la pestaña **Metas** (hacer oro, subir de nivel, legendarias y colecciones); **Para ti**, en Inicio; **Preparando Alfa Wars**, que descarga los datos antes que nada; una sola ventana, y tarjetas y pestañas más claras. **En la 3.2:** Alfa Wars **se actualiza sola** (un aviso arriba de la ventana, con **Actualizar ahora**), **Calibrar con el juego** para que la ruta caiga en su sitio, el **informe de salud** en Ajustes, y el lobo ya no tapa el icono del Bazar del León Negro. **En la 3.3:** **flechas en el suelo** del juego hasta tu destino, rutas de lo que tú quieras (puntos de héroe, misiones, eventos…), e **Inicio** y **Guías** mucho más visuales. **En la 3.4:** **abre sin esperas**, el botón **¿Qué hago ahora?** y **Llévame** hasta los eventos."},
+        {
+          "t": "nota",
+          "texto": "**Lo nuevo hasta la 3.5.** Desde la 2.0 llegaron: las **maestrías** (para qué te alcanzan tus puntos sin gastar y los logros que dan punto de maestría que tienes más cerca), la **armería legendaria** (los huecos que te faltan, lo que más te sirve y la legendaria que tienes más cerca), **revisar el equipo** de tus personajes y sus **cumpleaños**, **rutas** de legendarias sin huecos ni cientos de cofres diarios, el **metaevento que te hace falta** y, en la 3.0, **Tu cuenta en un vistazo**, en Inicio. **En la 3.1:** Alfa Wars **dentro del juego**: el lobo junto a los iconos del juego abre su menú (lo que antes era el panel) y la ruta de tu guía se pinta sobre el mapa y el minimapa; la pestaña **Metas** (hacer oro, subir de nivel, legendarias y colecciones); **Para ti**, en Inicio; **Preparando Alfa Wars**, que descarga los datos antes que nada; una sola ventana, y tarjetas y pestañas más claras. **En la 3.2:** Alfa Wars **se actualiza sola** (un aviso arriba de la ventana, con **Actualizar ahora**), **Calibrar con el juego** para que la ruta caiga en su sitio, el **informe de salud** en Ajustes, y el lobo ya no tapa el icono del Bazar del León Negro. **En la 3.3:** **flechas en el suelo** del juego hasta tu destino, rutas de lo que tú quieras (puntos de héroe, misiones, eventos…), e **Inicio** y **Guías** mucho más visuales. **En la 3.4:** **abre sin esperas**, el botón **¿Qué hago ahora?** y **Llévame** hasta los eventos. **En la 3.5:** menos cosas y que no moleste: **7 grupos** en vez de 12 pestañas, **Ajustes** en dos niveles, solo 3 atajos, un modo **Silencio**, como mucho 3 propuestas por partida y **Volver a la versión anterior**; y **¿Qué hago ahora?** aprende de lo que eliges y arma un **plan de 1 hora**."
+        },
         {"t": "h", "texto": "Lo que hace y lo que no"},
-        {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "juego", "titulo": "Es un programa aparte", "texto": "No se instala dentro de GW2 ni toca el juego: el lobo, su menú y la ruta se dibujan encima, como hacen Blish HUD o TacO. Tampoco lo abre el juego: ábrelo tú antes de jugar o deja que arranque con Windows."},
-          {"icono": "ojo", "titulo": "Solo lee", "texto": "Lo que GW2 comparte con programas externos (MumbleLink: mapa, posición, si estás en combate) y la API oficial de ArenaNet."},
-          {"icono": "check", "titulo": "No automatiza nada", "texto": "No juega por ti, no pulsa teclas y no toca los archivos del juego. Así respeta las reglas de ArenaNet para herramientas de terceros."},
-          {"icono": "llave", "titulo": "La clave de API es opcional", "texto": "Sin clave ya tienes la Enciclopedia, Eventos, las guías de mapas y parte de Oro. Con clave, Alfa Wars sabe lo que tienes y descuenta lo que ya hiciste."}
-        ]},
-        {"t": "h", "texto": "Las pestañas de la ventana"},
-        {"t": "p", "texto": "Alfa Wars tiene una sola ventana: se abre al arrancar y la puedes llevar a otro monitor. Arriba están sus pestañas; **Metas** es la segunda."},
-        {"t": "ilustracion", "id": "pestanas", "e": {"items": [
-          {"icono": "inicio", "es": "Inicio", "texto": "Qué hacer, en ocho botones grandes"},
-          {"icono": "metas", "es": "Metas", "texto": "Hacer oro, subir de nivel y legendarias"},
-          {"icono": "hoy", "es": "Hoy", "texto": "Lo diario y lo semanal"},
-          {"icono": "eventos", "es": "Eventos", "texto": "Jefes y metaeventos con su hora"},
-          {"icono": "cuenta", "es": "Cuenta", "texto": "Lo que tienes y dónde está"},
-          {"icono": "personajes", "es": "Personajes", "texto": "Equipo, atributos y build"},
-          {"icono": "logros", "es": "Logros", "texto": "Logros y colecciones"},
-          {"icono": "oro", "es": "Oro", "texto": "Valor de tu cuenta y cómo ganar oro"},
-          {"icono": "libro", "es": "Enciclopedia", "texto": "Todos los objetos del juego"},
-          {"icono": "objetivo", "es": "Mis objetivos", "texto": "La ruta de lo que sigues"},
-          {"icono": "mapa", "es": "Guías", "texto": "Mapas y misiones, con flechas"},
-          {"icono": "ajustes", "es": "Ajustes", "texto": "Clave, dentro del juego, colores y copias"},
-          {"icono": "paleta", "es": "¿Qué quieres hacer?", "texto": "Buscar cualquier cosa ([[Ctrl]]+[[K]])"}
-        ]}, "pie": "Cada pestaña, con su nombre tal como sale en pantalla."},
-        {"t": "consejo", "texto": "¿No sabes dónde está algo? Pulsa [[Ctrl]]+[[K]] en la ventana y escribe lo que buscas: «vender», «jefes», «karma», «copia»… Te lleva a la pestaña, la acción o el objeto. Con «qué es» te explica palabras del juego."},
-        {"t": "teclas", "titulo": "Atajos de teclado (en la ventana)", "items": [{"teclas": ["F1"], "texto": "Ver todos los atajos (en **Ajustes**)."}, {"teclas": ["Ctrl", "K"], "texto": "**¿Qué quieres hacer?**: buscar cualquier cosa."}, {"teclas": ["Ctrl", "F"], "texto": "La búsqueda de la pestaña en la que estás."}, {"teclas": ["Ctrl", "1…0"], "texto": "Ir a una pestaña, de Inicio a Guías (**Metas** no tiene número)."}, {"teclas": ["Ctrl", "Tab"], "texto": "La pestaña siguiente."}, {"teclas": ["F5"], "texto": "Leer tu cuenta al momento."}, {"teclas": ["Ctrl", "Z"], "texto": "Deshacer lo último que quitaste (durante 10 segundos)."}, {"teclas": ["Ctrl", ","], "texto": "Abrir **Ajustes**."}]}
+        {
+          "t": "tarjetas",
+          "cols": 2,
+          "items": [
+            {"icono": "juego", "titulo": "Es un programa aparte", "texto": "No se instala dentro de GW2 ni toca el juego: el lobo, su menú y la ruta se dibujan encima, como hacen Blish HUD o TacO. Tampoco lo abre el juego: ábrelo tú antes de jugar o deja que arranque con Windows."},
+            {"icono": "ojo", "titulo": "Solo lee", "texto": "Lo que GW2 comparte con programas externos (MumbleLink: mapa, posición, si estás en combate) y la API oficial de ArenaNet."},
+            {"icono": "check", "titulo": "No automatiza nada", "texto": "No juega por ti, no pulsa teclas y no toca los archivos del juego. Así respeta las reglas de ArenaNet para herramientas de terceros."},
+            {"icono": "llave", "titulo": "La clave de API es opcional", "texto": "Sin clave ya tienes la Enciclopedia, Eventos, las **Rutas** por los mapas y parte de Oro. Con clave, Alfa Wars sabe lo que tienes y descuenta lo que ya hiciste."}
+          ]
+        },
+        {"t": "h", "texto": "Los grupos de la ventana"},
+        {"t": "p", "texto": "Alfa Wars tiene una sola ventana: se abre al arrancar y la puedes llevar a otro monitor. Arriba están sus **7 grupos**; los que tienen varias secciones las enseñan debajo (por ejemplo, **Metas**: **Ideas**, **Mis metas** y **Rutas**)."},
+        {
+          "t": "ilustracion",
+          "id": "pestanas",
+          "e": {
+            "items": [
+              {"icono": "inicio", "es": "Ahora", "texto": "Para ti (¿Qué hago ahora? y ocho botones) y Hoy (lo diario y lo semanal)"},
+              {"icono": "eventos", "es": "Eventos", "texto": "Jefes y metaeventos con su hora"},
+              {"icono": "cuenta", "es": "Mi cuenta", "texto": "Cuenta, Personajes y Logros"},
+              {"icono": "oro", "es": "Oro", "texto": "Valor de tu cuenta y cómo ganar oro"},
+              {"icono": "metas", "es": "Metas", "texto": "Ideas (oro, nivel, legendarias), Mis metas (la ruta de lo que sigues) y Rutas (mapas y misiones, con flechas)"},
+              {"icono": "libro", "es": "Enciclopedia", "texto": "Todos los objetos del juego"},
+              {"icono": "ajustes", "es": "Ajustes", "texto": "Lo básico arriba; el resto en «Más opciones», con buscador"},
+              {"icono": "paleta", "es": "Buscar o ir a…", "texto": "Ir a cualquier sitio o buscar cualquier cosa ([[Ctrl]]+[[K]])"}
+            ]
+          },
+          "pie": "Cada grupo, con su nombre tal como sale en pantalla."
+        },
+        {"t": "consejo", "texto": "¿No sabes dónde está algo? Pulsa [[Ctrl]]+[[K]] (**Buscar o ir a…**) y escribe lo que buscas: «vender», «jefes», «karma», «copia»… Te lleva al grupo, la acción o el objeto. Con «qué es» te explica palabras del juego."},
+        {
+          "t": "teclas",
+          "titulo": "Atajos de teclado (en la ventana)",
+          "items": [
+            {"teclas": ["F1"], "texto": "Ver todos los atajos (en **Ajustes**)."},
+            {"teclas": ["Ctrl", "K"], "texto": "**Buscar o ir a…**: ir a cualquier sitio o buscar cualquier cosa."},
+            {"teclas": ["Ctrl", "F"], "texto": "La búsqueda de la sección en la que estás."},
+            {"teclas": ["Ctrl", "1…6"], "texto": "Ir a un grupo, de **Ahora** a **Enciclopedia**."},
+            {"teclas": ["Ctrl", "Tab"], "texto": "La sección siguiente."},
+            {"teclas": ["F5"], "texto": "Leer tu cuenta al momento."},
+            {"teclas": ["Ctrl", "Z"], "texto": "Deshacer lo último que quitaste (durante 10 segundos)."},
+            {"teclas": ["Ctrl", ","], "texto": "Abrir **Ajustes**."}
+          ]
+        }
       ]
     },
     {
@@ -68,7 +90,7 @@
       "lema": "De la descarga al lobo dentro del juego en unos minutos.",
       "icono": "instalar",
       "bloques": [
-        {"t": "intro", "texto": "Necesitas Windows y Guild Wars 2. El instalador no pide permisos de administrador y tarda unos segundos; después, un asistente deja todo listo."},
+        {"t": "intro", "texto": "Necesitas Windows y Guild Wars 2. El instalador no pide permisos de administrador y tarda unos segundos; después, un asistente de dos preguntas deja todo listo."},
         {"t": "pasos", "items": [
           "Descarga **Instalar-AlfaWars.exe** de la página de versiones (*Releases*) del proyecto en GitHub.",
           "Ábrelo y sigue sus cuatro pantallas. Se instala en tu usuario y crea accesos en el escritorio y en el menú Inicio.",
@@ -85,10 +107,24 @@
         {"t": "lista", "titulo": "La enciclopedia viene dentro del instalador, así que Alfa Wars se abre lista:", "items": ["objetos, recetas, logros y colecciones, desde el primer momento;", "si hay datos nuevos, se descargan solos en segundo plano;", "mientras tanto puedes usarlo todo;", "si la descarga falla, sigues con la enciclopedia que ya tienes."]},
         {"t": "nota", "texto": "Ya casi nunca sale. Si ves **Preparando Alfa Wars**, es que la enciclopedia no se pudo leer y se está descargando otra vez: espera unos minutos o pulsa **Intentar otra vez**."},
         {"t": "h", "texto": "El asistente de bienvenida"},
-        {"t": "dos", "img": "asistente", "lado": "izq", "prop": "50", "pie": "El asistente de bienvenida (captura de una versión anterior).", "bloques": [
-          {"t": "p", "texto": "La primera vez te recibe un asistente. Todo lo que elijas se cambia después en **Ajustes**."},
-          {"t": "pasos", "items": ["**Conecta tu cuenta** (opcional): pega tu clave de API.", "**La enciclopedia**: ya está descargada; el paso solo lo confirma.", "**¿Cuánto juegas?** «Estoy empezando» explica cada pestaña al abrirla; «Ya juego bastante» va al grano.", "**¿Qué juegas?** Marca lo tuyo, puedes marcar varios: mundo abierto (jefes del mundo, metaeventos, cofres y exploración), McM, JcJ, e incursiones, fractales y mazmorras. Lo que no marques sale plegado en **Hoy** y **Cuenta**: un clic en su título lo despliega.", "**Cómo funciona con el juego**: marca **Iniciar Alfa Wars con Windows** (recomendado)."]}
-        ]},
+        {
+          "t": "dos",
+          "img": "asistente",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "El asistente de bienvenida: dos preguntas y listo.",
+          "bloques": [
+            {"t": "p", "texto": "La primera vez te recibe un asistente con solo dos preguntas. Todo se cambia después en **Ajustes**."},
+            {
+              "t": "pasos",
+              "items": [
+                "**Conecta tu cuenta** (opcional): pega tu clave de API.",
+                "**¿Qué juegas?** Marca lo tuyo, puedes marcar varios: mundo abierto (jefes del mundo, metaeventos, cofres y exploración), McM, JcJ, e incursiones, fractales y mazmorras. Lo que no marques sale plegado en **Hoy** y **Cuenta**: un clic en su título lo despliega.",
+                "Al pulsar **Empezar** se abre **¿Qué hago ahora?**. La enciclopedia ya viene con Alfa Wars; debajo puedes marcar **Iniciar Alfa Wars con Windows** (recomendado)."
+              ]
+            }
+          ]
+        },
         {"t": "consejo", "texto": "¿Cambiaste de idea? Abre el asistente cuando quieras: [[Ctrl]]+[[K]] y escribe «asistente». Si vienes de una versión anterior, sale marcado lo que ya tenías desplegado, y solo cambia lo que tú cambies."},
         {"t": "h", "texto": "Tu clave de API"},
         {"t": "pasos", "items": [
@@ -117,76 +153,214 @@
       "icono": "panel",
       "bloques": [
         {"t": "intro", "texto": "Con GW2 en «Ventana a pantalla completa», Alfa Wars pone un lobo junto a los iconos de arriba a la izquierda del juego. Haz clic en él, elige un dibujo y sigue las flechas."},
-        {"t": "dos", "img": "juego-menu", "lado": "izq", "prop": "50", "pie": "El menú del lobo (dibujo de muestra, no es una captura de GW2).", "bloques": [{"t": "lista", "titulo": "**¿Qué quieres hacer?**", "items": ["**¿Qué hago ahora?**: di si tienes 15 min, 30 min o 1 hora y te propone una sola cosa. **Llévame** la empieza; **Otra idea** propone otra.", "**Explorar el mapa**, **Puntos de héroe** o **Puntos de dominio**: empieza en tu mapa; si ahí ya no te queda nada, te lleva a otro.", "**Misión**: las que siguen en tu historia, o busca otra por su nombre.", "**Ir a un evento**: los próximos, para ir directo.", "**Más**: **Puntos de ruta**, **Vistas**, **Corazones**, **Panel con todo**, **Abrir Alfa Wars** y **Ajustes**.", "Si ya te está guiando, **Parar** quita la ruta."]}]},
-        {"t": "lista", "titulo": "El lobo:", "items": ["un clic abre o cierra el menú; también [[Ctrl]]+[[Alt]]+[[O]] o **Menú dentro del juego**, en el icono de Alfa Wars junto al reloj;", "se mueve arrastrándolo, sin más, y se recuerda dónde lo dejaste;", "empieza a 400 px de la esquina (más, si Windows agranda la pantalla), para no tapar el icono del León Negro;", "un punto sobre el lobo quiere decir que hay avisos esperando: salen solos bajo el cuadro pequeño en cuanto se puede;", "en **Ajustes → Dentro del juego** puedes enseñarlo u ocultarlo y **Volver a poner el lobo en su sitio**."]},
+        {
+          "t": "dos",
+          "img": "juego-menu",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "El menú del lobo (dibujo de muestra, no es una captura de GW2).",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "**¿Qué quieres hacer?**",
+              "items": [
+                "**¿Qué hago ahora?**: di si tienes 15 min, 30 min o 1 hora y te propone una sola cosa. **Llévame** la empieza; **Otra idea** propone otra.",
+                "**Explorar el mapa**, **Puntos de héroe** o **Puntos de dominio**: empieza en tu mapa; si ahí ya no te queda nada, te lleva a otro.",
+                "**Misión**: las que siguen en tu historia, o busca otra por su nombre.",
+                "**Ir a un evento**: los próximos, para ir directo.",
+                "**Más**: **Puntos de ruta**, **Vistas**, **Corazones**, **Silencio** (dentro del juego, nada que no pidas), **Abrir Alfa Wars** y **Ajustes**.",
+                "Si ya te está guiando, **Parar** quita la ruta."
+              ]
+            }
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "El lobo:",
+          "items": [
+            "un clic abre o cierra el menú; también [[Ctrl]]+[[Alt]]+[[O]] o **Menú dentro del juego**, en el icono de Alfa Wars junto al reloj;",
+            "se mueve arrastrándolo, sin más, y se recuerda dónde lo dejaste;",
+            "empieza a 400 px de la esquina (más, si Windows agranda la pantalla), para no tapar el icono del León Negro;",
+            "un punto sobre el lobo quiere decir que hay avisos esperando: salen solos bajo el cuadro pequeño en cuanto se puede;",
+            "en **Ajustes → Lo básico** puedes enseñarlo u ocultarlo; **Volver a poner el lobo en su sitio** está en **Más opciones → Dentro del juego**;",
+            "la primera vez que lo ves, el lobo da un saltito y te dice «Haz clic aquí»."
+          ]
+        },
         {"t": "h", "texto": "El camino en el suelo"},
-        {"t": "dos", "img": "juego-camino", "lado": "der", "prop": "50", "pie": "Las flechas hasta un punto de héroe (dibujo de muestra).", "bloques": [{"t": "lista", "items": ["**Flechas de color** desde tus pies hasta el siguiente punto: doradas para los puntos de héroe, turquesa para los de dominio, rosas para las misiones…", "**Una columna de luz** marca el destino.", "Lo que ya anduviste desaparece.", "¿El destino no sale en pantalla? Una flecha en el borde te dice hacia dónde girar.", "Se quita en **Ajustes → Dentro del juego** → **Pintar el camino en el suelo del juego (flechas y faro)**."]}]},
+        {
+          "t": "dos",
+          "img": "juego-camino",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Las flechas hasta un punto de héroe (dibujo de muestra).",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "**Flechas de color** desde tus pies hasta el siguiente punto: doradas para los puntos de héroe, turquesa para los de dominio, rosas para las misiones…",
+                "**Una columna de luz** marca el destino.",
+                "Lo que ya anduviste desaparece.",
+                "¿El destino no sale en pantalla? Una flecha en el borde te dice hacia dónde girar.",
+                "Se quita en **Ajustes → Lo básico** → **Pintar el camino en el suelo del juego (flechas y faro)**."
+              ]
+            }
+          ]
+        },
         {"t": "nota", "texto": "El camino va siempre en línea recta: no rodea montañas ni sabe si hay que subir o bajar a una cueva. Si topas con una pared, busca tú el paso. En JcJ y McM no sale."},
         {"t": "h", "texto": "El cuadro pequeño"},
-        {"t": "dos", "img": "juego-cuadro", "lado": "izq", "prop": "50", "pie": "Al llegar, qué hacer y los botones (dibujo de muestra).", "bloques": [{"t": "lista", "items": ["Solo dice **adónde vas y qué sigue**, con la distancia y una flecha.", "Al acercarte o pasar el ratón salen los botones: **Hecho** (al siguiente), **Luego** (lo deja para el final) y **Parar** (quita la ruta).", "Arrástralo a donde quieras.", "Los avisos salen justo debajo.", "Se quita en **Ajustes → Dentro del juego** → **Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)**."]}]},
-        {"t": "h", "texto": "Panel con todo"},
-        {"t": "dos", "img": "panel", "marcas": "partes", "lado": "izq", "prop": "50", "leyenda": ["La cabecera: clic derecho abre sus opciones. Sus botones abren la ventana, pliegan el panel y lo cierran.", "El estado: tu personaje y la última lectura de la API.", "Tu oro y lo que falta para el reinicio diario.", "Tiempo de sesión y Bóveda del Brujo.", "Lo siguiente de tu plan de hoy (las 2 primeras cosas). Un clic abre Inicio.", "Tu guía u objetivo, con su flecha. Haz clic aquí para elegir una guía o explorar un mapa.", "Los próximos jefes del mundo y tus favoritos."], "bloques": [{"t": "p", "texto": "El panel de antes sigue ahí: lobo → **Más** → **Panel con todo**. Junta tu objetivo, tu plan, los eventos, la Bóveda y tu oro."}, {"t": "p", "texto": "Se oculta solo en las pantallas de carga, si el juego no está delante y, si lo eliges, con el mapa abierto o en combate."}], "pie": "El panel con todo (captura de fuera del juego, por eso dice «Esperando a Guild Wars 2»)."},
+        {
+          "t": "dos",
+          "img": "juego-cuadro",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "Al llegar, qué hacer y los botones (dibujo de muestra).",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "Solo dice **adónde vas y qué sigue**, con la distancia y una flecha.",
+                "Al acercarte o pasar el ratón salen los botones: **Hecho** (al siguiente), **Luego** (lo deja para el final) y **Parar** (quita la ruta).",
+                "Arrástralo a donde quieras.",
+                "Los avisos salen justo debajo.",
+                "Se quita en **Ajustes → Más opciones → Dentro del juego** → **Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)**."
+              ]
+            }
+          ]
+        },
+        {"t": "h", "texto": "Que no moleste"},
+        {
+          "t": "dos",
+          "img": "juego-voto",
+          "lado": "der",
+          "prop": "50",
+          "pie": "La primera vez en cada ruta: «¿Te llevó bien la flecha?» (dibujo de muestra).",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "**Como mucho 3 propuestas por partida** («… empieza en 6 min. ¿Vamos?»); si dejas pasar 2 seguidas, ninguna más hasta el día siguiente. Nunca en mazmorras, fractales, incursiones, McM ni JcJ.",
+                "**Silencio** (lobo → **Más**, o **Ajustes → Lo básico**): dentro del juego, nada que no pidas, ni avisos ni propuestas.",
+                "**¿Te llevó bien la flecha?** Cerca del primer punto de cada ruta: **Sí** o **No**. Un **No** apunta en tu PC el mapa, el punto y hacia dónde apuntaba, para arreglarlo (sale en **Ajustes → Salud**).",
+                "**Lo que se da por hecho al pasar** (un punto que el juego no confirma) sale como **«¿hecho?»** en **Rutas**, sin tachar, hasta que lo marques tú o lo confirme la API.",
+                "Si Guild Wars 2 está delante, Alfa Wars **nunca le quita el teclado** al abrirse sola."
+              ]
+            }
+          ]
+        },
         {"t": "h", "texto": "La ruta, sobre el mapa del juego"},
-        {"t": "p", "texto": "Con una guía de exploración en marcha (en **Guías**), Alfa Wars pinta su ruta dentro del juego: puntos numerados sobre el mapa grande cuando lo abres y, si quieres, también sobre el minimapa. Como Blish HUD o TacO, solo dibuja encima: no toca el juego ni pulsa nada."},
-        {"t": "lista", "titulo": "En **Ajustes → Dentro del juego**:", "items": ["**Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)**;", "**También sobre el minimapa**;", "**Ajuste de la escala de la ruta**: si los puntos no caen en su sitio, usa **Calibrar con el juego…** (más abajo) o mueve este control (de 0,50 a 1,50) hasta que cuadren."]},
+        {"t": "p", "texto": "Con una guía de exploración en marcha (en **Rutas**), Alfa Wars pinta su ruta dentro del juego: puntos numerados sobre el mapa grande cuando lo abres y, si quieres, también sobre el minimapa. Como Blish HUD o TacO, solo dibuja encima: no toca el juego ni pulsa nada."},
+        {"t": "lista", "titulo": "En **Ajustes → Más opciones → Dentro del juego**:", "items": ["**Pintar la ruta de tu guía sobre el mapa del juego (al abrirlo)**;", "**También sobre el minimapa**;", "**Ajuste de la escala de la ruta**: si los puntos no caen en su sitio, usa **Calibrar con el juego…** (más abajo) o mueve este control (de 0,50 a 1,50) hasta que cuadren."]},
         {"t": "nota", "texto": "La ruta sale solo en el mapa de la guía que sigues. Dónde va cada punto se calcula con lo que el juego publica (MumbleLink); si en tu equipo los puntos no cuadran con el mapa, calibra con el juego o usa el ajuste de la escala."},
         {"t": "h", "texto": "Calibrar con el juego"},
-        {"t": "img", "img": "ajustes-juego", "pie": "Ajustes → Dentro del juego: el ajuste de la escala de la ruta y, debajo, «Calibrar con el juego…»."},
-        {"t": "pasos", "items": ["En **Ajustes → Dentro del juego**, pulsa **Calibrar con el juego…**.", "Ve al juego y abre el mapa grande ([[M]]).", "Arrastra el mapa para que tu personaje quede lejos del centro.", "Pon el ratón justo encima de la flecha de tu personaje y pulsa [[Ctrl]]+[[Alt]]+[[C]]. El ajuste de la escala de la ruta sale solo y la barra de Ajustes se pone en su sitio."]},
+        {"t": "p", "texto": "**La primera vez** que abres el mapa grande con una ruta en marcha, la calibración empieza sola: pon el ratón encima de la flecha de tu personaje y pulsa [[Ctrl]]+[[Alt]]+[[C]], o cierra el mapa si no quieres."},
+        {"t": "img", "img": "ajustes-juego", "pie": "Ajustes → Más opciones → Dentro del juego: el ajuste de la escala de la ruta y, debajo, «Calibrar con el juego…»."},
+        {
+          "t": "pasos",
+          "items": [
+            "En **Ajustes → Más opciones → Dentro del juego**, pulsa **Calibrar con el juego…**.",
+            "Ve al juego y abre el mapa grande ([[M]]).",
+            "Arrastra el mapa para que tu personaje quede lejos del centro.",
+            "Pon el ratón justo encima de la flecha de tu personaje y pulsa [[Ctrl]]+[[Alt]]+[[C]]. El ajuste de la escala de la ruta sale solo y la barra de Ajustes se pone en su sitio."
+          ]
+        },
         {"t": "lista", "titulo": "Mientras calibras:", "items": ["una franja encima del mapa te dice qué hacer; deja pasar el ratón, así que puedes arrastrar el mapa;", "solo se lee dónde está el cursor: no se pulsa ni se mueve nada en el juego;", "si el clic no tiene sentido (tu personaje en el centro, el ratón hacia el otro lado o un ajuste fuera de lo normal), lo dice y no cambia nada;", "tienes 3 minutos; después se cancela sola. Mientras tanto, el botón dice **Cancelar la calibración**."]},
         {"t": "nota", "texto": "Mientras calibras, [[Ctrl]]+[[Alt]]+[[C]] marca dónde está tu personaje en vez de copiar el punto de ruta del próximo evento. Si ese atajo lo tiene otro programa (o choca con [[AltGr]] en tu teclado), el botón te lo dice: cierra ese programa y vuelve a abrir Alfa Wars, o mueve la barra a mano."},
-        {"t": "h", "texto": "En este mapa"},
-        {"t": "lista", "titulo": "Una tarjeta del panel que cambia sola cuando entras en un mapa. Te dice lo que te queda en él:", "items": ["la próxima meta (metaevento) del mapa, o «ahora» si está en marcha y «ya hoy» si ya la hiciste;", "los desafíos de héroe de este mapa que ya hizo **el personaje que llevas** (necesita los permisos `characters` y `progression`);", "lo que ya marcaste explorando el mapa en **Guías**;", "cuántas percepciones de dominio tiene."]},
-        {"t": "p", "texto": "En el vestíbulo de los fractales (Fractales de la Niebla) enseña en su lugar los fractales del día. Para quitarla o volver a verla: clic derecho en la cabecera del panel → **Mostrar «en este mapa» y los fractales del día**; la misma opción está en **Ajustes → Dentro del juego**."},
-        {"t": "h", "texto": "Lo siguiente de tu plan"},
-        {"t": "p", "texto": "Debajo de la Bóveda, el panel enseña lo siguiente de tu **plan de hoy**: las 2 primeras cosas (no sale en el modo compacto). Un clic ahí abre **Inicio** con el plan completo. Para quitarlo o volver a verlo: **Ajustes → Dentro del juego** → **Mostrar lo siguiente de tu plan de hoy**."},
-        {"t": "nota", "texto": "Con el modo para retransmitir, lo que escribes tú (tu rutina y tus pendientes) sale sin nombres de personajes, en el panel del juego y en Inicio."},
-        {"t": "h", "texto": "A tu gusto"},
-        {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "raton", "titulo": "Clic derecho en la cabecera", "texto": "Bloquear posición, atravesable, modo compacto, qué secciones ver, tamaño, ancho, llevarlo a una esquina, sonidos, cuándo ocultarse y **Salir de Alfa Wars**."},
-          {"icono": "panel", "titulo": "Perfiles", "texto": "Cambian de golpe lo que se ve: Completo, Raid, Explorar o Mínimo. En JcJ y en McM el perfil cambia solo."},
-          {"icono": "ojo", "titulo": "Atravesable", "texto": "Con [[Ctrl]]+[[Alt]]+[[T]] los clics pasan al juego y el panel no estorba; su marco cambia de color. El mismo atajo lo devuelve."},
-          {"icono": "bandeja", "titulo": "Icono junto al reloj", "texto": "Al pasar el ratón ves tu oro y el reinicio. Su menú abre la ventana, abre o cierra el **Menú dentro del juego**, cambia lo atravesable y tiene **Salir**."}
-        ]},
-        {"t": "nota", "texto": "La **×** del panel solo lo cierra: Alfa Wars sigue abierto junto al reloj, y lobo → **Más** → **Panel con todo** lo vuelve a abrir. Para cerrar Alfa Wars del todo: clic derecho en su icono junto al reloj → **Salir**, **Salir de Alfa Wars** en las opciones del panel, o [[Mayús]] + clic en la **×**."},
-        {"t": "teclas", "titulo": "Atajos de teclado (con el juego delante)", "items": [
-          {"teclas": ["Ctrl", "Alt", "A"], "texto": "Abrir o cerrar la ventana de Alfa Wars."},
-          {"teclas": ["Ctrl", "Alt", "O"], "texto": "Abrir o cerrar el menú dentro del juego."},
-          {"teclas": ["Ctrl", "Alt", "→"], "texto": "Siguiente paso de la guía. Explorando un mapa: saltar este punto."},
-          {"teclas": ["Ctrl", "Alt", "←"], "texto": "Paso anterior de la guía."},
-          {"teclas": ["Ctrl", "Alt", "H"], "texto": "Marcar como hecho el paso de tu objetivo."},
-          {"teclas": ["Ctrl", "Alt", "J"], "texto": "Marcar como hecho el corazón o desafío que exploras."},
-          {"teclas": ["Ctrl", "Alt", "R"], "texto": "Reordenar la exploración desde donde estás."},
-          {"teclas": ["Ctrl", "Alt", "G"], "texto": "Abrir la pestaña Oro."},
-          {"teclas": ["Ctrl", "Alt", "E"], "texto": "Abrir la pestaña Eventos."},
-          {"teclas": ["Ctrl", "Alt", "C"], "texto": "Copiar el punto de ruta del próximo evento, para pegarlo en el chat. Mientras calibras: marca dónde está tu personaje."},
-          {"teclas": ["Ctrl", "Alt", "T"], "texto": "Panel atravesable: los clics van al juego."}
-        ]},
+        {
+          "t": "teclas",
+          "titulo": "Atajos de teclado (con el juego delante)",
+          "items": [
+            {"teclas": ["Ctrl", "Alt", "A"], "texto": "Abrir o cerrar la ventana de Alfa Wars."},
+            {"teclas": ["Ctrl", "Alt", "O"], "texto": "Abrir o cerrar el menú dentro del juego."},
+            {"teclas": ["Ctrl", "Alt", "C"], "texto": "Copiar el punto de ruta del próximo evento, para pegarlo en el chat. Mientras calibras: marca dónde está tu personaje."}
+          ]
+        },
+        {"t": "nota", "texto": "Los demás atajos (siguiente paso, marcar como hecho, abrir Oro o Eventos…) vienen apagados para no chocar con otros programas: actívalos en **Ajustes → Más opciones → Atajos de teclado** → **Usar todos los atajos**."},
         {"t": "consejo", "texto": "Mientras escribes en el chat del juego, los atajos se sueltan para no estorbar. Con teclado español o latinoamericano, [[AltGr]] equivale a [[Ctrl]]+[[Alt]]: si un atajo escribiría un carácter (como el «€» de [[AltGr]]+[[E]]), Alfa Wars no lo usa y te lo avisa al arrancar (sale dentro del juego). En la ventana de Alfa Wars, [[F1]] te enseña todos los atajos."}
       ]
     },
     {
       "id": "hoy",
-      "titulo": "Inicio y Hoy",
+      "titulo": "Ahora: Para ti y Hoy",
       "lema": "Qué te conviene hacer hoy, de un vistazo.",
       "icono": "hoy",
       "bloques": [
-        {"t": "intro", "texto": "**Inicio** es tu punto de partida: ocho botones grandes para elegir qué hacer. **Hoy** junta todo lo que se reinicia cada día y cada semana."},
-        {"t": "img", "img": "inicio", "marcas": "ventana", "leyenda": ["**¿Qué quieres hacer?** ([[Ctrl]]+[[K]]): pestañas, acciones, objetos y palabras del juego.", "La caja de arriba ([[Ctrl]]+[[F]]): en la Enciclopedia busca objetos; en las demás pestañas busca en todo, sin sacarte de ella.", "Las pestañas ([[Ctrl]]+[[1]]…[[0]], o [[Ctrl]]+[[Tab]]). Al pasar el ratón, cada una te dice para qué sirve.", "**¿Qué hago ahora?**: di cuánto tiempo tienes y te propone una sola cosa.", "**Los ocho botones**: elige qué hacer.", "**Ver todos mis datos**: un clic enseña tu objetivo, tu plan de hoy y tus cifras."]},
-        {"t": "lista", "titulo": "Los ocho botones:", "items": ["**Explorar un mapa**, **Puntos de héroe**, **Puntos de dominio** y **Hacer una misión** abren **Guías**: eliges y sigues las flechas en el juego;", "**Mi objetivo** abre la ruta de lo que sigues, e **Ir a un evento**, los próximos eventos;", "**Tareas de hoy** abre **Hoy**, y **Ganar oro**, la pestaña **Oro**."]},
+        {"t": "intro", "texto": "**Para ti** (en el grupo **Ahora**) es tu punto de partida: «Hola», cómo está Tyria, **¿Qué hago ahora?** y ocho botones grandes para elegir qué hacer. **Hoy** junta todo lo que se reinicia cada día y cada semana."},
+        {
+          "t": "img",
+          "img": "inicio",
+          "marcas": "ventana",
+          "leyenda": [
+            "**Buscar o ir a…** ([[Ctrl]]+[[K]]): grupos, acciones, objetos y palabras del juego.",
+            "La caja de arriba ([[Ctrl]]+[[F]]): en la Enciclopedia busca objetos; en las demás pestañas busca en todo, sin sacarte de ella.",
+            "Los grupos y, debajo, sus secciones ([[Ctrl]]+[[1]]…[[6]], o [[Ctrl]]+[[Tab]]). Al pasar el ratón, cada uno te dice para qué sirve.",
+            "**¿Qué hago ahora?**: di cuánto tiempo tienes y te propone una sola cosa.",
+            "**Los ocho botones**: elige qué hacer.",
+            "**Ver todos mis datos**: un clic enseña tu meta, tu plan de hoy y tus cifras."
+          ]
+        },
+        {"t": "lista", "titulo": "Los ocho botones:", "items": ["**Explorar un mapa**, **Puntos de héroe**, **Puntos de dominio** y **Hacer una misión** abren **Rutas**: eliges y sigues las flechas en el juego;", "**Mi meta** abre la ruta de lo que sigues, e **Ir a un evento**, los próximos eventos;", "**Tareas de hoy** abre **Hoy**, y **Ganar oro**, la pestaña **Oro**."]},
+        {
+          "t": "p",
+          "texto": "Con **1 hora**, **¿Qué hago ahora?** te ofrece también un **Plan de 1 hora**: hasta tres cosas distintas que caben juntas (un jefe que va a empezar, tu historia, una ruta…). Lo que tiene hora va primero y, al acabar cada una, las flechas pasan solas a la siguiente. Y aprende: lo que sueles elegir con **Llévame** sube, y lo que saltas con **Otra idea** baja (se guarda solo en tu PC)."
+        },
+        {"t": "img", "img": "inicio-plan", "pie": "«¿Qué hago ahora?» con 1 hora y, debajo, el plan: un jefe y luego tu historia."},
         {"t": "nota", "texto": "Todo lo que antes veías en Inicio sigue ahí, en **Ver todos mis datos**: **Tu plan de hoy**, **Tu cuenta en un vistazo** y **Para ti**, que se explican más abajo."},
         {"t": "h", "texto": "Tarjetas plegables"},
         {"t": "img", "img": "hoy-plegadas", "pie": "Hoy con dos tarjetas plegadas: «Cofres de mapa» y «Mazmorras»."},
         {"t": "lista", "titulo": "Casi todo en la ventana va en tarjetas, y las que no usas las puedes plegar:", "items": ["haz clic en el título de una tarjeta para plegarla o desplegarla (con el teclado, [[Intro]] o [[Espacio]] sobre el título);", "vale en todas las pestañas con tarjetas: Hoy, Cuenta, Oro, Personajes…;", "se queda como la dejaste, aunque cierres Alfa Wars;", "una tarjeta plegada no ocupa el alto de la de al lado;", "en **Hoy**, el botón **Desplegar N tarjetas plegadas** despliega las que plegaste allí;", "si **Ir →** de tu plan te lleva a una tarjeta plegada, se despliega sola."]},
         {"t": "consejo", "texto": "**Deshacer**: durante 10 segundos después de quitar algo, el botón **Deshacer (Ctrl+Z)** de la barra de abajo o [[Ctrl]]+[[Z]] lo devuelve. Vale para un pendiente (o **Quitar los hechos**), algo de tu rutina diaria, una sesión de farmeo de tu historial y lo que quitaste del plan con la **×**. Vuelve a su sitio sin pisar lo que añadiste mientras tanto."},
         {"t": "h", "texto": "Tu plan de hoy"},
-        {"t": "lista", "titulo": "Arriba le dices cuánto tiempo tienes y el plan se arma con eso:", "items": ["**Tengo: Sin límite · 30 min · 1 h · 2 h**: el plan escoge lo más útil que cabe en ese tiempo;", "cada cosa dice cuánto tarda más o menos, y arriba sale el total;", "**Ir →** te lleva justo a esa cosa: el logro, el evento, la tarjeta de Hoy (la Bóveda, la artesanía diaria o tu rutina) o tu objetivo (si es una tarjeta plegada, se despliega);", "la **×** (**Hoy no**) la quita del plan hasta el reinicio diario; **Devolver al plan lo que quitaste hoy** te las devuelve todas. Si fue sin querer, [[Ctrl]]+[[Z]] te la devuelve al momento."]},
-        {"t": "lista", "titulo": "Alfa Wars mira tu cuenta y la hora, y te propone lo más útil que puedes hacer ahora. Por ejemplo:", "items": ["el próximo jefe del mundo que aún no hiciste, con su mapa;", "tus eventos favoritos que empiezan en la próxima hora;", "el metaevento de un mapa que da algo que les falta a tus objetivos, si empieza en la próxima hora (o ya está en marcha);", "lo que te falta de la Bóveda del Brujo (la semanal, cuando le queda menos de un día);", "la colección o el logro que tienes casi;", "tu rutina diaria y tus pendientes;", "la artesanía diaria, si algún personaje tiene un oficio a nivel 400 o más; sube en el plan si tus objetivos piden algo que solo se fabrica una vez al día, y te dice cuántos días te faltan;", "tus puntos de maestría sin gastar, si ya te alcanzan para un nivel;", "la legendaria que ya puedes terminar solo comprando, si tu oro y tu cartera alcanzan;", "el logro que da punto de maestría que tienes casi, en una expansión que aún no has terminado;", "el cumpleaños de un personaje: entra con él para recibir su regalo;", "el oro que tienes en cosas que no necesitas."]},
+        {
+          "t": "lista",
+          "titulo": "Arriba le dices cuánto tiempo tienes y el plan se arma con eso:",
+          "items": [
+            "**Tengo: Sin límite · 30 min · 1 h · 2 h**: el plan escoge lo más útil que cabe en ese tiempo;",
+            "cada cosa dice cuánto tarda más o menos, y arriba sale el total;",
+            "**Ir →** te lleva justo a esa cosa: el logro, el evento, la tarjeta de Hoy (la Bóveda, la artesanía diaria o tu rutina) o tu meta (si es una tarjeta plegada, se despliega);",
+            "la **×** (**Hoy no**) la quita del plan hasta el reinicio diario; **Devolver al plan lo que quitaste hoy** te las devuelve todas. Si fue sin querer, [[Ctrl]]+[[Z]] te la devuelve al momento."
+          ]
+        },
+        {
+          "t": "lista",
+          "titulo": "Alfa Wars mira tu cuenta y la hora, y te propone lo más útil que puedes hacer ahora. Por ejemplo:",
+          "items": [
+            "el próximo jefe del mundo que aún no hiciste, con su mapa;",
+            "tus eventos favoritos que empiezan en la próxima hora;",
+            "el metaevento de un mapa que da algo que les falta a tus metas, si empieza en la próxima hora (o ya está en marcha);",
+            "lo que te falta de la Bóveda del Brujo (la semanal, cuando le queda menos de un día);",
+            "la colección o el logro que tienes casi;",
+            "tu rutina diaria y tus pendientes;",
+            "la artesanía diaria, si algún personaje tiene un oficio a nivel 400 o más; sube en el plan si tus metas piden algo que solo se fabrica una vez al día, y te dice cuántos días te faltan;",
+            "tus puntos de maestría sin gastar, si ya te alcanzan para un nivel;",
+            "la legendaria que ya puedes terminar solo comprando, si tu oro y tu cartera alcanzan;",
+            "el logro que da punto de maestría que tienes casi, en una expansión que aún no has terminado;",
+            "el cumpleaños de un personaje: entra con él para recibir su regalo;",
+            "el oro que tienes en cosas que no necesitas."
+          ]
+        },
         {"t": "nota", "texto": "El plan enseña hasta 7 cosas. Los tiempos son aproximados: son estimaciones por tipo de tarea (un jefe del mundo, unos 15 min; una tarea de la Bóveda, unos 5 min)."},
-        {"t": "lista", "titulo": "**Metaeventos que te hacen falta** (nuevo en la 2.9). Si tus objetivos piden algo que sale de un metaevento de mapa, el plan te avisa cuando ese metaevento empieza en la próxima hora (o acaba de empezar), con lo que te falta:", "items": ["las monedas de mapa de Heart of Thorns: **Botella de aceite de aeronave** (de la noche de Umbral Verdeante), **Montón de polvo áurico** (del Octovine, en Valle Áurico) y **Chispa de línea ley** (del Chak Gerent, en Profundidades Enredadas);", "el **Cofre de elección del héroe** diario de los mapas de Heart of Thorns (esos tres y Defensa del Dragón); el cofre que ya recogiste hoy no se vuelve a proponer, pero las monedas de mapa sí, porque se siguen consiguiendo;", "por ejemplo, **Noche: la noche y el enemigo empieza en 51 min**, con «Umbral Verdeante · para «Chuka y Champawat» te faltan 179 × Botella de aceite de aeronave»;", "**Ir →** abre ese metaevento en **Eventos**."]},
+        {
+          "t": "lista",
+          "titulo": "**Metaeventos que te hacen falta** (nuevo en la 2.9). Si tus metas piden algo que sale de un metaevento de mapa, el plan te avisa cuando ese metaevento empieza en la próxima hora (o acaba de empezar), con lo que te falta:",
+          "items": [
+            "las monedas de mapa de Heart of Thorns: **Botella de aceite de aeronave** (de la noche de Umbral Verdeante), **Montón de polvo áurico** (del Octovine, en Valle Áurico) y **Chispa de línea ley** (del Chak Gerent, en Profundidades Enredadas);",
+            "el **Cofre de elección del héroe** diario de los mapas de Heart of Thorns (esos tres y Defensa del Dragón); el cofre que ya recogiste hoy no se vuelve a proponer, pero las monedas de mapa sí, porque se siguen consiguiendo;",
+            "por ejemplo, **Noche: la noche y el enemigo empieza en 51 min**, con «Umbral Verdeante · para «Chuka y Champawat» te faltan 179 × Botella de aceite de aeronave»;",
+            "**Ir →** abre ese metaevento en **Eventos**."
+          ]
+        },
         {"t": "img", "img": "inicio-meta", "pie": "«Tu plan de hoy» con un metaevento que te hace falta: la noche de Umbral Verdeante da la Botella de aceite de aeronave que le falta a «Chuka y Champawat»."},
         {"t": "h", "texto": "Tu cuenta en un vistazo"},
-        {"t": "lista", "titulo": "Nuevo en la 3.0. Debajo de tu oro, la Bóveda, el reinicio y tus objetivos, cuatro cifras resumen lo que llegó de la 2.1 a la 2.9. Haz clic en una para ir a su sitio:", "items": ["**MAESTRÍAS**: tus puntos de maestría sin gastar y para qué te alcanzan (por ejemplo, «te llegan para «Robots de jade»»); un clic abre la tarjeta **Maestrías**, en Cuenta;", "**LEGENDARIA MÁS CERCA**: cuánto tienes ya de lo que pide la legendaria que tienes más cerca (la primera de **Las que tienes más cerca**), con su nombre; un clic abre la **Armería legendaria**, en Cuenta;", "**EQUIPO**: las piezas por revisar en el equipo de tus personajes de nivel 80 y en cuántos personajes están («todo en orden» si no hay ninguna); un clic abre el primer personaje con algo que revisar;", "**METAEVENTO ÚTIL**: el próximo metaevento de las próximas 24 h que da algo que les falta a tus objetivos o, si a tus objetivos no les falta nada que salga de un metaevento, a las legendarias que tienes más cerca; dice cuándo empieza y para qué te sirve, y un clic lo abre en **Eventos**. Si no hay ninguno, sale «—»."]},
+        {
+          "t": "lista",
+          "titulo": "Nuevo en la 3.0. Debajo de tu oro, la Bóveda, el reinicio y tus metas, cuatro cifras resumen lo que llegó de la 2.1 a la 2.9. Haz clic en una para ir a su sitio:",
+          "items": [
+            "**MAESTRÍAS**: tus puntos de maestría sin gastar y para qué te alcanzan (por ejemplo, «te llegan para «Robots de jade»»); un clic abre la tarjeta **Maestrías**, en Cuenta;",
+            "**LEGENDARIA MÁS CERCA**: cuánto tienes ya de lo que pide la legendaria que tienes más cerca (la primera de **Las que tienes más cerca**), con su nombre; un clic abre la **Armería legendaria**, en Cuenta;",
+            "**EQUIPO**: las piezas por revisar en el equipo de tus personajes de nivel 80 y en cuántos personajes están («todo en orden» si no hay ninguna); un clic abre el primer personaje con algo que revisar;",
+            "**METAEVENTO ÚTIL**: el próximo metaevento de las próximas 24 h que da algo que les falta a tus metas o, si a tus metas no les falta nada que salga de un metaevento, a las legendarias que tienes más cerca; dice cuándo empieza y para qué te sirve, y un clic lo abre en **Eventos**. Si no hay ninguno, sale «—»."
+          ]
+        },
         {"t": "img", "img": "inicio-vistazo", "pie": "«Tu cuenta en un vistazo», en Inicio: 38 puntos de maestría sin gastar, la legendaria más cerca al 46 %, 93 piezas por revisar en 7 personajes y ningún metaevento útil («—»)."},
         {"t": "nota", "texto": "Cada cifra sale solo si tu clave de API tiene el permiso que necesita (`progression` para las maestrías; `inventories` y `unlocks` para la armería; `builds` y `characters` para el equipo); la legendaria y el metaevento necesitan además la enciclopedia descargada. Mientras se calculan las rutas o se leen tus personajes, dice «calculando…» o «leyendo…»."},
         {"t": "h", "texto": "Para ti"},
@@ -194,16 +368,29 @@
         {"t": "img", "img": "inicio-parati", "pie": "«Para ti», en Inicio: «¿Quieres completar «Amanecer»?» (ya tienes «Alba»), la legendaria más cerca, una colección a la que le falta poco y un objeto que es un paso de una colección."},
         {"t": "h", "texto": "Hoy"},
         {"t": "img", "img": "hoy", "pie": "Hoy: los reinicios y la Bóveda del Brujo diaria y semanal."},
-        {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "estrella", "titulo": "Bóveda del Brujo", "texto": "Tareas diarias, semanales y de temporada, con su aclamación astral. Si hiciste una tarea pero no la cobraste en el juego, dice **«¡Reclámala!»**. También su tienda: qué te queda y qué da más oro por punto."},
-          {"icono": "eventos", "titulo": "Jefes y cofres de mapa", "texto": "Los 15 jefes del mundo y los 19 cofres de metaevento: lo que ya hiciste hoy y lo que te falta."},
-          {"icono": "ruta", "titulo": "Mazmorras e incursiones", "texto": "Las 33 rutas de mazmorra del día y los 30 encuentros de incursión de la semana."},
-          {"icono": "martillo", "titulo": "Artesanía diaria y pendientes", "texto": "Los materiales que solo se fabrican una vez al día, y tu lista de pendientes: los tres primeros salen también en el **Panel con todo** del juego para marcarlos. Si borras uno sin querer, [[Ctrl]]+[[Z]] lo devuelve."}
-        ]},
+        {
+          "t": "tarjetas",
+          "cols": 2,
+          "items": [
+            {"icono": "estrella", "titulo": "Bóveda del Brujo", "texto": "Tareas diarias, semanales y de temporada, con su aclamación astral. Si hiciste una tarea pero no la cobraste en el juego, dice **«¡Reclámala!»**. También su tienda: qué te queda y qué da más oro por punto."},
+            {"icono": "eventos", "titulo": "Jefes y cofres de mapa", "texto": "Los 15 jefes del mundo y los 19 cofres de metaevento: lo que ya hiciste hoy y lo que te falta."},
+            {"icono": "ruta", "titulo": "Mazmorras e incursiones", "texto": "Las 33 rutas de mazmorra del día y los 30 encuentros de incursión de la semana."},
+            {"icono": "martillo", "titulo": "Artesanía diaria y pendientes", "texto": "Los materiales que solo se fabrican una vez al día, y tu lista de pendientes. Si borras uno sin querer, [[Ctrl]]+[[Z]] lo devuelve."}
+          ]
+        },
         {"t": "nota", "texto": "Lo hecho se marca solo si tu clave tiene el permiso **progression**; sin él, Hoy lo dice y enseña las listas solo como referencia. Las horas de los reinicios salen en tu hora local."},
         {"t": "h", "texto": "Esta semana"},
         {"t": "img", "img": "hoy-semana", "pie": "La tarjeta «Esta semana», en Hoy."},
-        {"t": "lista", "titulo": "La tarjeta **Esta semana** de **Hoy** junta lo que se reinicia el lunes:", "items": ["cuándo se reinicia la semana (el lunes a las 07:30 UTC), en tu hora local;", "la **Bóveda semanal** frente a los días que quedan: cuántas tareas te faltan y cuántas tocan al día;", "las **alas de incursión** que aún te faltan esta semana;", "lo que **tus objetivos** tienen que esperar: los días mínimos por la artesanía que solo se hace una vez al día y los pasos que tienes que jugar."]},
+        {
+          "t": "lista",
+          "titulo": "La tarjeta **Esta semana** de **Hoy** junta lo que se reinicia el lunes:",
+          "items": [
+            "cuándo se reinicia la semana (el lunes a las 07:30 UTC), en tu hora local;",
+            "la **Bóveda semanal** frente a los días que quedan: cuántas tareas te faltan y cuántas tocan al día;",
+            "las **alas de incursión** que aún te faltan esta semana;",
+            "lo que **tus metas** tienen que esperar: los días mínimos por la artesanía que solo se hace una vez al día y los pasos que tienes que jugar."
+          ]
+        },
         {"t": "h", "texto": "Fractales de hoy"},
         {"t": "img", "img": "hoy-fractales", "pie": "La tarjeta «Fractales de hoy», más abajo en Hoy."},
         {"t": "lista", "titulo": "Más abajo en **Hoy**, la tarjeta **Fractales de hoy** te dice:", "items": ["los 3 fractales T4 del día, cada uno con su escala de T4, y los 3 recomendados;", "la resistencia a la agonía que el juego aconseja para cada escala;", "tu nivel de fractales (el de la cuenta) y cuántos niveles te faltan para los T4, que piden el 76;", "cuándo cambian: a las 00:00 UTC, que sale en tu hora local."]},
@@ -233,7 +420,16 @@
         {"t": "intro", "texto": "**Metas** es la segunda pestaña. Arriba tiene tres tarjetas grandes: **Hacer oro**, **Subir de nivel** y **Legendarias y colecciones**. Haz clic en una para verla. Necesita tu clave de API (tu oro, tus personajes y lo que guardas)."},
         {"t": "img", "img": "metas", "pie": "Metas: las tres tarjetas y «Hacer oro», antes de calcular el plan."},
         {"t": "h", "texto": "Hacer oro"},
-        {"t": "lista", "titulo": "Escribe tu meta en **Mi meta: … de oro** y pulsa **Calcular mi plan**. El plan te dice cuánto te falta y, en orden:", "items": ["**Vende lo que no necesitas**: lo que guardas y no piden tus objetivos, a la mejor oferta del Bazar;", "**Fabrica y vende**: la receta rentable que más te deja con tus materiales (lo que ganas frente a venderlos tal cual, ya sin la comisión del Bazar);", "**Farmea**: el resto, a tu ritmo: la media de oro por hora de tus sesiones de farmeo (en tu farmeo que más rinde), con un **tiempo estimado**;", "cada paso tiene su **Ir →**, y debajo te dice cuántos jefes del mundo te faltan hoy (cada uno da su cofre una vez al día)."]},
+        {
+          "t": "lista",
+          "titulo": "Escribe tu meta en **Mi meta: … de oro** y pulsa **Calcular mi plan**. El plan te dice cuánto te falta y, en orden:",
+          "items": [
+            "**Vende lo que no necesitas**: lo que guardas y no piden tus metas, a la mejor oferta del Bazar;",
+            "**Fabrica y vende**: la receta rentable que más te deja con tus materiales (lo que ganas frente a venderlos tal cual, ya sin la comisión del Bazar);",
+            "**Farmea**: el resto, a tu ritmo: la media de oro por hora de tus sesiones de farmeo (en tu farmeo que más rinde), con un **tiempo estimado**;",
+            "cada paso tiene su **Ir →**, y debajo te dice cuántos jefes del mundo te faltan hoy (cada uno da su cofre una vez al día)."
+          ]
+        },
         {"t": "nota", "texto": "Sin sesiones de farmeo guardadas, Alfa Wars no se inventa un tiempo: te dice hasta dónde llegas vendiendo y fabricando y te propone medir tu ritmo con una sesión de farmeo (**Oro → Sesión de farmeo**). Para ver tu oro hace falta el permiso `wallet`. Las cifras son estimaciones con los precios del Bazar de ahora."},
         {"t": "img", "img": "metas-plan-oro", "pie": "Cuando ya llegaste a tu meta: «¡Ya la tienes!» y los jefes del mundo que te faltan hoy."},
         {"t": "h", "texto": "Subir de nivel"},
@@ -293,14 +489,25 @@
         {"t": "lista", "titulo": "La tarjeta **Armería legendaria** de **Cuenta** te dice qué huecos de la armería ya cubren tus legendarias y cuáles te faltan:", "items": ["**Armadura ligera**, **Armadura media** y **Armadura pesada**: 6 piezas cada una;", "**Abalorios**: 2 anillos, 2 accesorios, amuleto y espalda;", "**Runas, sellos y reliquia**: 7 runas, 8 sellos y la reliquia;", "**Armas**: cuántos tipos de arma tienes en legendaria;", "haz clic en un bloque (por ejemplo, **Armadura ligera**) para ver cada hueco, con lo que tienes y lo que **falta**."]},
         {"t": "img", "img": "cuenta-armeria-huecos", "pie": "«Armadura ligera» y «Runas, sellos y reliquia» desplegadas: cada hueco, con lo que falta."},
         {"t": "lista", "titulo": "Entre los bloques y las más cercanas, **Lo que más te sirve**: de lo que te falta, los pesos de armadura (cada uno como un bloque de 6 piezas) y los tipos de arma que más usarían tus personajes de nivel 80, de más a menos (hasta 4 filas):", "items": ["la armadura, por la profesión: guerreros, guardianes y retornados llevan pesada; ingenieros, guardabosques y ladrones, media; elementalistas, hipnotizadores y nigromantes, ligera;", "las armas, por las que llevan en sus plantillas de equipo (sin las de bajo el agua);", "cada fila dice a cuántos les serviría; por ejemplo, **Armadura ligera · 6 piezas**, «la usarían 3 de tus 7 personajes», o **Mandoble**, «lo usarían 3 de tus 7 personajes»;", "pasa el ratón por una fila para ver las legendarias de ese hueco;", "los abalorios, las runas, los sellos y la reliquia sirven a todos, así que no salen en la lista;", "para las armas hace falta el permiso `builds` en tu clave de API: sin él, las armas no salen aquí ni dicen cuántos las usarían, y la tarjeta te dice qué permiso falta."]},
-        {"t": "lista", "titulo": "Debajo, **Las que tienes más cerca**: la legendaria más cercana de cada tipo (armadura, abalorios, mejoras y armas) para los huecos que te faltan, según lo que ya tienes; de cada tipo propone primero las que usaría alguno de tus personajes de nivel 80 (antes podía salir un arco corto que no lleva ninguno). De cada una te dice:", "items": ["cuánto de lo que pide ya tienes (**tienes el 45 % de lo que pide**);", "a cuántos de tus personajes de nivel 80 les serviría (**la usarían 3 de tus personajes de nivel 80**);", "cuánto oro te falta en compras y, si hace falta, los días que tardarás como mínimo;", "las cosas que solo se consiguen jugando;", "el próximo metaevento de las próximas 24 h que da algo que le falta, con su mapa y cuándo empieza (por ejemplo, «Noche: la noche y el enemigo» (Umbral Verdeante) empieza en 2 h 15 min: da Botella de aceite de aeronave, que le falta); un clic lo abre en **Eventos**;", "**Ver ruta** abre su ruta y **Seguir** la añade a tus objetivos."]},
+        {
+          "t": "lista",
+          "titulo": "Debajo, **Las que tienes más cerca**: la legendaria más cercana de cada tipo (armadura, abalorios, mejoras y armas) para los huecos que te faltan, según lo que ya tienes; de cada tipo propone primero las que usaría alguno de tus personajes de nivel 80 (antes podía salir un arco corto que no lleva ninguno). De cada una te dice:",
+          "items": [
+            "cuánto de lo que pide ya tienes (**tienes el 45 % de lo que pide**);",
+            "a cuántos de tus personajes de nivel 80 les serviría (**la usarían 3 de tus personajes de nivel 80**);",
+            "cuánto oro te falta en compras y, si hace falta, los días que tardarás como mínimo;",
+            "las cosas que solo se consiguen jugando;",
+            "el próximo metaevento de las próximas 24 h que da algo que le falta, con su mapa y cuándo empieza (por ejemplo, «Noche: la noche y el enemigo» (Umbral Verdeante) empieza en 2 h 15 min: da Botella de aceite de aeronave, que le falta); un clic lo abre en **Eventos**;",
+            "**Ver ruta** abre su ruta y **Seguir** la añade a tus metas."
+          ]
+        },
         {"t": "img", "img": "cuenta-armeria", "pie": "La tarjeta «Armería legendaria», en Cuenta: los huecos, lo que más te sirve y las que tienes más cerca."},
         {"t": "nota", "texto": "Cada legendaria de la armería sirve a todos tus personajes y cambia de estadísticas gratis: con una de cada hueco ya no necesitas más equipo para ese hueco. El oro que falta sale de los precios del Bazar de ahora, así que cambia con ellos. Si ahora mismo no puede leer tu armería, la tarjeta te lo dice en vez de enseñarte sin legendarias, y lo vuelve a intentar en la próxima lectura de tu cuenta."},
         {"t": "dos", "img": "paleta-armeria", "lado": "der", "prop": "50", "pie": "¿Qué quieres hacer? con «legendaria»: tu armería sale la primera.", "bloques": [{"t": "lista", "titulo": "Además:", "items": ["[[Ctrl]]+[[K]] encuentra tu armería con «armería» o «legendary armory»;", "**Tu plan de hoy**, en **Inicio**, te avisa cuando tu oro ya alcanza para terminar una legendaria solo comprando (y tu cartera cubre las demás monedas);", "**Tu progreso** cuenta tus legendarias en la armería."]}]},
         {"t": "h", "texto": "Tu progreso"},
         {"t": "img", "img": "cuenta-progreso", "pie": "La tarjeta «Tu progreso», en Cuenta, el primer día: desde mañana enseña cuánto avanzas."},
         {"t": "lista", "titulo": "La API solo dice cómo está tu cuenta ahora, así que Alfa Wars guarda en tu PC una foto de tu cuenta cada día. La tarjeta **Tu progreso** de **Cuenta** te dice cuánto avanzaste en **7 días**, **30 días** o **90 días**:", "items": ["puntos de logro y logros hechos;", "oro, karma, laureles y aclamación astral;", "rango de McM, nivel de fractales, puntos de maestría, legendarias en la armería y horas jugadas;", "pulsa una cifra para ver su gráfica."]},
-        {"t": "p", "texto": "Debajo, **Conseguidos** junta los objetivos que conseguiste mientras los seguías en Alfa Wars, con la fecha y los días que tardaste. Se quedan ahí aunque los dejes de seguir."},
+        {"t": "p", "texto": "Debajo, **Conseguidos** junta las metas que conseguiste mientras los seguías en Alfa Wars, con la fecha y los días que tardaste. Se quedan ahí aunque los dejes de seguir."},
         {"t": "nota", "texto": "La primera diferencia sale al día siguiente de empezar (hasta entonces, la tarjeta te lo dice). Si cambias de clave de API, cada cuenta se guarda aparte: no se mezclan."},
         {"t": "h", "texto": "Pilas repartidas"},
         {"t": "img", "img": "cuenta-pilas", "pie": "La tarjeta «Pilas repartidas», en Cuenta."},
@@ -322,7 +529,7 @@
         ]},
         {"t": "h", "texto": "Revisar el equipo"},
         {"t": "dos", "img": "personajes-revisar", "lado": "der", "prop": "50", "pie": "La tarjeta «Revisar el equipo», en Personajes: una línea por cada cosa que mejorar.", "bloques": [{"t": "lista", "titulo": "En un personaje de nivel 80, la tarjeta **Revisar el equipo** te dice qué mejorar en lo que lleva puesto en su plantilla de equipo activa, una línea por tipo y en el orden en que conviene arreglarlo:", "items": ["**Sin pieza**: los huecos en los que no lleva nada;", "**Sin runa**: las piezas de armadura sin runa;", "**Sin sello**: las armas a las que les falta sello (las de dos manos llevan dos);", "**Huecos de infusión vacíos**: sin contar el hueco de enriquecimiento del amuleto;", "**Sin ascender**: las piezas por debajo de ascendido, con su rareza (por ejemplo, «Botas (exótico)»)."]}]},
-        {"t": "nota", "texto": "Las piezas de la armería legendaria no se marcan, y a las piezas que no admiten mejoras no se les piden runas ni sellos. Para conseguir una pieza ascendida, búscala en la **Enciclopedia** y síguela como objetivo: tendrás su ruta."},
+        {"t": "nota", "texto": "Las piezas de la armería legendaria no se marcan, y a las piezas que no admiten mejoras no se les piden runas ni sellos. Para conseguir una pieza ascendida, búscala en la **Enciclopedia** y síguela como meta: tendrás su ruta."},
         {"t": "lista", "titulo": "Además:", "items": ["en la lista de personajes, cada uno dice cuántas piezas tiene por revisar («N por revisar»);", "la cabecera del personaje dice cuándo lo creaste y cuándo cumple años; por ejemplo, «cumple 1 año en 188 días»;", "el día de su cumpleaños, la lista le pone una tarta y **Tu plan de hoy**, en **Inicio**, te recuerda que entres con ese personaje para recibir su regalo de cumpleaños; **Ir →** abre el personaje; en cuanto entras con él, el aviso desaparece del plan."]},
         {"t": "h", "texto": "Comparar con la build de una guía"},
         {"t": "img", "img": "personajes-guia", "pie": "La tarjeta «Comparar con la build de una guía», en Personajes."},
@@ -330,9 +537,25 @@
         {"t": "lista", "titulo": "Además:", "items": ["el código se recuerda para cada personaje: cuando vuelves, la comparación sale sola;", "si el código trae las armas, te dice las de la guía;", "**Copiar el código de tu build** copia el de tu build activa, para pegarlo en el juego o pasárselo a alguien."]},
         {"t": "nota", "texto": "El código de build del juego no lleva el equipo (atributos, runas, sellos). Por eso la tarjeta te dice los atributos que llevas puestos (por ejemplo, «de berserker ×13») para que los compares tú con la guía. Si no puede leer los datos del juego (sin conexión) o no reconoce algo de la guía, te lo dice en vez de darlas por iguales."},
         {"t": "h", "texto": "Logros"},
-        {"t": "dos", "img": "logros", "lado": "der", "prop": "50", "pie": "Logros: los que tienes casi, con su avance.", "bloques": [
-          {"t": "lista", "items": ["**Casi completados**: los que tienes al 75 % o más, sin los que ya no se pueden hacer. Suelen ser los más fáciles de rematar.", "**Termínalas comprando**: colecciones que acabas solo con oro, con las monedas que ya tienes o subiendo una disciplina.", "**Tus puntos de logro** como los cuenta el juego, las colecciones en curso, todas las categorías y la ficha de cada logro.", "**Seguir**: cualquier logro se puede seguir como objetivo, y su siguiente paso sale en el **Panel con todo** del juego.", "**Buscar**: como en la Enciclopedia, palabras en cualquier orden y sin tildes. También encuentra lo que pide cada logro (su descripción), y lo que coincide en el nombre sale primero."]}
-        ]}
+        {
+          "t": "dos",
+          "img": "logros",
+          "lado": "der",
+          "prop": "50",
+          "pie": "Logros: los que tienes casi, con su avance.",
+          "bloques": [
+            {
+              "t": "lista",
+              "items": [
+                "**Casi completados**: los que tienes al 75 % o más, sin los que ya no se pueden hacer. Suelen ser los más fáciles de rematar.",
+                "**Termínalas comprando**: colecciones que acabas solo con oro, con las monedas que ya tienes o subiendo una disciplina.",
+                "**Tus puntos de logro** como los cuenta el juego, las colecciones en curso, todas las categorías y la ficha de cada logro.",
+                "**Seguir**: cualquier logro se puede seguir como meta y tener su ruta en **Mis metas**.",
+                "**Buscar**: como en la Enciclopedia, palabras en cualquier orden y sin tildes. También encuentra lo que pide cada logro (su descripción), y lo que coincide en el nombre sale primero."
+              ]
+            }
+          ]
+        }
       ]
     },
     {
@@ -344,16 +567,20 @@
         {"t": "intro", "texto": "La pestaña **Oro** tiene ocho secciones. Todas usan los precios del Bazar del León Negro, que se renuevan cada 5 minutos."},
         {"t": "importante", "texto": "**El Bazar se queda un 15 % de cada venta** (un 5 % al ponerla y un 10 % al venderse), y todas las cifras de Alfa Wars ya lo descuentan. Son **estimaciones**: los precios cambian, y cuando la venta más barata está muy por encima de lo que de verdad se paga, Alfa Wars cuenta como mucho un 25 % sobre la mejor oferta de compra."},
         {"t": "img", "img": "oro-resumen", "pie": "Resumen: el valor de tu cuenta, «Cómo ganar oro hoy» y tu valor día a día."},
-        {"t": "tarjetas", "cols": 2, "items": [
-          {"icono": "oro", "titulo": "Resumen", "texto": "Lo que vale tu cuenta (oro, objetos y lo que tienes en el Bazar) si la vendieras ya, cómo cambia día a día, dónde está lo más valioso y **Cómo ganar oro hoy**, ordenado por oro."},
-          {"icono": "carrito", "titulo": "Qué vender", "texto": "Lo que te sobra, sin tocar lo que piden tus objetivos: «véndelo ya» (lo que te pagan al momento) o «ponlo a la venta» (si esperas). **No vender** guarda lo que quieras."},
-          {"icono": "martillo", "titulo": "Fabricar para ganar", "texto": "Recetas que dejan beneficio: lo que te llevas al venderlo menos lo que cuestan sus ingredientes. Con tu clave, solo las de las disciplinas de tus personajes."},
-          {"icono": "flecha", "titulo": "Revender", "texto": "Comprar con una orden y vender más caro: un plan con la parte de tu oro que elijas, nunca más de un 20 % en un mismo objeto. Lo que no se vende no entra."},
-          {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Tus órdenes de compra y de venta abiertas, y lo que compraste y vendiste en los últimos 90 días."},
-          {"icono": "campana", "titulo": "Precios que vigilas", "texto": "Vigila un precio desde la ficha del objeto y Alfa Wars te avisa cuando llegue al que pongas."},
-          {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Cuánto oro cuesta una gema y cómo cambia (con aviso si baja de tu precio), y qué monedas de tu cartera se pueden convertir en oro. También la aclamación astral, valorada con la tienda de la Bóveda del Brujo y contando solo lo que aún puedes comprar de cada oferta."},
-          {"icono": "teclado", "titulo": "Más rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro desde el juego. En la ventana, [[Ctrl]]+[[AvPág]] y [[Ctrl]]+[[RePág]] pasan de una sección a otra, también a la Sesión de farmeo."}
-        ]},
+        {
+          "t": "tarjetas",
+          "cols": 2,
+          "items": [
+            {"icono": "oro", "titulo": "Resumen", "texto": "Lo que vale tu cuenta (oro, objetos y lo que tienes en el Bazar) si la vendieras ya, cómo cambia día a día, dónde está lo más valioso y **Cómo ganar oro hoy**, ordenado por oro."},
+            {"icono": "carrito", "titulo": "Qué vender", "texto": "Lo que te sobra, sin tocar lo que piden tus metas: «véndelo ya» (lo que te pagan al momento) o «ponlo a la venta» (si esperas). **No vender** guarda lo que quieras."},
+            {"icono": "martillo", "titulo": "Fabricar para ganar", "texto": "Recetas que dejan beneficio: lo que te llevas al venderlo menos lo que cuestan sus ingredientes. Con tu clave, solo las de las disciplinas de tus personajes."},
+            {"icono": "flecha", "titulo": "Revender", "texto": "Comprar con una orden y vender más caro: un plan con la parte de tu oro que elijas, nunca más de un 20 % en un mismo objeto. Lo que no se vende no entra."},
+            {"icono": "nota", "titulo": "Tus órdenes e historial", "texto": "Tus órdenes de compra y de venta abiertas, y lo que compraste y vendiste en los últimos 90 días."},
+            {"icono": "campana", "titulo": "Precios que vigilas", "texto": "Vigila un precio desde la ficha del objeto y Alfa Wars te avisa cuando llegue al que pongas."},
+            {"icono": "gema", "titulo": "Gemas y monedas", "texto": "Cuánto oro cuesta una gema y cómo cambia (con aviso si baja de tu precio), y qué monedas de tu cartera se pueden convertir en oro. También la aclamación astral, valorada con la tienda de la Bóveda del Brujo y contando solo lo que aún puedes comprar de cada oferta."},
+            {"icono": "teclado", "titulo": "Más rápido", "texto": "[[Ctrl]]+[[Alt]]+[[G]] abre Oro desde el juego. En la ventana, [[Ctrl]]+[[AvPág]] y [[Ctrl]]+[[RePág]] pasan de una sección a otra, también a la Sesión de farmeo."}
+          ]
+        },
         {"t": "galeria", "cols": 2, "imgs": ["oro-vender", "oro-reventa"], "pies": [
           "**Qué vender**: cada objeto con lo que te pagan y dónde lo tienes.",
           "**Revender**: tu presupuesto, lo que inviertes y lo que ganarías."
@@ -363,75 +590,141 @@
         {"t": "lista", "titulo": "En **Resumen**, la tarjeta **Tu valor día a día** dibuja lo que vale tu cuenta en **7 días**, **30 días**, **90 días** o **1 año**:", "items": ["debajo salen tu mejor y tu peor día y el total del periodo (solo suma días seguidos contados de la misma forma);", "pasa el ratón por la gráfica para ver cuánto valía tu cuenta cada día;", "una línea discontinua marca los días en que cambió la forma de contar (o la cuenta): esa diferencia no es oro ganado ni perdido;", "más abajo siguen los 7 últimos días, cada uno con lo que cambió."]},
         {"t": "h", "texto": "Sesión de farmeo"},
         {"t": "img", "img": "oro-sesion", "pie": "Sesión de farmeo antes de empezar: el nombre (opcional) y tus sesiones guardadas."},
-        {"t": "pasos", "items": ["Abre **Oro → Sesión de farmeo** y, si quieres, escribe qué vas a farmear: sirve para comparar tus sesiones después.", "Pulsa **Empezar sesión**. Antes, Alfa Wars vuelve a leer tu cuenta; si la lectura no sale completa, te pide que lo intentes otra vez en un minuto.", "Juega. Alfa Wars compara tu cuenta con la del principio: el oro, los objetos que entran y salen (lo que valen «si vendes ya», sin el 15 %, y «si lo pones a la venta»), las monedas de la cartera y el oro por hora. La línea de la sesión en el **Panel con todo** del juego te dice cómo va. Tus sesiones también sirven para el tiempo estimado de **Metas → Hacer oro**.", "Al acabar, **Terminar y guardar** la deja en **Tus sesiones**, donde la de más oro por hora sale como «la que más rinde». **Descartar** la tira sin guardarla. Si borras una de **Tus sesiones** sin querer, [[Ctrl]]+[[Z]] la devuelve."]},
+        {
+          "t": "pasos",
+          "items": [
+            "Abre **Oro → Sesión de farmeo** y, si quieres, escribe qué vas a farmear: sirve para comparar tus sesiones después.",
+            "Pulsa **Empezar sesión**. Antes, Alfa Wars vuelve a leer tu cuenta; si la lectura no sale completa, te pide que lo intentes otra vez en un minuto.",
+            "Juega. Alfa Wars compara tu cuenta con la del principio: el oro, los objetos que entran y salen (lo que valen «si vendes ya», sin el 15 %, y «si lo pones a la venta»), las monedas de la cartera y el oro por hora. Tus sesiones también sirven para el tiempo estimado de **Metas → Hacer oro**.",
+            "Al acabar, **Terminar y guardar** la deja en **Tus sesiones**, donde la de más oro por hora sale como «la que más rinde». **Descartar** la tira sin guardarla. Si borras una de **Tus sesiones** sin querer, [[Ctrl]]+[[Z]] la devuelve."
+          ]
+        },
         {"t": "p", "texto": "Las sesiones con el mismo nombre se juntan en **Por farmeo**: su oro por hora de media de verdad (todo el oro entre todas las horas), la mejor sesión y las horas en total. Así ves qué farmeo te rinde más, no solo una sesión con suerte."},
         {"t": "nota", "texto": "El tiempo solo cuenta con el juego abierto: dejar la sesión empezada toda la noche no estropea el oro por hora. La API tarda unos minutos en reflejar lo que consigues, así que las cifras cambian por tramos. Comprar o poner algo a la venta en el Bazar durante la sesión cuenta como si lo vendieras ya (con el 15 %). La sesión se guarda en tu PC aunque cierres el juego o Alfa Wars."}
       ]
     },
     {
       "id": "enciclopedia",
-      "titulo": "Enciclopedia y Mis objetivos",
+      "titulo": "Enciclopedia y Mis metas",
       "lema": "Cualquier objeto del juego y el camino para conseguirlo.",
       "icono": "libro",
       "bloques": [
-        {"t": "intro", "texto": "La **Enciclopedia** tiene todos los objetos del juego (más de 74.000), aunque no los tengas. Elige uno, pulsa **Seguir como objetivo** y Alfa Wars arma la ruta entera para conseguirlo, con lo que ya tienes descontado."},
-        {"t": "dos", "img": "ficha-legendaria", "lado": "der", "prop": "50", "pie": "La ficha de una legendaria: cada paso dice de dónde sale.", "bloques": [
-          {"t": "lista", "titulo": "El buscador entiende tildes, palabras en cualquier orden y erratas, y también:", "items": [
-            "nombres en inglés («Glob of Ectoplasm»);",
-            "códigos de chat pegados del juego y números de objeto;",
-            "filtros por tipo y rareza, «Lo que puedo fabricar», «Lo que tengo» y favoritos, también escritos en la búsqueda (más abajo)."
-          ]},
-          {"t": "lista", "titulo": "La ficha de cada objeto:", "items": [
-            "su precio en el Bazar y lo que te llevas sin el 15 %;",
-            "dónde lo tienes y para qué se usa;",
-            "**Cómo se consigue**: el árbol de pasos;",
-            "**Seguir como objetivo**, Favorito, Wiki, Código de chat y Vigilar precio."
-          ]}
-        ]},
+        {"t": "intro", "texto": "La **Enciclopedia** tiene todos los objetos del juego (más de 74.000), aunque no los tengas. Elige uno, pulsa **Seguir como meta** y Alfa Wars arma la ruta entera para conseguirlo, con lo que ya tienes descontado."},
+        {
+          "t": "dos",
+          "img": "ficha-legendaria",
+          "lado": "der",
+          "prop": "50",
+          "pie": "La ficha de una legendaria: cada paso dice de dónde sale.",
+          "bloques": [
+            {"t": "lista", "titulo": "El buscador entiende tildes, palabras en cualquier orden y erratas, y también:", "items": ["nombres en inglés («Glob of Ectoplasm»);", "códigos de chat pegados del juego y números de objeto;", "filtros por tipo y rareza, «Lo que puedo fabricar», «Lo que tengo» y favoritos, también escritos en la búsqueda (más abajo)."]},
+            {"t": "lista", "titulo": "La ficha de cada objeto:", "items": ["su precio en el Bazar y lo que te llevas sin el 15 %;", "dónde lo tienes y para qué se usa;", "**Cómo se consigue**: el árbol de pasos;", "**Seguir como meta**, Favorito, Wiki, Código de chat y Vigilar precio."]}
+          ]
+        },
         {"t": "h", "texto": "Filtros escritos"},
         {"t": "dos", "img": "enciclopedia-filtros", "lado": "izq", "prop": "40", "pie": "Espadas exóticas de nivel 80 que se venden en el Bazar, con filtros escritos.", "bloques": [{"t": "p", "texto": "Escribe los filtros junto a lo que buscas, en cualquier orden, sin tildes y con solo las primeras letras. Por ejemplo: «espada r:exo #bazar n:80»."}, {"t": "lista", "titulo": "Los filtros:", "items": ["`r:exótico`, `r:leg`: la rareza;", "`t:arma`, `t:mat`: el tipo;", "`n:80`, `n:>=60`, `n:70-80`: el nivel (justo ese, como mínimo o entre dos);", "`#tengo`: lo que tienes;", "`#fab`: lo que puedes fabricar;", "`#fav`: tus favoritos;", "`#bazar`: lo que se vende en el Bazar."]}]},
-        {"t": "lista", "titulo": "Además:", "items": ["el recuento de resultados dice qué filtros entendió («filtro: exótico, nivel 80…»), y si algo no lo entiende, te lo dice;", "**lo tuyo sale antes**: si dos resultados coinciden igual de bien, primero van tus favoritos, lo que sigues como objetivo y lo que tienes;", "con la caja vacía, tus **búsquedas recientes** salen como botones: un clic repite una y **Borrar** las quita;", "si no hay resultados, te propone **Quitar los filtros**, **Buscar en todo** o **Buscar en la wiki**."]},
-        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] te lleva a la búsqueda de la pestaña en la que estás (Enciclopedia, Logros o Guías; en las demás, a la caja de arriba) y [[Esc]] la vacía. En la Enciclopedia, [[Intro]] abre el primer resultado y [[↓]] baja a la lista."},
-        {"t": "h", "texto": "Mis objetivos"},
-        {"t": "p", "texto": "En **Mis objetivos** ves la ruta de lo que sigues, en orden: qué comprar, qué fabricar y qué hacer, con el oro que falta. El **Panel con todo** del juego te enseña el siguiente paso. Si todavía no sigues nada, te propone las legendarias más cercanas según lo que ya tienes."},
+        {
+          "t": "lista",
+          "titulo": "Además:",
+          "items": [
+            "el recuento de resultados dice qué filtros entendió («filtro: exótico, nivel 80…»), y si algo no lo entiende, te lo dice;",
+            "**lo tuyo sale antes**: si dos resultados coinciden igual de bien, primero van tus favoritos, lo que sigues como meta y lo que tienes;",
+            "con la caja vacía, tus **búsquedas recientes** salen como botones: un clic repite una y **Borrar** las quita;",
+            "si no hay resultados, te propone **Quitar los filtros**, **Buscar en todo** o **Buscar en la wiki**."
+          ]
+        },
+        {"t": "consejo", "texto": "[[Ctrl]]+[[F]] te lleva a la búsqueda de la pestaña en la que estás (Enciclopedia, Logros o Rutas; en las demás, a la caja de arriba) y [[Esc]] la vacía. En la Enciclopedia, [[Intro]] abre el primer resultado y [[↓]] baja a la lista."},
+        {"t": "h", "texto": "Mis metas"},
+        {"t": "p", "texto": "En **Mis metas** ves la ruta de lo que sigues, en orden: qué comprar, qué fabricar y qué hacer, con el oro que falta. Si todavía no sigues nada, te propone las legendarias más cercanas según lo que ya tienes."},
         {"t": "tarjetas", "cols": 3, "items": [
           {"icono": "ruta", "titulo": "De dónde sale cada paso", "texto": "Recetas (y la hoja que hay que aprender antes), la Forja Mística, vendedores con su moneda, colecciones y logros, cofres, reciclaje y el Bazar."},
           {"icono": "carrito", "titulo": "Lista de compras", "texto": "Todo lo que hay que comprar en el Bazar, con su coste total. **Copiar** la deja en el portapapeles."},
           {"icono": "ajustes", "titulo": "Tres modos", "texto": "**Lo más barato** elige paso a paso; **Fabricar todo** y **Comprar todo** fuerzan un camino. El modo de los objetivos nuevos se elige en Ajustes."}
         ]},
-        {"t": "lista", "titulo": "Cada objetivo te dice también:", "items": ["los **días mínimos**: lo que solo se fabrica una vez al día por cuenta (los materiales ascendidos) marca el plazo, aunque tengas todo el oro;", "una **gráfica** de su avance y, con tu ritmo de los últimos 30 días, cuándo lo tendrías: «a este ritmo, lo tendrías en ~3 semanas»;", "el historial de su avance guarda un año: cada día los últimos 60 días y después uno por semana;", "lo que no se compra con oro y hay que jugar: el **Don de la exploración** (completar el mapa del mundo; da 2 por personaje al 100 %), el **Don de la batalla** (los circuitos de recompensas de McM), las colecciones y los demás pasos ligados a la cuenta."]},
-        {"t": "p", "texto": "Con varios objetivos, tu inventario se reparte por prioridad para no contar dos veces el mismo material, y al conseguir el objetivo que enseña el **Panel con todo** pasa solo al siguiente (las dos cosas se cambian en **Ajustes → Rutas y objetivos**)."},
+        {
+          "t": "lista",
+          "titulo": "Cada meta te dice también:",
+          "items": [
+            "los **días mínimos**: lo que solo se fabrica una vez al día por cuenta (los materiales ascendidos) marca el plazo, aunque tengas todo el oro;",
+            "una **gráfica** de su avance y, con tu ritmo de los últimos 30 días, cuándo lo tendrías: «a este ritmo, lo tendrías en ~3 semanas»;",
+            "el historial de su avance guarda un año: cada día los últimos 60 días y después uno por semana;",
+            "lo que no se compra con oro y hay que jugar: el **Don de la exploración** (completar el mapa del mundo; da 2 por personaje al 100 %), el **Don de la batalla** (los circuitos de recompensas de McM), las colecciones y los demás pasos ligados a la cuenta."
+          ]
+        },
+        {"t": "p", "texto": "Con varias metas, tu inventario se reparte por prioridad para no contar dos veces el mismo material, y al conseguir la meta activa pasa sola a la siguiente (las dos cosas se cambian en **Ajustes → Más opciones → Rutas y metas**)."},
         {"t": "h", "texto": "Notas de la wiki en las rutas"},
-        {"t": "dos", "img": "ficha-nota", "lado": "der", "prop": "50", "pie": "La Placa de metal reclamada: la nota dice de dónde sale (se recicla de armas reclamadas).", "bloques": [{"t": "p", "texto": "Desde la 2.5, una vez consultada la wiki, las rutas de las legendarias ya no tienen pasos «no se sabe de dónde sale». 50 notas nuevas, revisadas en la wiki, te dicen de dónde sale cada cosa; las ves en el árbol de **Cómo se consigue** y en la ruta de tu objetivo."}, {"t": "lista", "titulo": "Por ejemplo:", "items": ["la armadura legendaria de JcJ (las piezas «del héroe glorioso»): viene en una caja de armadura que se compra con vales de torneo de JcJ;", "las piedras rúnicas de Aurora y los diarios de meditación de Visión (dónde sentarte en cada mapa y a quién entregar el libro);", "el Conocimiento legendario, el Don de garrabélica, los objetos de las colecciones de fractales, el Pincho legendario y más."]}]},
+        {
+          "t": "dos",
+          "img": "ficha-nota",
+          "lado": "der",
+          "prop": "50",
+          "pie": "La Placa de metal reclamada: la nota dice de dónde sale (se recicla de armas reclamadas).",
+          "bloques": [
+            {"t": "p", "texto": "Desde la 2.5, una vez consultada la wiki, las rutas de las legendarias ya no tienen pasos «no se sabe de dónde sale». 50 notas nuevas, revisadas en la wiki, te dicen de dónde sale cada cosa; las ves en el árbol de **Cómo se consigue** y en la ruta de tu meta."},
+            {
+              "t": "lista",
+              "titulo": "Por ejemplo:",
+              "items": [
+                "la armadura legendaria de JcJ (las piezas «del héroe glorioso»): viene en una caja de armadura que se compra con vales de torneo de JcJ;",
+                "las piedras rúnicas de Aurora y los diarios de meditación de Visión (dónde sentarte en cada mapa y a quién entregar el libro);",
+                "el Conocimiento legendario, el Don de garrabélica, los objetos de las colecciones de fractales, el Pincho legendario y más."
+              ]
+            }
+          ]
+        },
         {"t": "nota", "texto": "Las notas también te avisan cuando algo está fuera de alcance o ya no se puede conseguir: por ejemplo, los vales de torneo de JcJ solo se ganan en los torneos automáticos mensuales o en eventos especiales. Además, Alfa Wars pregunta a la wiki por hasta 160 objetos de una vez (antes, 40), así que tus rutas se completan antes, y **Las que tienes más cerca**, en la tarjeta **Armería legendaria**, también pregunta a la wiki por lo que no se sabe y se vuelve a calcular cuando llega la respuesta. La primera vez, hasta que la wiki responde, aún puede salir algún «no se sabe de dónde sale»."},
         {"t": "lista", "titulo": "En la 2.6: las rutas de 17 legendarias de segunda generación pedían cientos de cofres de elección diarios para sacar los materiales de mapa de Heart of Thorns. Ahora dicen lo que de verdad hace falta y dónde se recoge:", "items": ["la **Chispa de línea ley** se recoge en Profundidades Enredadas, la **Botella de aceite de aeronave** en Umbral Verdeante y el **Montón de polvo áurico** en Valle Áurico; el **Mineral cristalino** sale de las vainas de Heart of Thorns, de cofres y de pistas de recompensas;", "un cofre de elección de la wiki ya no cuenta como vendedor (es abrir un cofre que solo sale una vez al día), ni en las rutas ni en la ficha del objeto;", "la **Placa de metal reclamada** sale de reciclar armas reclamadas, y la **Insignia de Campeón Prismático** ya dice cómo se consigue: con el metalogro «Temporadas de los dragones»;", "un logro que da un objeto una sola vez (por ejemplo, 3 Minerales cristalinos) ya no se propone cuando la ruta pide muchos;", "**Las que tienes más cerca**, en **Armería legendaria**, compara con estas rutas corregidas: para Chuka y Champawat, por ejemplo, dice «232 × Chispa de línea ley; 179 × Botella de aceite de aeronave…»."]},
-        {"t": "dos", "img": "paleta", "lado": "izq", "prop": "50", "pie": "«¿Qué quieres hacer?», buscando «ecto».", "bloques": [
-          {"t": "h", "texto": "¿Qué quieres hacer? ([[Ctrl]]+[[K]])"},
-          {"t": "p", "texto": "El atajo para todo: escribe y te lleva a pestañas y acciones, a tus objetivos, objetos, logros, mapas y eventos, a tus personajes y a tus monedas. Lo último que usaste sale primero."},
-          {"t": "p", "texto": "Con «qué es» te explica palabras del juego: karma, Forja Mística, ligado a la cuenta… Ideal si estás empezando."}
-        ]},
+        {
+          "t": "dos",
+          "img": "paleta",
+          "lado": "izq",
+          "prop": "50",
+          "pie": "«Buscar o ir a…», buscando «ecto».",
+          "bloques": [
+            {"t": "h", "texto": "Buscar o ir a… ([[Ctrl]]+[[K]])"},
+            {"t": "p", "texto": "El atajo para todo: escribe y te lleva a grupos y acciones, a tus metas, objetos, logros, mapas y eventos, a tus personajes y a tus monedas. Lo último que usaste sale primero."},
+            {"t": "p", "texto": "Con «qué es» te explica palabras del juego: karma, Forja Mística, ligado a la cuenta… Ideal si estás empezando."}
+          ]
+        },
         {"t": "h", "texto": "Buscar en todo desde cualquier pestaña"},
-        {"t": "dos", "img": "buscar-en-todo", "lado": "der", "prop": "50", "pie": "La búsqueda en todo, abierta desde Hoy, buscando «mística».", "bloques": [{"t": "lista", "titulo": "Fuera de la Enciclopedia, lo que escribes en la caja de arriba abre la búsqueda en todo (la misma ventana que **¿Qué quieres hacer?**) y te quedas en la pestaña en la que estabas:", "items": ["busca a la vez objetos, logros, mapas, eventos, tus personajes y tu cartera;", "en cada objeto te dice cuántos tienes;", "[[↓]] elige, [[Intro]] lo abre y [[Esc]] la cierra. En la Enciclopedia, la caja de arriba sigue buscando objetos, como siempre."]}]}
+        {
+          "t": "dos",
+          "img": "buscar-en-todo",
+          "lado": "der",
+          "prop": "50",
+          "pie": "La búsqueda en todo, abierta desde Hoy, buscando «mística».",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "Fuera de la Enciclopedia, lo que escribes en la caja de arriba abre la búsqueda en todo (la misma ventana que **Buscar o ir a…**) y te quedas en la pestaña en la que estabas:",
+              "items": [
+                "busca a la vez objetos, logros, mapas, eventos, tus personajes y tu cartera;",
+                "en cada objeto te dice cuántos tienes;",
+                "[[↓]] elige, [[Intro]] lo abre y [[Esc]] la cierra. En la Enciclopedia, la caja de arriba sigue buscando objetos, como siempre."
+              ]
+            }
+          ]
+        }
       ]
     },
     {
       "id": "guias",
-      "titulo": "Guías y exploración de mapas",
+      "titulo": "Rutas: exploración de mapas",
       "lema": "Completa mapas punto por punto, con una flecha.",
       "icono": "mapa",
       "bloques": [
-        {"t": "intro", "texto": "En **Guías** eliges un mapa o una misión y Alfa Wars te lleva con flechas dentro del juego. Arriba a la izquierda hay dos listas: **Mapas** y **Misiones**."},
-        {"t": "img", "img": "guias", "pie": "Guías: la lista de mapas y, a la derecha, el mapa oficial con tu ruta dibujada."},
+        {"t": "intro", "texto": "En **Metas → Rutas** eliges un mapa o una misión y Alfa Wars te lleva con flechas dentro del juego. Arriba a la izquierda hay dos listas: **Mapas** y **Misiones**."},
+        {"t": "img", "img": "guias", "pie": "Rutas: la lista de mapas y, a la derecha, el mapa oficial con tu ruta dibujada."},
         {"t": "pasos", "items": ["En **Mapas**, elige uno. Puedes filtrar por región o marcar «Para mi nivel».", "Elige la ruta: **Todo el mapa**, **Puntos de héroe**, **Puntos de dominio**, **Vistas**, **Corazones** o **Puntos de ruta**. Cada botón dice cuántos te quedan, y la ruta se dibuja en el mapa.", "Pulsa el botón verde **Guiarme**, entra al juego y sigue las flechas.", "Los puntos de ruta, los de interés y las vistas se marcan solos al llegar. Los corazones, márcalos con **Hecho** en el cuadro pequeño o con [[Ctrl]]+[[Alt]]+[[J]].", "¿Uno se te resiste? **Luego** ([[Ctrl]]+[[Alt]]+[[→]]) lo deja para el final y [[Ctrl]]+[[Alt]]+[[R]] reordena lo que falta desde donde estás. Al acabar, **Seguir** te lleva al siguiente mapa."]},
-        {"t": "nota", "texto": "El avance se guarda por personaje y por mapa; si lo dejas a medias, se retoma al volver. En **Ajustes → Exploración** eliges qué pasa al entrar en un mapa nuevo: nada, preguntarte o empezar la guía sin preguntar."},
+        {"t": "nota", "texto": "El avance se guarda por personaje y por mapa; si lo dejas a medias, se retoma al volver. En **Ajustes → Más opciones → Exploración** eliges qué pasa al entrar en un mapa nuevo: nada, preguntarte o empezar la guía sin preguntar."},
         {"t": "h", "texto": "Puntos de héroe y de dominio"},
         {"t": "p", "texto": "Los **puntos de dominio** que ya tienes los sabe por la API, si tu clave tiene el permiso `progression`. Los **puntos de héroe**, no: hoy la API responde «ninguno» para todos los personajes. Alfa Wars los da por hechos cuando te paras encima y te vas, o cuando pulsas **Hecho**."},
         {"t": "h", "texto": "Misiones"},
         {"t": "dos", "img": "guias-mision", "lado": "izq", "prop": "60", "pie": "La lista de misiones, con su buscador.", "bloques": [{"t": "p", "texto": "En **Misiones**, busca una por su nombre y pulsa **Guiarme**. Alfa Wars te lleva **a donde empieza**; desde ahí, sigue la estrella verde del juego."}, {"t": "p", "texto": "Las misiones sin sitio conocido en la wiki no salen, y de algunas solo se sabe el mapa."}]},
         {"t": "h", "texto": "«¿Te guío por…?»"},
-        {"t": "p", "texto": "Si en **Ajustes → Exploración** eliges que te pregunte, al entrar en un mapa el cuadro pequeño te ofrece explorarlo: **Sí, guíame** o **Ahora no**. En el **Panel con todo**, **Ya lo tengo completo** hace que ese mapa no se te vuelva a ofrecer con ese personaje. Tampoco se ofrece un mapa en el que ya marcaste todos los puntos."},
+        {"t": "p", "texto": "Si en **Ajustes → Más opciones → Exploración** eliges que te pregunte, al entrar en un mapa el cuadro pequeño te ofrece explorarlo: **Sí, guíame** o **Ahora no**. No se ofrece un mapa en el que ya marcaste todos los puntos."},
         {"t": "h", "texto": "Tus propias guías"},
-        {"t": "p", "texto": "Las guías son archivos `.json` que van en `%APPDATA%\\AlfaWars\\guias` y salen en **Tus guías**, al pie de la lista. Dentro del juego, camina hasta un punto y pulsa **Copiar posición** en el **Panel con todo** del juego: se copia un paso listo para pegar en tu guía. Un paso puede avanzar al llegar, con el botón Siguiente, o cuando la API diga que ya tienes un logro o un objeto. El formato está explicado en el README del proyecto."},
+        {"t": "p", "texto": "Las guías son archivos `.json` que van en `%APPDATA%\\AlfaWars\\guias` y salen en **Tus guías**, al pie de la lista. Un paso puede avanzar al llegar, con el botón Siguiente, o cuando la API diga que ya tienes un logro o un objeto. El formato está explicado en el README del proyecto."},
         {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[→]] y [[Ctrl]]+[[Alt]]+[[←]] avanzan y retroceden en una guía sin soltar el juego."}
       ]
     },
@@ -441,23 +734,51 @@
       "lema": "Tu clave, tus colores y tus datos, a salvo.",
       "icono": "ajustes",
       "bloques": [
-        {"t": "dos", "img": "ajustes", "lado": "der", "prop": "40", "pie": "Ajustes: arriba, la clave y el modo para retransmitir.", "bloques": [
-          {"t": "lista", "titulo": "En Ajustes encuentras:", "items": ["**Cuenta**: la clave de API, **Actualizar ahora** y el modo para retransmitir.", "**Rutas y objetivos**: repartir el inventario y el modo de los objetivos nuevos.", "**Ayuda**: **Explicar cada pestaña al abrirla** (en dos frases, hasta que pulsas «Entendido») y el glosario.", "**Exploración**, **Colores** (8 temas, entre ellos uno claro y uno de alto contraste, y el color de acento) y **Dentro del juego** (el lobo, la ruta sobre el mapa y las opciones del menú).", "**Windows**: Iniciar Alfa Wars con Windows.", "**Atajos de teclado**, **Enciclopedia**, **Tamaño del texto**, **Copias de seguridad**, **Salud de Alfa Wars y versión** y **Diagnóstico**."]}
-        ]},
+        {
+          "t": "dos",
+          "img": "ajustes",
+          "lado": "der",
+          "prop": "40",
+          "pie": "Ajustes: arriba, lo básico; debajo, «Más opciones» y su buscador.",
+          "bloques": [
+            {
+              "t": "lista",
+              "titulo": "Ajustes tiene dos niveles:",
+              "items": [
+                "**Lo básico**, arriba: la clave de API, **Actualizar ahora**, el modo para retransmitir, **Iniciar Alfa Wars con Windows**, **Silencio**, el lobo, el camino en el suelo, las propuestas de eventos y el tamaño del texto.",
+                "**Más opciones**, con un buscador (escribe «sonido», «copia», «calibrar»…): **Rutas y metas**, **Ayuda**, **Exploración**, **Colores**, **Dentro del juego**, **Avisos y sonidos**, **Atajos de teclado**, **Enciclopedia**, **Copias de seguridad**, **Salud de Alfa Wars y versión** y **Diagnóstico**.",
+                "**Volver a la versión …**: si una versión nueva te da problemas, vuelves a la de antes con un clic (sale tras actualizar; tus datos no se tocan)."
+              ]
+            }
+          ]
+        },
         {"t": "h", "texto": "Versión nueva: se actualiza sola"},
         {"t": "img", "img": "inicio-version", "pie": "El aviso de versión nueva, arriba de la ventana."},
         {"t": "lista", "titulo": "Al abrir, Alfa Wars mira si hay una versión nueva en GitHub (como mucho cada 6 horas). Si la hay, sale un aviso arriba de la ventana con tres botones:", "items": ["**Actualizar ahora**: descarga el instalador, comprueba que ha llegado entero y lo instala encima. Tus datos, tu clave y tus opciones se quedan. Alfa Wars se cierra y se vuelve a abrir sola;", "**Novedades**: abre la página de la versión en GitHub;", "**Ahora no**: no vuelve a avisar de esa versión."]},
         {"t": "nota", "texto": "En **Ajustes → Salud de Alfa Wars y versión**, **Buscar versión nueva** mira al momento, y **Avisarme al abrir si hay versión nueva** enciende o apaga el aviso. Funciona a partir de la 3.2: a la 3.2 se llega como siempre, con **Instalar-AlfaWars.exe** encima de la versión que tengas."},
         {"t": "h", "texto": "Salud de Alfa Wars"},
         {"t": "img", "img": "ajustes-salud", "pie": "Ajustes → Salud de Alfa Wars y versión: lo que va bien y, en ámbar, lo que conviene mirar."},
-        {"t": "lista", "titulo": "En **Ajustes → Salud de Alfa Wars y versión**, Alfa Wars se revisa a sí misma con lo que ya guarda en tu PC:", "items": ["si la copia rápida de tu cuenta se guarda y está al día (es la que hace que tus datos salgan al instante al abrir);", "los errores de los últimos 7 días, con el último;", "los avisos que se repiten 5 veces o más;", "cuánto tardaron tus datos en estar listos al arrancar."]},
+        {
+          "t": "lista",
+          "titulo": "En **Ajustes → Salud de Alfa Wars y versión**, Alfa Wars se revisa a sí misma con lo que ya guarda en tu PC:",
+          "items": [
+            "si la copia rápida de tu cuenta se guarda y está al día (es la que hace que tus datos salgan al instante al abrir);",
+            "los errores de los últimos 7 días, con el último;",
+            "los avisos que se repiten 5 veces o más;",
+            "cuánto tardaron tus datos en estar listos al arrancar.",
+            "**lo que más usas** (contado solo en tu PC; no sale de aquí), las flechas que apuntaban mal (**No**) y la memoria con la ventana cerrada."
+          ]
+        },
         {"t": "p", "texto": "Lo que no va bien sale en ámbar, con qué hacer. Si necesitas ayuda, **Copiar informe** (en **Diagnóstico**, justo debajo) lo junta todo para pegarlo donde pidas ayuda, sin tu clave de API."},
         {"t": "h", "texto": "Modo para retransmitir"},
-        {"t": "p", "texto": "Si juegas en directo o compartes pantalla, activa el **Modo para retransmitir** (Ajustes → Cuenta): tu cuenta, tus personajes («Personaje 1», «Personaje 2»…) y tu gremio no se enseñan ni en la ventana ni en el menú del juego, y la clave se pega oculta. Las capturas de este manual están hechas así."},
+        {"t": "p", "texto": "Si juegas en directo o compartes pantalla, activa el **Modo para retransmitir** (Ajustes → Lo básico): tu cuenta, tus personajes («Personaje 1», «Personaje 2»…) y tu gremio no se enseñan ni en la ventana ni en el menú del juego, y la clave se pega oculta. Las capturas de este manual están hechas así."},
         {"t": "h", "texto": "Texto para OBS"},
-        {"t": "p", "texto": "En **Ajustes → Dentro del juego**, la opción **Escribir obs.txt para OBS o Discord** escribe cada 5 segundos un archivo `obs.txt` en la carpeta de datos de Alfa Wars (`%APPDATA%\\AlfaWars`) con tu sesión, el próximo evento y el mapa donde estás. En OBS, añade una fuente **Texto** y marca **Leer desde archivo**. Respeta el modo para retransmitir. Si quitas la opción, el archivo se borra."},
+        {
+          "t": "p",
+          "texto": "En **Ajustes → Más opciones → Avisos y sonidos**, la opción **Escribir obs.txt para OBS o Discord** escribe cada 5 segundos un archivo `obs.txt` en la carpeta de datos de Alfa Wars (`%APPDATA%\\AlfaWars`) con tu sesión, el próximo evento y el mapa donde estás. En OBS, añade una fuente **Texto** y marca **Leer desde archivo**. Respeta el modo para retransmitir. Si quitas la opción, el archivo se borra."
+        },
         {"t": "h", "texto": "Copias de seguridad"},
-        {"t": "p", "texto": "Cada día se guarda sola una copia de tus ajustes, objetivos, historial y guías (las 7 últimas). Con **Guardar una copia…** haces una tuya (un .zip) y con **Restaurar una copia…** la recuperas, por ejemplo en otro ordenador. La clave de API nunca se copia. Además, tus archivos se guardan a prueba de cortes: si uno se daña, se recupera de su copia."},
+        {"t": "p", "texto": "Cada día se guarda sola una copia de tus ajustes, metas, historial y guías (las 7 últimas). Con **Guardar una copia…** haces una tuya (un .zip) y con **Restaurar una copia…** la recuperas, por ejemplo en otro ordenador. La clave de API nunca se copia. Además, tus archivos se guardan a prueba de cortes: si uno se daña, se recupera de su copia."},
         {"t": "h", "texto": "Privacidad"},
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "candado", "titulo": "Tu clave, cifrada", "texto": "Se guarda cifrada con tu usuario de Windows (DPAPI): otro usuario u otro ordenador no pueden leerla."},
@@ -473,31 +794,37 @@
       "lema": "Si algo no sale como esperas.",
       "icono": "ayuda",
       "bloques": [
-        {"t": "faq", "items": [
-          {"q": "No veo el lobo dentro del juego.", "a": "Pon GW2 en **Ventana a pantalla completa** (*Opciones → Gráficos*): en pantalla completa no se puede ver. El lobo no sale en las pantallas de carga ni si el juego no está delante. Mira que en **Ajustes → Dentro del juego** esté marcado enseñarlo; si lo moviste a un sitio raro, **Volver a poner el lobo en su sitio**."},
-          {"q": "Hago clic en el lobo y no veo el menú.", "a": "El menú solo se abre dentro del juego, con un personaje en el mapa. Se cierra solo con el mapa grande abierto, en las pantallas de carga y si el juego no está delante. Recuerda que el juego no abre Alfa Wars: ábrelo tú antes o deja marcado **Iniciar Alfa Wars con Windows**."},
-          {"q": "Sale «Preparando Alfa Wars» y no puedo usar nada.", "a": "Ya casi nunca sale. Si ves **Preparando Alfa Wars**, es que la enciclopedia no se pudo leer y se está descargando otra vez: espera unos minutos o pulsa **Intentar otra vez**."},
-          {"q": "Los puntos de la ruta no caen en su sitio en el mapa.", "a": "Usa **Calibrar con el juego…** en **Ajustes → Dentro del juego**: con el mapa grande abierto, pon el ratón encima de tu personaje y pulsa [[Ctrl]]+[[Alt]]+[[C]] (mira «Calibrar con el juego»). También puedes mover **Ajuste de la escala de la ruta** a mano hasta que cuadren. Si no quieres la ruta encima, quita **Pintar la ruta de tu guía sobre el mapa del juego** o **También sobre el minimapa**."},
-          {"q": "Me dice que a mi clave le falta un permiso.", "a": "La clave se creó sin alguno de los ocho permisos. Crea otra en https://account.arena.net/applications con todos marcados y pégala en **Ajustes → Clave de API de Guild Wars 2**. Sin `progression` no se ve lo hecho hoy; sin `wallet`, tu oro; sin `builds`, el equipo; sin `tradingpost`, tus órdenes."},
-          {"q": "Lo que acabo de hacer todavía no sale.", "a": "La API oficial se actualiza cada pocos minutos y Alfa Wars la lee una vez por minuto (los personajes, cada 5 minutos). Pulsa [[F5]] en la ventana para leer tu cuenta al momento."},
-          {"q": "¿Por qué no salen mis desafíos de héroe en «en este mapa»?", "a": "Porque hoy la API responde «ninguno» para todos los personajes (además, tu clave necesita los permisos `characters` y `progression`). En las rutas de **Puntos de héroe**, Alfa Wars los da por hechos cuando te paras encima y te vas, o con **Hecho**."},
-          {"q": "Mi sesión de farmeo no se mueve.", "a": "La API tarda unos minutos en reflejar lo que consigues, así que las cifras suben por tramos; **Leer la cuenta ahora** pide una lectura nueva. El tiempo con el juego cerrado no cuenta para el oro por hora."},
-          {"q": "Un atajo de teclado no funciona.", "a": "Mira los avisos al arrancar (salen dentro del juego): dicen si otro programa ya usa ese atajo o si con tu teclado escribe un carácter ([[AltGr]]). Mientras escribes en el chat del juego, los atajos no se usan."},
-          {"q": "¿Cómo cierro Alfa Wars?", "a": "La **×** del panel con todo solo lo cierra. Para salir: clic derecho en su icono junto al reloj → **Salir**, o **Salir de Alfa Wars** en las opciones de ese panel (clic derecho en su cabecera)."},
-          {"q": "¿Dónde guarda mis datos?", "a": "En `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Antes de tocar nada, guarda una copia en Ajustes → Copias de seguridad. Si algo falla, **Copiar informe** (en Diagnóstico) junta lo necesario para pedir ayuda."},
-          {"q": "¿Cómo actualizo Alfa Wars?", "a": "Desde la 3.2, cuando hay versión nueva sale un aviso arriba de la ventana: pulsa **Actualizar ahora** y se instala encima sola, sin perder tus datos, tu clave ni tus opciones. Para buscarla tú: **Ajustes → Salud de Alfa Wars y versión → Buscar versión nueva**. Si tienes una versión anterior a la 3.2, abre **Instalar-AlfaWars.exe** encima de la que tengas."},
-          {"q": "Algo va raro y quiero pedir ayuda.", "a": "Mira **Ajustes → Salud de Alfa Wars y versión**: lo que no va bien sale en ámbar, con qué hacer. Para pedir ayuda, pulsa **Copiar informe** (en Diagnóstico) y pégalo en tu mensaje: lleva la versión, el sistema y los últimos errores, sin tu clave de API."},
-          {"q": "El lobo tapa un icono del juego.", "a": "Arrástralo a otro sitio: se queda donde lo dejes. Desde la 3.3 empieza más a la derecha (a 400 px de la esquina), lejos del icono del León Negro; si ya lo habías movido, usa **Ajustes → Dentro del juego → Volver a poner el lobo en su sitio**."},
-          {"q": "¿Usarlo va en contra de las reglas del juego?", "a": "Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial; no modifica el juego ni automatiza nada, como piden las reglas de ArenaNet para herramientas de terceros. Es un proyecto de fans sin relación oficial con ArenaNet."},
-          {"q": "Borré algo sin querer.", "a": "Tienes 10 segundos para recuperarlo: pulsa **Deshacer (Ctrl+Z)** en la barra de abajo de la ventana o [[Ctrl]]+[[Z]]. Vale para pendientes, tu rutina diaria, sesiones de farmeo y lo que quitaste del plan (eso también vuelve con **Devolver al plan lo que quitaste hoy** hasta el reinicio diario)."}
-        ]}
+        {
+          "t": "faq",
+          "items": [
+            {"q": "No veo el lobo dentro del juego.", "a": "Pon GW2 en **Ventana a pantalla completa** (*Opciones → Gráficos*): en pantalla completa no se puede ver. El lobo no sale en las pantallas de carga ni si el juego no está delante. Mira que en **Ajustes → Dentro del juego** esté marcado enseñarlo; si lo moviste a un sitio raro, **Volver a poner el lobo en su sitio**."},
+            {"q": "Hago clic en el lobo y no veo el menú.", "a": "El menú solo se abre dentro del juego, con un personaje en el mapa. Se cierra solo con el mapa grande abierto, en las pantallas de carga y si el juego no está delante. Recuerda que el juego no abre Alfa Wars: ábrelo tú antes o deja marcado **Iniciar Alfa Wars con Windows**."},
+            {"q": "Sale «Preparando Alfa Wars» y no puedo usar nada.", "a": "Ya casi nunca sale. Si ves **Preparando Alfa Wars**, es que la enciclopedia no se pudo leer y se está descargando otra vez: espera unos minutos o pulsa **Intentar otra vez**."},
+            {
+              "q": "Los puntos de la ruta no caen en su sitio en el mapa.",
+              "a": "Usa **Calibrar con el juego…** en **Ajustes → Más opciones → Dentro del juego** (la primera vez se calibra sola): con el mapa grande abierto, pon el ratón encima de tu personaje y pulsa [[Ctrl]]+[[Alt]]+[[C]] (mira «Calibrar con el juego»). También puedes mover **Ajuste de la escala de la ruta** a mano hasta que cuadren. Si no quieres la ruta encima, quita **Pintar la ruta de tu guía sobre el mapa del juego** o **También sobre el minimapa**."
+            },
+            {"q": "Me dice que a mi clave le falta un permiso.", "a": "La clave se creó sin alguno de los ocho permisos. Crea otra en https://account.arena.net/applications con todos marcados y pégala en **Ajustes → Clave de API de Guild Wars 2**. Sin `progression` no se ve lo hecho hoy; sin `wallet`, tu oro; sin `builds`, el equipo; sin `tradingpost`, tus órdenes."},
+            {"q": "Lo que acabo de hacer todavía no sale.", "a": "La API oficial se actualiza cada pocos minutos y Alfa Wars la lee una vez por minuto (los personajes, cada 5 minutos). Pulsa [[F5]] en la ventana para leer tu cuenta al momento."},
+            {"q": "¿Por qué no salen mis desafíos de héroe en «en este mapa»?", "a": "Porque hoy la API responde «ninguno» para todos los personajes (además, tu clave necesita los permisos `characters` y `progression`). En las rutas de **Puntos de héroe**, Alfa Wars los da por hechos cuando te paras encima y te vas, o con **Hecho**."},
+            {"q": "Mi sesión de farmeo no se mueve.", "a": "La API tarda unos minutos en reflejar lo que consigues, así que las cifras suben por tramos; **Leer la cuenta ahora** pide una lectura nueva. El tiempo con el juego cerrado no cuenta para el oro por hora."},
+            {"q": "Un atajo de teclado no funciona.", "a": "Mira los avisos al arrancar (salen dentro del juego): dicen si otro programa ya usa ese atajo o si con tu teclado escribe un carácter ([[AltGr]]). Mientras escribes en el chat del juego, los atajos no se usan."},
+            {"q": "¿Cómo cierro Alfa Wars?", "a": "Para salir: clic derecho en el icono de Alfa Wars junto al reloj → **Salir**. Cerrar la ventana solo la esconde: el lobo sigue en el juego."},
+            {"q": "¿Dónde guarda mis datos?", "a": "En `%APPDATA%\\AlfaWars` (Ajustes → Diagnóstico → **Abrir la carpeta de datos**). Antes de tocar nada, guarda una copia en Ajustes → Copias de seguridad. Si algo falla, **Copiar informe** (en Diagnóstico) junta lo necesario para pedir ayuda."},
+            {
+              "q": "¿Cómo actualizo Alfa Wars?",
+              "a": "Desde la 3.2, cuando hay versión nueva sale un aviso arriba de la ventana: pulsa **Actualizar ahora** y se instala encima sola, sin perder tus datos, tu clave ni tus opciones. Para buscarla tú: **Ajustes → Salud de Alfa Wars y versión → Buscar versión nueva**. Si tienes una versión anterior a la 3.2, abre **Instalar-AlfaWars.exe** encima de la que tengas."
+            },
+            {"q": "Algo va raro y quiero pedir ayuda.", "a": "Mira **Ajustes → Salud de Alfa Wars y versión**: lo que no va bien sale en ámbar, con qué hacer. Para pedir ayuda, pulsa **Copiar informe** (en Diagnóstico) y pégalo en tu mensaje: lleva la versión, el sistema y los últimos errores, sin tu clave de API."},
+            {"q": "El lobo tapa un icono del juego.", "a": "Arrástralo a otro sitio: se queda donde lo dejes. Desde la 3.3 empieza más a la derecha (a 400 px de la esquina), lejos del icono del León Negro; si ya lo habías movido, usa **Ajustes → Dentro del juego → Volver a poner el lobo en su sitio**."},
+            {"q": "¿Usarlo va en contra de las reglas del juego?", "a": "Alfa Wars solo lee lo que GW2 comparte con programas externos y la API oficial; no modifica el juego ni automatiza nada, como piden las reglas de ArenaNet para herramientas de terceros. Es un proyecto de fans sin relación oficial con ArenaNet."},
+            {"q": "Borré algo sin querer.", "a": "Tienes 10 segundos para recuperarlo: pulsa **Deshacer (Ctrl+Z)** en la barra de abajo de la ventana o [[Ctrl]]+[[Z]]. Vale para pendientes, tu rutina diaria, sesiones de farmeo y lo que quitaste del plan (eso también vuelve con **Devolver al plan lo que quitaste hoy** hasta el reinicio diario)."},
+            {"q": "Una versión nueva me da problemas", "a": "En **Ajustes → Lo básico**, pulsa **Volver a la versión …**: Alfa Wars se cierra, instala la de antes y se abre sola. Tus datos no se tocan, y no te vuelve a ofrecer la nueva hasta que la busques tú."},
+            {"q": "Me propone demasiadas cosas mientras juego", "a": "Pulsa el lobo → **Más** → **Silencio**: dentro del juego, nada que no pidas. Sin eso, como mucho te propone 3 cosas por partida, y si dejas pasar 2 seguidas, ninguna más hasta el día siguiente."}
+          ]
+        }
       ]
     }
   ],
-  "contraportada": {
-    "titulo": "Nos vemos en Tyria",
-    "texto": "Alfa Wars es un proyecto de La Jauría, hecho desde cero para Guild Wars 2. Gracias por jugar con nosotros.",
-    "enlace": "Descargas y novedades:",
-    "pie": "Alfa Wars {v} · Hecho por toxic3000 para La Jauría\nGuild Wars 2 es una marca de ArenaNet / NCSOFT. Alfa Wars es un proyecto de fans sin relación oficial con ellos."
-  }
+  "contraportada": {"titulo": "Nos vemos en Tyria", "texto": "Alfa Wars es un proyecto de La Jauría, hecho desde cero para Guild Wars 2. Gracias por jugar con nosotros.", "enlace": "Descargas y novedades:", "pie": "Alfa Wars {v} · Hecho por toxic3000 para La Jauría\nGuild Wars 2 es una marca de ArenaNet / NCSOFT. Alfa Wars es un proyecto de fans sin relación oficial con ellos."}
 }

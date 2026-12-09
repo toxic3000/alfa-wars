@@ -64,9 +64,11 @@ public partial class VentanaAlfa
     {
         SaludLista.Children.Clear();
         ChkBuscarVersiones.IsChecked = A.BuscarActualizaciones;
+        PintarVolver();
         List<PuntoSalud> puntos;
         try { puntos = Salud.Revisar(Api.AlmacenClave.Cargar() is not null); }
         catch (Exception ex) { puntos = new() { new(false, "No se pudo revisar: " + Textos.Error(ex)) }; }
+        puntos.AddRange(Salud.LoTuyo(A, Diagnostico.MemoriaMb(), Estado.Catalogo is not null, Diagnostico.UltimaLiberacion?.despues));   // 3.5
         foreach (var p in puntos)
         {
             var t = new System.Windows.Controls.TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) };
@@ -74,6 +76,25 @@ public partial class VentanaAlfa
             if (p.Detalle.Length > 0) t.Inlines.Add(new System.Windows.Documents.Run("\n     " + p.Detalle) { Foreground = (System.Windows.Media.Brush)FindResource("Tenue"), FontSize = 12 });
             SaludLista.Children.Add(t);
         }
+    }
+
+    /// <summary>3.5: «Volver a la versión anterior», si al actualizar se guardó.</summary>
+    private void PintarVolver()
+    {
+        var a = Instalacion.Motor.Anterior();
+        AjVolverFila.Visibility = a is null ? Visibility.Collapsed : Visibility.Visible;
+        if (a is { } v) AjVolver.Content = $"↶  Volver a la versión {Instalacion.Asistente.VersionCorta(v.version)}";
+    }
+
+    private void VolverVersion_Click(object s, RoutedEventArgs e)
+    {
+        if (Instalacion.Motor.Anterior() is not { } a) { PintarVolver(); return; }
+        if (MessageBox.Show(this, $"¿Volver a Alfa Wars {Instalacion.Asistente.VersionCorta(a.version)}? Se cierra esta, se instala la de antes y se abre sola. Tus ajustes, metas y datos se quedan como están.\n\nNo te volverá a ofrecer la {App.VersionCorta}; podrás actualizar cuando quieras desde aquí mismo («Buscar versión nueva»).",
+            "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        A.VersionDescartada = Instalacion.Motor.Version; A.Guardar();
+        Usos.Contar("volver a la anterior");
+        try { Instalacion.Motor.VolverAAnterior(); PieEstado.Text = "Volviendo a la versión anterior…"; }
+        catch (Exception ex) { PieEstado.Text = "No se pudo volver: " + Textos.Error(ex); }
     }
 
     private async void BuscarVersion_Click(object s, RoutedEventArgs e)

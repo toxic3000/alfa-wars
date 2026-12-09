@@ -7,7 +7,7 @@ namespace AlfaWars.Interfaz;
 
 /// <summary>
 /// 1.6: junta lo que sabe Alfa Wars para «Tu plan de hoy» (Inicio) y para el panel del juego: la Bóveda, el próximo jefe y tus eventos
-/// favoritos, tu objetivo, tu rutina y tus pendientes, la artesanía diaria (y si la piden tus objetivos), lo que puedes vender…
+/// favoritos, tu meta, tu rutina y tus pendientes, la artesanía diaria (y si la piden tus metas), lo que puedes vender…
 /// Antes esto vivía dentro de la ventana y el panel no podía enseñarlo.
 /// </summary>
 internal static class Planificador
@@ -41,7 +41,7 @@ internal static class Planificador
             objetivo = ruta.Nombre; objetivoId = oid;
             paso = GeneradorRuta.Pasos(ruta).FirstOrDefault()?.Texto;
         }
-        // Lo que tus objetivos piden fabricar 1 vez al día (lo que pone plazo a tus legendarias)
+        // Lo que tus metas piden fabricar 1 vez al día (lo que pone plazo a tus legendarias)
         foreach (var id in A.Objetivos)
             if (Ruta(id) is { Hecho: false } r && GeneradorRuta.Plazos(r) is { dias: > 0 } p && p.dias > diasObjetivos) { diasObjetivos = p.dias; porQue = p.porQue; }
         (string, string?, TimeSpan)? jefe = null;
@@ -80,7 +80,7 @@ internal static class Planificador
                 maestria = (VentanaAlfa.NombreRegion(mp.region.Region), mp.region.SinGastar, mp.siguiente.Pista.Nombre, mp.siguiente.Nivel.Nombre, mp.siguiente.Nivel.Puntos);
             _ = Api.ClienteGw2.ResumenMaestrias(c);   // siempre (va guardado): si gastaste los puntos, el plan se entera en la próxima vuelta
         }
-        // 2.9: un metaevento de la próxima hora que da algo que les falta a tus objetivos
+        // 2.9: un metaevento de la próxima hora que da algo que les falta a tus metas
         (string, string, string, int, string, TimeSpan)? metaObjetivo = null;
         if (cat is not null)
         {

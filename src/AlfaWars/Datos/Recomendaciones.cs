@@ -90,7 +90,7 @@ public static class MetaOro
         if (resto > 0 && vendible > 0)
         {
             long v = Math.Min(vendible, resto);
-            pasos.Add(("Vende lo que no necesitas", "Lo que tienes guardado y no piden tus objetivos, a la mejor oferta del Bazar.", v, "oro:Vender"));
+            pasos.Add(("Vende lo que no necesitas", "Lo que tienes guardado y no piden tus metas, a la mejor oferta del Bazar.", v, "oro:Vender"));
             resto -= v;
         }
         foreach (var (nombre, neto) in fabricar.Where(f => f.neto > 0).Take(3))

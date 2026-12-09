@@ -99,7 +99,7 @@ public sealed class GeneradorRuta
     public HashSet<int> PreciosQueFaltan { get; } = new();
 
     /// <param name="manuales">Claves de nodos que el jugador marcó como hechos (ver <see cref="NodoRuta.Clave"/>).</param>
-    /// <param name="reserva">Inventario disponible compartido entre objetivos; si es null se copia el de la cuenta.</param>
+    /// <param name="reserva">Inventario disponible compartido entre metas; si es null se copia el de la cuenta.</param>
     public GeneradorRuta(Catalogo cat, DatosCuenta? cuenta, IEnumerable<string>? manuales = null,
         IReadOnlyDictionary<int, int>? precios = null, ModoRuta modo = ModoRuta.Barato, Dictionary<int, int>? reserva = null,
         (HashSet<int> recetas, HashSet<int> hojas)? yaPedidas = null, Dictionary<int, long>? cartera = null)
@@ -107,7 +107,7 @@ public sealed class GeneradorRuta
         // Las monedas (karma, laureles, reliquias…) también se reservan: lo que paga una rama ya no está libre para otra ni para
         // otro objetivo (antes, con 400 laureles, dos ramas de 300 contaban cada una con los 400)
         _cartera = cartera ?? (cuenta is null ? new() : cuenta.Cartera.GroupBy(c => c.id).ToDictionary(g => g.Key, g => (long)g.Sum(c => c.valor)));
-        // Las recetas y hojas ya pedidas se comparten entre objetivos: una receta se aprende una vez por cuenta (antes, dos objetivos
+        // Las recetas y hojas ya pedidas se comparten entre metas: una receta se aprende una vez por cuenta (antes, dos objetivos
         // con la misma receta pedían dos hojas)
         if (yaPedidas is { } yp) { _recetasPorAprender = yp.recetas; _hojasPedidas = yp.hojas; }
         _cat = cat;

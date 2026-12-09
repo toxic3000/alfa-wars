@@ -91,12 +91,12 @@ public partial class VentanaAlfa
             r.Add((Cifra("EQUIPO", valor, sub, "#62A4DA"), v?.primero is { } pj ? "personaje:" + pj : "tab:Personajes", "Revisar el equipo de tus personajes"));
         }
 
-        // 4. El próximo metaevento útil (2.9): para tus objetivos o, si no, para las legendarias que tienes más cerca
+        // 4. El próximo metaevento útil (2.9): para tus metas o, si no, para las legendarias que tienes más cerca
         if (Estado.Catalogo is not null)
         {
             var ahora = DateTime.UtcNow;
             var utiles = A.Objetivos.Where(o => !A.Conseguidos.Contains(o) && Estado.RutaEnCache(o)).Select(Estado.Ruta).OfType<NodoRuta>()
-                .SelectMany(MetasDeMapa.DeRuta).Select(m => (m, para: "para tus objetivos")).ToList();
+                .SelectMany(MetasDeMapa.DeRuta).Select(m => (m, para: "para tus metas")).ToList();
             // Revisión 3.0: de las que enseña la armería (antes, una cualquiera de la lista), con el nombre de la que lo necesita
             if (utiles.Count == 0 && masCerca is not null)
                 utiles = masCerca.Where(x => x.Metas is { Count: > 0 })

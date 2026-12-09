@@ -71,7 +71,7 @@ public partial class VentanaAlfa
         Uno("★", "Hacer una misión", "te llevo hasta ella", VisualRuta.Color(TipoRuta.Mision), IrAMisiones);
 
         var obj = A.ObjetivoMostrado is int id ? Estado.Ruta(id) : null;
-        Uno("🎯", "Mi objetivo", obj is null ? "elige qué conseguir" : Corto(obj.Nombre, 30), "#E0B04B", () => IrAComando(obj is null ? "tab:Enciclopedia" : "tab:Objetivos"), obj is null ? null : Estado.Avance(obj));
+        Uno("🎯", "Mi meta", obj is null ? "elige qué conseguir" : Corto(obj.Nombre, 30), "#E0B04B", () => IrAComando(obj is null ? "tab:Enciclopedia" : "tab:Objetivos"), obj is null ? null : Estado.Avance(obj));
         var ahora = DateTime.UtcNow;
         var ev = Eventos.Calendario.Proximos(ahora, 3).Where(o => !Eventos.Calendario.EsRelleno(o.Fase) && o.InicioUtc > ahora && !Eventos.Calendario.Hecho(o)).OrderBy(o => o.InicioUtc).FirstOrDefault();
         Uno("⏰", "Ir a un evento", ev is null ? "" : $"{Corto(Eventos.Calendario.Nombre(ev.Fase, A.NombresEnIngles), 24)} · {Math.Max(1, (int)(ev.InicioUtc - ahora).TotalMinutes)} min", "#62A4DA", () => IrAComando("tab:Eventos"));
@@ -84,10 +84,21 @@ public partial class VentanaAlfa
     {
         var j = Estado.Jugador;
         bool activa = Explorador.Activo;
-        InicioSaludo.Text = activa ? $"Te estoy guiando: {Explorador.Titulo}" : "¿Qué quieres hacer hoy?";
+        InicioSaludo.Text = activa ? $"Te estoy guiando: {Explorador.Titulo}" : Hola();
         InicioSaludoSub.Text = activa ? (PasoGuia.Ahora(j) is { Estado: EstadoGuia.Ir } p ? $"Siguiente: {p.Icono} {p.Donde}, a {p.Metros:0} m" : j is null ? "Abre el juego y sigue las flechas del suelo." : PasoGuia.Ahora(j)?.Donde ?? "")
             : j is null ? "Elige y, al entrar al juego, sigue las flechas del suelo." : "Elige y sigue las flechas del suelo en el juego.";
         InicioParar.Visibility = activa ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>3.5: «Hola» y cómo está Tyria (día o noche, y cuánto falta para el reinicio). La pregunta «¿Qué quieres hacer?» es solo del lobo.</summary>
+    private static string Hola()
+    {
+        var ahora = DateTime.UtcNow;
+        string dia = "";
+        if (Eventos.Calendario.Grupos.FirstOrDefault(g => g.Id == "core-dn") is { } dn
+            && Eventos.Calendario.Proximos(ahora, 0.01, new[] { dn }).FirstOrDefault(o => o.EnCurso(ahora)) is { } o)
+            dia = $" · en Tyria es {Eventos.Calendario.Nombre(o.Fase.Nombre, false).ToLowerInvariant()}";
+        return $"Hola{dia} · reinicio en {Estado.Duracion(Estado.Reinicios().diario)}";
     }
 
     private readonly System.Windows.Threading.DispatcherTimer _relojVivo = new() { Interval = TimeSpan.FromSeconds(2) };

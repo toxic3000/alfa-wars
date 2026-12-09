@@ -68,6 +68,8 @@ public partial class VentanaAlfa : Window
         Compacto.IsChecked = A.PanelCompacto;
         PintarAjustesPanel();
         ChkWindows.IsChecked = AsisWindows.IsChecked = Arranque.Activo;
+        ChkAtajosTodos.IsChecked = A.AtajosTodos;
+        FiltrarAjustes();
         ChkCompartir.IsChecked = A.CompartirInventario;
         ChkSiguiente.IsChecked = A.PasarAlSiguiente;
         ModoDefecto.ItemsSource = new[] { "Lo más barato", "Fabricar todo", "Comprar todo" };
@@ -112,9 +114,11 @@ public partial class VentanaAlfa : Window
         PintarColores();
         AplicarEscala();
         PreviewKeyDown += Atajos;
+        CrearGrupos();
         _iniciando = false;
 
         foreach (RadioButton r in Pestanas.Children) if ((string)r.Tag == A.UltimaPestana) r.IsChecked = true;
+        PintarGrupos();
         ChkExplicaciones.IsChecked = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
         ChkOcultarCuenta.IsChecked = A.OcultarCuenta;
         // Las opciones de exploración de Ajustes solo se marcaban al abrir Guías: antes, en Ajustes salían las tres vacías
@@ -144,18 +148,20 @@ public partial class VentanaAlfa : Window
     {
         PintarAjustesJuego();   // 3.1
         AjustesPanel2.Children.Clear();
+        AjAvisos.Children.Clear();
+        System.Windows.Controls.Panel? destino = null;   // 3.5: los avisos y sonidos valen sin el panel viejo: van a su sección
         void Opcion(string texto, Func<bool> leer, Action<bool> poner, string? ayuda = null)
         {
             var c = new CheckBox { Content = texto, IsChecked = leer(), Margin = new Thickness(0, 0, 0, 8), ToolTip = ayuda };
             c.Click += (_, _) => { poner(c.IsChecked == true); A.Guardar(); Estado.Avisar(); };
-            AjustesPanel2.Children.Add(c);
+            (destino ?? AjustesPanel2).Children.Add(c);
         }
         Opcion("Ocultar el panel si Guild Wars 2 no está en primer plano", () => A.OcultarSinJuego, v => A.OcultarSinJuego = v, "Al cambiar a otra ventana (navegador, Discord…) el panel se esconde");
         Opcion("Ocultar el panel en combate", () => A.OcultarEnCombate, v => A.OcultarEnCombate = v);
         Opcion("Panel atravesable: los clics pasan al juego (Ctrl+Alt+T)", () => A.PanelAtravesable, v => A.PanelAtravesable = v);
         Opcion("Bloquear la posición del panel", () => A.PanelBloqueado, v => A.PanelBloqueado = v);
         Opcion("Mostrar personaje, API y oro", () => A.PanelVerEstado, v => A.PanelVerEstado = v);
-        Opcion("Mostrar el objetivo activo", () => A.PanelVerObjetivo, v => A.PanelVerObjetivo = v);
+        Opcion("Mostrar la meta activa", () => A.PanelVerObjetivo, v => A.PanelVerObjetivo = v);
         Opcion("Mostrar la guía y la flecha", () => A.PanelVerGuia, v => A.PanelVerGuia = v);
         Opcion("Mostrar los próximos eventos", () => A.PanelVerEventos, v => A.PanelVerEventos = v);
         Opcion("Mostrar la Bóveda del Brujo", () => A.PanelVerBoveda, v => A.PanelVerBoveda = v);
@@ -163,15 +169,19 @@ public partial class VentanaAlfa : Window
         Opcion("Mostrar lo siguiente de tu plan de hoy", () => A.PanelVerPlan, v => A.PanelVerPlan = v);
         Opcion("Mostrar 3 de mis pendientes (se marcan desde el panel)", () => A.PanelVerPendientes, v => A.PanelVerPendientes = v);
         Opcion("Mostrar el tiempo de sesión y el oro ganado", () => A.PanelVerSesion, v => A.PanelVerSesion = v);
+        destino = AjAvisos;
         Opcion("Escribir obs.txt para OBS o Discord (sesión, próximo evento y mapa)", () => A.ArchivoObs, v => { A.ArchivoObs = v; if (!v) Datos.Obs.Borrar(); },
             $"Se actualiza cada 5 s en {Datos.Obs.Ruta}. En OBS: fuente «Texto», «Leer desde archivo». Respeta el modo para retransmitir.");
+        destino = null;
         Opcion("Eventos arriba del todo", () => A.EventosArriba, v => A.EventosArriba = v);
         Opcion("Más transparente si el ratón no está encima", () => A.PanelDesvanecer, v => A.PanelDesvanecer = v);
+        destino = AjAvisos;
         Opcion("Sonidos de aviso", () => A.Sonidos, v => A.Sonidos = v);
         Opcion("Sonido en los avisos de eventos", () => A.SonidoEventos, v => A.SonidoEventos = v);
         Opcion("Notificación de Windows de tus eventos si el juego no está delante", () => A.NotificarWindows, v => A.NotificarWindows = v);
         Opcion("Icono en la bandeja del sistema (al volver a abrir Alfa Wars)", () => A.IconoBandeja, v => A.IconoBandeja = v,
-            "Menú con abrir, mostrar el panel, atravesable, perfiles y salir. Las notificaciones de Windows lo necesitan.");
+            "Menú con abrir, eventos, oro y salir. Las notificaciones de Windows lo necesitan.");
+        destino = null;
         void Deslizador(string texto, double min, double max, double paso, Func<double> leer, Action<double> poner, Func<double, string> formato)
         {
             var fila = new DockPanel { Margin = new Thickness(0, 4, 0, 4) };
@@ -258,6 +268,7 @@ public partial class VentanaAlfa : Window
     private void Tab_Cambio(object s, RoutedEventArgs e)
     {
         if (_iniciando || PagInicio is null) return;
+        if (s is RadioButton { IsChecked: true, Tag: string pt }) Usos.Contar("pestaña: " + pt);   // 3.5: solo en tu PC
         PagInicio.Visibility = Vis(TabInicio);
         PagHoy.Visibility = Vis(TabHoy);
         PagMetas.Visibility = Vis(TabMetas);
@@ -282,6 +293,7 @@ public partial class VentanaAlfa : Window
         if (TabPersonajes.IsChecked == true) _ = PintarPersonajes();
         if (TabAjustes.IsChecked == true) PintarDiagnostico();
         if (TabOro.IsChecked == true) _ = PintarOro();
+        PintarGrupos();
         PintarAyuda();
         static Visibility Vis(RadioButton r) => r.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -322,8 +334,10 @@ public partial class VentanaAlfa : Window
         _juegasAlAbrir = A.Juegas ?? Datos.QueJuegas.Deducir(A.TarjetasPlegadas);
         foreach (var m in Datos.QueJuegas.Modos)
             AsisJuegas.Children.Add(new CheckBox { Content = m.Texto, Tag = m.Clave, IsChecked = _juegasAlAbrir.Contains(m.Clave), Foreground = (Brush)FindResource("Texto"), Margin = new Thickness(0, 4, 0, 0) });
-        Contenido.IsEnabled = Pestanas.IsEnabled = false;
+        Contenido.IsEnabled = Pestanas.IsEnabled = Grupos.IsEnabled = false;
         Dispatcher.BeginInvoke(() => (Estado.Cuenta is null ? AsisClave : AsisEmpezar).Focus(), System.Windows.Threading.DispatcherPriority.Input);
+        // 3.5: la enciclopedia ya no es una pregunta: se descarga sola mientras contestas
+        if (Estado.Catalogo is null && !Catalogo.HayCache && AsisDescargar.IsEnabled) Descargar_Click(this, new RoutedEventArgs());
     }
 
     private void CerrarAsistente_Click(object s, RoutedEventArgs e)
@@ -349,9 +363,11 @@ public partial class VentanaAlfa : Window
         }
         A.Guardar();
         Asistente.Visibility = Visibility.Collapsed;
-        Contenido.IsEnabled = Pestanas.IsEnabled = true;
+        Contenido.IsEnabled = Pestanas.IsEnabled = Grupos.IsEnabled = true;
         PintarAyuda();
         ChkExplicaciones.IsChecked = Ayuda.Mostrar(A.Experiencia, A.Explicaciones);
+        // 3.5: y de primeras, lo útil: «¿Qué hago ahora?» abierto
+        if (s is Button) { Pestana("Inicio").IsChecked = true; if (!_ahoraAbierto) AbrirAhora(); }
     }
 
     // ---------------- explicaciones de cada pestaña (para quien empieza) ----------------
@@ -417,7 +433,8 @@ public partial class VentanaAlfa : Window
         AjWiki.Text = hay ? $"Datos de la wiki de GW2 ({cat!.FechaWiki}): {cat.RecetasForja:N0} recetas de la Forja Mística y {Textos.N(cat.Vendedores.Count, "objeto", "objetos")} con vendedor. Tiendas de las monedas de la cartera: {Textos.N(Comercio.TiendasMonedas.Ofertas().Count, "oferta", "ofertas")} (incluidas). "
             + $"Los vendedores se consultan a demanda (solo los de tus rutas) y se guardan 30 días: {Textos.N(VendedoresWiki.EnCache, "consultado", "consultados")}. Licencia GNU FDL 1.2." : "";
         AsisPaso1.Text = Estado.Cuenta is null ? "1 · Conecta tu cuenta" : $"1 · Cuenta conectada: {Textos.Cuenta(Estado.Cuenta.Cuenta)} ✓";
-        AsisPaso2.Text = hay ? "2 · Enciclopedia descargada ✓" : "2 · Descarga la enciclopedia";
+        AsisPaso2.Text = hay ? "Enciclopedia descargada ✓" : "Descarga la enciclopedia";
+        AsisEnciclopedia.Text = hay ? "✓ La enciclopedia está lista." : _errorDescarga is { } e2 ? $"⚠ La enciclopedia no se pudo descargar ({e2}): se intentará de nuevo en Ajustes." : "⬇ La enciclopedia se está descargando sola (unos 3 minutos); puedes empezar ya.";
         // Lo ya hecho se ve en los botones; y sin clave, qué se puede usar igualmente
         AsisClave.Content = Estado.Cuenta is null ? "🔑  Conectar" : "Cambiar clave";
         AsisDescargar.Visibility = hay ? Visibility.Collapsed : Visibility.Visible;
@@ -490,7 +507,7 @@ public partial class VentanaAlfa : Window
         PintarNovedades();
         if (InicioTodo.IsExpanded != A.InicioTodo) { _abriendoTodo = true; InicioTodo.IsExpanded = A.InicioTodo; _abriendoTodo = false; }
         PintarMosaicos();   // 3.3
-        // Si el activo no está entre tus objetivos (o no hay), se muestra el primero que sigues:
+        // Si el activo no está entre tus metas (o no hay), se muestra el primero que sigues:
         // antes decía «Aún no sigues ningún objeto» al lado de «Objetivos: 2»
         var id = A.ObjetivoMostrado;
         var ruta = id is int i ? Estado.Ruta(i) : null;
@@ -512,7 +529,7 @@ public partial class VentanaAlfa : Window
             InicioTitulo.Text = ruta.Nombre + (ruta.Necesitas > 1 ? $" ×{ruta.Necesitas}" : "");
             InicioIcono.Source = Imagen(ruta.Icono);
             InicioBarra.Value = Estado.Avance(ruta);
-            InicioSub.Text = ruta.Hecho ? "¡Conseguido! Elige tu siguiente objetivo." : $"Llevas {InicioBarra.Value:P0}. Quedan {Textos.N(pasos.Count, "paso", "pasos")}; el panel del juego te dice el siguiente.";
+            InicioSub.Text = ruta.Hecho ? "¡Conseguido! Elige tu siguiente meta." : $"Llevas {InicioBarra.Value:P0}. Quedan {Textos.N(pasos.Count, "paso", "pasos")}; el panel del juego te dice el siguiente.";
             InicioSiguiente.Text = pasos.Count > 0 ? $"Siguiente: {pasos[0].Texto}" : "";
         }
 
@@ -529,7 +546,7 @@ public partial class VentanaAlfa : Window
         InicioCifras.Children.Add(Cifra("REINICIO DIARIO", Estado.Duracion(diario), $"semanal en {Estado.Duracion(semanal)}", "#62A4DA"));
         // 1.8: los que te faltan (antes contaba también los ya conseguidos y los logros, y decía «objetos»)
         int activos = A.Objetivos.Count(o => !A.Conseguidos.Contains(o));
-        InicioCifras.Children.Add(Cifra("OBJETIVOS", activos.ToString(), (activos == 1 ? "objetivo en marcha" : "objetivos en marcha") + (A.Objetivos.Count > activos ? $" · {A.Objetivos.Count - activos} conseguidos" : ""), "#B57BFF"));
+        InicioCifras.Children.Add(Cifra("METAS", activos.ToString(), (activos == 1 ? "meta en marcha" : "metas en marcha") + (A.Objetivos.Count > activos ? $" · {A.Objetivos.Count - activos} conseguidas" : ""), "#B57BFF"));
         PintarVistazo();   // 3.0
         PintarParaTi();    // 3.1
 
@@ -977,7 +994,7 @@ public partial class VentanaAlfa : Window
 
     private void PintarBotonesFicha(int id)
     {
-        BotonSeguir.Content = A.Objetivos.Contains(id) ? "✔  Ya lo sigues" : "🎯  Seguir como objetivo";
+        BotonSeguir.Content = A.Objetivos.Contains(id) ? "✔  Ya lo sigues" : "🎯  Seguir como meta";
         BotonFavorito.Content = A.Favoritos.Contains(id) ? "★  Favorito" : "☆  Favorito";
         BotonVigilar.Content = A.Vigilados.Any(v => v.Id == id) ? "👁  Vigilando" : "👁  Vigilar precio";
         BotonVigilar.IsEnabled = Estado.Catalogo?.Buscar(id) is { Ligado: false };
@@ -1047,7 +1064,7 @@ public partial class VentanaAlfa : Window
                     ruta.Hecho ? "¡Conseguido! 🏆" : $"{Textos.N(pasos.Count, "paso", "pasos")} · {modo}", id == activo ? "📌 " : "",
                     oro > 0 ? $"faltan ~{GeneradorRuta.Moneda(oro)}" : ""));
             }
-        ObjTotal.Text = lista.Count > 1 ? $"Todos tus objetivos: ~{GeneradorRuta.Moneda(total)} en oro" : "";
+        ObjTotal.Text = lista.Count > 1 ? $"Todas tus metas: ~{GeneradorRuta.Moneda(total)} en oro" : "";
         var antes = (ListaObjetivos.SelectedItem as ObjetivoVM)?.Id;
         ListaObjetivos.ItemsSource = lista;
         ObjVacio.Visibility = lista.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -1055,13 +1072,13 @@ public partial class VentanaAlfa : Window
         ObjEligeTexto.Text = lista.Count == 0
             ? "Aquí verás la ruta completa de lo que sigas: qué comprar, qué fabricar, qué hacer y cuánto oro falta.\n"
               + (Estado.Catalogo is null ? "Primero descarga la enciclopedia (botón «⬇ Descargar enciclopedia» en Inicio): sin ella no se pueden armar rutas."
-                 : Estado.Cuenta is null ? "Busca en la Enciclopedia lo que quieras conseguir y pulsa «Seguir como objetivo»." : "Empieza por una de las legendarias más cercanas (abajo a la izquierda) o búscala en la Enciclopedia.")
-            : "Elige un objetivo de la lista.";
+                 : Estado.Cuenta is null ? "Busca en la Enciclopedia lo que quieras conseguir y pulsa «Seguir como meta»." : "Empieza por una de las legendarias más cercanas (abajo a la izquierda) o búscala en la Enciclopedia.")
+            : "Elige una meta de la lista.";
         ListaObjetivos.SelectedItem = lista.FirstOrDefault(o => o.Id == antes) ?? lista.FirstOrDefault(o => o.Id == activo) ?? lista.FirstOrDefault();
     }
 
     /// <summary>
-    /// Mis objetivos en una ventana estrecha (o con el texto grande): columna izquierda más estrecha, botones encima del título
+    /// Mis metas en una ventana estrecha (o con el texto grande): columna izquierda más estrecha, botones encima del título
     /// y pasos y lista de compras uno debajo del otro. Antes, a 1000 px al 130 %, el nombre y las rutas se cortaban y los pasos no se veían.
     /// </summary>
     private void Objetivos_TamanoCambio(object s, SizeChangedEventArgs e)
@@ -1179,8 +1196,8 @@ public partial class VentanaAlfa : Window
         catch (Exception ex)
         {
             // Antes, un fallo de red dejaba «Consultando el Bazar…» para siempre
-            if (_rutaObjetivo == ruta) ObjCoste.Text = "No se pudo consultar el Bazar: " + Textos.Error(ex) + ". Se reintenta al volver a elegir el objetivo.";
-            Registro.Escribir("Coste del objetivo: " + ex.Message);
+            if (_rutaObjetivo == ruta) ObjCoste.Text = "No se pudo consultar el Bazar: " + Textos.Error(ex) + ". Se reintenta al volver a elegir la meta.";
+            Registro.Escribir("Coste de la meta: " + ex.Message);
         }
     }
 
@@ -1272,7 +1289,7 @@ public partial class VentanaAlfa : Window
     private Dictionary<int, Comercio.TiendaBoveda.Pista> _pistasBoveda = new();
 
     /// <summary>
-    /// Lo que este objetivo puede sacar de la tienda de la Bóveda después de lo que ya se llevan los de más prioridad
+    /// Lo que esta meta puede sacar de la tienda de la Bóveda después de lo que ya se llevan los de más prioridad
     /// (los de arriba en «Lo que sigues»), para no contar dos veces la misma aclamación.
     /// </summary>
     private async Task<List<Comercio.TiendaBoveda.Pista>> PistasBoveda(DatosCuenta c, int actual, List<(int id, int faltan, int precio)> comprasActual)
@@ -1338,10 +1355,10 @@ public partial class VentanaAlfa : Window
         conseguido ? "🏆 ¡Ya lo tienes! No queda nada por hacer.\nSube la cantidad si quieres más, o deja de seguirlo."
         : filtro switch
         {
-            "Comprar" => "Nada que comprar en el Bazar para este objetivo.",
-            "Vendedores" => "Nada que comprar a vendedores para este objetivo.",
-            "Fabricar" => "Nada que fabricar para este objetivo.",
-            "Colecciones" => "Ningún paso de colección para este objetivo.",
+            "Comprar" => "Nada que comprar en el Bazar para esta meta.",
+            "Vendedores" => "Nada que comprar a vendedores para esta meta.",
+            "Fabricar" => "Nada que fabricar para esta meta.",
+            "Colecciones" => "Ningún paso de colección para esta meta.",
             _ => "No quedan pasos con este filtro.",
         };
 
@@ -1464,8 +1481,8 @@ public partial class VentanaAlfa : Window
         var cat = Estado.Catalogo; var cuenta = Estado.Cuenta;
         if (cat is null) { SugerenciasEstado.Text = "Descarga la enciclopedia primero: botón «⬇ Descargar enciclopedia» en Inicio."; return; }
         if (cuenta is null) { SugerenciasEstado.Text = "Conecta tu clave de API para saber qué tienes."; return; }
-        // Se recalculan solo si cambió tu cuenta, la enciclopedia o tus objetivos: son las rutas de ~100 legendarios y antes se
-        // rehacían en cada visita a «Mis objetivos» (segundos de procesador cada vez)
+        // Se recalculan solo si cambió tu cuenta, la enciclopedia o tus metas: son las rutas de ~100 legendarios y antes se
+        // rehacían en cada visita a «Mis metas» (segundos de procesador cada vez)
         var firma = (cuenta, cat, string.Join(",", A.Objetivos));
         List<(Objeto o, double av)> top;
         if (_sugerencias is { } ya && ya.firma.Equals(firma)) top = ya.top;
@@ -2299,6 +2316,66 @@ public partial class VentanaAlfa : Window
 
     private void OcultarMapa_Click(object s, RoutedEventArgs e) { A.OcultarConMapa = OcultarMapa.IsChecked == true; A.Guardar(); }
     private void Compacto_Click(object s, RoutedEventArgs e) { A.PanelCompacto = Compacto.IsChecked == true; A.Guardar(); Estado.Avisar(); }
+    // ---- 3.5: Ajustes en dos niveles
+    private void AjMas_Click(object s, RoutedEventArgs e)
+    {
+        A.AjustesMas = !A.AjustesMas; A.Guardar();
+        if (A.AjustesMas) Usos.Contar("más opciones");
+        FiltrarAjustes();
+    }
+
+    private void AjBuscar_Cambio(object s, TextChangedEventArgs e) => FiltrarAjustes();
+
+    /// <summary>Con algo escrito en el buscador, se ven solo las secciones de «Más opciones» que lo tienen (y se abren solas).</summary>
+    private void FiltrarAjustes()
+    {
+        var q = Buscador.Normalizar(AjBuscar.Text.Trim());
+        bool buscar = q.Length >= 2;
+        AjMasBoton.Content = A.AjustesMas || buscar ? "⚙  Menos opciones  ▴" : "⚙  Más opciones  ▾";
+        AjMas.Visibility = A.AjustesMas || buscar ? Visibility.Visible : Visibility.Collapsed;
+        // Secciones: cada título «▍ …» con lo que va debajo hasta el siguiente
+        var secciones = new List<List<UIElement>>();
+        foreach (UIElement el in AjMas.Children)
+        {
+            if (el is TextBlock { Text: { } t } && t.StartsWith("▍") || secciones.Count == 0) secciones.Add(new());
+            secciones[^1].Add(el);
+        }
+        int vistas = 0;
+        foreach (var sec in secciones)
+        {
+            if (sec.Count > 0 && ReferenceEquals(sec[0], AjPanelViejo) || sec.Contains(AjPanelViejo)) { AjPanelViejo.Visibility = Visibility.Collapsed; if (sec.Count == 1) continue; }
+            bool ver = !buscar || sec.Any(el => Buscador.Normalizar(TextoDe(el)).Contains(q));
+            foreach (var el in sec) if (!ReferenceEquals(el, AjPanelViejo)) el.Visibility = ver ? Visibility.Visible : Visibility.Collapsed;
+            if (ver) vistas++;
+        }
+        AjSinResultados.Visibility = buscar && vistas == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Todo el texto de un control y lo que lleva dentro (para el buscador de Ajustes).</summary>
+    private static string TextoDe(DependencyObject d)
+    {
+        var sb = new System.Text.StringBuilder();
+        void Leer(object o)
+        {
+            switch (o)
+            {
+                case TextBlock t: sb.Append(t.Text).Append(' '); break;
+                case ContentControl { Content: string c } cc: sb.Append(c).Append(' '); if (cc.ToolTip is string tt) sb.Append(tt).Append(' '); return;
+                case ContentControl { Content: { } c2 }: Leer(c2); break;
+            }
+            if (o is DependencyObject dep) foreach (var h in LogicalTreeHelper.GetChildren(dep)) Leer(h);
+        }
+        Leer(d);
+        return sb.ToString();
+    }
+
+    private void AtajosTodos_Click(object s, RoutedEventArgs e)
+    {
+        A.AtajosTodos = ChkAtajosTodos.IsChecked == true; A.Guardar();
+        Panel.Abierto?.ReactivarAtajos();
+        PieEstado.Text = A.AtajosTodos ? "✔ Todos los atajos Ctrl+Alt activados" : "Solo Ctrl+Alt+A, Ctrl+Alt+O y Ctrl+Alt+C";
+    }
+
     private void IniciarWindows_Click(object s, RoutedEventArgs e) { Arranque.Activo = ChkWindows.IsChecked == true; AsisWindows.IsChecked = ChkWindows.IsChecked; }
     // 0.9.15: también desde el asistente (antes solo al instalar o al final de Ajustes, y sin decir para qué)
     private void AsisWindows_Click(object s, RoutedEventArgs e) { Arranque.Activo = AsisWindows.IsChecked == true; ChkWindows.IsChecked = AsisWindows.IsChecked; }
@@ -2447,7 +2524,7 @@ public partial class VentanaAlfa : Window
         if (tecla == Key.F5 || (tecla == Key.R && Keyboard.Modifiers == ModifierKeys.Control)) { e.Handled = true; _ = ActualizarConAviso(); return; }
         // Esc en el buscador: lo vacía y devuelve el foco a la ventana
         if (tecla == Key.Escape && Keyboard.FocusedElement is TextBox { Text.Length: > 0 } enFoco && (enFoco == BuscarArriba || enFoco == BuscarLogro || enFoco == BuscarMapa)) { enFoco.Clear(); e.Handled = true; return; }
-        var pestanas = Pestanas.Children.OfType<RadioButton>().Where(r => (string)r.Tag != "Metas").ToList();   // 3.1: Metas sin número (los de siempre no cambian)
+        var pestanas = OrdenPestanas.Select(Pestana).ToList();   // 3.5: Ctrl+Tab recorre las secciones en el orden de los grupos
         if (tecla == Key.Tab && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
             int i = pestanas.FindIndex(p => p.IsChecked == true);
@@ -2472,9 +2549,9 @@ public partial class VentanaAlfa : Window
             secciones[(i + (tecla == Key.PageDown ? 1 : -1) + secciones.Length) % secciones.Length].IsChecked = true;
             e.Handled = true; return;
         }
-        int n = tecla is >= Key.D1 and <= Key.D9 ? tecla - Key.D1 : tecla is >= Key.NumPad1 and <= Key.NumPad9 ? tecla - Key.NumPad1
-              : tecla is Key.D0 or Key.NumPad0 ? 9 : -1;
-        if (n >= 0 && n < pestanas.Count) { pestanas[n].IsChecked = true; e.Handled = true; }
+        // 3.5: Ctrl+1…6, los grupos (Ajustes es Ctrl+,)
+        int n = tecla is >= Key.D1 and <= Key.D9 ? tecla - Key.D1 : tecla is >= Key.NumPad1 and <= Key.NumPad9 ? tecla - Key.NumPad1 : -1;
+        if (n >= 0 && n < GruposDef.Length - 1) { ((RadioButton)Grupos.Children[n]).IsChecked = true; e.Handled = true; }
     }
 
     private void CopiaCrear_Click(object s, RoutedEventArgs e)
@@ -2511,13 +2588,13 @@ public partial class VentanaAlfa : Window
         if (antes is UIElement { IsVisible: true, IsEnabled: true } u && u != BuscarArriba) u.Focus(); else Keyboard.ClearFocus();
     }
 
-    /// <summary>Lo de siempre más tus objetivos y el glosario.</summary>
+    /// <summary>Lo de siempre más tus metas y el glosario.</summary>
     private List<Comando> TodosLosComandos()
     {
         var r = new List<Comando>(Datos.Paleta.Fijos);
         if (Estado.Catalogo is not null)
             foreach (var id in A.Objetivos)
-                if (Estado.Ruta(id) is { } ruta) r.Add(new("🎯", ruta.Nombre, "Tu objetivo", "objetivo:" + id, "objetivo ruta"));
+                if (Estado.Ruta(id) is { } ruta) r.Add(new("🎯", ruta.Nombre, "Tu meta", "objetivo:" + id, "objetivo ruta"));
         // 2.1: cada pista de maestría, con lo que llevas (si ya se leyeron)
         if (Estado.Cuenta is { } c && Datos.Maestrias.Ultimo(c.Cuenta) is { } maes)
             foreach (var reg in maes)
@@ -2671,6 +2748,7 @@ public partial class VentanaAlfa : Window
     {
         if (Preparando.Visibility == Visibility.Visible) return;   // 3.1: nada hasta tener los datos
         var (tipo, valor) = id.IndexOf(':') is int i and > 0 ? (id[..i], id[(i + 1)..]) : (id, "");
+        if (tipo is "accion" or "oro" or "cuenta") Usos.Contar(id);
         switch (tipo)
         {
             case "hoy":
@@ -2731,7 +2809,7 @@ public partial class VentanaAlfa : Window
                     case "restaurar": TabAjustes.IsChecked = true; CopiaRestaurar_Click(this, new RoutedEventArgs()); break;
                     case "novedades": VerNovedades_Click(this, new RoutedEventArgs()); break;
                     case "registro": Registro_Click(this, new RoutedEventArgs()); break;
-                    case "panel": Panel.AlternarPanel(); break;
+                    case "panel": Panel.AlternarPanel(); break;   // 3.5: es el menú del juego (el panel viejo ya no se abre desde aquí)
                     case "atajos": TabAjustes.IsChecked = true; Dispatcher.BeginInvoke(() => AjAtajos.BringIntoView(), DispatcherPriority.Loaded); break;
                     case "windows": ChkWindows.IsChecked = !(ChkWindows.IsChecked == true); IniciarWindows_Click(this, new RoutedEventArgs());
                         PieEstado.Text = ChkWindows.IsChecked == true ? "✔ Alfa Wars se abrirá con Windows" : "Alfa Wars ya no se abrirá con Windows"; break;
@@ -2751,7 +2829,7 @@ public partial class VentanaAlfa : Window
     {
         var d = new OpenFileDialog { Filter = "Copia de Alfa Wars|*.zip", InitialDirectory = Copias.Carpeta };
         if (d.ShowDialog(this) != true) return;
-        if (MessageBox.Show(this, "Se reemplazarán tus ajustes, objetivos e historial por los de la copia (antes se guarda una copia de lo actual).\n\nAlfa Wars se cerrará: vuelve a abrirlo para ver la copia restaurada. ¿Seguir?",
+        if (MessageBox.Show(this, "Se reemplazarán tus ajustes, metas e historial por los de la copia (antes se guarda una copia de lo actual).\n\nAlfa Wars se cerrará: vuelve a abrirlo para ver la copia restaurada. ¿Seguir?",
                 "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         try { Copias.Restaurar(d.FileName); Application.Current.Shutdown(); }
         catch (InvalidDataException ex) { CopiasTexto.Text = "⚠ " + ex.Message; Api.Registro.Escribir("Restaurar copia: " + ex.Message); }   // copia dañada: nada cambió

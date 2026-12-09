@@ -9,7 +9,7 @@ namespace AlfaWars.Interfaz;
 
 /// <summary>
 /// 1.6: «Esta semana» en Hoy: lo que se reinicia el lunes de un vistazo (la Bóveda semanal frente a los días que quedan, las alas de
-/// incursión que te faltan) y lo que tus objetivos piden fabricar 1 vez al día. Antes la semanal solo salía el último día.
+/// incursión que te faltan) y lo que tus metas piden fabricar 1 vez al día. Antes la semanal solo salía el último día.
 /// </summary>
 public partial class VentanaAlfa
 {
@@ -59,12 +59,12 @@ public partial class VentanaAlfa
             inc.Children.Add(new TextBlock { Text = "Te faltan: " + string.Join(", ", faltanAlas), FontSize = 11, Foreground = (Brush)FindResource("Tenue"), TextWrapping = TextWrapping.Wrap });
         tres.Children.Add(inc);
 
-        // Lo que tus objetivos piden fabricar 1 vez al día
+        // Lo que tus metas piden fabricar 1 vez al día
         var obj = new StackPanel();
         obj.Children.Add(new TextBlock { Text = "TUS OBJETIVOS", Style = (Style)FindResource("Etiqueta"), Margin = new Thickness(0, 0, 0, 4) });
         var plazos = A.Objetivos.Select(id => Estado.Ruta(id)).OfType<NodoRuta>().Where(r => !r.Hecho)
             .Select(r => (r.Nombre, p: GeneradorRuta.Plazos(r))).Where(x => x.p.dias > 1 || x.p.bloqueos.Count > 0).ToList();
-        if (plazos.Count == 0) obj.Children.Add(Linea(A.Objetivos.Count == 0 ? "No sigues ningún objetivo." : "Nada de tus objetivos tiene que esperar: todo se consigue con oro o jugando cuando quieras."));
+        if (plazos.Count == 0) obj.Children.Add(Linea(A.Objetivos.Count == 0 ? "No sigues ninguna meta." : "Nada de tus metas tiene que esperar: todo se consigue con oro o jugando cuando quieras."));
         foreach (var (nombre, p) in plazos.OrderByDescending(x => x.p.dias).Take(3))
             obj.Children.Add(Linea($"«{nombre}»: " + (p.dias > 1 ? $"al menos {Textos.N(p.dias, "día", "días")} ({p.porQue} 1 vez al día)" : "")
                 + (p.bloqueos.Count > 0 ? (p.dias > 1 ? " · " : "") + $"{Textos.N(p.bloqueos.Count, "paso", "pasos")} que hay que jugar" : "")));

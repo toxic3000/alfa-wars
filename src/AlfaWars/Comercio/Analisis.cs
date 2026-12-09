@@ -269,7 +269,7 @@ public static class Analisis
 
     // ---------------- qué vender ----------------
 
-    /// <summary>Lo que tus objetivos necesitan de cada objeto que ya tienes (para no sugerir venderlo).</summary>
+    /// <summary>Lo que tus metas necesitan de cada objeto que ya tienes (para no sugerir venderlo).</summary>
     public static Dictionary<int, int> Reservado()
     {
         var r = new Dictionary<int, int>();
@@ -281,7 +281,7 @@ public static class Analisis
         return r;
     }
 
-    /// <summary>Lo que conviene vender: comerciable, que no piden tus objetivos y que no marcaste como «no vender».</summary>
+    /// <summary>Lo que conviene vender: comerciable, que no piden tus metas y que no marcaste como «no vender».</summary>
     /// <summary>
     /// A cuánto ponerlo a la venta para que se venda: 1 c por debajo de la venta más barata, pero nunca más de un 25 % sobre la mejor
     /// oferta de compra (lo que de verdad se paga) ni por debajo de ella.
@@ -305,7 +305,7 @@ public static class Analisis
         // «ponlo a la venta: ~82.800 c más» comparando 120 con 1.000)
         int m = Math.Max(1, Math.Min(n, p.Demanda));
         long ya = p.NetoRapido(m), aLaVenta = (long)Math.Floor(poner * 0.85) * m;
-        var guarda = guardar > 0 ? $"guardas {guardar} para tus objetivos · " : "";
+        var guarda = guardar > 0 ? $"guardas {guardar} para tus metas · " : "";
         if (p.Compra <= 0) return guarda + $"nadie pide ahora: ponlo a la venta a {M(poner)} c/u";
         if (p.PocaDemanda) return guarda + $"poca demanda: ponlo a la venta a {M(poner)} c/u";
         if (p.HorquillaAncha) return guarda + $"ponlo a la venta a {M(poner)} c/u (piden {M(p.Venta)}, pero casi nadie lo paga)";

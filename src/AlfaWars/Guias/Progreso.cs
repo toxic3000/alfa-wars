@@ -35,6 +35,21 @@ public sealed class Progreso
     public int AhoraMinutos { get; set; } = 30;          // 3.4: «¿Qué hago ahora?»: el tiempo que tienes
     public bool ProponerEventos { get; set; } = true;    // 3.4: dentro del juego, «¿vamos a este jefe?» (como mucho una vez por hora)
     public bool InicioTodo { get; set; }                 // Inicio: «Ver todos mis datos» abierto
+    // 3.5: que no moleste
+    public bool Silencio { get; set; }                   // «solo cuando lo pida»: ni avisos ni propuestas dentro del juego
+    public string PropuestasDia { get; set; } = "";      // el día (UTC, como el reinicio del juego) de las propuestas ignoradas
+    public int PropuestasIgnoradas { get; set; }         // seguidas: con 2, no se propone nada más hasta el día siguiente
+    public bool CalibrarPreguntado { get; set; }         // la primera vez con el mapa abierto, se calibra solo
+    public bool AtajosTodos { get; set; }                // los 11 Ctrl+Alt; si no, solo A, O y C
+    public bool LoboPresentado { get; set; }             // la primera vez en el juego, el lobo dice «haz clic aquí»
+    public bool AjustesMas { get; set; }                 // Ajustes: «Más opciones» desplegado
+    public HashSet<string> SinConfirmar { get; set; } = new();   // personaje|mapa|punto dados por hechos al pasar, sin confirmar
+    public Dictionary<string, int> Usos { get; set; } = new();   // qué pestañas y botones usas (solo en tu PC)
+    public Dictionary<string, int> IdeasElegidas { get; set; } = new();   // «¿Qué hago ahora?»: tipo → veces que lo elegiste
+    public Dictionary<string, int> IdeasSaltadas { get; set; } = new();   // tipo → veces que pediste otra
+    public List<string> FlechasMal { get; set; } = new();        // 👎: «fecha|mapa|punto|metros»
+    public HashSet<string> FlechasVotadas { get; set; } = new(); // rutas en las que ya se preguntó
+    public string? VersionAnterior { get; set; }         // la versión que había antes de actualizar (para volver a ella)
     public bool LoboMovido33 { get; set; }               // ya se pasó al sitio nuevo el lobo de versiones anteriores
     /// <summary>3.3: si tenías el lobo guardado cerca de los iconos del juego, vuelve al sitio nuevo (una sola vez).</summary>
     public void MoverLobo33()

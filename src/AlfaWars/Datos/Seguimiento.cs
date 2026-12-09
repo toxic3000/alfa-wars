@@ -3,7 +3,7 @@ using System.Globalization;
 namespace AlfaWars.Datos;
 
 /// <summary>
-/// 1.7: cuentas del seguimiento de tus objetivos: cuánto avanzaste en una semana, a qué ritmo vas y cuándo terminarías a ese ritmo,
+/// 1.7: cuentas del seguimiento de tus metas: cuánto avanzaste en una semana, a qué ritmo vas y cuándo terminarías a ese ritmo,
 /// y cómo se guarda el historial (cada día los últimos 60, después uno por semana, hasta un año: una legendaria tarda meses).
 /// </summary>
 public static class Seguimiento

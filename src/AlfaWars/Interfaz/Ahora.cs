@@ -40,8 +40,40 @@ internal static class Ahora
             tareas = PlanDeHoy.Calcular(Planificador.Datos(null, soloCalculadas: true).datos, 50).Where(t => t.Clave is null || A.PlanHoyNo.GetValueOrDefault(t.Clave) != hoy).ToList();
         }
         return QueHago.Ideas(minutos, ahora, EventosGuia.Proximas(ahora, 1, Nivel), A.EventosFavoritos, mision,
-            mision is null ? "" : Mapas.Buscar((uint)Explorador.Comienzo(mision)!.Mapa)?.Nombre ?? "", rutas, tareas, m => (VisualRuta.Icono(m), VisualRuta.Color(m)));
+            mision is null ? "" : Mapas.Buscar((uint)Explorador.Comienzo(mision)!.Mapa)?.Nombre ?? "", rutas, tareas, m => (VisualRuta.Icono(m), VisualRuta.Color(m)),
+            A.IdeasElegidas, A.IdeasSaltadas);
     }
+
+    // ---- 3.5: aprende de lo que eliges (solo en tu PC) y el plan de una sesión
+    internal static void Elegida(Idea i) { Sumar(A.IdeasElegidas, QueHago.Tipo(i)); Usos.Contar("idea: llévame"); }
+    internal static void Saltada(Idea i) { Sumar(A.IdeasSaltadas, QueHago.Tipo(i)); Usos.Contar("idea: otra"); }
+    private static void Sumar(Dictionary<string, int> d, string k) { d[k] = d.GetValueOrDefault(k) + 1; A.Guardar(); }
+
+    /// <summary>Lo que queda del plan de la sesión (lo primero ya está en marcha).</summary>
+    internal static readonly List<Idea> Cola = new();
+
+    internal static async Task<bool> EmpezarPlan(List<Idea> plan)
+    {
+        Cola.Clear();
+        if (plan.Count == 0) return false;
+        Usos.Contar("plan de sesión");
+        foreach (var i in plan) Sumar(A.IdeasElegidas, QueHago.Tipo(i));
+        Cola.AddRange(plan.Skip(1));
+        return await Empezar(plan[0]);
+    }
+
+    /// <summary>Al acabar algo del plan, lo siguiente (si ya no vale, el de después). Null si no queda nada.</summary>
+    internal static async Task<Idea?> SiguienteDelPlan()
+    {
+        while (Cola.Count > 0)
+        {
+            var i = Cola[0]; Cola.RemoveAt(0);
+            try { if (await Empezar(i)) return i; } catch (Exception ex) { Registro.Escribir("Plan de sesión: " + ex.Message); }
+        }
+        return null;
+    }
+
+    internal static string TextoPlan(List<Idea> plan) => string.Join("  →  ", plan.Select(i => $"{i.Icono} {i.Titulo}"));
 
     /// <summary>Empieza lo elegido con las flechas. False si no se pudo (o no es de las que llevan flechas).</summary>
     internal static async Task<bool> Empezar(Idea i)
@@ -119,8 +151,22 @@ public partial class VentanaAlfa
             var ir = new Button { Content = i.ConFlechas ? "➤  Llévame" : "➤  Ver", Style = (Style)FindResource("BotonPrincipal"), FontSize = 18, Padding = new Thickness(36, 10, 36, 10) };
             ir.Click += (_, _) => HacerIdea(i);
             var otra = new Button { Content = "↻  Otra idea", FontSize = 15, Padding = new Thickness(16, 8, 16, 8), Margin = new Thickness(10, 0, 0, 0), IsEnabled = ideas.Count > 1, VerticalAlignment = VerticalAlignment.Center };
-            otra.Click += (_, _) => { _ideaClave = QueHago.Siguiente(ideas, i.Clave)?.Clave; PintarAhora(); };
+            otra.Click += (_, _) => { Ahora.Saltada(i); _ideaClave = QueHago.Siguiente(ideas, i.Clave)?.Clave; PintarAhora(); };
             dentro.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 16, 0, 2), Children = { ir, otra } });
+            // 3.5: con una hora, un plan: varias cosas seguidas y las flechas pasan solas de una a otra
+            if (A.AhoraMinutos >= 60 && QueHago.Plan(ideas, A.AhoraMinutos) is { Count: >= 2 } plan)
+            {
+                var bp = new Button { Content = "🗺  Plan de 1 hora: " + Privacidad.Texto(Ahora.TextoPlan(plan)), Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(0, 12, 0, 0),
+                    HorizontalAlignment = HorizontalAlignment.Center, ToolTip = "Al acabar cada cosa, las flechas pasan solas a la siguiente" };
+                bp.Click += async (_, _) =>
+                {
+                    bool ok;
+                    try { ok = await Ahora.EmpezarPlan(plan); } catch (Exception ex) { Registro.Escribir("Plan de sesión: " + ex.Message); ok = false; }
+                    if (!ok) { PieEstado.Text = "Eso ya no se puede hacer ahora: mira otra idea."; _ideaClave = null; PintarAhora(); return; }
+                    _ahoraAbierto = false; PieEstado.Text = TextoListo; PintarMosaicos();
+                };
+                dentro.Children.Add(bp);
+            }
         }
         InicioAhora.Children.Add(new Border
         {
@@ -144,6 +190,7 @@ public partial class VentanaAlfa
 
     private async void HacerIdea(Idea i)
     {
+        Ahora.Elegida(i); Ahora.Cola.Clear();
         if (i.Accion is { } a) { IrAComando(a); return; }
         bool bien;
         try { bien = await Ahora.Empezar(i); } catch (Exception ex) { Registro.Escribir("¿Qué hago ahora?: " + ex.Message); bien = false; }

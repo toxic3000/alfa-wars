@@ -174,6 +174,22 @@ public static class Motor
         if (vieja is not null && !string.Equals(Path.GetFullPath(vieja).TrimEnd('\\'), Path.GetFullPath(destino).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)
             && File.Exists(Path.Combine(vieja, "AlfaWars.exe")))
             try { BorrarLoNuestro(vieja); } catch { }
+        // 3.5: el .exe de la versión de antes se guarda (solo uno) en «anterior», para poder volver a ella desde Ajustes.
+        // Si era la misma versión (reinstalar), no: se quedaría la de antes de verdad.
+        try
+        {
+            var viejoExe = Path.Combine(respaldo, "AlfaWars.exe");
+            if (File.Exists(viejoExe) && System.Diagnostics.FileVersionInfo.GetVersionInfo(viejoExe).FileVersion is { } fv
+                && System.Version.TryParse(fv, out var vv) && vv.ToString(3) != Version)
+            {
+                var guardado = Directory.CreateDirectory(Path.Combine(destino, "anterior")).FullName;
+                File.Move(viejoExe, Path.Combine(guardado, "AlfaWars.exe"), true);
+            }
+            // Reinstalar la misma versión: se conserva la de antes que ya estaba guardada
+            else if (Directory.Exists(Path.Combine(respaldo, "anterior")) && !Directory.Exists(Path.Combine(destino, "anterior")))
+                Directory.Move(Path.Combine(respaldo, "anterior"), Path.Combine(destino, "anterior"));
+        }
+        catch { }
         // Quitar la copia de la versión anterior es lo último y no puede deshacer una instalación que salió bien
         // (antes, si un antivirus tenía abierto un archivo, se deshacía todo con el registro ya cambiado)
         try { if (Directory.Exists(respaldo)) BorrarLoNuestro(respaldo); } catch { }
@@ -186,7 +202,39 @@ public static class Motor
         if (File.Exists(exe)) File.Delete(exe);
         var cont = Path.Combine(carpeta, "contenido");
         if (Directory.Exists(cont)) Directory.Delete(cont, true);
+        var anterior = Path.Combine(carpeta, "anterior");
+        if (Directory.Exists(anterior)) Directory.Delete(anterior, true);
         if (!Directory.EnumerateFileSystemEntries(carpeta).Any()) Directory.Delete(carpeta);
+    }
+
+    /// <summary>3.5: la versión de antes guardada al actualizar (su .exe y su número), o null.</summary>
+    public static (string exe, string version)? Anterior()
+    {
+        try
+        {
+            var carpeta = Path.GetDirectoryName(Environment.ProcessPath);
+            if (carpeta is null) return null;
+            var exe = Path.Combine(carpeta, "anterior", "AlfaWars.exe");
+            if (!File.Exists(exe)) return null;
+            var v = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe).FileVersion;
+            return v is not null && System.Version.TryParse(v, out var vv) && vv.ToString(3) != Version ? (exe, vv.ToString(3)) : null;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>
+    /// 3.5: vuelve a la versión de antes. Se copia a la carpeta temporal (desde dentro de la instalación no podría apartarla) y se
+    /// instala sola, como al actualizar; luego se abre. Tus datos no se tocan.
+    /// </summary>
+    public static void VolverAAnterior()
+    {
+        if (Anterior() is not { } a) throw new InvalidOperationException("no hay versión anterior guardada");
+        var carpeta = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "AlfaWars-volver")).FullName;
+        var copia = Path.Combine(carpeta, "Instalar-AlfaWars.exe");
+        File.Copy(a.exe, copia, true);
+        // La versión de antes no sabe de esta carpeta: se quita ya (si no, se quedaría para siempre al instalar ella)
+        try { Directory.Delete(Path.GetDirectoryName(a.exe)!, true); } catch { }
+        Process.Start(new ProcessStartInfo(copia, "/instalar /silencioso /abrir") { UseShellExecute = false, WorkingDirectory = carpeta });
     }
 
     /// <summary>¿Es la carpeta de una instalación nuestra aunque le falte el .exe (antivirus, instalación a medias)?</summary>
@@ -222,6 +270,7 @@ public static class Motor
                 "foreach ($c in @($env:AW_CARPETA, $env:AW_ANTERIOR)) { if (Test-Path -LiteralPath $c) { " +
                 "Remove-Item -LiteralPath (Join-Path $c 'AlfaWars.exe') -Force -ErrorAction SilentlyContinue; " +
                 "Remove-Item -LiteralPath (Join-Path $c 'contenido') -Recurse -Force -ErrorAction SilentlyContinue; " +
+                "Remove-Item -LiteralPath (Join-Path $c 'anterior') -Recurse -Force -ErrorAction SilentlyContinue; " +
                 "if (-not (Get-ChildItem -LiteralPath $c -Force)) { Remove-Item -LiteralPath $c -Force -ErrorAction SilentlyContinue } } }; " +
                 "Remove-Item -LiteralPath $env:AW_NET -Recurse -Force -ErrorAction SilentlyContinue";
             var ps = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe"),
@@ -352,7 +401,7 @@ public sealed class Asistente : Window
     // 0.9.15: marcado en una instalación nueva: GW2 no abre Alfa Wars, y así está listo cuando juegues
     private readonly CheckBox _conWindows = Casilla("Iniciar Alfa Wars con Windows (recomendado)", !HabiaInstalacion || Motor.ConWindowsAhora());
     private readonly CheckBox _abrir = Casilla("Abrir Alfa Wars ahora", true);
-    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis datos: ajustes, objetivos, la clave de API, la enciclopedia descargada, tus guías hechas a mano, el historial del oro y las copias de seguridad", false);
+    private readonly CheckBox _borrarDatos = Casilla("Borrar también mis datos: ajustes, metas, la clave de API, la enciclopedia descargada, tus guías hechas a mano, el historial del oro y las copias de seguridad", false);
     private readonly ProgressBar _barra = new() { Height = 6, Maximum = 1, Foreground = Pincel("#8BE04E"), Background = Pincel("#323B33"), BorderThickness = new Thickness(0) };
     private readonly TextBlock _estado = new() { Foreground = Pincel("#8F998F"), Margin = new Thickness(0, 10, 0, 0) };
     private string? _error;
@@ -442,9 +491,9 @@ public sealed class Asistente : Window
         s.Children.Add(Parrafo("Tu compañero para Guild Wars 2:\n◆  un panel encima del juego con eventos, tu guía y la Bóveda del Brujo\n◆  rutas completas para tus legendarias y lo que te falta\n◆  oro: qué vender, qué fabricar y qué revender en el Bazar"));
         var ya = Motor.Instalada();
         if (ya is { } y && Motor.EsMasNueva(y.version, Motor.Version))
-            s.Children.Add(Aviso($"Ya tienes Alfa Wars {y.version}, más nueva que esta ({Motor.Version}). Si sigues, volverás a la {Motor.Version}; tus ajustes y objetivos se conservan.", Pincel("#E0B04B")));
+            s.Children.Add(Aviso($"Ya tienes Alfa Wars {y.version}, más nueva que esta ({Motor.Version}). Si sigues, volverás a la {Motor.Version}; tus ajustes y metas se conservan.", Pincel("#E0B04B")));
         else
-            s.Children.Add(Aviso(ya is null ? "Instalación nueva." : $"Ya tienes Alfa Wars {ya.Value.version}. Se actualizará a la {Motor.Version} y conservarás tus ajustes, objetivos y enciclopedia.", Acento));
+            s.Children.Add(Aviso(ya is null ? "Instalación nueva." : $"Ya tienes Alfa Wars {ya.Value.version}. Se actualizará a la {Motor.Version} y conservarás tus ajustes, metas y enciclopedia.", Acento));
         if (!Motor.HayGuildWars2())
             s.Children.Add(Aviso("No encontré Guild Wars 2 en este equipo. Alfa Wars se instala igual; su panel aparecerá encima del juego cuando abras GW2 con Alfa Wars abierto.", Pincel("#E0B04B")));
         s.Children.Add(Parrafo("Sin permisos de administrador. Solo lee lo que GW2 comparte y la API oficial: no toca el juego ni automatiza nada."));
@@ -550,7 +599,7 @@ public sealed class Asistente : Window
             s.Children.Add(Titulo("Desinstalar Alfa Wars"));
             s.Children.Add(Parrafo("Se quitarán el programa, los accesos directos y el inicio con Windows."));
             s.Children.Add(Suelto(_borrarDatos));
-            s.Children.Add(Parrafo("Si no marcas la casilla, tus ajustes y objetivos se quedan por si vuelves a instalarlo."));
+            s.Children.Add(Parrafo("Si no marcas la casilla, tus ajustes y metas se quedan por si vuelves a instalarlo."));
             _siguiente.Content = "Desinstalar";
         }
         else

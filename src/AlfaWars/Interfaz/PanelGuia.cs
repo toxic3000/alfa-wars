@@ -28,9 +28,10 @@ public partial class Panel
         {
             AlHecho = () => ExpHecho_Click(this, new RoutedEventArgs()),
             AlSaltar = Explorador.Saltar,
-            AlParar = Explorador.Terminar,
-            AlSeguir = () => { if (_seguir is { } s) _ = Explorador.Iniciar(s.mapa, Explorador.Modo); },
+            AlParar = () => { Ahora.Cola.Clear(); Explorador.Terminar(); },
+            AlSeguir = () => { if (Ahora.Cola.Count > 0) _ = SeguirPlan(); else if (_seguir is { } s) _ = Explorador.Iniciar(s.mapa, Explorador.Modo); },
             AlCopiar = p => { Textos.Copiar(p.Chat!); Avisar("⧉ Copiado. Pégalo en el chat del juego y haz clic en él"); },
+            AlVotar = Votar,
         };
         _menu = new MenuJuego();
         Closed += (_, _) => { _guia?.Close(); _menu?.Close(); };
@@ -52,7 +53,13 @@ public partial class Panel
         bool algo = _guia.Pintar(paso, paso?.Estado == EstadoGuia.Terminado ? TextoSeguir() : null) && ver;
         // Al acabar, un rato para pulsar «Seguir» y se quita solo
         if (paso?.Estado != EstadoGuia.Terminado || _guia.IsMouseOver || (Explorador.Cita is { } ci && DateTime.UtcNow < ci.empieza)) _terminadoDesde = null;   // 3.4: esperando un evento, sigue la cuenta atrás
-        else if (algo) { _terminadoDesde ??= DateTime.UtcNow; if (DateTime.UtcNow - _terminadoDesde > TimeSpan.FromSeconds(45)) { _terminadoDesde = null; Explorador.Terminar(); } }
+        else if (algo)
+        {
+            _terminadoDesde ??= DateTime.UtcNow;
+            // 3.5: con un plan de sesión, las flechas pasan solas a lo siguiente (5 s para ver el «✔»)
+            if (Ahora.Cola.Count > 0) { if (DateTime.UtcNow - _terminadoDesde > TimeSpan.FromSeconds(5)) { _terminadoDesde = null; _ = SeguirPlan(); } }
+            else if (DateTime.UtcNow - _terminadoDesde > TimeSpan.FromSeconds(45)) { _terminadoDesde = null; Explorador.Terminar(); }
+        }
         if (algo)
         {
             bool centro = _ajustes.GuiaX < 0;
@@ -61,18 +68,66 @@ public partial class Panel
             var pos = centro ? s.APuntos(r.X + r.Width / 2, r.Y + r.Height * 0.11) : s.APuntos(r.X + Math.Min(_ajustes.GuiaX, r.Width - 120), r.Y + Math.Min(_ajustes.GuiaY, r.Height - 80));
             _guia.Colocar(pos, centro, r, (x, y) => { _ajustes.GuiaX = x; _ajustes.GuiaY = y; _ajustes.Guardar(); });
         }
+        // 3.5: cerca del primer punto de cada ruta, ¿te llevó bien la flecha?
+        _votoDe = Explorador.Mapa is { } mv && paso is { Estado: EstadoGuia.Ir, Metros: < 25 } ? $"{mv.Id}|{Explorador.Modo}" : null;
+        _votoPaso = paso;
+        _guia.PedirVoto(_votoDe is not null && !_ajustes.FlechasVotadas.Contains(_votoDe));
         if (algo != _guia.IsVisible) { if (algo) _guia.Show(); else _guia.Hide(); }
         if (_menu.IsVisible && j.MapaAbierto) _menu.Hide();
         // Los avisos que esperaban a que se viera el juego
         if (_colaAvisos.Count > 0 && _relojAviso is null && AvisosEnJuego) SiguienteAviso();
     }
 
+    private string? _votoDe;
+    private PasoGuia? _votoPaso;
+
+    /// <summary>3.5: 👍 / 👎. Un 👎 guarda el mapa, el punto, la distancia y hacia dónde apuntaba (en tu PC, para el informe de salud).</summary>
+    private void Votar(bool bien)
+    {
+        if (_votoDe is not { } clave) return;
+        _ajustes.FlechasVotadas.Add(clave);
+        Usos.Contar(bien ? "flecha 👍" : "flecha 👎");
+        if (!bien && _votoPaso is { } p && _jugador is { } j)
+        {
+            var linea = $"{DateTime.Now:yyyy-MM-dd HH:mm}|{Explorador.Mapa?.Nombre} ({j.MapaId})|{p.Donde}|{p.Metros:0} m|apuntaba {p.Angulo:0}°|estabas en {j.ContX:0},{j.ContY:0}";
+            _ajustes.FlechasMal.Insert(0, linea);
+            if (_ajustes.FlechasMal.Count > 50) _ajustes.FlechasMal.RemoveAt(_ajustes.FlechasMal.Count - 1);
+            Registro.Escribir("Flecha 👎: " + linea);
+        }
+        _ajustes.Guardar();
+        _guia?.PedirVoto(false);
+        Avisar(bien ? "¡Gracias!" : "Gracias: queda apuntado en Ajustes → Salud, para arreglarlo");
+    }
+
+    /// <summary>3.5: la primera vez que abres el mapa con una ruta en marcha, se calibra solo (sin buscarlo en Ajustes).</summary>
+    private void PreguntarCalibrar(bool delante)
+    {
+        if (_ajustes.CalibrarPreguntado || !delante || _jugador is not { MapaAbierto: true } || !Explorador.Activo || !_ajustes.RutaEnJuego
+            || _superposicion is not { } s || s.Calibrando || !CalibrarPosible) return;
+        _ajustes.CalibrarPreguntado = true; _ajustes.Guardar();
+        Usos.Contar("calibrar solo");
+        s.EmpezarCalibrar((texto, ajuste) => Dispatcher.BeginInvoke(() =>
+        {
+            if (ajuste is double v) { _ajustes.RutaAjuste = v; _ajustes.Guardar(); Avisar("✔ La ruta ya cuadra con tu mapa"); }
+        }), primeraVez: true);
+    }
+
     /// <summary>¿Se vería ahora un aviso en el cuadro del juego?</summary>
     private bool AvisosEnJuego => _guia is not null && _menu is { IsVisible: false } && _superposicion is { HayJuego: true } && _jugador is { MapaAbierto: false } j && !(_ajustes.OcultarEnCombate && j.EnCombate);
+
+    private bool _siguiendoPlan;
+    private async Task SeguirPlan()
+    {
+        if (_siguiendoPlan) return;
+        _siguiendoPlan = true;
+        try { Avisar(await Ahora.SiguienteDelPlan() is { } i ? $"🗺 Siguiente del plan: {i.Titulo}" : "🗺 Plan terminado. ¡Bien hecho!"); }
+        finally { _siguiendoPlan = false; }
+    }
 
     /// <summary>Al acabar un mapa: el siguiente mapa donde quedan.</summary>
     private string? TextoSeguir()
     {
+        if (Ahora.Cola.Count > 0) return $"Siguiente del plan: {Ahora.Cola[0].Titulo}";
         if (Explorador.Mapa is not { } m || Explorador.TipoDe(Explorador.Modo) is TipoPunto.Destino) return null;
         var firma = $"{m.Id}|{Explorador.Modo}|{_hechosLeidos.Ticks}";
         if (firma != _seguirDe) { _seguirDe = firma; _seguir = Explorador.SiguienteMapa(Explorador.Modo, m.Id, NivelPersonaje); }
@@ -137,7 +192,7 @@ public partial class Panel
         _repintarMenu = MenuPrincipal;
         var m = _jugador is null ? null : Mapas.Buscar(_jugador.MapaId);
         var evento = ProximosConSitio().FirstOrDefault()?.Nombre;
-        _menu!.Pagina("¿Qué quieres hacer?", new[]
+        _menu!.Pagina(_ajustes.Silencio ? "¿Qué quieres hacer?  🔕" : "¿Qué quieres hacer?", new[]
         {
             MosaicoModo(TipoRuta.Todo, "Explorar el mapa", m),
             MosaicoModo(TipoRuta.Heroe, "Puntos de héroe", m),
@@ -163,13 +218,21 @@ public partial class Panel
         if (QueHago.Actual(ideas, clave) is not { } i) { _menu!.Pagina("¿Qué hago ahora?", Array.Empty<Mosaico>(), "No encuentro nada para ese rato: prueba con más tiempo.", MenuTiempo); return; }
         _repintarMenu = () => MenuIdea(i.Clave);
         var l = new List<Mosaico> { new(i.Icono, i.Titulo, $"{i.Porque} · unos {i.Minutos} min", i.Color, () => IrAIdea(i)) };
-        if (ideas.Count > 1) l.Add(new("↻", "Otra idea", "", "#B4C0B4", () => MenuIdea(QueHago.Siguiente(ideas, i.Clave)?.Clave)));
+        if (ideas.Count > 1) l.Add(new("↻", "Otra idea", "", "#B4C0B4", () => { Ahora.Saltada(i); MenuIdea(QueHago.Siguiente(ideas, i.Clave)?.Clave); }));
+        if (_ajustes.AhoraMinutos >= 60 && QueHago.Plan(ideas, _ajustes.AhoraMinutos) is { Count: >= 2 } plan)
+            l.Add(new("🗺", "Plan de 1 hora", Ahora.TextoPlan(plan), "#62A4DA", async () =>
+            {
+                _menu?.Hide();
+                try { if (await Ahora.EmpezarPlan(plan)) return; } catch (Exception ex) { Registro.Escribir("Plan de sesión: " + ex.Message); }
+                Avisar("Eso ya no se puede hacer ahora: pide otra idea");
+            }));
         _menu!.Pagina("Te propongo esto", l, null, MenuTiempo, null, enFilas: true, grande: new Mosaico("➤", "Llévame", "", "#8BE04E", () => IrAIdea(i)));
     }
 
     private async void IrAIdea(Idea i)
     {
         _menu?.Hide();
+        Ahora.Elegida(i); Ahora.Cola.Clear();
         try { if (await Ahora.Empezar(i)) return; } catch (Exception ex) { Registro.Escribir("¿Qué hago ahora?: " + ex.Message); }
         Avisar("Eso ya no se puede hacer ahora: pide otra idea");
     }
@@ -178,17 +241,45 @@ public partial class Panel
 
     private DateTime _noProponerHasta = DateTime.MinValue;
     private readonly HashSet<string> _propuestos = new();
+    // 3.5: como mucho 3 por partida (cada vez que abres GW2); 2 ignoradas seguidas, hasta mañana
+    private uint _partida; private int _propuestasPartida;
+    private bool _ofertaPendiente, _ofertaAceptada;
+    internal const int MaxPropuestas = 3, MaxIgnoradas = 2;
+
+    /// <summary>3.5: ¿se puede proponer algo más? (lo usa también el resto de avisos que preguntan)</summary>
+    internal static bool QuedanPropuestas(Guias.Progreso a, int estaPartida, DateTime ahora)
+    {
+        if (a.PropuestasDia != ahora.ToString("yyyy-MM-dd")) return estaPartida < MaxPropuestas && !a.Silencio;
+        return !a.Silencio && estaPartida < MaxPropuestas && a.PropuestasIgnoradas < MaxIgnoradas;
+    }
+
+    /// <summary>3.5: la propuesta de antes ¿la aceptaste o la dejaste pasar?</summary>
+    private void ContarRespuesta(DateTime ahora)
+    {
+        if (!_ofertaPendiente || _guia is null || _guia.Ofreciendo) return;
+        _ofertaPendiente = false;
+        var dia = ahora.ToString("yyyy-MM-dd");
+        if (_ajustes.PropuestasDia != dia) { _ajustes.PropuestasDia = dia; _ajustes.PropuestasIgnoradas = 0; }
+        _ajustes.PropuestasIgnoradas = _ofertaAceptada ? 0 : _ajustes.PropuestasIgnoradas + 1;
+        _ajustes.Guardar();
+        if (_ajustes.PropuestasIgnoradas == MaxIgnoradas) Avisar("Vale: hoy no te propongo más eventos. Siguen en el lobo → Ir a un evento");
+    }
 
     /// <summary>«Tequatl empieza en 6 min. ¿Vamos?»: solo si no estás con otra cosa. Tus favoritos o, si no tienes, un jefe como mucho cada hora.</summary>
     private void ProponerEvento(DateTime ahora)
     {
+        ContarRespuesta(ahora);
+        if (_jugador is { ProcesoId: > 0 } jp && jp.ProcesoId != _partida) { _partida = jp.ProcesoId; _propuestasPartida = 0; }
+        if (!QuedanPropuestas(_ajustes, _propuestasPartida, ahora)) return;
         if (!_ajustes.ProponerEventos || _guia is null || _guia.Ofreciendo || !AvisosEnJuego || _jugador is not { EnCombate: false } j || EsCompetitivo(j)) return;
         if (Explorador.Activo && Explorador.Actual is not null) return;
         if (Mapas.Buscar(j.MapaId) is null) return;   // en una instancia (una misión, una mazmorra) no se molesta
         if (_ajustes.EventosFavoritos.Count == 0 && ahora < _noProponerHasta) return;
         if (EventosGuia.ParaProponer(EventosGuia.Proximas(ahora, 0.25, NivelPersonaje), _ajustes.EventosFavoritos, ahora) is not { } c || !_propuestos.Add($"{c.O.Clave}@{c.O.InicioUtc:O}")) return;
         _noProponerHasta = ahora.AddHours(1);
-        _guia.Ofrecer($"⚔ {c.Nombre} empieza {c.Cuando(ahora)}. ¿Vamos?", () => { if (!EventosGuia.Ir(c.O)) Avisar("No se sabe dónde es ese evento"); }, 30);
+        _propuestasPartida++; _ofertaPendiente = true; _ofertaAceptada = false;
+        Usos.Contar("propuesta");
+        _guia.Ofrecer($"⚔ {c.Nombre} empieza {c.Cuando(ahora)}. ¿Vamos?", () => { _ofertaAceptada = true; Usos.Contar("propuesta aceptada"); if (!EventosGuia.Ir(c.O)) Avisar("No se sabe dónde es ese evento"); }, 30);
     }
 
     private void MenuMas()
@@ -198,7 +289,12 @@ public partial class Panel
         _menu!.Pagina("Más", new[]
         {
             MosaicoModo(TipoRuta.PuntosRuta, "Puntos de ruta", m), MosaicoModo(TipoRuta.Vistas, "Vistas", m), MosaicoModo(TipoRuta.Corazones, "Corazones", m),
-            new Mosaico("▤", "Panel con todo", _ocultoPorUsuario ? "enseñar" : "ocultar", "#62A4DA", () => { _menu.Hide(); AlternarPanelAqui(); }),
+            new Mosaico(_ajustes.Silencio ? "🔕" : "🔔", _ajustes.Silencio ? "Silencio" : "Avisos", _ajustes.Silencio ? "solo cuando lo pida" : "activados", "#62A4DA", () =>
+            {
+                _ajustes.Silencio = !_ajustes.Silencio; _ajustes.Guardar(); Usos.Contar(_ajustes.Silencio ? "silencio" : "avisos");
+                if (_ajustes.Silencio) { _colaAvisos.Clear(); _guia?.QuitarOferta(); }
+                MenuMas();
+            }),
             new Mosaico("⌂", "Abrir Alfa Wars", "la ventana", "#8BE04E", () => { _menu.Hide(); TraerVentana(); }),
             new Mosaico("⚙", "Ajustes", "del juego", "#B4C0B4", () => { _menu.Hide(); TraerVentana(); _ventana?.IrAComando("tab:Ajustes"); }),
         }, null, MenuPrincipal, Siguiendo());

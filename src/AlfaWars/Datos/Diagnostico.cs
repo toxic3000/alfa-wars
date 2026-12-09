@@ -91,6 +91,9 @@ public static class Diagnostico
         sb.AppendLine("Juego: " + (Estado.Jugador is null ? "cerrado" : $"abierto · mapa {Estado.Jugador.MapaId}"));
         // El nombre de la copia de personajes lleva una huella de tu clave: se oculta en el informe
         sb.AppendLine("Archivos: " + string.Join(", ", Archivos().Select(a => $"{(a.nombre.StartsWith("personajes-api-") ? "personajes-api-….json" : a.nombre)} {a.kb} KB")));
+        var aj = Estado.Ajustes;
+        if (aj.Usos.Count > 0) sb.AppendLine("Lo que usas: " + string.Join(", ", aj.Usos.OrderByDescending(u => u.Value).Take(25).Select(u => $"{u.Key} {u.Value}")));
+        if (aj.FlechasMal.Count > 0) { sb.AppendLine("Flechas 👎:"); foreach (var f in aj.FlechasMal.Take(10)) sb.AppendLine("  " + f); }
         sb.AppendLine("Últimos registros:");
         foreach (var l in UltimosErrores(15).Reverse()) sb.AppendLine("  " + l);
         // Y tu carpeta de usuario de Windows (sale en los errores con rutas) como %USERPROFILE%
@@ -125,7 +128,7 @@ public static class Diagnostico
     }
 }
 
-/// <summary>Copias de seguridad de tus datos (ajustes, objetivos, historial, guías). Nunca incluyen la API key.</summary>
+/// <summary>Copias de seguridad de tus datos (ajustes, metas, historial, guías). Nunca incluyen la API key.</summary>
 public static class Copias
 {
     private static readonly string[] Incluir = { "progreso.json", "historial-oro.json", "vendedores-wiki.json" };

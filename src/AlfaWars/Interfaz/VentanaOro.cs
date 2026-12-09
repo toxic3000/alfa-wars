@@ -242,7 +242,7 @@ public partial class VentanaAlfa
                 c.BazarOroPorRecoger, "ya", null));
         var vender = Analisis.QueVender(v);
         if (vender.Count > 0)
-            ideas.Add(new("💰", "Vende lo que te sobra", $"{Textos.N(vender.Count, "objeto", "objetos")} que no piden tus objetivos, a la mejor oferta de compra (ya sin el 15 %)",
+            ideas.Add(new("💰", "Vende lo que te sobra", $"{Textos.N(vender.Count, "objeto", "objetos")} que no piden tus metas, a la mejor oferta de compra (ya sin el 15 %)",
                 vender.Sum(x => x.Valor.Rapido), "ya", "Vender"));
         try
         {
@@ -300,9 +300,9 @@ public partial class VentanaAlfa
             filas.Children.Add(f);
         }
         long total = ideas.Sum(i => i.Oro);
-        if (ideas.Count == 0) filas.Children.Add(new TextBlock { Text = "Hoy no hay nada claro que convertir en oro: todo lo que tienes lo piden tus objetivos o no tiene mercado.", Style = (Style)FindResource("TextoTenue") });
+        if (ideas.Count == 0) filas.Children.Add(new TextBlock { Text = "Hoy no hay nada claro que convertir en oro: todo lo que tienes lo piden tus metas o no tiene mercado.", Style = (Style)FindResource("TextoTenue") });
         else filas.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 2, 0, 0),
-            Text = $"En total, ≈ {M(total)}. Calculado con los precios del Bazar de ahora y lo que de verdad se paga; no cuenta lo que piden tus objetivos." });
+            Text = $"En total, ≈ {M(total)}. Calculado con los precios del Bazar de ahora y lo que de verdad se paga; no cuenta lo que piden tus metas." });
         p.Children.Add(Tarjeta("CÓMO GANAR ORO HOY", filas));
     }
 
@@ -328,7 +328,7 @@ public partial class VentanaAlfa
         var lista = Analisis.QueVender(v);
         long total = lista.Sum(x => x.Valor.Rapido);
         p.Children.Add(Aviso($"Si vendes lo de esta lista ganas ~{M(total)} ya mismo (o ~{M(lista.Sum(x => (long)Math.Floor(Analisis.PrecioPoner(x.Valor.Precio) * 0.85) * x.Sobran))} poniéndolo a la venta a los precios de abajo). " +
-                             "No incluye lo que piden tus objetivos ni lo que marques como «No vender»."));
+                             "No incluye lo que piden tus metas ni lo que marques como «No vender»."));
         var filas = new StackPanel();
         // Huecos: cada montón (hasta 250) fuera del almacén de materiales ocupa uno
         int huecos = lista.Sum(x => (Estado.Cuenta!.Ubicaciones.GetValueOrDefault(x.Valor.Objeto.Id) ?? new())
@@ -460,12 +460,12 @@ public partial class VentanaAlfa
         {
             var (detalleFab, avisoFab) = TextosFabricar(r, Estado.Catalogo?.Buscar(r.Hoja)?.Nombre, Bazar.Precio(r.Hoja) is { Venta: > 0 } ph ? ph.Venta : null);
             var f = FilaObjeto(r.Salida.Id, r.Salida.Nombre + (r.Receta.Cantidad > 1 ? $" ×{r.Receta.Cantidad}" : ""), detalleFab, $"+{M(r.Beneficio)}", avisoFab);
-            var seguir = new Button { Content = "🎯", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Seguir como objetivo (lista de compras incluida)", VerticalAlignment = VerticalAlignment.Center };
+            var seguir = new Button { Content = "🎯", Padding = new Thickness(6, 1, 6, 1), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Seguir como meta (lista de compras incluida)", VerticalAlignment = VerticalAlignment.Center };
             var id = r.Salida.Id;
             seguir.Click += (_, _) =>
             {
                 if (!A.Objetivos.Contains(id)) { A.Modos[id] = ModoRuta.Comprar.ToString(); Estado.Seguir(id); }
-                A.Guardar(); Estado.Avisar(); PieEstado.Text = $"Sigues «{r.Salida.Nombre}» en Mis objetivos";
+                A.Guardar(); Estado.Avisar(); PieEstado.Text = $"Sigues «{r.Salida.Nombre}» en Mis metas";
             };
             DockPanel.SetDock(seguir, Dock.Right);
             f.Children.Insert(0, seguir);
@@ -808,7 +808,7 @@ public partial class VentanaAlfa
                 : $"compra «{b.Nombre}» por {coste} y véndelo a la mejor oferta: ≈ {PorUnidad(b.CobrePorUnidad, m.Nombre)} · hasta {compras:N0} compras (se piden {b.Demanda:N0})";
             var otras = m.Opciones.Where(x => x != b).Take(2).ToList();
             if (otras.Count > 0) detalle += " · también: " + string.Join(", ", otras.Select(x => $"«{x.Nombre}» ({PorUnidad(x.CobrePorUnidad, m.Nombre)})"));
-            if (pedidas.Contains(m.Moneda)) detalle += " · ⚠ la pide uno de tus objetivos";
+            if (pedidas.Contains(m.Moneda)) detalle += " · ⚠ la pide una de tus metas";
             filas.Children.Add(FilaObjeto(b.Id, $"{m.Nombre} · tienes {m.Tienes:N0}", detalle, compras == 0 ? "" : "≈ " + M(Convertible(m))));
         }
         if (con.Count == 0) filas.Children.Add(new TextBlock { Text = "Ninguna moneda de tu cartera se puede convertir en oro ahora mismo.", Style = (Style)FindResource("TextoTenue") });
