@@ -489,8 +489,9 @@ public partial class Panel
         var o = Calendario.Proximos(ahora, 6).Where(x => _ajustes.EventosFavoritos.Contains(x.Clave) && x.Fase.Chat is not null && x.FinUtc > ahora.AddMinutes(1)).FirstOrDefault()
              ?? Calendario.Tren(ahora).FirstOrDefault(x => x.Fase.Chat is not null);
         if (o?.Fase.Chat is not string chat) { Avisar("No hay un próximo evento con punto de ruta"); return; }
-        Textos.Copiar(chat);
-        Avisar($"⧉ {Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles)}: {chat} (pégalo en el chat)");
+        var nombre = Calendario.Nombre(o.Fase, _ajustes.NombresEnIngles);
+        if (!Textos.Copiar(chat)) { Avisar("No se pudo copiar: otro programa está usando el portapapeles"); return; }
+        AvisarCopiado($"{nombre}: " + Textos.ComoPegar(chat, Calendario.Lugar(chat)?.punto));   // 3.7: con el juego delante, en su cuadro
     }
 
     // ---- icono de la bandeja ----

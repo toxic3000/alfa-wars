@@ -48,7 +48,7 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
         var p = pend[0];
         string nombre = SinNombre(p) ? Punto.NombreTipo(p.Tipo) : p.Nombre;
         if (j is null || !Mapas.Es(j.MapaId, m.Id) || Explorador.SoloMapa(p))
-            return new(EstadoGuia.OtroMapa, p.Icono, p.Tipo, m.Nombre, "Abre el mapa (M) y viaja allí", 0, 0, Explorador.SoloMapa(p) ? "" : nombre, avance, DelEvento(p) ?? PuntoDeRutaDe(m.Id, p)) { Reloj = reloj };
+            return new(EstadoGuia.OtroMapa, p.Icono, p.Tipo, m.Nombre, "Abre el mapa (M): te marco el camino y dónde viajar", 0, 0, Explorador.SoloMapa(p) ? "" : nombre, avance, DelEvento(p) ?? PuntoDeRutaDe(m.Id, p)) { Reloj = reloj };
         var luego = pend.Count > 1 ? (SinNombre(pend[1]) ? Punto.NombreTipo(pend[1].Tipo) : pend[1].Nombre) : "";
         var (metros, ang) = Mapas.Rumbo(j, p);
         return new(EstadoGuia.Ir, p.Icono, p.Tipo, nombre, Que1(p), metros, ang, luego, avance, Explorador.Atajo(j)) { Reloj = reloj };

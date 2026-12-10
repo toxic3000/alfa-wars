@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.7.0",
+    "titulo": "El camino, en el mapa",
+    "puntos": [
+      "Cuando el destino está en otro mapa (un jefe del mundo, la siguiente parada de una misión), al abrir el mapa del juego (M) verás una línea punteada desde tu personaje hasta allí, el punto de ruta al que viajar marcado en dorado y cuánto queda: desde ti en línea recta y a pie desde el punto de ruta. Si el destino cae fuera de la vista, una flecha en el borde dice hacia dónde.",
+      "Copiar un punto de ruta ahora explica qué hacer, en el propio cuadro del juego: Enter, Ctrl+V y Enter. El código es corto a propósito ([&BM0CAAA=]): al enviarlo se convierte en el enlace del punto de ruta; haz clic en él y el mapa se abre allí.",
+      "El lobo, alineado con los iconos del juego: a la misma altura y del mismo tamaño que el León Negro, y con su mismo tono. Arreglado también un código de punto de ruta de la wiki que venía con un espacio delante y no se reconocía."
+    ]
+  },
+  {
     "version": "3.6.0",
     "titulo": "Te llevo a conseguirlo",
     "puntos": [

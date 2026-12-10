@@ -68,6 +68,18 @@ public sealed class Progreso
         if (LoboX >= 0 && LoboY < 60) LoboX = LoboY = -1;
         Guardar();
     }
+    public bool LoboMovido37 { get; set; }
+    /// <summary>
+    /// 3.7: el sitio por defecto ya cuadra con los iconos del juego. Si lo tenías en esa misma fila, justo tras el León Negro (un
+    /// empujón sin querer al pulsarlo lo guardaba), vuelve al sitio alineado (una vez). Más lejos o más abajo, lo pusiste tú: se queda.
+    /// </summary>
+    public void MoverLobo37()
+    {
+        if (LoboMovido37) return;
+        LoboMovido37 = true;
+        if (LoboX is >= 280 and <= 520 && LoboY is >= 0 and < 40) LoboX = LoboY = -1;
+        Guardar();
+    }
     public int MetaOro { get; set; } = 200;   // 3.1: tu meta de oro (Metas)
     public Dictionary<string, HashSet<int>> MapasCompletos { get; set; } = new();   // 3.1: por personaje, los mapas que dijiste tener completos
     // 3.6: el farmeo que sigues (un material de una meta en una ruta de un mapa): cuánto tenías al empezar y cuántas vueltas llevas

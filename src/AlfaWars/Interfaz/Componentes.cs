@@ -132,6 +132,19 @@ public static class Textos
         return false;
     }
 
+    /// <summary>
+    /// 3.7: qué hacer con un punto de ruta copiado. El código de chat es corto a propósito ([&amp;BM0CAAA=], 11 letras): el juego lo
+    /// enseña así en el cuadro de escribir y solo al enviarlo se convierte en «[Punto de Ruta de…]». Sin explicarlo parecía que
+    /// se había copiado a medias.
+    /// </summary>
+    public static string ComoPegar(string chat, string? nombre = null) =>
+        $"⧉ Copiado {chat}{(nombre is { Length: > 0 } ? $" ({nombre})" : "")}\n" +
+        "En el juego: Enter, Ctrl+V y Enter otra vez. Al enviarlo, el código se convierte en el enlace" +
+        (nombre is { Length: > 0 } ? $" [{nombre}]" : "") + ": haz clic en él y el mapa se abre allí. Para viajar, doble clic en el punto de ruta.";
+
+    /// <summary>3.7: el código de chat limpio (la wiki trae alguno con un espacio delante) o null si no es un código.</summary>
+    public static string? CodigoChat(string? chat) => chat?.Trim() is { Length: >= 5 } c && c.StartsWith("[&", StringComparison.Ordinal) && c.EndsWith(']') ? c : null;
+
     public static readonly Dictionary<string, (string nombre, string color)> Rarezas = new()
     {
         ["Junk"] = ("Basura", "#9A9A9A"), ["Basic"] = ("Básico", "#E8EDE6"), ["Fine"] = ("Bueno", "#62A4DA"),

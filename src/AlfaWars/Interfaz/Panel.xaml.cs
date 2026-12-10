@@ -75,7 +75,7 @@ public partial class Panel : Window
             RegistrarAtajos();
             AplicarPanel();
             CrearBandeja();
-            _ajustes.MoverLobo33(); _ajustes.MoverLobo36();
+            _ajustes.MoverLobo33(); _ajustes.MoverLobo36(); _ajustes.MoverLobo37();
             _superposicion = new Superposicion(AlternarMenu, _enlace.LeerCamara); CrearGuiaJuego();   // 3.1: el lobo y la ruta dentro del juego
             Closed += (_, _) => _superposicion?.Cerrar();
             MouseEnter += (_, _) => Desvanecer(false);

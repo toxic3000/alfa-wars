@@ -81,9 +81,20 @@ public static class Proyeccion
     /// 3.3: más a la derecha todavía (400) y, con la pantalla escalada en Windows (125 %, 150 %…), en proporción: el juego también puede
     /// agrandar sus iconos y por eso el lobo seguía cayendo encima del León Negro.
     /// </remarks>
+    /// <remarks>
+    /// 3.7: medido en la captura del usuario (interfaz normal, Windows al 125 %): los iconos del juego tienen su centro a 15,5 de
+    /// arriba y miden ~20 de alto, uno cada 30; el León Negro está en 315, así que el lobo va centrado en 345. El de la 3.6 caía
+    /// 4 más abajo y era más grande (ventana de 32 con la silueta de 24): ahora la ventana es de 28 y la silueta de 20.
+    /// </remarks>
     public static (double x, double y) LoboPorDefecto(int tamanoUi, double escalaWindows = 1)
     {
-        double f = FactorUi(tamanoUi) * Math.Clamp(escalaWindows, 1, 3);
-        return (Math.Round(328 * f), Math.Round(3 * f));   // 3.6: en la fila de iconos, justo después del León Negro (cada icono del juego va a ~30 px del anterior)
+        double ui = FactorUi(tamanoUi), e = Math.Clamp(escalaWindows, 1, 3), mitad = TamanoLobo(tamanoUi) / 2.0;
+        return (Math.Round((CentroLoboX * ui - mitad) * e), Math.Round((CentroLoboY * ui - mitad) * e));
     }
+
+    /// <summary>3.7: dónde va el centro del lobo con la interfaz normal (unidades de WPF desde la esquina del juego).</summary>
+    public const double CentroLoboX = 345, CentroLoboY = 15.5;
+
+    /// <summary>3.7: el lado de la ventana del lobo (la silueta ocupa 5/7: 20 de 28 con la interfaz normal, como los iconos del juego).</summary>
+    public static double TamanoLobo(int tamanoUi) => Math.Round(28 * FactorUi(tamanoUi));
 }

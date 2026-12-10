@@ -83,7 +83,7 @@ public static class Calendario
                 var sn = s.Value.TryGetProperty("name", out var x) ? x.GetString() ?? "" : "";
                 if (sn.Length == 0) continue;
                 fases[int.Parse(s.Name)] = new Fase(int.Parse(s.Name), sn, s.Value.TryGetProperty("link", out var l) ? l.GetString() ?? sn : sn,
-                    s.Value.TryGetProperty("chatlink", out var c) ? c.GetString() : null);
+                    s.Value.TryGetProperty("chatlink", out var c) ? c.GetString()?.Trim() is { Length: > 0 } cl ? cl : null : null);   // 3.7: la wiki trae « [&BLQAAAA=]» con un espacio delante
             }
             var seq = e.GetProperty("sequences");
             static (int, int)[] Tramo(JsonElement a) => a.EnumerateArray().Select(t => (t.GetProperty("r").GetInt32(), t.GetProperty("d").GetInt32())).ToArray();

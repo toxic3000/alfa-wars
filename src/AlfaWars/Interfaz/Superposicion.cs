@@ -164,7 +164,17 @@ public sealed class Superposicion
         else _camino.Ocultar();
         // La ruta, solo con una guía de exploración en marcha
         bool ruta = a.RutaEnJuego && Explorador.Activo && Explorador.Mapa is { } m && Mapas.Es(j.MapaId, m.Id) && (j.MapaAbierto || a.RutaEnMinimapa);
-        if (ruta)
+        // 3.7: el destino está en otro mapa (un jefe del mundo, por ejemplo): con el mapa grande, la línea hasta allí
+        var viaje = !ruta && a.RutaEnJuego && j.MapaAbierto && Explorador.Activo ? Viaje.Ahora(j) : null;
+        if (viaje is not null)
+        {
+            var esq = APuntos(r.X, r.Y);
+            var fin = APuntos(r.X + r.Width, r.Y + r.Height);
+            bool algo = _capa.PintarViaje(j, new Rect(esq, fin), r.Width, r.Height, a.RutaAjuste * Proyeccion.FactorUi(j.TamanoUi), viaje);
+            if (algo && !_capa.IsVisible) _capa.Show();
+            else if (!algo && _capa.IsVisible) _capa.Hide();
+        }
+        else if (ruta)
         {
             // Con el mapa cerrado, la capa solo ocupa el minimapa (antes, toda la pantalla, redibujada 10 veces por segundo)
             var zonaPx = j.MapaAbierto ? r : Proyeccion.Minimapa(j, r.Width, r.Height) is var (mx, my, mw, mh) ? new Rect(r.X + mx, r.Y + my, Math.Max(1, mw), Math.Max(1, mh)) : r;
@@ -290,6 +300,7 @@ public sealed class IconoLobo : Window
     private static readonly Brush PincelReposo = Congelar(new LinearGradientBrush(Color.FromRgb(0xCF, 0xC8, 0xB4), Color.FromRgb(0x9A, 0x92, 0x7E), 90));   // tan apagado como ellos
     private static readonly Brush PincelEncima = Congelar(new LinearGradientBrush(Color.FromRgb(0xFF, 0xFB, 0xF0), Color.FromRgb(0xE6, 0xD3, 0xA6), 90));
     private static Brush Congelar(Brush b) { b.Freeze(); return b; }
+    internal const double OpacidadReposo = 0.82;
 
     public IconoLobo(Action alPulsar)
     {
@@ -307,8 +318,10 @@ public sealed class IconoLobo : Window
         Content = new Grid { Children = { _marco, _punto } };
         AutomationProperties_Nombre();
         SourceInitialized += (_, _) => Superposicion.Estilo(this, atravesar: false);
-        MouseEnter += (_, _) => { _cabeza.Fill = PincelEncima; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).Color = Color.FromRgb(0xF5, 0xC8, 0x6A); ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).ShadowDepth = 0; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).BlurRadius = 9; };
-        MouseLeave += (_, _) => { _cabeza.Fill = PincelReposo; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).Color = Colors.Black; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).ShadowDepth = 1; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).BlurRadius = 4; };
+        // 3.7: los iconos del juego dejan ver un poco el fondo; el lobo, opaco, se veía más claro que ellos
+        _cabeza.Opacity = OpacidadReposo;
+        MouseEnter += (_, _) => { _cabeza.Opacity = 1; _cabeza.Fill = PincelEncima; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).Color = Color.FromRgb(0xF5, 0xC8, 0x6A); ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).ShadowDepth = 0; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).BlurRadius = 9; };
+        MouseLeave += (_, _) => { _cabeza.Opacity = OpacidadReposo; _cabeza.Fill = PincelReposo; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).Color = Colors.Black; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).ShadowDepth = 1; ((System.Windows.Media.Effects.DropShadowEffect)_cabeza.Effect).BlurRadius = 4; };
         // 3.3: se arrastra sin más; si no se movió, era un clic. 3.6: sin DragMove, que activaba el lobo: el juego perdía el foco
         // y Alfa Wars lo escondía todo (el menú se abría y se cerraba al momento)
         ArrastreSinFoco.Conectar(this, this, movido =>
@@ -349,7 +362,8 @@ public sealed class IconoLobo : Window
     public void Colocar(Point pos, int tamanoUi, Rect juego, Action<double, double> guardar)
     {
         _juego = juego; _guardar = guardar;
-        if (tamanoUi != _tamanoUi) { _tamanoUi = tamanoUi; Width = Height = tamanoUi switch { 0 => 28, 2 => 36, 3 => 40, _ => 32 }; _marco.Padding = new Thickness(Width / 8); }
+        // 3.7: del tamaño de los iconos del juego (antes la silueta era un 20 % más grande y se veía más baja)
+        if (tamanoUi != _tamanoUi) { _tamanoUi = tamanoUi; Width = Height = Proyeccion.TamanoLobo(tamanoUi); _marco.Padding = new Thickness(Width / 7); }
         if (_arrastrando) return;   // mientras lo arrastras, no se recoloca
         if (Math.Abs(Left - pos.X) > 0.5) Left = pos.X;
         if (Math.Abs(Top - pos.Y) > 0.5) Top = pos.Y;
@@ -445,6 +459,106 @@ public sealed class CapaRuta : Window
         if (linea.Points.Count > 1) _lienzo.Children.Insert(0, linea);
         _algo = _lienzo.Children.Count > 0;
         return _algo;
+    }
+
+    private static readonly Brush Oro = Congelado(Color.FromRgb(0xFF, 0xC2, 0x4B));
+    private static readonly Brush Sombra = Congelado(Color.FromArgb(0x99, 0, 0, 0));
+    private static readonly Brush FondoEtiqueta = Congelado(Color.FromArgb(0xE6, 0x10, 0x13, 0x10));
+    private static Brush Congelado(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
+
+    /// <summary>
+    /// 3.7: el destino está en otro mapa: con el mapa grande abierto, una línea punteada desde tu personaje hasta allí, el punto de
+    /// ruta al que viajar (con su tramo a pie) y una etiqueta con qué es, cuándo y cuánto queda. Si el destino cae fuera de lo que
+    /// enseña el mapa, una flecha en el borde dice hacia dónde. Devuelve si hay algo que pintar.
+    /// </summary>
+    public bool PintarViaje(EstadoJugador j, Rect zona, double anchoPx, double altoPx, double ajuste, Viaje v)
+    {
+        if (Math.Abs(Left - zona.X) > 0.5 || Math.Abs(Top - zona.Y) > 0.5 || Math.Abs(Width - zona.Width) > 0.5 || Math.Abs(Height - zona.Height) > 0.5)
+        { Left = zona.X; Top = zona.Y; Width = zona.Width; Height = zona.Height; _firma = ""; }
+        double fx = zona.Width / Math.Max(1, anchoPx), fy = zona.Height / Math.Max(1, altoPx);
+        var firma = $"V|{j.MapaCentroX / 2:0}|{j.MapaCentroY / 2:0}|{j.MapaEscala:0.00}|{j.ContX / 4:0}|{j.ContY / 4:0}|{anchoPx}|{altoPx}|{ajuste}|{v.X:0}|{v.Y:0}|{v.Atajo?.Clave}|{v.Titulo}|{v.Reloj}";
+        if (firma == _firma) return _algo;
+        _firma = firma;
+        _lienzo.Children.Clear();
+        double w = zona.Width, h = zona.Height;
+        (double x, double y) P(double cx, double cy) { var (x, y) = Proyeccion.EnMapa(cx, cy, j, anchoPx, altoPx, ajuste); return (x * fx, y * fy); }
+        bool Dentro((double x, double y) p, double m = 0) => p.x >= m && p.x <= w - m && p.y >= m && p.y <= h - m;
+        var acento = Textos.Pincel(VisualRuta.Color(Explorador.Modo));
+        var yo = P(j.ContX, j.ContY);
+        var destino = P(v.X, v.Y);
+        var wp = v.Atajo is { } a ? P(a.X, a.Y) : ((double x, double y)?)null;
+
+        // Las líneas: debajo una sombra continua (para que se vean sobre el mapa claro) y encima los puntos
+        void Linea((double x, double y) de, (double x, double y) a, Brush color, double grosor)
+        {
+            if (Viaje.Recortar(de, a, -50, -50, w + 50, h + 50) is not { } t) return;
+            var p0 = new Point(t.a.x, t.a.y); var p1 = new Point(t.b.x, t.b.y);
+            _lienzo.Children.Add(new Line { X1 = p0.X, Y1 = p0.Y, X2 = p1.X, Y2 = p1.Y, Stroke = Sombra, StrokeThickness = grosor + 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
+            _lienzo.Children.Add(new Line { X1 = p0.X, Y1 = p0.Y, X2 = p1.X, Y2 = p1.Y, Stroke = color, StrokeThickness = grosor, StrokeDashArray = new DoubleCollection { 1.6, 1.4 }, StrokeDashCap = PenLineCap.Round });
+        }
+        Linea(yo, destino, acento, 4);
+        if (wp is { } wpp) Linea(wpp, destino, Oro, 3.5);
+
+        // Tú: un aro, para ver dónde empieza la línea
+        if (Dentro(yo)) Aro(yo, 13, acento, null, 2.5);
+        // El punto de ruta: un aro dorado y qué hacer con él
+        if (wp is { } wq && Dentro(wq))
+        {
+            Aro(wq, 16, Oro, null, 3);
+            Aro(wq, 21, Sombra, null, 1.5);
+            // El nombre y qué hacer van en la etiqueta del destino; aquí, solo el avión, al otro lado de la línea
+            var avion = new TextBlock { Text = "✈", FontSize = 18, Foreground = Oro, FontWeight = FontWeights.Bold };
+            avion.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double lado = destino.x >= wq.x ? -1 : 1;
+            Canvas.SetLeft(avion, wq.x + lado * 24 - (lado < 0 ? avion.DesiredSize.Width : 0)); Canvas.SetTop(avion, wq.y - avion.DesiredSize.Height / 2);
+            _lienzo.Children.Add(avion);
+        }
+        // El destino: una diana; fuera de la vista, una flecha en el borde
+        var texto = v.Etiqueta(j.ContX, j.ContY);
+        if (Dentro(destino))
+        {
+            Aro(destino, 15, acento, Sombra, 3);
+            Aro(destino, 6, acento, acento, 0);
+            Etiqueta(destino, "🎯 " + texto, acento, 20);
+        }
+        else
+        {
+            var desde = Dentro(yo, 110) ? yo : (w / 2, h / 2);   // tú cerca del borde (o fuera): la flecha se mira desde el centro
+            var b = Viaje.EnBorde(desde, destino, w, h, 110);   // lejos de las esquinas: allí están la brújula y los paneles del juego
+            double ang = Math.Atan2(destino.y - b.y, destino.x - b.x) * 180 / Math.PI;
+            var flecha = new Polygon
+            {
+                Points = new PointCollection { new(16, 0), new(-10, -11), new(-5, 0), new(-10, 11) },
+                Fill = acento, Stroke = Brushes.Black, StrokeThickness = 1.5,
+                RenderTransform = new TransformGroup { Children = { new RotateTransform(ang), new TranslateTransform(b.x, b.y) } },
+            };
+            _lienzo.Children.Add(flecha);
+            Etiqueta(b, "➤ " + texto, acento, 26, haciaDentro: true);
+        }
+        _algo = _lienzo.Children.Count > 0;
+        return _algo;
+
+        void Aro((double x, double y) c, double r, Brush borde, Brush? relleno, double grosor)
+        {
+            var e = new Ellipse { Width = r * 2, Height = r * 2, Stroke = grosor > 0 ? borde : null, StrokeThickness = grosor, Fill = relleno };
+            Canvas.SetLeft(e, c.x - r); Canvas.SetTop(e, c.y - r);
+            _lienzo.Children.Add(e);
+        }
+
+        // Una etiqueta junto a un punto (a la derecha; si no cabe, a la izquierda), siempre dentro de la vista
+        void Etiqueta((double x, double y) c, string t, Brush color, double separacion, bool haciaDentro = false)
+        {
+            var tb = new TextBlock { Text = t, Foreground = Brushes.White, FontSize = 13, TextWrapping = TextWrapping.Wrap, MaxWidth = 340 };
+            var caja = new Border { Background = FondoEtiqueta, BorderBrush = color, BorderThickness = new Thickness(2, 1, 1, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 4, 8, 5), Child = tb };
+            caja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var s = caja.DesiredSize;
+            double x = haciaDentro ? (c.x > w / 2 ? c.x - separacion - s.Width : c.x + separacion)
+                : c.x + separacion + s.Width <= w - 4 ? c.x + separacion : c.x - separacion - s.Width;
+            double y = haciaDentro ? (c.y > h / 2 ? c.y - separacion - s.Height : c.y + separacion) : c.y - s.Height / 2;
+            Canvas.SetLeft(caja, Math.Clamp(x, 4, Math.Max(4, w - s.Width - 4)));
+            Canvas.SetTop(caja, Math.Clamp(y, 4, Math.Max(4, h - s.Height - 4)));
+            _lienzo.Children.Add(caja);
+        }
     }
 }
 

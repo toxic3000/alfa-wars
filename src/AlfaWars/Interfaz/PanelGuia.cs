@@ -30,11 +30,24 @@ public partial class Panel
             AlSaltar = Explorador.Saltar,
             AlParar = () => { Ahora.Cola.Clear(); Explorador.Terminar(); },
             AlSeguir = () => { if (Ahora.Cola.Count > 0) _ = SeguirPlan(); else if (_seguir is { } s) _ = Explorador.Iniciar(s.mapa, Explorador.Modo); },
-            AlCopiar = p => { Textos.Copiar(p.Chat!); Avisar("⧉ Copiado. Pégalo en el chat del juego y haz clic en él"); },
+            // 3.7: el aviso sale en el propio cuadro del juego (el del panel no se ve con el juego delante) y explica que el código
+            // corto es normal: se convierte en enlace al enviarlo
+            AlCopiar = p =>
+            {
+                if (Textos.CodigoChat(p.Chat) is not { } chat) return;
+                AvisarCopiado(Textos.Copiar(chat) ? Textos.ComoPegar(chat, p.Nombre) : "No se pudo copiar: otro programa está usando el portapapeles. Pulsa otra vez.");
+            },
             AlVotar = Votar,
         };
         _menu = new MenuJuego();
         Closed += (_, _) => { _guia?.Close(); _menu?.Close(); };
+    }
+
+    /// <summary>3.7: lo de copiar un punto de ruta, donde se vea: en el cuadro del juego (14 s, que hay que leerlo) o en el panel.</summary>
+    private void AvisarCopiado(string texto)
+    {
+        if (!IsVisible && _guia is not null) _guia.Aviso(texto, TimeSpan.FromSeconds(14));
+        else Avisar(texto.Replace("\n", " · "));
     }
 
     /// <summary>En cada lectura del juego: el cuadro pequeño, y el menú si está abierto.</summary>

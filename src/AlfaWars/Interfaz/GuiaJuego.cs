@@ -90,7 +90,7 @@ public sealed class GuiaJuego : VentanaJuego
         _metros.LineHeight = 27; _metros.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
         _ruta.Children.Add(new DockPanel { Children = { brujula, new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { _metros, _donde, _que } } } });
         _atajoTexto = Texto(12.5, Pincel("#FFE7A3"));
-        _atajo = Boton(_atajoTexto, () => { if (_copiar is { } p) AlCopiar?.Invoke(p); }, "Copiar el punto de ruta: pégalo en el chat del juego y haz clic en él", 7, "#33FFC24B");
+        _atajo = Boton(_atajoTexto, () => { if (_copiar is { } p) AlCopiar?.Invoke(p); }, "Copia el código del punto de ruta. En el juego: Enter, Ctrl+V y Enter; al enviarlo sale el enlace: haz clic en él y el mapa se abre allí", 7, "#33FFC24B");
         _atajo.Padding = new Thickness(9, 4, 9, 4); _atajo.Margin = new Thickness(0, 8, 0, 0);
         _ruta.Children.Add(_atajo);
         _luego.Margin = new Thickness(2, 7, 0, 0);
@@ -201,7 +201,7 @@ public sealed class GuiaJuego : VentanaJuego
         _que.Visibility = _que.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _copiar = p.Atajo;
         _atajo.Visibility = p.Atajo is null ? Visibility.Collapsed : Visibility.Visible;
-        if (p.Atajo is { } w) _atajoTexto.Text = "⚡ " + (ir ? "Más rápido: " : "Copiar: ") + w.Nombre;
+        if (p.Atajo is { } w) _atajoTexto.Text = "⚡ " + (ir ? "Más rápido: " : "Copiar código: ") + w.Nombre;
         var luego = seguir is not null ? seguir : p.Luego.Length == 0 ? "" : (p.Estado == EstadoGuia.OtroMapa ? "Allí: " : "Luego: ") + p.Luego;
         _luego.Text = luego; _luego.Visibility = luego.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         _barra.Width = (Ancho - 29) * Math.Clamp(p.Avance, 0, 1);

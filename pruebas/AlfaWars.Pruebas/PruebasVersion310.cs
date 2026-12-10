@@ -52,7 +52,7 @@ public class PruebasVersion310
     [Fact]
     public void El_lobo_por_defecto_segun_la_interfaz()
     {
-        Assert.Equal((328, 3), Proyeccion.LoboPorDefecto(1));   // 3.6: un poco al lado del León Negro, no tan a la derecha
+        Assert.Equal((331, 2), Proyeccion.LoboPorDefecto(1));   // 3.7: centrado en la fila de iconos, tras el León Negro
         Assert.True(Proyeccion.LoboPorDefecto(3).x > Proyeccion.LoboPorDefecto(1).x);
         Assert.True(Proyeccion.LoboPorDefecto(0).x < Proyeccion.LoboPorDefecto(1).x);
     }
