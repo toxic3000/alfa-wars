@@ -47,5 +47,6 @@
 - **Aún no se ha visto dentro del juego** (tampoco la 3.9 ni la 4.0). La prueba guiada tiene los pasos para mirarlo y ahora se puede mandar el resultado.
 - Lo que vale una moneda es una estimación: depende de lo que se venda en el Bazar ese día.
 - Al pasar de un mapa a otro en una misión, el orden sigue siendo el de la wiki: lo de los puntos de ruta es dentro de un mapa.
+- El manual en PDF, en 10 idiomas, ya cuenta lo nuevo de esta versión (se actualizó después de publicarla). Las traducciones no las ha revisado nadie nativo.
 
 <sub>Alfa Wars solo lee la API oficial y MumbleLink: no toca el juego ni hace nada por ti.</sub>

@@ -116,10 +116,13 @@ CAPTURAS = {
     "inicio-semana": "capt390/inicio-semana.png", "juego-misrutas": "capt390/juego-misrutas.png",
     # 4.0: pasar tus rutas al gremio y «Vuelta hecha» en el cuadro del juego
     "rutas-pasar": "capt400/rutas-pasar.png", "juego-vuelta": "capt400/juego-vuelta.png",
+    # 4.1: una ruta dibujada con sus notas, y la nota en el cuadro del juego
+    "rutas-ver": "capt410/rutas-ver.png", "juego-nota": "capt410/juego-nota.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
 RECORTES = {
+    "rutas-ver": (0, 0, 1240, 1040),                   # 4.1: el dibujo y las primeras notas (con la del 4)
     "hoy-plegadas": (20, 250, 1320, 705),
     "cuenta-progreso": (20, 120, 1320, 210),
     "cuenta-maestrias": (20, 120, 1320, 785),          # 2.3: la tarjeta Maestrías entera, con «Para conseguir más»
