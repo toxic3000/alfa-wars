@@ -45,6 +45,6 @@
 - Probado: 987 pruebas automáticas (20 nuevas) y las ventanas nuevas dibujadas con datos inventados.
 - **Aún no se ha visto dentro del juego** (tampoco la 3.9). La prueba guiada tiene los pasos para mirarlo.
 - Lo que da cada vuelta en los 2 sitios nuevos de farmeo es aproximado: Alfa Wars lo corrige con lo que saques.
-- El manual en PDF es todavía el de la 3.9.
+- El manual en PDF, en 10 idiomas, ya cuenta lo nuevo de esta versión (se actualizó después de publicarla). Las traducciones no las ha revisado nadie nativo.
 
 <sub>Alfa Wars solo lee la API oficial y MumbleLink: no toca el juego ni hace nada por ti.</sub>

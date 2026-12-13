@@ -114,6 +114,8 @@ CAPTURAS = {
     "juego-fijar": "capt380/juego-fijar.png",
     # 3.9: «Tu semana» en Para ti y «Tus rutas» en el menú del lobo
     "inicio-semana": "capt390/inicio-semana.png", "juego-misrutas": "capt390/juego-misrutas.png",
+    # 4.0: pasar tus rutas al gremio y «Vuelta hecha» en el cuadro del juego
+    "rutas-pasar": "capt400/rutas-pasar.png", "juego-vuelta": "capt400/juego-vuelta.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
