@@ -30,6 +30,12 @@ public static class PruebaGuiada
         new("ahora", "Lobo → «¿Qué hago ahora?» → 30 minutos", "Propone algo a lo que sí llegas, y a un mapa que tienes"),
         new("evento", "Lobo → «Ir a un evento» y ve hasta él", "La flecha te deja en el sitio o te dice que solo conoce su punto de ruta"),
         new("codigo", "Con la flecha a otro mapa, pulsa «Copiar código» y pégalo en el chat", "Sale un enlace y, al pulsarlo, se abre el mapa en ese punto de ruta"),
+        // 4.0: lo de la 3.9 y la 4.0, que no se había visto en el juego
+        new("plan", "Lobo → «¿Qué hago ahora?» → 1 hora → «Plan de 1 hora»", "Al acabar el trozo de la primera cosa, la flecha pasa sola a la siguiente"),
+        new("escala", "En el juego, cambia el tamaño de la interfaz a «Más grande» (Opciones → Gráficos)", "El cuadro de la flecha y el menú del lobo crecen, como el panel"),
+        new("mirutas", "Graba una vuelta corta, guárdala como ruta tuya (Ajustes → Salud → Repetir) y síguela: lobo → Más → Tus rutas", "Las paradas se marcan solas al pasar y, si atajas, no te manda atrás"),
+        new("vuelta", "Con un farmeo en marcha, lobo → Más → «Vuelta hecha»", "Sale «Vuelta apuntada» y la flecha te lleva otra vez al principio"),
+        new("mision", "Lobo → Misión: elige una con varios sitios", "La flecha va de un sitio al siguiente y cada uno se marca al llegar"),
     };
 
     private static double Lejos(EstadoJugador a, EstadoJugador b) => a.MapaId != b.MapaId ? 0 : Math.Sqrt(Math.Pow(a.ContX - b.ContX, 2) + Math.Pow(a.ContY - b.ContY, 2)) * EstadoJugador.MetrosPorUnidad;

@@ -54,6 +54,24 @@
    "y": 21878,
    "minutos": 30,
    "que": "Haz la meta del norte o del sur con la gente del mapa. Las cajas y bolsas de nivel 80 dan materiales finos y equipo para reciclar."
+  },
+  "istan": {
+   "nombre": "Istan: Palawadan",
+   "mapa": 1263,
+   "chat": "[&BA4LAAA=]",
+   "x": 58093,
+   "y": 62188,
+   "minutos": 25,
+   "que": "Sigue con la gente del mapa el tren de campeones de Palawadan. Las bolsas de los campeones dan equipo para reciclar: seda, cuero, ectoplasma y oro."
+  },
+  "caida": {
+   "nombre": "Caída del Dragón (Dragonfall)",
+   "mapa": 1317,
+   "chat": "[&BNkLAAA=]",
+   "x": 46783,
+   "y": 48753,
+   "minutos": 30,
+   "que": "Haz la meta de los tres frentes con la gente del mapa. Los cofres y las bolsas de nivel 80 dan materiales finos y equipo para reciclar."
   }
  },
  "materiales": {
@@ -113,6 +131,14 @@
    [
     "bosque",
     4
+   ],
+   [
+    "istan",
+    8
+   ],
+   [
+    "caida",
+    5
    ]
   ],
   "24357": [
@@ -122,6 +148,10 @@
    ],
    [
     "bosque",
+    5
+   ],
+   [
+    "caida",
     5
    ]
   ],
@@ -133,6 +163,10 @@
    [
     "bosque",
     5
+   ],
+   [
+    "caida",
+    5
    ]
   ],
   "24351": [
@@ -142,6 +176,10 @@
    ],
    [
     "bosque",
+    5
+   ],
+   [
+    "caida",
     5
    ]
   ],
@@ -153,6 +191,10 @@
    [
     "bosque",
     5
+   ],
+   [
+    "caida",
+    5
    ]
   ],
   "24295": [
@@ -162,6 +204,10 @@
    ],
    [
     "bosque",
+    5
+   ],
+   [
+    "caida",
     5
    ]
   ],
@@ -173,6 +219,10 @@
    [
     "bosque",
     5
+   ],
+   [
+    "caida",
+    5
    ]
   ],
   "24300": [
@@ -182,6 +232,10 @@
    ],
    [
     "bosque",
+    5
+   ],
+   [
+    "caida",
     5
    ]
   ],
@@ -193,6 +247,10 @@
    [
     "bosque",
     5
+   ],
+   [
+    "caida",
+    5
    ]
   ],
   "19732": [
@@ -203,6 +261,40 @@
    [
     "bosque",
     10
+   ],
+   [
+    "istan",
+    8
+   ]
+  ],
+  "19748": [
+   [
+    "istan",
+    25
+   ],
+   [
+    "caida",
+    20
+   ]
+  ],
+  "19729": [
+   [
+    "istan",
+    20
+   ],
+   [
+    "caida",
+    15
+   ]
+  ],
+  "19745": [
+   [
+    "istan",
+    6
+   ],
+   [
+    "caida",
+    6
    ]
   ]
  }

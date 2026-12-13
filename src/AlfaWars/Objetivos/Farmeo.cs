@@ -88,6 +88,11 @@ public static class Farmeo
         return Explorador.IniciarDestino($"Farmear {nombre}: {r.Nombre}", r.Mapa, new Punto(TipoPunto.Destino, 0, r.Nombre, r.X, r.Y, 0, r.Chat));
     }
 
+    /// <summary>4.0: las flechas te están llevando a un farmeo (a su principio o por tu vuelta grabada).</summary>
+    public static bool Guiando => Actual is not null && Explorador.Activo && Explorador.Modo == TipoRuta.Destino && Explorador.NombreDestino?.StartsWith("Farmear ", StringComparison.Ordinal) == true;
+    /// <summary>4.0: te lleva por tu vuelta grabada: al llegar al final, la vuelta se cuenta sola.</summary>
+    public static bool GuiandoVueltaMia => Guiando && Explorador.NombreDestino!.Contains(": tu vuelta por ", StringComparison.Ordinal);
+
     public static void OtraVuelta() { if (Actual is null) return; A.FarmeoVueltas++; A.FarmeoFinVuelta = DateTime.UtcNow; A.Guardar(); Llevar(); }
 
     public static void Parar()

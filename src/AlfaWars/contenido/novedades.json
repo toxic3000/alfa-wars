@@ -1,5 +1,16 @@
 [
   {
+    "version": "4.0.0",
+    "titulo": "Rutas para tu gremio, misiones enteras y farmeo desde el juego",
+    "puntos": [
+      "Pásale una ruta a tu gremio: en Ajustes → Salud → Tus rutas, «Pasar» la guarda como archivo (solo el nombre, los minutos y los sitios, nada tuyo) y quien la abra la sigue con flechas. Si atajas, ya no te manda atrás.",
+      "Farmeo desde el juego: «🌾 Vuelta hecha» en el cuadro y en lobo → Más. Por tu vuelta grabada se cuenta sola, y en un plan pasa a lo siguiente. 2 sitios nuevos: Istan y Caída del Dragón (seda, cuero, gasa, ectoplasma).",
+      "Las misiones te llevan por todos sus sitios, no solo al primero, y cada uno se marca al llegar.",
+      "Tu velocidad se mide a pie y con cada montura, y el viaje usa la de la que llevas.",
+      "«Tu semana» ya no pierde el oro si vuelves a jugar enseguida. La prueba guiada (lobo → Más → Probar) tiene 5 pasos nuevos."
+    ]
+  },
+  {
     "version": "3.9.0",
     "titulo": "Tu meta, tu ritmo, tus rutas",
     "puntos": [

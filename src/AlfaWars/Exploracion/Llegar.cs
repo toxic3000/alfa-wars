@@ -14,8 +14,22 @@ public static class Llegar
     public const double PorDefecto = 400;
     public const string Clave = "velocidad";
 
-    /// <summary>Tu velocidad (metros por minuto) y si está medida.</summary>
-    public static (double metrosMinuto, bool medida) Velocidad(IReadOnlyDictionary<string, Medida>? t) => Tiempos.De(t, Clave, PorDefecto);
+    /// <summary>Tu velocidad (metros por minuto) y si está medida. 4.0: con la montura que llevas, la tuya con ella, si ya se midió.</summary>
+    public static (double metrosMinuto, bool medida) Velocidad(IReadOnlyDictionary<string, Medida>? t, byte montura = 0)
+    {
+        if (montura > 0 && t?.GetValueOrDefault(ClaveDe(montura)) is { Veces: >= 3 }) return Tiempos.De(t, ClaveDe(montura), PorDefecto);
+        return Tiempos.De(t, Clave, PorDefecto);
+    }
+
+    /// <summary>4.0: la clave de una montura («velocidad:3»); 0 es a pie.</summary>
+    public static string ClaveDe(byte montura) => $"{Clave}:{montura}";
+
+    /// <summary>4.0: apunta un rato medido: en la media de todo y en la de esa montura (o a pie).</summary>
+    public static void Anotar(Dictionary<string, Medida> t, double metrosMinuto, byte montura)
+    {
+        Tiempos.Anotar(t, Clave, metrosMinuto, 3000);
+        Tiempos.Anotar(t, ClaveDe(montura), metrosMinuto, 3000);
+    }
 
     /// <summary>
     /// Minutos hasta un sitio: en el mismo mapa, lo que se anda; en otro, el viaje (tu media) y lo que se anda desde el punto de ruta
@@ -38,14 +52,16 @@ public sealed class Velocimetro
     private const double Salto = 100, Minima = 100, Maxima = 3000;   // metros por lectura; metros por minuto
 
     private uint _mapa;
+    private byte _montura;
     private (float x, float y)? _antes;
     private DateTime _desde, _ultima;
     private double _metros;
 
     /// <returns>Los metros por minuto de un rato que acaba de cerrarse, si eras tú moviéndote; si no, null.</returns>
-    public double? Mira(uint mapa, float x, float y, bool pausa, DateTime ahora)
+    /// <param name="montura">4.0: si cambias de montura (o te bajas), el rato empieza de nuevo: cada una se mide aparte.</param>
+    public double? Mira(uint mapa, float x, float y, bool pausa, DateTime ahora, byte montura = 0)
     {
-        if (pausa || _antes is not { } a || mapa != _mapa || ahora - _ultima > TimeSpan.FromSeconds(5)) { Empieza(); return null; }
+        if (pausa || _antes is not { } a || mapa != _mapa || montura != _montura || ahora - _ultima > TimeSpan.FromSeconds(5)) { Empieza(); return null; }
         double d = Viaje.Distancia(a.x, a.y, x, y);
         if (d > Salto) { Empieza(); return null; }
         _metros += d; _antes = (x, y); _ultima = ahora;
@@ -54,6 +70,6 @@ public sealed class Velocimetro
         Empieza();
         return v is >= Minima and <= Maxima ? v : null;
 
-        void Empieza() { _mapa = mapa; _antes = (x, y); _desde = _ultima = ahora; _metros = 0; }
+        void Empieza() { _mapa = mapa; _montura = montura; _antes = (x, y); _desde = _ultima = ahora; _metros = 0; }
     }
 }

@@ -91,6 +91,11 @@ public partial class VentanaAlfa
             "En el juego: lobo → Más → Grabar partida. Guarda por dónde vas y lo que dice la flecha; sin tu nombre, sin el chat y solo en este PC.",
             grabadas.Count == 0 ? Array.Empty<(string, Action)>() : new (string, Action)[] { ("▶ Repetir", () => new VentanaRepetir(grabadas) { Owner = this }.Show()), ("Borrarlas", () => BorrarGrabaciones()) });
 
+        // 4.0: tus rutas: pasarlas a tu gremio y abrir las que te pasen
+        Fila(true, A.MisRutas.Count == 0 ? "Tus rutas: ninguna" : $"Tus rutas: {A.MisRutas.Count}",
+            "Se hacen desde una partida grabada (Repetir → «Guardar como ruta tuya») y se siguen en el juego: lobo → Más → Tus rutas. Se pueden pasar como archivo a tu gremio.",
+            ("⛳ Ver, pasar o abrir…", () => { new VentanaMisRutas { Owner = this }.ShowDialog(); PintarSalud(); }));
+
         int medidas = A.Tiempos.Values.Sum(x => x.Veces);
         Fila(true, $"Aprendido jugando: {Textos.N(A.SitiosEventos.Count, "sitio de evento", "sitios de eventos")}, {Textos.N(Alturas.Sabidas, "altura", "alturas")}, {Textos.N(medidas, "tiempo medido", "tiempos medidos")}",
             "Sirve para afinar las flechas y los minutos. Se queda en tu PC.",

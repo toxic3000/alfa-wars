@@ -9,12 +9,12 @@
 Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-3.9-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-4.0-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 3.9](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 4.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -23,6 +23,13 @@ Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del 
 </div>
 
 ---
+
+## 🌾 Nuevo en la 4.0: rutas para tu gremio, misiones enteras y farmeo desde el juego
+
+- **Pásale una ruta a tu gremio** como archivo (sin nada tuyo) y quien la abra la sigue con flechas. Si atajas, no te manda atrás.
+- **Farmeo desde el juego:** «🌾 Vuelta hecha» en el cuadro; por tu vuelta grabada se cuenta sola. 2 sitios nuevos de farmeo.
+- **Misiones enteras:** la flecha va por todos sus sitios, no solo al primero.
+- **Velocidad por montura**, y «Tu semana» ya no pierde el oro si vuelves a jugar enseguida.
 
 ## ⛳ Nuevo en la 3.9: tu meta, tu ritmo, tus rutas
 

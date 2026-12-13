@@ -30,6 +30,7 @@ public partial class Panel
             AlSaltar = () => { _crono.Pausa(); Explorador.Saltar(); },
             AlParar = () => { Ahora.Cola.Clear(); _espera = null; Explorador.Terminar(); },
             AlFijar = FijarSitio,
+            AlVuelta = VueltaHecha,   // 4.0
             AlSeguir = () => { if (Ahora.Cola.Count > 0) _ = SeguirPlan(); else if (_seguir is { } s) _ = Explorador.Iniciar(s.mapa, Explorador.Modo); },
             // 3.7: el aviso sale en el propio cuadro del juego (el del panel no se ve con el juego delante) y explica que el código
             // corto es normal: se convierte en enlace al enviarlo
@@ -67,6 +68,8 @@ public partial class Panel
         _guia.Escalar(Escala); _menu.Escalar(Escala);   // 3.9
         bool ver = !(_ajustes.OcultarConMapa && j.MapaAbierto) && !(_ajustes.OcultarEnCombate && j.EnCombate) && !_menu.IsVisible;   // con el menú abierto, el cuadro no estorba
         var paso = _ajustes.GuiaEnJuego && !EsCompetitivo(j) ? PasoGuia.Ahora(j) : null;
+        // 4.0: por tu vuelta grabada, al llegar al final la vuelta se cuenta sola y vuelves a empezar
+        if (paso?.Estado == EstadoGuia.Terminado && Objetivos.Farmeo.GuiandoVueltaMia) { VueltaHecha(); paso = PasoGuia.Ahora(j); }
         MirarJuego(j, paso);   // 3.8
         if (Ahora.LimiteCumplido()) { Ahora.Limite = null; _ = SeguirPlan(); }   // 3.9: en un plan, lo que tocaba de esta ruta ya está
         bool algo = _guia.Pintar(paso, paso?.Estado == EstadoGuia.Terminado ? TextoSeguir() : null) && ver;
@@ -76,7 +79,9 @@ public partial class Panel
         {
             _terminadoDesde ??= DateTime.UtcNow;
             // 3.5: con un plan de sesión, las flechas pasan solas a lo siguiente (5 s para ver el «✔»)
-            if (Ahora.Cola.Count > 0) { if (DateTime.UtcNow - _terminadoDesde > TimeSpan.FromSeconds(5)) { _terminadoDesde = null; _ = SeguirPlan(); } }
+            // 4.0: en un farmeo no: has llegado al principio de la vuelta, no al final (sigue con «🌾 Vuelta hecha»)
+            if (Objetivos.Farmeo.Guiando) _terminadoDesde = null;
+            else if (Ahora.Cola.Count > 0) { if (DateTime.UtcNow - _terminadoDesde > TimeSpan.FromSeconds(5)) { _terminadoDesde = null; _ = SeguirPlan(); } }
             else if (DateTime.UtcNow - _terminadoDesde > TimeSpan.FromSeconds(45)) { _terminadoDesde = null; Explorador.Terminar(); }
         }
         if (algo)
@@ -134,6 +139,15 @@ public partial class Panel
 
     /// <summary>¿Se vería ahora un aviso en el cuadro del juego?</summary>
     private bool AvisosEnJuego => _guia is not null && _menu is { IsVisible: false } && _superposicion is { HayJuego: true } && _jugador is { MapaAbierto: false } j && !(_ajustes.OcultarEnCombate && j.EnCombate);
+
+    /// <summary>4.0: una vuelta de farmeo hecha, desde el juego (antes solo se podía apuntar en la ventana).</summary>
+    private void VueltaHecha()
+    {
+        Objetivos.Farmeo.OtraVuelta();
+        Usos.Contar("vuelta en el juego");
+        var a = Objetivos.Farmeo.Cuenta(AlfaWars.Estado.Cuenta);
+        Avisar($"🌾 Vuelta {_ajustes.FarmeoVueltas} apuntada" + (a is { VueltasMas: > 0 } ? $" · te faltan unas {a.VueltasMas}" : ""));
+    }
 
     private bool _siguiendoPlan;
     private async Task SeguirPlan()
@@ -311,7 +325,7 @@ public partial class Panel
     {
         _repintarMenu = MenuMas;
         var m = _jugador is null ? null : Mapas.Buscar(_jugador.MapaId);
-        _menu!.Pagina("Más", new[]
+        _menu!.Pagina("Más", new Mosaico?[]
         {
             MosaicoModo(TipoRuta.PuntosRuta, "Puntos de ruta", m), MosaicoModo(TipoRuta.Vistas, "Vistas", m), MosaicoModo(TipoRuta.Corazones, "Corazones", m),
             new Mosaico(_ajustes.Silencio ? "🔕" : "🔔", _ajustes.Silencio ? "Silencio" : "Avisos", _ajustes.Silencio ? "solo cuando lo pida" : "activados", "#62A4DA", () =>
@@ -323,10 +337,11 @@ public partial class Panel
             _grabadora.Grabando ? new Mosaico("■", "Parar de grabar", "grabando…", "#FF6B6B", () => { PararGrabacion(); _menu.Hide(); })
                 : new Mosaico("⏺", "Grabar partida", "para repetirla", "#FF6B6B", () => { EmpezarGrabacion(); _menu.Hide(); }),
             new Mosaico("⛳", "Tus rutas", _ajustes.MisRutas.Count == 0 ? "de tus partidas" : $"{_ajustes.MisRutas.Count} guardadas", "#C9A86A", MenuMisRutas),   // 3.9
+            Objetivos.Farmeo.Actual is not null ? new Mosaico("🌾", "Vuelta hecha", $"llevas {_ajustes.FarmeoVueltas}", "#C9A86A", () => { VueltaHecha(); _menu.Hide(); }) : null,   // 4.0
             new Mosaico("✓", "Probar", "prueba guiada", "#62A4DA", () => { EmpezarPrueba(); _menu.Hide(); }),
             new Mosaico("⌂", "Abrir Alfa Wars", "la ventana", "#8BE04E", () => { _menu.Hide(); TraerVentana(); }),
             new Mosaico("⚙", "Ajustes", "del juego", "#B4C0B4", () => { _menu.Hide(); TraerVentana(); _ventana?.IrAComando("tab:Ajustes"); }),
-        }, null, MenuPrincipal, Siguiendo());
+        }.OfType<Mosaico>(), null, MenuPrincipal, Siguiendo());
     }
 
     /// <summary>3.9: las rutas que guardaste de tus partidas grabadas.</summary>

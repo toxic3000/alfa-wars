@@ -1,3 +1,5 @@
+using System.IO;
+using System.Text.Json;
 using AlfaWars.Juego;
 
 namespace AlfaWars.Exploracion;
@@ -72,6 +74,58 @@ public static class MisRutas
     /// <summary>3.9: la ruta tuya más nueva que empieza a menos de 300 m de ese sitio (para un farmeo).</summary>
     public static RutaMia? Cerca(IEnumerable<RutaMia> lista, int mapa, float x, float y) =>
         lista.FirstOrDefault(r => r.Paradas.Count > 1 && r.Paradas[0].Mapa == mapa && Viaje.Distancia(r.Paradas[0].X, r.Paradas[0].Y, x, y) <= 300);
+
+    // ---- 4.0: pasarle una ruta a tu gremio ----
+    public const string Extension = ".alfaruta";
+    private const string Formato = "alfawars-ruta";
+
+    /// <summary>4.0: la ruta como archivo para pasarla (por Discord, por ejemplo): solo el nombre, los minutos y los sitios. Nada tuyo.</summary>
+    public static string Exportar(RutaMia r) => JsonSerializer.Serialize(new
+    {
+        formato = Formato, version = 1, nombre = r.Nombre, minutos = r.Minutos,
+        paradas = r.Paradas.Select(p => new object[] { p.Mapa, Math.Round(p.X, 1), Math.Round(p.Y, 1) }).ToList(),
+    }, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+
+    /// <summary>4.0: lee una ruta que te pasaron. Si no es una ruta de Alfa Wars o tiene algo raro, null y por qué.</summary>
+    public static RutaMia? Importar(string texto, DateTime ahora, out string error)
+    {
+        error = "";
+        try
+        {
+            using var doc = JsonDocument.Parse(texto, new JsonDocumentOptions { MaxDepth = 8 });
+            var raiz = doc.RootElement;
+            if (raiz.ValueKind != JsonValueKind.Object || !raiz.TryGetProperty("formato", out var f) || f.ValueKind != JsonValueKind.String || f.GetString() != Formato)
+            { error = "No es una ruta de Alfa Wars."; return null; }
+            if (!raiz.TryGetProperty("paradas", out var ps) || ps.ValueKind != JsonValueKind.Array) { error = "La ruta no tiene paradas."; return null; }
+            var paradas = new List<ParadaMia>();
+            foreach (var x in ps.EnumerateArray())
+            {
+                if (x.ValueKind != JsonValueKind.Array || x.GetArrayLength() != 3 || x.EnumerateArray().Any(v => v.ValueKind != JsonValueKind.Number) || !x[0].TryGetInt32(out var m) || !x[1].TryGetDouble(out var px) || !x[2].TryGetDouble(out var py)
+                    || m <= 0 || m > 100000 || !(px is >= 0 and <= 200000) || !(py is >= 0 and <= 200000)) { error = "Una parada de la ruta no se entiende."; return null; }
+                paradas.Add(new ParadaMia(m, (float)px, (float)py));
+            }
+            if (paradas.Count < 2 || paradas.Count > MaxParadas) { error = $"Una ruta tiene de 2 a {MaxParadas} paradas; esta tiene {paradas.Count}."; return null; }
+            var nombre = raiz.TryGetProperty("nombre", out var n) && n.ValueKind == JsonValueKind.String ? Limpio(n.GetString()!) : "";
+            int minutos = raiz.TryGetProperty("minutos", out var mi) && mi.ValueKind == JsonValueKind.Number && mi.TryGetInt32(out var v) ? Math.Clamp(v, 1, 600) : 1;
+            return new RutaMia { Nombre = nombre.Length > 0 ? nombre : $"Ruta importada · {ahora:dd/MM HH:mm}", Fecha = ahora, Paradas = paradas, Minutos = minutos };
+        }
+        catch (JsonException) { error = "El archivo no se puede leer: no es una ruta de Alfa Wars o está cortado."; return null; }
+    }
+
+    /// <summary>El nombre de una ruta de otro: sin saltos de línea ni caracteres raros, y corto.</summary>
+    internal static string Limpio(string s)
+    {
+        var t = new string(s.Where(c => !char.IsControl(c)).ToArray()).Trim();
+        return t.Length > 60 ? t[..60].TrimEnd() : t;
+    }
+
+    /// <summary>Un nombre de archivo para la ruta («Mina de mithril.alfaruta»).</summary>
+    public static string Archivo(RutaMia r)
+    {
+        var n = new string(r.Nombre.Select(c => Path.GetInvalidFileNameChars().Contains(c) || c == '·' ? ' ' : c).ToArray());
+        n = string.Join(' ', n.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        return (n.Length > 0 ? n : "ruta") + Extension;
+    }
 
     /// <summary>Guarda una ruta (la más nueva primero; si ya hay 20, se va la más vieja).</summary>
     public static void Guardar(List<RutaMia> lista, RutaMia r)

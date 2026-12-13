@@ -80,9 +80,9 @@ public sealed class GuiaJuego : VentanaJuego
     private Rect _juego;
     private bool _arrastrando;
     private EstadoGuia? _estadoBotones;
-    private bool _haySeguir, _varios;
+    private bool _haySeguir, _varios, _vuelta;
 
-    public Action? AlHecho, AlSaltar, AlParar, AlSeguir, AlFijar;
+    public Action? AlHecho, AlSaltar, AlParar, AlSeguir, AlFijar, AlVuelta;
     // 3.8: una pregunta con sus botones debajo de la ruta (no la tapa): la prueba guiada y «¿Atascado?»
     private readonly Border _cajaPregunta;
     private readonly TextBlock _preguntaTitulo, _preguntaTexto;
@@ -163,12 +163,14 @@ public sealed class GuiaJuego : VentanaJuego
     {
         bool varios = Explorador.Pendientes().Count > 1;
         bool fijar = e == EstadoGuia.Terminado && AlFijar is not null && PuedeFijar;
-        if (_estadoBotones == e && _haySeguir == seguir is not null && _varios == varios && _fijar == fijar) return;
-        _fijar = fijar; _estadoBotones = e; _haySeguir = seguir is not null; _varios = varios;
+        bool vuelta = e == EstadoGuia.Terminado && AlVuelta is not null && Objetivos.Farmeo.Guiando;   // 4.0
+        if (_estadoBotones == e && _haySeguir == seguir is not null && _varios == varios && _fijar == fijar && _vuelta == vuelta) return;
+        _fijar = fijar; _estadoBotones = e; _haySeguir = seguir is not null; _varios = varios; _vuelta = vuelta;
         _botones.Children.Clear();
         void Uno(string t, string ayuda, Action a) { var b = Boton(Centro(t, "#FFFFFF"), a, ayuda); b.Margin = new Thickness(_botones.Children.Count == 0 ? 0 : 6, 0, 0, 0); _botones.Children.Add(b); }
         if (e == EstadoGuia.Terminado)
         {
+            if (vuelta) Uno("🌾 Vuelta hecha", "Acabaste una vuelta de farmeo: se apunta y te llevo al principio otra vez", () => AlVuelta?.Invoke());
             if (fijar) Uno("📍 Es aquí", "Estás en el sitio del evento: la próxima vez la flecha te trae justo aquí", () => AlFijar?.Invoke());
             if (seguir is not null) Uno("▶ Seguir", seguir, () => AlSeguir?.Invoke());
             Uno("✕ Cerrar", "Quitar la ruta", () => AlParar?.Invoke());

@@ -86,7 +86,7 @@ internal static class Ahora
 
     /// <summary>3.9: minutos hasta un sitio concreto, contando lo que se anda (desde ti o desde el punto de ruta más cercano).</summary>
     internal static double Hasta(int mapa, float x, float y) =>
-        Llegar.Minutos(Estado.Jugador, mapa, x, y, Mapas.PuntosEnCache(mapa), Tiempos.De(A.Tiempos, "viaje", 3).min, Llegar.Velocidad(A.Tiempos).metrosMinuto);
+        Llegar.Minutos(Estado.Jugador, mapa, x, y, Mapas.PuntosEnCache(mapa), Tiempos.De(A.Tiempos, "viaje", 3).min, Llegar.Velocidad(A.Tiempos, Estado.Jugador?.Montura ?? 0).metrosMinuto);
 
     // ---- 3.5: aprende de lo que eliges (solo en tu PC) y el plan de una sesión
     internal static void Elegida(Idea i) { Sumar(A.IdeasElegidas, QueHago.Tipo(i)); Usos.Contar("idea: llévame"); }

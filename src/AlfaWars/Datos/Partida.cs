@@ -61,7 +61,9 @@ public static class Partidas
         if (p.Oro0 is null)
         {
             if (p.Fin is not null) { p.Completa = true; a.Guardar(); return true; }   // no hubo con qué comparar
-            p.Oro0 = c.Oro; p.Metas0 = new(metas); p.Cuenta = Huella(c.Cuenta); a.Guardar(); return false;
+            p.Oro0 = c.Oro; p.Metas0 = new(metas); p.Cuenta = Huella(c.Cuenta);
+            CerrarArchivada(a, c, metas);   // 4.0
+            a.Guardar(); return false;
         }
         if (p.Fin is not { } fin || c.Fecha.ToUniversalTime() < fin + Tarde) return false;
         // 3.9: otra cuenta: no hay con qué comparar el oro ni las metas
@@ -84,6 +86,18 @@ public static class Partidas
         a.Partidas.Add(p);
         a.Partidas.RemoveAll(x => ahora - x.Inicio > TimeSpan.FromDays(DiasHistorial));
         if (a.Partidas.Count > MaxHistorial) a.Partidas.RemoveRange(0, a.Partidas.Count - MaxHistorial);
+    }
+
+    /// <summary>
+    /// 4.0: si volviste a jugar antes de que se leyera el oro de la partida anterior, esta primera lectura vale como su «después»
+    /// (entre medias no jugaste). Antes esa partida pasaba al historial sin oro y «Tu semana» lo contaba de menos.
+    /// </summary>
+    private static void CerrarArchivada(Progreso a, DatosCuenta c, IReadOnlyDictionary<string, double> metas)
+    {
+        if (a.Partidas.Count == 0 || a.Partidas[^1] is not { Completa: false, Oro0: not null, Oro1: null, Fin: { } fin } p) return;
+        if (c.Fecha.ToUniversalTime() < fin + Tarde) return;
+        if (p.Cuenta.Length > 0 && c.Cuenta.Length > 0 && Huella(c.Cuenta) != p.Cuenta) { p.Completa = true; return; }
+        p.Oro1 = c.Oro; p.Metas1 = new(metas); p.Completa = true;
     }
 
     /// <summary>Las partidas terminadas desde esa fecha, la última incluida.</summary>

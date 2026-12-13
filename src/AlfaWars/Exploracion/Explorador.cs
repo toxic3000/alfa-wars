@@ -228,11 +228,30 @@ public static class Explorador
     /// <summary>Empieza una misión de la historia: te lleva hasta donde empieza (lo demás lo dice la estrella verde del juego). False si no se sabe dónde es.</summary>
     public static bool IniciarMision(Mision q)
     {
-        // La wiki da los sitios de la misión, no su orden: solo se usa el primero
         if (Comienzo(q) is not { } c) return false;
-        var paradas = new[] { c };
+        // 4.0: por todos sus sitios (antes, solo el primero). La wiki no da el orden: tras el comienzo, el más cercano de ese mapa
+        // y, al acabar un mapa, el siguiente mapa en el orden de la wiki. Cada sitio se marca al llegar (o con «Hecho»).
+        var paradas = OrdenParadas(q.Paradas.Where(x => Mapas.Buscar((uint)x.Mapa) is not null).ToList(), c);
         IniciarParadas(TipoRuta.Mision, paradas.Select((x, i) => (Mapas.Buscar((uint)x.Mapa)!.Id, x.SoloMapa, x.X, x.Y, x.Nombre, (string?)null, q.Id * 100 + i)).ToList(), q, null);
         return true;
+    }
+
+    /// <summary>4.0: el comienzo y luego, mapa a mapa (en el orden de la wiki), del sitio más cercano al siguiente. Sin repetir.</summary>
+    internal static List<Parada> OrdenParadas(IReadOnlyList<Parada> todas, Parada inicio)
+    {
+        var quedan = todas.Where(x => !ReferenceEquals(x, inicio) && !(x.Mapa == inicio.Mapa && x.X == inicio.X && x.Y == inicio.Y)).ToList();
+        var r = new List<Parada> { inicio };
+        while (quedan.Count > 0)
+        {
+            var antes = r[^1];
+            var mismo = quedan.Where(x => x.Mapa == antes.Mapa).ToList();
+            // En el mismo mapa, el más cercano (los de «solo el mapa», al final); si no queda ninguno, el primero de otro mapa
+            var sig = mismo.Count == 0 ? quedan[0]
+                : mismo.Where(x => !x.SoloMapa).MinBy(x => antes.SoloMapa ? 0 : Viaje.Distancia(antes.X, antes.Y, x.X, x.Y)) ?? mismo[0];
+            r.Add(sig); quedan.Remove(sig);
+        }
+        // Un mapa sin sitio exacto («llega a este mapa») no hace falta si ya hay otra parada exacta en ese mapa
+        return r.Where((x, i) => !x.SoloMapa || i == 0 || !r.Any(y => y.Mapa == x.Mapa && !y.SoloMapa)).ToList();
     }
 
     /// <summary>3.9: una ruta tuya (de una partida grabada), parada a parada.</summary>
@@ -289,6 +308,24 @@ public static class Explorador
         Mapa = Mapas.Buscar((uint)paradas[0].mapa);
         A.RutaModo = modo.ToString(); A.RutaMision = q?.Id; A.ExplorandoMapa = null; A.Guardar();
         Cambio?.Invoke();
+    }
+
+    /// <summary>
+    /// 4.0: la parada de más adelante a la que acabas de llegar (índice en las pendientes), si está como mucho a 8 paradas y a
+    /// 600 m de camino de la que tocaba. Así un atajo no te hace volver, pero en una vuelta que acaba donde empieza, el final no
+    /// se da por hecho al salir.
+    /// </summary>
+    internal static int? SaltoHasta(IReadOnlyList<Punto> pendientes, Func<Punto, bool> enEsteMapa, Func<Punto, bool> estasAhi, double maxMetros = 600)
+    {
+        double camino = 0;
+        for (int i = 1; i < pendientes.Count && i <= 8; i++)
+        {
+            if (!enEsteMapa(pendientes[i]) || !enEsteMapa(pendientes[i - 1])) return null;
+            camino += Viaje.Distancia(pendientes[i - 1].X, pendientes[i - 1].Y, pendientes[i].X, pendientes[i].Y);
+            if (camino > maxMetros) return null;
+            if (estasAhi(pendientes[i])) return i;
+        }
+        return null;
     }
 
     /// <summary>Lo que queda de la ruta en el mapa donde estás (una misión puede tener paradas en otros mapas), con un sitio exacto.</summary>
@@ -425,6 +462,10 @@ public static class Explorador
         if (TipoDe(Modo) is TipoPunto.Destino)
         {
             if (Actual is { } parada && (SoloMapa(parada) || Mapas.Cerca(j, parada) || (Cita is not null && Mapas.Rumbo(j, parada).metros < 45))   /* un jefe ocupa mucho sitio */) { nuevos.Add(parada); Marcar(parada, true); }
+            // 4.0: si atajas y llegas a una parada de más adelante (cerca, no la vuelta entera), las de antes se dan por pasadas.
+            // Antes la flecha te mandaba de vuelta a la que te saltaste.
+            else if (Cita is null && SaltoHasta(Pendientes(), p => !_mapaDeParada.TryGetValue(p.Clave, out var id) || Mapas.Es(j.MapaId, id), p => !SoloMapa(p) && Mapas.Cerca(j, p)) is int k)
+                foreach (var p in Pendientes().Take(k + 1).ToList()) { Marcar(p, true); nuevos.Add(p); }
             return nuevos;
         }
         if (PasarDeLargo(j) is { } pasado) nuevos.Add(pasado);
