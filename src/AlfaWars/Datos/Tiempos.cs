@@ -60,11 +60,25 @@ public sealed class Cronometro
     }
     public void SinViaje() => _viaje = null;
 
-    public void EmpiezaMision(int id, DateTime ahora) { if (_mision?.mision != id) _mision = (id, ahora); }
+    public void EmpiezaMision(int id, DateTime ahora) { if (_mision?.mision != id) { _mision = (id, ahora); _salida = null; } }
+
+    // 3.9: la API se entera de que acabaste una misión varios minutos tarde; el final de verdad es cuando sales de ella (cambias de mapa)
+    private uint _mapa;
+    private DateTime? _salida;
+    /// <summary>En cada lectura del juego: el mapa en el que estás.</summary>
+    public void Mapa(uint mapa, DateTime ahora)
+    {
+        if (mapa == _mapa) return;
+        if (_mapa != 0 && _mision is { } m && ahora > m.cuando) _salida = ahora;
+        _mapa = mapa;
+    }
+
     public bool MisionHecha(IReadOnlySet<int> hechas, DateTime ahora)
     {
         if (_mision is not { } m || !hechas.Contains(m.mision)) return false;
         _mision = null;
-        return Tiempos.Anotar(_t, "mision", (ahora - m.cuando).TotalMinutes, 120);
+        var fin = _salida is { } s && s > m.cuando && s <= ahora ? s : ahora;
+        _salida = null;
+        return Tiempos.Anotar(_t, "mision", (fin - m.cuando).TotalMinutes, 120);
     }
 }

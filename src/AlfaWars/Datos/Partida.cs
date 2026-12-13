@@ -16,6 +16,8 @@ public sealed class Partida
     public long? Oro1 { get; set; }
     public Dictionary<string, double> Metas0 { get; set; } = new();
     public Dictionary<string, double> Metas1 { get; set; } = new();
+    /// <summary>3.9: de qué cuenta es el «antes» (si cambias de clave, el oro de otra cuenta no se compara). Solo en tu PC.</summary>
+    public string Cuenta { get; set; } = "";
     public bool Completa { get; set; }            // ya se leyó la cuenta después de cerrar
     public bool Vista { get; set; }               // «✕» en la tarjeta
     [System.Text.Json.Serialization.JsonIgnore] public TimeSpan Duracion => (Fin ?? UltimaVez) - Inicio;
@@ -33,7 +35,11 @@ public static class Partidas
     public static Partida Jugando(Progreso a, DateTime ahora)
     {
         var p = a.UltimaPartida;
-        if (p is null || ahora - p.UltimaVez > Hueco || p.UltimaVez > ahora.AddMinutes(1)) a.UltimaPartida = p = new Partida { Inicio = ahora };
+        if (p is null || ahora - p.UltimaVez > Hueco || p.UltimaVez > ahora.AddMinutes(1))
+        {
+            if (p is { Fin: not null }) Archivar(a, p, ahora);   // 3.9: la anterior, al historial de tu semana
+            a.UltimaPartida = p = new Partida { Inicio = ahora };
+        }
         p.Fin = null; p.Completa = false; p.Vista = false; p.UltimaVez = ahora;
         return p;
     }
@@ -55,12 +61,72 @@ public static class Partidas
         if (p.Oro0 is null)
         {
             if (p.Fin is not null) { p.Completa = true; a.Guardar(); return true; }   // no hubo con qué comparar
-            p.Oro0 = c.Oro; p.Metas0 = new(metas); a.Guardar(); return false;
+            p.Oro0 = c.Oro; p.Metas0 = new(metas); p.Cuenta = Huella(c.Cuenta); a.Guardar(); return false;
         }
         if (p.Fin is not { } fin || c.Fecha.ToUniversalTime() < fin + Tarde) return false;
+        // 3.9: otra cuenta: no hay con qué comparar el oro ni las metas
+        if (p.Cuenta.Length > 0 && c.Cuenta.Length > 0 && Huella(c.Cuenta) != p.Cuenta) { p.Oro0 = null; p.Metas0 = new(); p.Completa = true; a.Guardar(); return true; }
         p.Oro1 = c.Oro; p.Metas1 = new(metas); p.Completa = true; a.Guardar();
         return true;
     }
+
+    /// <summary>3.9: no se guarda el nombre de la cuenta, solo una huella para saber si es la misma.</summary>
+    internal static string Huella(string cuenta) => cuenta.Length == 0 ? "" :
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(cuenta)))[..12];
+
+    // ---- 3.9: tu semana ----
+    public const int DiasHistorial = 35, MaxHistorial = 120;
+
+    /// <summary>Guarda una partida terminada en el historial (las de más de 35 días se olvidan).</summary>
+    public static void Archivar(Progreso a, Partida p, DateTime ahora)
+    {
+        if (p.Fin is null || p.Duracion < Minima || a.Partidas.Any(x => x.Inicio == p.Inicio)) return;
+        a.Partidas.Add(p);
+        a.Partidas.RemoveAll(x => ahora - x.Inicio > TimeSpan.FromDays(DiasHistorial));
+        if (a.Partidas.Count > MaxHistorial) a.Partidas.RemoveRange(0, a.Partidas.Count - MaxHistorial);
+    }
+
+    /// <summary>Las partidas terminadas desde esa fecha, la última incluida.</summary>
+    public static List<Partida> Desde(Progreso a, DateTime desde)
+    {
+        var l = a.Partidas.Where(p => p.Inicio >= desde).ToList();
+        if (a.UltimaPartida is { Fin: not null } u && u.Inicio >= desde && l.All(p => p.Inicio != u.Inicio)) l.Add(u);
+        return l.OrderBy(p => p.Inicio).ToList();
+    }
+
+    /// <summary>Lo de tu semana: horas, oro, metas, mapas y qué partida pagó mejor. Lo que no se sabe, no se dice.</summary>
+    public static List<string> Semana(Progreso a, DateTime ahora)
+    {
+        var l = Desde(a, ahora.AddDays(-7));
+        var r = new List<string>();
+        if (l.Count == 0) return r;
+        var horas = TimeSpan.FromTicks(l.Sum(p => p.Duracion.Ticks));
+        r.Add($"🕒 {l.Count} {(l.Count == 1 ? "partida" : "partidas")} · {Horas(horas)} jugando");
+        var conOro = l.Where(p => p.Oro0 is not null && p.Oro1 is not null).ToList();
+        if (conOro.Count > 0)
+        {
+            long oro = conOro.Sum(p => p.Oro1!.Value - p.Oro0!.Value);
+            r.Add($"💰 Oro en la cartera: {(oro >= 0 ? "+" : "−")}{Objetivos.GeneradorRuta.Moneda(Math.Abs(oro))}" + (conOro.Count < l.Count ? $" (de {conOro.Count} de {l.Count} partidas)" : ""));
+            var mejor = conOro.Where(p => p.Duracion.TotalMinutes >= 20).MaxBy(p => (p.Oro1!.Value - p.Oro0!.Value) / p.Duracion.TotalHours);
+            if (mejor is not null && mejor.Oro1 > mejor.Oro0)
+                r.Add($"🏆 La que mejor pagó: {Objetivos.GeneradorRuta.Moneda((long)((mejor.Oro1!.Value - mejor.Oro0!.Value) / mejor.Duracion.TotalHours))} por hora, el {mejor.Inicio.ToLocalTime():dddd d}"
+                    + (mejor.Mapas.Count > 0 ? " en " + Lista(mejor.Mapas) : ""));
+        }
+        // Lo que avanzó cada meta en la semana: del primer «antes» al último «después»
+        var metas = new Dictionary<string, (double antes, double despues)>();
+        foreach (var p in l)
+            foreach (var (n, d) in p.Metas1)
+                if (p.Metas0.TryGetValue(n, out var an)) metas[n] = metas.TryGetValue(n, out var ya) ? (ya.antes, d) : (an, d);
+        foreach (var (n, (an, d)) in metas.Where(x => x.Value.despues - x.Value.antes >= 0.001).OrderByDescending(x => x.Value.despues - x.Value.antes).Take(3))
+            r.Add($"🎯 {n}: del {an * 100:0.#} % al {d * 100:0.#} %");
+        int puntos = l.Sum(p => p.Puntos);
+        if (puntos > 0) r.Add($"🧭 {puntos} {(puntos == 1 ? "punto" : "puntos")} de mapa");
+        var eventos = l.SelectMany(p => p.Eventos).GroupBy(e => e).OrderByDescending(g => g.Count()).Take(3).ToList();
+        if (eventos.Count > 0) r.Add("⚔ " + string.Join(", ", eventos.Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key)));
+        return r;
+    }
+
+    private static string Horas(TimeSpan t) => t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes:00} min" : $"{t.Minutes} min";
 
     /// <summary>La tarjeta: frases cortas con lo que pasó de verdad (lo que no se sabe, no se dice).</summary>
     public static List<string> Resumen(Partida p)

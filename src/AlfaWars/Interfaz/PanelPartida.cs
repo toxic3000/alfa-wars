@@ -13,6 +13,7 @@ public partial class Panel
     private Cronometro _crono => _cronoMem ??= new(_ajustes.Tiempos);
     private readonly Grabadora _grabadora = new();
     private readonly Atasco _atasco = new();
+    private readonly Velocimetro _velocimetro = new();   // 3.9
     private DateTime _partidaGuardada;
     private (DateTime partida, HashSet<string> puntos) _contados = (default, new());   // un punto al que vuelves no cuenta dos veces
 
@@ -29,6 +30,9 @@ public partial class Panel
             return;
         }
         Partidas.Jugando(_ajustes, ahora);
+        // 3.9: a qué velocidad te mueves de verdad (para saber cuánto tardas en llegar) y cuándo cambias de mapa (el fin de una misión)
+        if (_velocimetro.Mira(j.MapaId, j.ContX, j.ContY, j.EnCombate || j.MapaAbierto, ahora) is double v) Tiempos.Anotar(_ajustes.Tiempos, Llegar.Clave, v, 3000);
+        _crono.Mapa(j.MapaId, ahora);
         if (ahora - _partidaGuardada > TimeSpan.FromMinutes(1)) { _partidaGuardada = ahora; _ajustes.Guardar(); }
         if (Parche.Mira(_ajustes, j.Build, ahora)) _ = TrasElParche();
         // Cuánto se tarda en llegar a otro mapa y de un punto al siguiente
@@ -77,6 +81,7 @@ public partial class Panel
     {
         Registro.Escribir("GW2 se actualizó: se revisan los datos");
         if (_ajustes.DatosAlDia) { await DatosNuevos.Buscar(); _ajustes.UltimosDatos = DateTime.UtcNow; _ajustes.Guardar(); }
+        await Calendario.Actualizar(forzar: true);   // 3.9: el horario de eventos también (antes esperaba hasta 7 días)
         Avisar("🔧 GW2 se actualizó. Algún dato puede estar viejo: mira cuáles en Ajustes → Salud");
     }
 
@@ -140,7 +145,7 @@ public partial class Panel
             if (ahora >= e.Acaba || Explorador.Activo && Explorador.NombreDestino != e.Recado) { _espera = null; return; }
             double metros = Mapas.Es(j.MapaId, e.Mapa) ? Mapas.Rumbo(j, e.Punto).metros : 1000;
             bool hecho = !Explorador.Activo || Explorador.Actual is null;
-            if (!Espera.Volver(metros, (e.Empieza - ahora).TotalMinutes)) { if (!hecho) return; if ((e.Empieza - ahora).TotalMinutes > 5) return; }
+            if (!Espera.Volver(metros, (e.Empieza - ahora).TotalMinutes, Llegar.Velocidad(_ajustes.Tiempos).metrosMinuto)) { if (!hecho) return; if ((e.Empieza - ahora).TotalMinutes > 5) return; }
             _espera = null;
             Explorador.IniciarDestino(e.Nombre, e.Mapa, e.Punto, e.Empieza, e.Acaba, e.Clave);
             Avisar($"⏰ Vuelve: {e.Nombre} empieza en {Math.Max(1, (int)Math.Ceiling((e.Empieza - ahora).TotalMinutes))} min", e.Empieza); Sonar();
@@ -151,7 +156,7 @@ public partial class Panel
         // Los puntos de héroe y de dominio, solo si la API dice cuáles te faltan
         var pendientes = (Mapas.PuntosEnCache(m.Id) ?? new()).Where(p => !Explorador.EstaHecho(m.Id, p) && (p.Tipo is not (TipoPunto.Desafio or TipoPunto.Maestria) || Explorador.Confirmado(p.Tipo)));
         double faltan = (cita.empieza - ahora).TotalMinutes;
-        if (Espera.Mejor(j, pendientes, faltan) is not { } x) return;
+        if (Espera.Mejor(j, pendientes, faltan, Llegar.Velocidad(_ajustes.Tiempos).metrosMinuto) is not { } x) return;
         _esperaOfrecida = cita.empieza;
         var nombre = Explorador.NombreDestino ?? "El evento"; var clave = Explorador.EventoDestino;
         var recado = $"{Punto.NombreTipo(x.punto.Tipo)} mientras esperas";

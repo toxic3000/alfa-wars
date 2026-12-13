@@ -64,9 +64,11 @@ public partial class Panel
             return;
         }
         if (Explorador.Activo || _menu.IsVisible) _ = LeerHechos(j.Personaje);
+        _guia.Escalar(Escala); _menu.Escalar(Escala);   // 3.9
         bool ver = !(_ajustes.OcultarConMapa && j.MapaAbierto) && !(_ajustes.OcultarEnCombate && j.EnCombate) && !_menu.IsVisible;   // con el menú abierto, el cuadro no estorba
         var paso = _ajustes.GuiaEnJuego && !EsCompetitivo(j) ? PasoGuia.Ahora(j) : null;
         MirarJuego(j, paso);   // 3.8
+        if (Ahora.LimiteCumplido()) { Ahora.Limite = null; _ = SeguirPlan(); }   // 3.9: en un plan, lo que tocaba de esta ruta ya está
         bool algo = _guia.Pintar(paso, paso?.Estado == EstadoGuia.Terminado ? TextoSeguir() : null) && ver;
         // Al acabar, un rato para pulsar «Seguir» y se quita solo
         if (paso?.Estado != EstadoGuia.Terminado || _guia.IsMouseOver || (Explorador.Cita is { } ci && (DateTime.UtcNow < ci.empieza || !Explorador.SitioExacto && DateTime.UtcNow < ci.empieza.AddMinutes(8) && DateTime.UtcNow < ci.acaba))) _terminadoDesde = null;   // 3.4: esperando un evento, sigue la cuenta atrás
@@ -185,6 +187,7 @@ public partial class Panel
             return;
         }
         if (_menu.IsVisible) { _menu.Hide(); return; }
+        _menu.Escalar(Escala);   // 3.9
         MenuPrincipal();
         var r = s.Lobo ?? new Rect(s.APuntos(s.AreaPx.X + 40, s.AreaPx.Y + 40), new Size(0, 0));
         _menu.Left = r.X; _menu.Top = r.Bottom + 8;
@@ -234,7 +237,9 @@ public partial class Panel
     {
         _repintarMenu = () => MenuIdea(clave);
         var ideas = Ahora.Ideas(_ajustes.AhoraMinutos, soloFlechas: true);   // en el juego, solo lo que se hace en el juego
-        if (QueHago.Actual(ideas, clave) is not { } i) { _menu!.Pagina("¿Qué hago ahora?", Array.Empty<Mosaico>(), "No encuentro nada para ese rato: prueba con más tiempo.", MenuTiempo); return; }
+        if (QueHago.Actual(ideas, clave) is not { } i) { _menu!.Pagina("¿Qué hago ahora?", Array.Empty<Mosaico>(), _ajustes.Juegas is { } jg && !jg.Contains("abierto")
+            ? "No encuentro nada con flechas para ese rato. Lo que marcaste que juegas (fractales, McM, JcJ) te lo propongo en la ventana de Alfa Wars."
+            : "No encuentro nada para ese rato: prueba con más tiempo.", MenuTiempo); return; }
         _repintarMenu = () => MenuIdea(i.Clave);
         var l = new List<Mosaico> { new(i.Icono, i.Titulo, $"{i.Porque} · {i.Cuanto}", i.Color, () => IrAIdea(i)) };
         if (ideas.Count > 1) l.Add(new("↻", "Otra idea", "", "#B4C0B4", () => { Ahora.Saltada(i); MenuIdea(QueHago.Siguiente(ideas, i.Clave)?.Clave); }));
@@ -317,10 +322,25 @@ public partial class Panel
             }),
             _grabadora.Grabando ? new Mosaico("■", "Parar de grabar", "grabando…", "#FF6B6B", () => { PararGrabacion(); _menu.Hide(); })
                 : new Mosaico("⏺", "Grabar partida", "para repetirla", "#FF6B6B", () => { EmpezarGrabacion(); _menu.Hide(); }),
+            new Mosaico("⛳", "Tus rutas", _ajustes.MisRutas.Count == 0 ? "de tus partidas" : $"{_ajustes.MisRutas.Count} guardadas", "#C9A86A", MenuMisRutas),   // 3.9
             new Mosaico("✓", "Probar", "prueba guiada", "#62A4DA", () => { EmpezarPrueba(); _menu.Hide(); }),
             new Mosaico("⌂", "Abrir Alfa Wars", "la ventana", "#8BE04E", () => { _menu.Hide(); TraerVentana(); }),
             new Mosaico("⚙", "Ajustes", "del juego", "#B4C0B4", () => { _menu.Hide(); TraerVentana(); _ventana?.IrAComando("tab:Ajustes"); }),
         }, null, MenuPrincipal, Siguiendo());
+    }
+
+    /// <summary>3.9: las rutas que guardaste de tus partidas grabadas.</summary>
+    private void MenuMisRutas()
+    {
+        _repintarMenu = MenuMisRutas;
+        var l = _ajustes.MisRutas.Take(8).Select(r => new Mosaico("⛳", r.Nombre, $"{r.Paradas.Count} paradas · {r.Minutos} min", "#C9A86A", () =>
+        {
+            _menu!.Hide(); Ahora.Cola.Clear();
+            if (Explorador.IniciarMia(r)) { Usos.Contar("ruta tuya"); Avisar($"⛳ {r.Nombre}: sigue las flechas"); } else Avisar("No se reconocen los mapas de esa ruta");
+        }));
+        _menu!.Pagina("Tus rutas", l, _ajustes.MisRutas.Count == 0
+            ? "Graba una vuelta (Más → Grabar partida). Luego, en la ventana de Alfa Wars: Ajustes → Salud → Repetir → «Guardar como ruta tuya»."
+            : null, MenuMas, Siguiendo());
     }
 
     private List<Mision> MisionesQueTocan()

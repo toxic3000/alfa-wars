@@ -1,5 +1,16 @@
 [
   {
+    "version": "3.9.0",
+    "titulo": "Tu meta, tu ritmo, tus rutas",
+    "puntos": [
+      "El plan de 1 hora ya sale: una ruta larga se parte para que quepan dos o tres cosas, y en el juego pasa sola a lo siguiente al acabar su trozo.",
+      "«¿Qué hago ahora?» mira tu meta (pone delante el evento que da lo que te falta y te propone farmear el material) y lo que marcaste que juegas: sin mundo abierto, no te manda a jefes, sino a fractales, McM o JcJ.",
+      "El viaje cuenta lo que se anda hasta el sitio y tu velocidad de verdad, medida mientras te mueves. El cuadro y el menú del juego crecen con la interfaz, como el panel.",
+      "Tus rutas: en Ajustes → Salud → Repetir, «Guardar como ruta tuya» convierte una partida grabada en paradas con flechas (lobo → Más → Tus rutas). Si empieza donde farmeas, el farmeo te lleva por toda tu vuelta.",
+      "En Inicio, «Tu semana»: horas, oro, metas y la partida que mejor pagó. Además: el oro de otra cuenta no se mezcla, las misiones se miden hasta que sales de ellas y, tras un parche, el horario de eventos se pone al día."
+    ]
+  },
+  {
     "version": "3.8.0",
     "titulo": "Más precisa y a tu ritmo",
     "puntos": [

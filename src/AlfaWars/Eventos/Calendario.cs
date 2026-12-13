@@ -50,7 +50,8 @@ public static class Calendario
         get
         {
             if (_grupos is not null) return _grupos;
-            foreach (var ruta in new[] { RutaGuardada, RutaIncluida })
+            // 3.9: el más nuevo de los dos (antes, el guardado siempre, aunque la app trajera uno más reciente tras actualizarla)
+            foreach (var ruta in Orden(RutaGuardada, RutaIncluida))
             {
                 try
                 {
@@ -63,6 +64,10 @@ public static class Calendario
             return _grupos = new();
         }
     }
+
+    /// <summary>3.9: primero el archivo más reciente (el que no existe, al final).</summary>
+    internal static string[] Orden(string guardada, string incluida) =>
+        File.Exists(guardada) && File.Exists(incluida) && File.GetLastWriteTimeUtc(incluida) > File.GetLastWriteTimeUtc(guardada) ? new[] { incluida, guardada } : new[] { guardada, incluida };
 
     /// <summary>Convierte el JSON de la wiki en grupos (internal para las pruebas).</summary>
     internal static List<Grupo> Leer(string json)

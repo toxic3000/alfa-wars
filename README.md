@@ -9,12 +9,12 @@
 Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-3.8-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-3.9-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 3.8](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 3.9](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -23,6 +23,14 @@ Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del 
 </div>
 
 ---
+
+## ⛳ Nuevo en la 3.9: tu meta, tu ritmo, tus rutas
+
+- **El plan de 1 hora ya sale:** una ruta larga se parte para que quepan dos o tres cosas, y las flechas pasan solas a lo siguiente.
+- **«¿Qué hago ahora?» mira tu meta** (el evento que da lo que te falta, farmear el material) y **lo que juegas** (sin mundo abierto, fractales, McM o JcJ).
+- **El viaje cuenta lo que se anda** y tu velocidad de verdad. El cuadro y el menú del juego crecen con la interfaz.
+- **Tus rutas:** una partida grabada se convierte en paradas con flechas, y el farmeo te lleva por toda tu vuelta.
+- **Tu semana** en Inicio: horas, oro, metas y la partida que mejor pagó.
 
 ## 🎯 Nuevo en la 3.8: más precisa y a tu ritmo
 

@@ -61,6 +61,9 @@ public sealed class Progreso
     public DateTime? ParcheVisto { get; set; }                            // cuándo se vio una versión nueva de GW2 (hasta revisar los datos)
     public bool DatosAlDia { get; set; } = true;                          // descargar de GitHub los datos corregidos
     public DateTime UltimosDatos { get; set; }                            // la última vez que se miró (UTC)
+    public List<AlfaWars.Exploracion.RutaMia> MisRutas { get; set; } = new();   // 3.9: rutas hechas de tus partidas grabadas
+    public List<AlfaWars.Datos.Partida> Partidas { get; set; } = new();
+    public DateTime? SemanaQuitada { get; set; }                               // 3.9: «✕» en «Tu semana» (vuelve a salir pasados 7 días)        // 3.9: tus partidas de las últimas semanas (para «tu semana»)
     public List<string> FlechasMal { get; set; } = new();        // 👎: «fecha|mapa|punto|metros»
     public HashSet<string> FlechasVotadas { get; set; } = new(); // rutas en las que ya se preguntó
     public string? VersionAnterior { get; set; }         // la versión que había antes de actualizar (para volver a ella)

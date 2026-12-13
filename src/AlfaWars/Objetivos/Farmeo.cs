@@ -83,6 +83,8 @@ public static class Farmeo
         if (Actual is not { } f) return false;
         var r = f.opcion.Ruta;
         var nombre = Estado.Catalogo?.Buscar(f.objeto)?.Nombre ?? "material";
+        // 3.9: si grabaste una vuelta que empieza ahí, te lleva por toda tu vuelta (antes, solo hasta el principio)
+        if (MisRutas.Cerca(A.MisRutas, r.Mapa, r.X, r.Y) is { } mia) return Explorador.IniciarMia(mia, $"Farmear {nombre}: tu vuelta por {r.Nombre}");
         return Explorador.IniciarDestino($"Farmear {nombre}: {r.Nombre}", r.Mapa, new Punto(TipoPunto.Destino, 0, r.Nombre, r.X, r.Y, 0, r.Chat));
     }
 

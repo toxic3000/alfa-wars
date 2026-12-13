@@ -30,6 +30,18 @@ public abstract class VentanaJuego : Window
         SourceInitialized += (_, _) => Superposicion.Estilo(this, atravesar: false);
     }
 
+    /// <summary>3.9: lo grande que se ve, como el panel: tu escala y la de la interfaz del juego. Antes el cuadro y el menú tenían siempre el mismo tamaño.</summary>
+    public double Escala { get; private set; } = 1;
+    public void Escalar(double e)
+    {
+        e = Math.Clamp(e, 0.6, 1.9);
+        if (Math.Abs(e - Escala) < 0.01 || Content is not FrameworkElement c) return;
+        Escala = e;
+        c.LayoutTransform = Math.Abs(e - 1) < 0.01 ? Transform.Identity : new ScaleTransform(e, e);
+        AlEscalar();
+    }
+    protected virtual void AlEscalar() { }
+
     protected static TextBlock Texto(double tam, Brush b, bool negrita = false) => new()
     { FontSize = tam, Foreground = b, FontWeight = negrita ? FontWeights.Bold : FontWeights.Normal, TextTrimming = TextTrimming.CharacterEllipsis };
 
@@ -241,12 +253,14 @@ public sealed class GuiaJuego : VentanaJuego
         return true;
     }
 
+    protected override void AlEscalar() => Width = Ancho * Escala;
+
     /// <summary>Arriba en el centro del juego, o donde lo dejaste.</summary>
     public void Colocar(Point pos, bool centrado, Rect juego, Action<double, double> guardar)
     {
         _juego = juego; _guardar = guardar;
         if (_arrastrando) return;
-        double x = centrado ? pos.X - Ancho / 2 : pos.X;
+        double x = centrado ? pos.X - Width / 2 : pos.X;
         if (!(Math.Abs(Left - x) <= 0.5)) Left = x;   // también si aún no tiene sitio (NaN)
         if (!(Math.Abs(Top - pos.Y) <= 0.5)) Top = pos.Y;
     }

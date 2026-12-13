@@ -13,6 +13,7 @@ public partial class VentanaAlfa
     /// <summary>La tarjeta de la última partida: sale al cerrar el juego, sin ventana emergente, y se quita con ✕.</summary>
     private void PintarPartida()
     {
+        PintarSemana();   // 3.9
         if (A.UltimaPartida is not { Fin: not null, Vista: false } p || Estado.Jugador is not null) return;
         var cerrar = new Button { Content = "✕", Padding = new Thickness(8, 2, 8, 2), ToolTip = "Quitar", VerticalAlignment = VerticalAlignment.Top };
         System.Windows.Automation.AutomationProperties.SetName(cerrar, "Quitar el resumen de la partida");
@@ -29,6 +30,23 @@ public partial class VentanaAlfa
             s.Children.Add(sigue);
         }
         InicioAhora.Children.Add(new Border { Background = (Brush)FindResource("Tarjeta"), BorderBrush = (Brush)FindResource("Borde"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18, 12, 14, 14), Margin = new Thickness(0, 0, 12, 12), Child = s });
+    }
+
+    /// <summary>3.9: tu semana: horas, oro, metas y lo que mejor pagó. Con dos partidas o más en 7 días y el juego cerrado.</summary>
+    private void PintarSemana()
+    {
+        var ahora = DateTime.UtcNow;
+        if (Estado.Jugador is not null || A.SemanaQuitada is { } q && ahora - q < TimeSpan.FromDays(7) || Partidas.Desde(A, ahora.AddDays(-7)).Count < 2) return;
+        var cerrar = new Button { Content = "✕", Padding = new Thickness(8, 2, 8, 2), ToolTip = "Quitar hasta la semana que viene", VerticalAlignment = VerticalAlignment.Top };
+        System.Windows.Automation.AutomationProperties.SetName(cerrar, "Quitar el resumen de tu semana");
+        cerrar.Click += (_, _) => { A.SemanaQuitada = DateTime.UtcNow; A.Guardar(); PintarAhora(); };
+        DockPanel.SetDock(cerrar, Dock.Right);
+        var s = new StackPanel { Children = { new DockPanel { Children = { cerrar, new TextBlock { Text = "Tu semana", FontSize = 17, FontWeight = FontWeights.Bold } } } } };
+        foreach (var l in Partidas.Semana(A, ahora)) s.Children.Add(new TextBlock { Text = Privacidad.Texto(l), FontSize = 14, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+        var marca = MarcaOrigen.Crear(Origen.Medido);
+        marca.ToolTip = "Medido mientras juegas, en los últimos 7 días. Se queda en tu PC.";
+        s.Children.Add(marca);
+        InicioAhora.Children.Add(new Border { Background = (Brush)FindResource("Tarjeta"), BorderBrush = (Brush)FindResource("Borde"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(0, 0, 12, 14), Child = s });
     }
 
     private async Task MirarDatos(bool siempre = false)
@@ -125,9 +143,21 @@ public sealed class VentanaRepetir : Window
         _ver.Click += (_, _) => { if (_reloj.IsEnabled) Parar(); else { if (_tiempo.Value >= _tiempo.Maximum) _tiempo.Value = 0; _reloj.Start(); _ver.Content = "⏸"; } };
         _reloj.Tick += (_, _) => { _tiempo.Value += 1000; if (_tiempo.Value >= _tiempo.Maximum) Parar(); };
         Closed += (_, _) => _reloj.Stop();
+        // 3.9: de una partida grabada, una ruta tuya con flechas (en el juego: lobo → Más → Tus rutas)
+        var guardar = new Button { Content = "⛳ Guardar como ruta tuya", Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Para repetirla con flechas: en el juego, lobo → Más → Tus rutas" };
+        guardar.Click += (_, _) =>
+        {
+            var fecha = cual.SelectedItem is ComboBoxItem { Tag: string f } ? System.IO.File.GetCreationTime(f) : DateTime.Now;
+            if (MisRutas.De(_l, fecha) is not { } r) { _que.Text = "No hay por dónde hacer una ruta: la grabación es muy corta o no se reconocen los mapas."; return; }
+            MisRutas.Guardar(Estado.Ajustes.MisRutas, r); Estado.Ajustes.Guardar();
+            _que.Text = $"✔ Guardada «{r.Nombre}», con {r.Paradas.Count} paradas. En el juego: lobo → Más → Tus rutas.";
+        };
+        var arriba = new StackPanel { Orientation = Orientation.Horizontal, Children = { cual, guardar } };
+        cual.Margin = new Thickness(0);
+        arriba.Margin = new Thickness(0, 0, 0, 8);
         var barra = new DockPanel { Margin = new Thickness(0, 8, 0, 0) }; DockPanel.SetDock(_ver, Dock.Left); barra.Children.Add(_ver); barra.Children.Add(_tiempo);
         var d = new DockPanel { Margin = new Thickness(16) };
-        foreach (var (e, lado) in new (UIElement, Dock)[] { (cual, Dock.Top), (_resumen, Dock.Top), (_que, Dock.Bottom), (barra, Dock.Bottom), (_momentos, Dock.Right) }) { DockPanel.SetDock(e, lado); d.Children.Add(e); }
+        foreach (var (e, lado) in new (UIElement, Dock)[] { (arriba, Dock.Top), (_resumen, Dock.Top), (_que, Dock.Bottom), (barra, Dock.Bottom), (_momentos, Dock.Right) }) { DockPanel.SetDock(e, lado); d.Children.Add(e); }
         d.Children.Add(_mapa);
         Content = d;
         cual.SelectedIndex = 0;

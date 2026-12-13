@@ -235,6 +235,16 @@ public static class Explorador
         return true;
     }
 
+    /// <summary>3.9: una ruta tuya (de una partida grabada), parada a parada.</summary>
+    public static bool IniciarMia(RutaMia r, string? nombre = null)
+    {
+        var l = r.Paradas.Where(p => Mapas.Buscar((uint)p.Mapa) is not null).ToList();
+        if (l.Count == 0) return false;
+        _cita = null; EventoDestino = null; AlturaDestino = null;
+        IniciarParadas(TipoRuta.Destino, l.Select((p, i) => (p.Mapa, false, p.X, p.Y, i == l.Count - 1 ? "Final de tu ruta" : $"Parada {i + 1} de {l.Count}", (string?)null, i + 1)).ToList(), null, nombre ?? r.Nombre);
+        return true;
+    }
+
     /// <summary>Dónde empieza una misión: el primer sitio exacto de su primer mapa.</summary>
     public static Parada? Comienzo(Mision q)
     {

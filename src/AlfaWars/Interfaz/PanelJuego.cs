@@ -160,6 +160,9 @@ public partial class Panel
 
     // ---------------- secciones, escala, bloqueo ----------------
 
+    /// <summary>Lo grande que se ve lo del juego: tu escala por la de la interfaz del juego (si lo pediste). 3.9: también el cuadro y el menú.</summary>
+    private double Escala => Math.Clamp(_ajustes.PanelEscala * (_ajustes.EscalaSegunJuego ? _jugador?.EscalaUi ?? _escalaJuego : 1), 0.6, 1.9);
+
     private void AplicarPanel()
     {
         _instancia = this;
@@ -174,7 +177,7 @@ public partial class Panel
             Cuerpo.Children.Insert(Cuerpo.Children.IndexOf(_ajustes.EventosArriba ? CajaObjetivo : Aviso), CajaEventos);
             CajaEventos.Margin = _ajustes.EventosArriba ? new Thickness(0, 0, 0, 8) : new Thickness(0, 8, 0, 0);
         }
-        double e = Math.Clamp(_ajustes.PanelEscala * (_ajustes.EscalaSegunJuego ? _jugador?.EscalaUi ?? _escalaJuego : 1), 0.6, 1.9);
+        double e = Escala;
         _escalaJuego = _jugador?.EscalaUi ?? _escalaJuego;
         // Solo si cambia: antes se creaba una nueva cada vez y se recolocaba todo el panel
         double escalaAntes = Marco.LayoutTransform is ScaleTransform st ? st.ScaleX : 1;
