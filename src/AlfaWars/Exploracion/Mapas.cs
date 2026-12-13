@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using AlfaWars.Api;
@@ -212,8 +212,19 @@ public static class Mapas
     /// Ordena los puntos para recorrer el mapa sin dar vueltas: primero el vecino más cercano desde donde empiezas
     /// y luego 2-opt (quita los cruces del camino).
     /// </summary>
-    public static List<Punto> Ordenar(IReadOnlyList<Punto> puntos, (float x, float y)? desde)
+    public static List<Punto> Ordenar(IReadOnlyList<Punto> puntos, (float x, float y)? desde) => Ordenar(puntos, desde, null);
+
+    /// <summary>4.1: viajar a un punto de ruta que ya tienes cuesta lo mismo que andar unos 200 m (la carga y el gasto de monedas).</summary>
+    public const double MetrosPorViaje = 200;
+
+    /// <summary>
+    /// 4.1: con los puntos de ruta que ya tienes (viajes), ir de un punto a otro cuesta lo que se anda o, si sale mejor, viajar al
+    /// punto de ruta más cercano al destino y andar desde allí. Así, en un mapa grande, no se cruza el mapa a pie para luego volver.
+    /// Sin viajes, es el orden de siempre (en línea recta y a pie).
+    /// </summary>
+    public static List<Punto> Ordenar(IReadOnlyList<Punto> puntos, (float x, float y)? desde, IReadOnlyList<(float x, float y)>? viajes)
     {
+        if (viajes is { Count: > 0 } && puntos.Count <= 300) return OrdenarConViajes(puntos, desde, viajes);   // (con más, tardaría: el de siempre)
         if (puntos.Count <= 1) return puntos.ToList();
         if (puntos.Count == 2 && desde is { } d2) return puntos.OrderBy(p => D2(d2.x, d2.y, p.X, p.Y)).ToList();
         if (puntos.Count == 2) return puntos.ToList();
@@ -242,6 +253,56 @@ public static class Mapas
                 if (D(ruta[i], ruta[^1]) + 0.01 < D(ruta[i], ruta[i + 1])) { ruta.Reverse(i + 1, ruta.Count - i - 1); mejoras++; }
         }
         return ruta;
+    }
+
+    /// <summary>
+    /// 4.1: como Ordenar, pero el paso de a a b cuesta lo menor entre andar y viajar (el coste de un viaje más andar desde el punto de
+    /// ruta más cercano a b). Como ir y volver ya no cuestan lo mismo, el 2-opt mira el coste del camino entero en cada cambio.
+    /// </summary>
+    private static List<Punto> OrdenarConViajes(IReadOnlyList<Punto> puntos, (float x, float y)? desde, IReadOnlyList<(float x, float y)> viajes)
+    {
+        if (puntos.Count <= 1) return puntos.ToList();
+        int n = puntos.Count;
+        double viaje = MetrosPorViaje / Juego.EstadoJugador.MetrosPorUnidad;   // en unidades del mapa, como las distancias
+        var porViaje = puntos.Select(p => viaje + viajes.Min(w => Math.Sqrt(D2(w.x, w.y, p.X, p.Y)))).ToArray();
+        // El coste de cada paso, calculado una vez (c[a, b]: de a a b); ini[b]: desde donde estás
+        var c = new double[n, n];
+        for (int a = 0; a < n; a++) for (int b = 0; b < n; b++) c[a, b] = Math.Min(Math.Sqrt(D2(puntos[a].X, puntos[a].Y, puntos[b].X, puntos[b].Y)), porViaje[b]);
+        var ini = desde is { } d ? puntos.Select((p, b) => Math.Min(Math.Sqrt(D2(d.x, d.y, p.X, p.Y)), porViaje[b])).ToArray() : null;
+        double Total(int[] r)
+        {
+            double s = ini?[r[0]] ?? 0;
+            for (int k = 1; k < r.Length; k++) s += c[r[k - 1], r[k]];
+            return s;
+        }
+        var quedan = Enumerable.Range(0, n).ToList();
+        var ruta = new int[n];
+        for (int k = 0; k < n; k++)
+        {
+            int sig = k == 0
+                ? (ini is not null ? quedan.MinBy(b => ini[b]) : quedan.FirstOrDefault(b => puntos[b].Tipo == TipoPunto.PuntoRuta, quedan[0]))
+                : quedan.MinBy(b => c[ruta[k - 1], b]);
+            ruta[k] = sig; quedan.Remove(sig);
+        }
+        // 2-opt con el coste del camino entero (pocas vueltas)
+        double mejor = Total(ruta);
+        for (int vuelta = 0, mejoras = 1; vuelta < 4 && mejoras > 0; vuelta++)
+        {
+            mejoras = 0;
+            for (int i = 0; i < n - 1; i++)
+                for (int j = i + 1; j < n; j++)
+                {
+                    Array.Reverse(ruta, i, j - i + 1);
+                    double t = Total(ruta);
+                    if (t + 0.01 < mejor) { mejor = t; mejoras++; }
+                    else Array.Reverse(ruta, i, j - i + 1);
+                }
+        }
+        // El de siempre, si con los viajes contados sale más barato (el 2-opt se queda a veces en un orden peor)
+        var indice = new Dictionary<Punto, int>(ReferenceEqualityComparer.Instance);
+        for (int k = 0; k < n; k++) indice.TryAdd(puntos[k], k);
+        var siempre = Ordenar(puntos, desde, null).Select(p => indice[p]).ToArray();
+        return (Total(siempre) <= mejor ? siempre : ruta).Select(k => puntos[k]).ToList();
     }
 
     private static double D(Punto a, Punto b) => Math.Sqrt(D2(a.X, a.Y, b.X, b.Y));

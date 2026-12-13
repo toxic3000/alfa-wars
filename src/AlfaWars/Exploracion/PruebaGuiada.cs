@@ -36,6 +36,10 @@ public static class PruebaGuiada
         new("mirutas", "Graba una vuelta corta, guárdala como ruta tuya (Ajustes → Salud → Repetir) y síguela: lobo → Más → Tus rutas", "Las paradas se marcan solas al pasar y, si atajas, no te manda atrás"),
         new("vuelta", "Con un farmeo en marcha, lobo → Más → «Vuelta hecha»", "Sale «Vuelta apuntada» y la flecha te lleva otra vez al principio"),
         new("mision", "Lobo → Misión: elige una con varios sitios", "La flecha va de un sitio al siguiente y cada uno se marca al llegar"),
+        // 4.1
+        new("atajo", "Sigue una ruta tuya en grifo o skyscale y atájate un tramo largo", "Las paradas que te saltaste se dan por pasadas: no te manda atrás"),
+        new("verruta", "Ajustes → Salud → Tus rutas → «Ver y anotar…»", "Sale el dibujo del mapa con las paradas numeradas"),
+        new("nota", "Escribe una nota en una parada de una ruta tuya y síguela", "De camino a esa parada, el cuadro del juego enseña tu nota"),
     };
 
     private static double Lejos(EstadoJugador a, EstadoJugador b) => a.MapaId != b.MapaId ? 0 : Math.Sqrt(Math.Pow(a.ContX - b.ContX, 2) + Math.Pow(a.ContY - b.ContY, 2)) * EstadoJugador.MetrosPorUnidad;
@@ -48,6 +52,23 @@ public static class PruebaGuiada
 
     public static void Responder(Progreso a, PasoPrueba p, bool bien, string version, bool solo = false) { a.PruebaJuego[p.Id] = $"{(bien ? "bien" : "mal")}|{version}{(solo ? "|solo" : "")}"; a.Guardar(); }
 
+    /// <summary>
+    /// 4.1: el resultado para pegarlo en el chat: la versión, la cuenta y cada paso con lo que respondiste (y si se marcó solo).
+    /// Nada tuyo: ni nombre, ni cuenta, ni dónde estabas.
+    /// </summary>
+    public static string Informe(Progreso a, string version)
+    {
+        var (bien, mal, faltan) = Cuenta(a, version);
+        var l = new List<string> { $"Prueba de Alfa Wars {version}: {bien} bien, {mal.Count} mal, {faltan} sin probar" };
+        for (int i = 0; i < Pasos.Length; i++)
+        {
+            var p = Pasos[i];
+            var r = Resultado(a, p, version);
+            bool solo = r is not null && a.PruebaJuego.GetValueOrDefault(p.Id)?.EndsWith("|solo", StringComparison.Ordinal) == true;
+            l.Add($"{i + 1,2}. " + (r switch { true => "[bien]", false => "[MAL] ", _ => "[ ]   " }) + (solo ? " (solo)" : "") + $" {p.Id}: {p.Haz} → {p.Debe}");
+        }
+        return string.Join("\n", l);
+    }
     /// <summary>«9 bien, 1 mal, 3 sin probar», y lo que salió mal.</summary>
     public static (int bien, List<PasoPrueba> mal, int faltan) Cuenta(Progreso a, string version)
     {

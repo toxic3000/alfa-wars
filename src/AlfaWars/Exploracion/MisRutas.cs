@@ -4,8 +4,8 @@ using AlfaWars.Juego;
 
 namespace AlfaWars.Exploracion;
 
-/// <summary>3.9: una parada de una ruta tuya: el mapa y el sitio.</summary>
-public sealed record ParadaMia(int Mapa, float X, float Y);
+/// <summary>3.9: una parada de una ruta tuya: el mapa y el sitio. 4.1: y una nota tuya opcional («salta desde la roca»).</summary>
+public sealed record ParadaMia(int Mapa, float X, float Y, string? Nota = null);
 
 /// <summary>3.9: una ruta tuya, hecha de una partida grabada. Se queda en tu PC.</summary>
 public sealed class RutaMia
@@ -82,8 +82,10 @@ public static class MisRutas
     /// <summary>4.0: la ruta como archivo para pasarla (por Discord, por ejemplo): solo el nombre, los minutos y los sitios. Nada tuyo.</summary>
     public static string Exportar(RutaMia r) => JsonSerializer.Serialize(new
     {
-        formato = Formato, version = 1, nombre = r.Nombre, minutos = r.Minutos,
-        paradas = r.Paradas.Select(p => new object[] { p.Mapa, Math.Round(p.X, 1), Math.Round(p.Y, 1) }).ToList(),
+        // 4.1: con notas, versión 2 y la nota como cuarto valor de la parada; sin notas sigue saliendo la versión 1 (la abre una 4.0)
+        formato = Formato, version = r.Paradas.Any(p => !string.IsNullOrEmpty(p.Nota)) ? 2 : 1, nombre = r.Nombre, minutos = r.Minutos,
+        paradas = r.Paradas.Select(p => string.IsNullOrEmpty(p.Nota) ? new object[] { p.Mapa, Math.Round(p.X, 1), Math.Round(p.Y, 1) }
+            : new object[] { p.Mapa, Math.Round(p.X, 1), Math.Round(p.Y, 1), p.Nota! }).ToList(),
     }, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 
     /// <summary>4.0: lee una ruta que te pasaron. Si no es una ruta de Alfa Wars o tiene algo raro, null y por qué.</summary>
@@ -100,9 +102,12 @@ public static class MisRutas
             var paradas = new List<ParadaMia>();
             foreach (var x in ps.EnumerateArray())
             {
-                if (x.ValueKind != JsonValueKind.Array || x.GetArrayLength() != 3 || x.EnumerateArray().Any(v => v.ValueKind != JsonValueKind.Number) || !x[0].TryGetInt32(out var m) || !x[1].TryGetDouble(out var px) || !x[2].TryGetDouble(out var py)
+                // 4.1: [mapa, x, y] o [mapa, x, y, "nota"]
+                if (x.ValueKind != JsonValueKind.Array || x.GetArrayLength() is not (3 or 4) || x.EnumerateArray().Take(3).Any(v => v.ValueKind != JsonValueKind.Number)
+                    || x.GetArrayLength() == 4 && x[3].ValueKind != JsonValueKind.String || !x[0].TryGetInt32(out var m) || !x[1].TryGetDouble(out var px) || !x[2].TryGetDouble(out var py)
                     || m <= 0 || m > 100000 || !(px is >= 0 and <= 200000) || !(py is >= 0 and <= 200000)) { error = "Una parada de la ruta no se entiende."; return null; }
-                paradas.Add(new ParadaMia(m, (float)px, (float)py));
+                var nota = x.GetArrayLength() == 4 ? Limpio(x[3].GetString()!, MaxNota) : "";
+                paradas.Add(new ParadaMia(m, (float)px, (float)py, nota.Length > 0 ? nota : null));
             }
             if (paradas.Count < 2 || paradas.Count > MaxParadas) { error = $"Una ruta tiene de 2 a {MaxParadas} paradas; esta tiene {paradas.Count}."; return null; }
             var nombre = raiz.TryGetProperty("nombre", out var n) && n.ValueKind == JsonValueKind.String ? Limpio(n.GetString()!) : "";
@@ -112,11 +117,22 @@ public static class MisRutas
         catch (JsonException) { error = "El archivo no se puede leer: no es una ruta de Alfa Wars o está cortado."; return null; }
     }
 
-    /// <summary>El nombre de una ruta de otro: sin saltos de línea ni caracteres raros, y corto.</summary>
-    internal static string Limpio(string s)
+    /// <summary>4.1: letras de una nota, como mucho (cabe en el cuadro del juego).</summary>
+    public const int MaxNota = 80;
+
+    /// <summary>El nombre (o la nota) de una ruta de otro: sin saltos de línea ni caracteres raros, y corto.</summary>
+    internal static string Limpio(string s, int max = 60)
     {
         var t = new string(s.Where(c => !char.IsControl(c)).ToArray()).Trim();
-        return t.Length > 60 ? t[..60].TrimEnd() : t;
+        return t.Length > max ? t[..max].TrimEnd() : t;
+    }
+
+    /// <summary>4.1: pone (o quita, si está vacía) la nota de una parada. Limpia y de 80 letras como mucho.</summary>
+    public static void Anotar(RutaMia r, int parada, string? nota)
+    {
+        if (parada < 0 || parada >= r.Paradas.Count) return;
+        var n = Limpio(nota ?? "", MaxNota);
+        r.Paradas[parada] = r.Paradas[parada] with { Nota = n.Length > 0 ? n : null };
     }
 
     /// <summary>Un nombre de archivo para la ruta («Mina de mithril.alfaruta»).</summary>

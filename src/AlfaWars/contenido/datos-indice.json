@@ -1,9 +1,9 @@
 {
  "formato": 1,
- "fecha": "2026-12-12",
+ "fecha": "2026-12-13",
  "archivos": {
   "eventos-es.json": "eb22c14642943da10aaee834f3cfe233f8bf49d2dc786d9a668a428aab379df7",
-  "eventos-sitios.json": "0fd91a2bfdeee0e0892a21ac1b84837fc746e535767f6cbcc54933c43f8744d0",
+  "eventos-sitios.json": "18fe5b8b23adb664d8a2075293a65f55f786915d79a33f741eef3c425c8cf76b",
   "exploradores.json": "6b862d4f025975e670f807fb1028bddf8dabc946bac304e77858ecf4e8b79a8b",
   "farmeo.json": "c6cd653ab50176b11e7a09143243edbc26e45df6d94bf865d997a61ae3bc464a",
   "fractales.json": "89a9946a56a974130feb19d7344dfd0b17a8798a63f835610027ee6c1e591d25",

@@ -241,8 +241,8 @@ public sealed class GuiaJuego : VentanaJuego
         _metros.Text = p.Metros < 8 ? (p.Altura.Length > 0 && p.Altura[0] is '▲' or '▼' ? "Justo aquí, en otra altura" : "¡Es aquí!") : p.Metros >= 1000 ? $"{p.Metros / 1000:0.0} km" : $"{p.Metros:0} m";
         _metros.Visibility = ir ? Visibility.Visible : Visibility.Collapsed;
         _donde.Text = p.Estado == EstadoGuia.OtroMapa ? "Ve a " + p.Donde : ir ? $"{p.Icono}  {p.Donde}" : p.Donde;
-        // De lejos basta con adónde; qué hacer allí, al llegar
-        _que.Text = string.Join("\n", new[] { p.Reloj, p.Altura, !ir || (p.Metros < 40 && p.Reloj.Length == 0) ? p.Que : "" }.Where(x => x.Length > 0));
+        // De lejos basta con adónde; qué hacer allí, al llegar. 4.1: tu nota de la parada, todo el camino (es para prepararte)
+        _que.Text = string.Join("\n", new[] { p.Reloj, p.Altura, !ir || (p.Metros < 40 && p.Reloj.Length == 0) || p.Que.StartsWith(PasoGuia.MarcaNota, StringComparison.Ordinal) ? p.Que : "" }.Where(x => x.Length > 0));
         _que.Visibility = _que.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _copiar = p.Atajo;
         _atajo.Visibility = p.Atajo is null ? Visibility.Collapsed : Visibility.Visible;

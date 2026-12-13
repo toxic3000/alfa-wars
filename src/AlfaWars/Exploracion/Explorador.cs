@@ -261,8 +261,14 @@ public static class Explorador
         if (l.Count == 0) return false;
         _cita = null; EventoDestino = null; AlturaDestino = null;
         IniciarParadas(TipoRuta.Destino, l.Select((p, i) => (p.Mapa, false, p.X, p.Y, i == l.Count - 1 ? "Final de tu ruta" : $"Parada {i + 1} de {l.Count}", (string?)null, i + 1)).ToList(), null, nombre ?? r.Nombre);
+        for (int i = 0; i < l.Count; i++) if (!string.IsNullOrEmpty(l[i].Nota)) _notas[Ruta[i].Clave] = l[i].Nota!;   // 4.1
         return true;
     }
+
+    /// <summary>4.1: las notas de las paradas de una ruta tuya («salta desde la roca»).</summary>
+    private static readonly Dictionary<string, string> _notas = new();
+    /// <summary>4.1: la nota de esa parada, si la ruta que sigues la tiene.</summary>
+    public static string? NotaDe(Punto p) => p.Tipo == TipoPunto.Destino ? _notas.GetValueOrDefault(p.Clave) : null;
 
     /// <summary>Dónde empieza una misión: el primer sitio exacto de su primer mapa.</summary>
     public static Parada? Comienzo(Mision q)
@@ -297,7 +303,7 @@ public static class Explorador
     {
         _peticion++;
         Modo = modo; Mision = q; NombreDestino = nombre;
-        _visitados.Clear(); _saltados.Clear(); _soloMapa.Clear(); _mapaDeParada = new(); _cerca = null;
+        _visitados.Clear(); _saltados.Clear(); _soloMapa.Clear(); _notas.Clear(); _mapaDeParada = new(); _cerca = null;
         Ruta = paradas.Select(x => new Punto(TipoPunto.Destino, x.id, x.nombre, x.x, x.y, 0, x.chat) { Altura = modo == TipoRuta.Destino ? AlturaDestino : null }).ToList();
         for (int i = 0; i < paradas.Count; i++)
         {
@@ -315,6 +321,13 @@ public static class Explorador
     /// 600 m de camino de la que tocaba. Así un atajo no te hace volver, pero en una vuelta que acaba donde empieza, el final no
     /// se da por hecho al salir.
     /// </summary>
+    /// <summary>
+    /// 4.1: cuánto camino puede saltarse un atajo: lo que recorres en unos 40 segundos a tu velocidad con la montura que llevas
+    /// (a pie se queda en 600 m, como en la 4.0; con grifo o skyscale llega hasta 2 km).
+    /// </summary>
+    internal static double MaxSalto(IReadOnlyDictionary<string, Datos.Medida>? tiempos, byte montura) =>
+        Math.Clamp(Llegar.Velocidad(tiempos, montura).metrosMinuto * 40 / 60, 600, 2000);
+
     internal static int? SaltoHasta(IReadOnlyList<Punto> pendientes, Func<Punto, bool> enEsteMapa, Func<Punto, bool> estasAhi, double maxMetros = 600)
     {
         double camino = 0;
@@ -391,7 +404,9 @@ public static class Explorador
         (float, float)? desde = j is not null && Mapas.Es(j.MapaId, Mapa.Id) ? (j.ContX, j.ContY) : null;
         _ordenadoDesdeAqui = desde is not null;
         var pendientes = todos.Where(p => EnRuta(p.Tipo) && !EstaHecho(Mapa.Id, p)).ToList();
-        Ruta = Mapas.Ordenar(pendientes, desde).Concat(todos.Where(p => EnRuta(p.Tipo) && EstaHecho(Mapa.Id, p))).ToList();
+        // 4.1: con los puntos de ruta de este mapa que ya tienes, por si viajar ahorra camino
+        var viajes = todos.Where(p => p.Tipo == TipoPunto.PuntoRuta && EstaHecho(Mapa.Id, p)).Select(p => (p.X, p.Y)).ToList();
+        Ruta = Mapas.Ordenar(pendientes, desde, viajes).Concat(todos.Where(p => EnRuta(p.Tipo) && EstaHecho(Mapa.Id, p))).ToList();
         // Ruta guarda también los hechos (al final) para poder deshacer
         _todos = todos.ToList();
         Cambio?.Invoke();
@@ -402,7 +417,7 @@ public static class Explorador
     public static IReadOnlyList<Punto> Todos => _todos;
 
     public static void Terminar() { _peticion++; Mapa = null;   // 0.9.16: una descarga en marcha ya no vuelve a empezar la exploración que paraste
-        Ruta = new(); Modo = TipoRuta.Todo; Mision = null; NombreDestino = null; _visitados.Clear(); A.ExplorandoMapa = null; A.RutaMision = null; A.RutaModo = "Todo"; A.Guardar(); Cambio?.Invoke(); }
+        Ruta = new(); Modo = TipoRuta.Todo; Mision = null; NombreDestino = null; _visitados.Clear(); _notas.Clear(); A.ExplorandoMapa = null; A.RutaMision = null; A.RutaModo = "Todo"; A.Guardar(); Cambio?.Invoke(); }
 
     public static void Marcar(Punto p, bool hecho)
     {
@@ -464,7 +479,7 @@ public static class Explorador
             if (Actual is { } parada && (SoloMapa(parada) || Mapas.Cerca(j, parada) || (Cita is not null && Mapas.Rumbo(j, parada).metros < 45))   /* un jefe ocupa mucho sitio */) { nuevos.Add(parada); Marcar(parada, true); }
             // 4.0: si atajas y llegas a una parada de más adelante (cerca, no la vuelta entera), las de antes se dan por pasadas.
             // Antes la flecha te mandaba de vuelta a la que te saltaste.
-            else if (Cita is null && SaltoHasta(Pendientes(), p => !_mapaDeParada.TryGetValue(p.Clave, out var id) || Mapas.Es(j.MapaId, id), p => !SoloMapa(p) && Mapas.Cerca(j, p)) is int k)
+            else if (Cita is null && SaltoHasta(Pendientes(), p => !_mapaDeParada.TryGetValue(p.Clave, out var id) || Mapas.Es(j.MapaId, id), p => !SoloMapa(p) && Mapas.Cerca(j, p), MaxSalto(A.Tiempos, j.Montura)) is int k)
                 foreach (var p in Pendientes().Take(k + 1).ToList()) { Marcar(p, true); nuevos.Add(p); }
             return nuevos;
         }

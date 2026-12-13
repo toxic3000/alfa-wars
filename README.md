@@ -9,12 +9,12 @@
 Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-4.0-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-4.1-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 4.0](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 4.1](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -23,6 +23,13 @@ Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del 
 </div>
 
 ---
+
+## ✎ Nuevo en la 4.1: rutas con notas, atajos con montura y lo que valen tus monedas
+
+- **Tus rutas, dibujadas:** las paradas numeradas mapa a mapa, y una **nota por parada** que el juego enseña de camino (va en el archivo si la pasas).
+- **Atajos con montura:** con grifo o skyscale, el salto a una parada de más adelante llega hasta 2 km.
+- **Explorar cuenta tus puntos de ruta** y **las monedas de mapa suman aparte** en tus sesiones de farmeo, como estimado.
+- **6 eventos más con su sitio exacto** (30) y el resultado de la prueba guiada se copia para mandarlo.
 
 ## 🌾 Nuevo en la 4.0: rutas para tu gremio, misiones enteras y farmeo desde el juego
 

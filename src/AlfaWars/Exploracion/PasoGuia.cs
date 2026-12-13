@@ -61,7 +61,10 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
     private static bool SinNombre(Punto p) => p.Tipo is TipoPunto.Desafio or TipoPunto.Maestria or TipoPunto.Vista;
 
     /// <summary>Qué hacer al llegar, en pocas palabras.</summary>
-    public static string Que1(Punto p) => p.Tipo switch
+    /// <summary>4.1: delante de una nota tuya (el cuadro del juego la enseña todo el camino, no solo al llegar).</summary>
+    public const string MarcaNota = "✎ ";
+
+    public static string Que1(Punto p) => Explorador.NotaDe(p) is { } nota ? MarcaNota + nota : p.Tipo switch   // 4.1: tu nota de esa parada
     {
         TipoPunto.PuntoRuta => "Punto de ruta: pasa por encima",
         TipoPunto.Interes => "Acércate para descubrirlo",

@@ -197,7 +197,7 @@ public partial class Panel
             {
                 var (bien, mal, faltan) = PruebaGuiada.Cuenta(_ajustes, App.VersionCorta);
                 DejarPrueba();
-                Avisar($"Prueba: {bien} bien, {mal.Count} mal" + (faltan > 0 ? $", {faltan} sin probar" : "") + ". El detalle, en Ajustes → Salud");
+                Avisar($"Prueba: {bien} bien, {mal.Count} mal" + (faltan > 0 ? $", {faltan} sin probar" : "") + ". Para mandarlo: Ajustes → Salud → «Copiar»");
                 return;
             }
             _prueba = p; _pruebaInicio = ahora;

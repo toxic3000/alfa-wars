@@ -93,7 +93,21 @@ public partial class VentanaAlfa
                 var m = new WrapPanel();
                 foreach (var (id, n) in b.Monedas.Take(20))
                     m.Children.Add(new TextBlock { Text = $"{(n > 0 ? "+" : "−")}{Math.Abs(n):N0} {nombres?.GetValueOrDefault(id)?.Nombre ?? $"moneda {id}"}", Margin = new Thickness(0, 0, 16, 4), Foreground = (Brush)FindResource(n > 0 ? "Acento" : "Tenue") });
-                p.Children.Add(Tarjeta("MONEDAS DE LA CARTERA", m));
+                // 4.1: lo que valdrían, aparte y como estimado (las monedas de mapa sumaban 0 al oro por hora)
+                var titulo = "MONEDAS DE LA CARTERA";
+                try
+                {
+                    var valores = (await Analisis.ValorMonedas()).ToDictionary(v => v.Moneda, v => v.CobrePorUnidad);
+                    var (cobre, con, sin) = Sesiones.ValorDeMonedas(b.Monedas, valores);
+                    if (con > 0)
+                    {
+                        s.Monedas = cobre;
+                        titulo += $" · ≈ {Signo(cobre)} estimado" + (b.Duracion >= Balance.MinimoPorHora ? $" ({Signo((long)(cobre / b.Duracion.TotalHours))}/h)" : "");
+                        m.Children.Add(new TextBlock { Text = "Estimado: lo que sacarías comprando con ellas en un vendedor algo que se vende en el Bazar. No está en «Ganado»." + (sin > 0 ? $" {Textos.N(sin, "moneda no tiene", "monedas no tienen")} nada que se venda." : ""), Style = (Style)FindResource("TextoTenue"), TextWrapping = TextWrapping.Wrap, Width = 560 });
+                    }
+                }
+                catch (Exception ex) { Api.Registro.Escribir("Sesión (monedas): " + ex.Message); }
+                p.Children.Add(Tarjeta(titulo, m));
             }
             if (b.SinPrecio > 0)
                 p.Children.Add(new TextBlock { Text = $"{Textos.N(b.SinPrecio, "objeto ligado o sin precio", "objetos ligados o sin precio")} no cuentan en el oro (sí en las listas).", Style = (Style)FindResource("TextoTenue"), Margin = new Thickness(0, 4, 0, 0) });
@@ -119,7 +133,7 @@ public partial class VentanaAlfa
             DockPanel.SetDock(der, Dock.Right);
             var izq = new StackPanel();
             izq.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(h.Nombre) + (h.PorHora == mejor && mejor is not null && hechas.Count > 1 ? "  ★ la que más rinde" : ""), TextTrimming = TextTrimming.CharacterEllipsis });
-            izq.Children.Add(new TextBlock { Text = $"{h.Inicio.ToLocalTime():dd/MM HH:mm} · {Estado.Duracion(h.Duracion)}" + (h.Total is long tt ? $" · total {Signo(tt)}" : " · sin datos de la cuenta") + (h.Cerrando ? " · esperando la última lectura" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
+            izq.Children.Add(new TextBlock { Text = $"{h.Inicio.ToLocalTime():dd/MM HH:mm} · {Estado.Duracion(h.Duracion)}" + (h.Total is long tt ? $" · total {Signo(tt)}" : " · sin datos de la cuenta") + (h.Monedas is long hm && hm > 0 ? $" · monedas ≈ {Signo(hm)} (estimado)" : "") + (h.Cerrando ? " · esperando la última lectura" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
             f.Children.Add(borrar); f.Children.Add(der); f.Children.Add(izq);
             t.Children.Add(f);
         }

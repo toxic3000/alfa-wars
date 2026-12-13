@@ -109,9 +109,8 @@ public partial class VentanaAlfa
 
     private void CopiarPrueba(List<PasoPrueba> mal, int bien, int faltan)
     {
-        var t = $"Prueba de Alfa Wars {App.VersionCorta}: {bien} bien, {mal.Count} mal, {faltan} sin probar\n" + string.Join("\n", PruebaGuiada.Pasos.Select(p =>
-            (PruebaGuiada.Resultado(A, p, App.VersionCorta) switch { true => "[bien] ", false => "[MAL]  ", _ => "[ ]    " }) + p.Haz + " → " + p.Debe));
-        try { Clipboard.SetText(t); PieEstado.Text = "⧉ Prueba copiada"; } catch (Exception ex) { PieEstado.Text = "No se pudo copiar: " + Textos.Error(ex); }
+        var t = PruebaGuiada.Informe(A, App.VersionCorta);   // 4.1: con el número y el id de cada paso, y si se marcó solo
+        try { Clipboard.SetText(t); PieEstado.Text = "⧉ Prueba copiada: pégala en el chat o en Discord"; } catch (Exception ex) { PieEstado.Text = "No se pudo copiar: " + Textos.Error(ex); }
     }
 
     private void BorrarGrabaciones()

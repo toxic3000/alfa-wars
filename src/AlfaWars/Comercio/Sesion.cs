@@ -31,6 +31,8 @@ public sealed class SesionFarmeo
     public long? Oro { get; set; }
     /// <summary>3.8: terminada, a la espera de una lectura que ya vea lo último que conseguiste.</summary>
     public bool Cerrando { get; set; }
+    /// <summary>4.1: lo que valdrían las monedas que sacaste, convertidas en algo que se vende (estimado; no está en Total).</summary>
+    public long? Monedas { get; set; }
 
     public TimeSpan Duracion => TimeSpan.FromSeconds(Segundos);
     public long? PorHora => Total is long t && Segundos >= Balance.MinimoPorHora.TotalSeconds ? (long)(t / (Segundos / 3600)) : null;
@@ -88,6 +90,21 @@ public static class Sesiones
                 return (g.First().Nombre.Trim(), g.Count(), media, g.Select(h => h.PorHora).Where(x => x is not null).Max(), horas);
             })
             .OrderByDescending(x => x.Item3 ?? long.MinValue).ToList();
+
+    /// <summary>
+    /// 4.1: lo que valen las monedas que ganaste (no las que gastaste), con el valor de cada una en oro (cobre por unidad, del Bazar
+    /// a través de lo que compra en un vendedor). Sale aparte, como estimado: para cobrarlo hay que comprar y vender. Sin oro ni gemas.
+    /// </summary>
+    public static (long cobre, int conValor, int sinValor) ValorDeMonedas(IEnumerable<(int id, long cantidad)> monedas, IReadOnlyDictionary<int, double> cobrePorUnidad)
+    {
+        long cobre = 0; int con = 0, sin = 0;
+        foreach (var (id, n) in monedas.Where(x => x.cantidad > 0 && x.id is not 1 and not 4))
+        {
+            if (cobrePorUnidad.GetValueOrDefault(id) is double v && v > 0) { cobre += (long)Math.Floor(v * n); con++; }
+            else sin++;
+        }
+        return (cobre, con, sin);
+    }
 
     public static SesionFarmeo? Activa => A.Activa;
     public static IReadOnlyList<SesionFarmeo> Hechas => A.Hechas;

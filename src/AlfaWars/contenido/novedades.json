@@ -1,5 +1,15 @@
 [
   {
+    "version": "4.1.0",
+    "titulo": "Rutas con notas, atajos con montura y lo que valen tus monedas",
+    "puntos": [
+      "Tus rutas, dibujadas: en Ajustes → Salud → Tus rutas, «Ver y anotar…» enseña las paradas numeradas mapa a mapa. Puedes poner una nota en cada parada («salta desde la roca»): el cuadro del juego la enseña de camino, y va en el archivo si pasas la ruta.",
+      "Atajos con montura: el salto a una parada de más adelante llega a lo que recorres en unos 40 segundos con tu montura (a pie, 600 m; con grifo o skyscale, hasta 2 km).",
+      "Explorar un mapa cuenta los puntos de ruta que ya tienes: si viajar sale mejor que cruzar el mapa andando, el orden lo aprovecha.",
+      "En tus sesiones de farmeo, las monedas de mapa que ganas suman aparte, como estimado. 6 eventos más con su sitio exacto (30).",
+      "Prueba guiada: «Copiar» en Ajustes → Salud copia el resultado para mandarlo, sin nada tuyo. 3 pasos nuevos."
+    ]
+  },  {
     "version": "4.0.0",
     "titulo": "Rutas para tu gremio, misiones enteras y farmeo desde el juego",
     "puntos": [

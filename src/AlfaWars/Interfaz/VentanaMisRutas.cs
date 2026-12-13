@@ -27,7 +27,7 @@ public sealed class VentanaMisRutas : Window
         var ayuda = new TextBlock
         {
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10),
-            Text = "Tus vueltas grabadas, con flechas (en el juego: lobo → Más → Tus rutas). «Pasar» la guarda como archivo para dársela a alguien de tu gremio, por Discord por ejemplo: lleva solo el nombre, los minutos y los sitios, nada tuyo.",
+            Text = "Tus vueltas grabadas, con flechas (en el juego: lobo → Más → Tus rutas). «Pasar» la guarda como archivo para dársela a alguien de tu gremio, por Discord por ejemplo: lleva solo el nombre, los minutos, los sitios y tus notas de las paradas, nada más.",
         };
         var d = new DockPanel { Margin = new Thickness(16) };
         DockPanel.SetDock(ayuda, Dock.Top); DockPanel.SetDock(importar, Dock.Top); DockPanel.SetDock(_estado, Dock.Bottom);
@@ -49,18 +49,22 @@ public sealed class VentanaMisRutas : Window
         }
         foreach (var r in A.MisRutas.ToList())
         {
+            // 4.1: verla dibujada antes de seguirla (sobre todo si te la pasaron) y ponerle notas
+            var ver = new Button { Content = "✎ Ver y anotar…", Padding = new Thickness(10, 3, 10, 3), ToolTip = "El dibujo del mapa con las paradas numeradas, y una nota por parada" };
+            ver.Click += (_, _) => { new VentanaRutaVer(r, () => { A.Guardar(); Pintar(); _estado.Text = $"✔ Notas de «{r.Nombre}» guardadas."; }) { Owner = this }.ShowDialog(); };
+            System.Windows.Automation.AutomationProperties.SetName(ver, "Ver y anotar la ruta " + r.Nombre);
             var pasar = new Button { Content = "⇪ Pasar…", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Guardarla como archivo para dársela a otro jugador" };
             pasar.Click += (_, _) => Exportar(r);
             var borrar = new Button { Content = "Borrar", Padding = new Thickness(10, 3, 10, 3), Margin = new Thickness(6, 0, 0, 0) };
             borrar.Click += (_, _) => { A.MisRutas.Remove(r); A.Guardar(); Pintar(); _estado.Text = $"Borrada «{r.Nombre}»."; };
             System.Windows.Automation.AutomationProperties.SetName(pasar, "Pasar la ruta " + r.Nombre);
             System.Windows.Automation.AutomationProperties.SetName(borrar, "Borrar la ruta " + r.Nombre);
-            var botones = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { pasar, borrar } };
+            var botones = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Children = { ver, pasar, borrar } };
             DockPanel.SetDock(botones, Dock.Right);
             var texto = new StackPanel { Children =
             {
                 new TextBlock { Text = "⛳ " + r.Nombre, FontSize = 15, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = $"{r.Paradas.Count} paradas · unos {r.Minutos} min", Opacity = 0.75 },
+                new TextBlock { Text = $"{r.Paradas.Count} paradas · unos {r.Minutos} min" + (r.Paradas.Count(p => !string.IsNullOrEmpty(p.Nota)) is int notas and > 0 ? $" · {Textos.N(notas, "nota", "notas")}" : ""), Opacity = 0.75 },
             } };
             _lista.Children.Add(new DockPanel { Margin = new Thickness(0, 0, 0, 10), Children = { botones, texto } });
         }
