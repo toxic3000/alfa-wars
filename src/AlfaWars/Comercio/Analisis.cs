@@ -162,7 +162,7 @@ public static class TiendasMonedas
         var r = new List<Oferta>();
         try
         {
-            var ruta = System.IO.Path.Combine(Guias.Rutas.GuiasIncluidas, "tiendas-monedas.json");
+            var ruta = Guias.Rutas.Contenido("tiendas-monedas.json");
             if (System.IO.File.Exists(ruta)) r = Leer(System.IO.File.ReadAllText(ruta));
         }
         catch (Exception ex) { Registro.Escribir("tiendas-monedas.json: " + ex.Message); }
@@ -191,6 +191,8 @@ public static class Analisis
         var c = Estado.Cuenta; var cat = Estado.Catalogo;
         if (c is null || cat is null) return null;
         var precios = await Bazar.Precios(c.Objetos.Keys, avance);
+        // 3.8: de lo que tienes mucho, las ofertas de verdad (la mejor puede ser de 10 unidades)
+        await Bazar.LeerOfertas(c.Objetos.Where(x => precios.ContainsKey(x.Key)).Select(x => (precios[x.Key], x.Value - c.NoVendibles(x.Key))));
         var porLugar = new Dictionary<string, long>();
         var objetos = new List<ValorObjeto>();
         int ligados = 0;
@@ -253,12 +255,12 @@ public static class Analisis
         var r = new Dictionary<int, string>();
         try
         {
-            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-            using var doc = System.Text.Json.JsonDocument.Parse(await http.GetStringAsync("https://api.guildwars2.com/v2/materials?ids=all&lang=es"));
+            using var http = Api.HttpApi.Crear(20);   // 3.8: la conexión compartida (reintenta si la API está ocupada)
+            using var doc = System.Text.Json.JsonDocument.Parse(await http.GetStringAsync("materials?ids=all&lang=es"));
             foreach (var c in doc.RootElement.EnumerateArray())
                 foreach (var i in c.GetProperty("items").EnumerateArray()) r[i.GetInt32()] = c.GetProperty("name").GetString() ?? "";
         }
-        catch (Exception ex) { Registro.Escribir("Categorías de materiales: " + ex.Message); }
+        catch (Exception ex) { Registro.Escribir("Categorías de materiales: " + ex.Message); return new(); }   // 3.8: un fallo no se recuerda (todo salía como «Otros» hasta reiniciar)
         return _categoriasMat = r;
     }
 
@@ -310,7 +312,9 @@ public static class Analisis
         if (p.PocaDemanda) return guarda + $"poca demanda: ponlo a la venta a {M(poner)} c/u";
         if (p.HorquillaAncha) return guarda + $"ponlo a la venta a {M(poner)} c/u (piden {M(p.Venta)}, pero casi nadie lo paga)";
         if (aLaVenta - ya > p.Compra * 0.1 * m) return guarda + $"ponlo a la venta a {M(poner)} c/u: ~{M(aLaVenta - ya)} más que venderlo ya";
-        return guarda + $"véndelo ya: te pagan {M(p.Compra)} c/u";
+        // 3.8: la media de verdad al vender esa cantidad, si la mejor oferta no da para todo
+        long media = (long)Math.Round(ya / 0.85 / m);
+        return guarda + (media < p.Compra * 0.97 ? $"véndelo ya: la mejor oferta es {M(p.Compra)}, pero por {m:N0} sale a ~{M(media)} c/u" : $"véndelo ya: te pagan {M(p.Compra)} c/u");
     }
 
     public static List<VentaSugerida> QueVender(Valoracion v, long minimo = 1000)

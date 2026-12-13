@@ -23,6 +23,18 @@ public class PruebasVersion360
         Assert.Null(Exploradores.Completo(50, null));
     }
 
+    /// <summary>3.8: los logros son de toda la cuenta: un personaje nuevo no tiene el mapa hecho.</summary>
+    [Fact]
+    public void Los_logros_de_la_cuenta_solo_sugieren_que_el_mapa_esta_completo()
+    {
+        Exploradores.Cargar("""{"mapas":[{"logro":1,"mapa":50,"bits":[0,1]}]}""");
+        var cuenta = new DatosCuenta { LogrosHechos = new() { 1 } };
+        Assert.False(Explorador.Completo(50, "Nuevo 380"));
+        Assert.True(Explorador.Sugerido(50, "Nuevo 380", cuenta));
+        Estado.Ajustes.MapasIncompletos["Nuevo 380"] = new() { 50 };   // «Aún me falta algo»
+        Assert.False(Explorador.Sugerido(50, "Nuevo 380", cuenta));
+    }
+
     [Fact]
     public void Las_zonas_de_exploracion_cubren_el_Arco_del_Leon()
     {

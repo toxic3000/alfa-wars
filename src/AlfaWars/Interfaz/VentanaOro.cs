@@ -329,6 +329,7 @@ public partial class VentanaAlfa
         long total = lista.Sum(x => x.Valor.Rapido);
         p.Children.Add(Aviso($"Si vendes lo de esta lista ganas ~{M(total)} ya mismo (o ~{M(lista.Sum(x => (long)Math.Floor(Analisis.PrecioPoner(x.Valor.Precio) * 0.85) * x.Sobran))} poniéndolo a la venta a los precios de abajo). " +
                              "No incluye lo que piden tus metas ni lo que marques como «No vender»."));
+        p.Children.Add(MarcaOrigen.Crear(Origen.Bazar));   // 3.8
         var filas = new StackPanel();
         // Huecos: cada montón (hasta 250) fuera del almacén de materiales ocupa uno
         int huecos = lista.Sum(x => (Estado.Cuenta!.Ubicaciones.GetValueOrDefault(x.Valor.Objeto.Id) ?? new())

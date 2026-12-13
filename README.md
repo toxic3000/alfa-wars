@@ -9,12 +9,12 @@
 Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del Brujo de un vistazo, rutas completas hasta tu próxima legendaria y todo lo que necesitas para ganar oro.<br>
 **Solo lee** lo que GW2 comparte y la API oficial: nunca toca el juego ni automatiza nada.
 
-![Versión](https://img.shields.io/badge/versión-3.6-8BE04E?style=for-the-badge)
+![Versión](https://img.shields.io/badge/versión-3.8-8BE04E?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-62A4DA?style=for-the-badge&logo=windows&logoColor=white)
 ![Idioma](https://img.shields.io/badge/app-en%20español-E0B04B?style=for-the-badge)
 ![Manual](https://img.shields.io/badge/manual-10%20idiomas-B57BFF?style=for-the-badge)
 
-**[⬇ Descargar Alfa Wars 3.6](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
+**[⬇ Descargar Alfa Wars 3.8](../../releases/latest)** · **[📖 Manual](docs/manual/)** · **[✨ Novedades](../../releases)**
 
 <br>
 
@@ -23,6 +23,18 @@ Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del 
 </div>
 
 ---
+
+## 🎯 Nuevo en la 3.8: más precisa y a tu ritmo
+
+- **Flechas con altura**, «¿Atascado?» si no te acercas, y 24 eventos con su sitio exacto (o fíjalo tú con «📍 Es aquí»).
+- **«¿Qué hago ahora?»** cuenta el viaje y lo que tardas tú, y aprende con «No me interesa». Mientras esperas a un evento, algo cerca que dé tiempo.
+- **Cuentas más justas:** el farmeo no cuenta lo comprado, las ventas grandes usan las ofertas de verdad y las cifras principales dicen de dónde salen.
+- **Datos que se corrigen solos** desde GitHub y aviso cuando GW2 se actualiza.
+- **Prueba guiada** dentro del juego y **grabar partida** para repetirla en el mapa.
+
+## 🗺 Nuevo en la 3.7: el camino, en el mapa
+
+- **Línea punteada hasta un destino de otro mapa** al abrir el mapa del juego (M), con el punto de ruta al que viajar marcado en dorado.
 
 ## 🌾 Nuevo en la 3.6: te llevo a conseguirlo
 

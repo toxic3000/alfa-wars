@@ -39,7 +39,7 @@ public static class DatosMapas
     public static (int mapa, Punto punto)? DeChat(string? chat) =>
         Eventos.Calendario.IdDeChat(chat) is int id && _rutas.Value.TryGetValue(id, out var r) ? r : null;
 
-    private static string Ruta(string n) => Path.Combine(Rutas.GuiasIncluidas, n);
+    private static string Ruta(string n) => Rutas.Contenido(n);
 
     private static Dictionary<int, Mapa> CargarMapas()
     {

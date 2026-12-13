@@ -27,8 +27,9 @@ public partial class Panel
         _guia = new GuiaJuego
         {
             AlHecho = () => ExpHecho_Click(this, new RoutedEventArgs()),
-            AlSaltar = Explorador.Saltar,
-            AlParar = () => { Ahora.Cola.Clear(); Explorador.Terminar(); },
+            AlSaltar = () => { _crono.Pausa(); Explorador.Saltar(); },
+            AlParar = () => { Ahora.Cola.Clear(); _espera = null; Explorador.Terminar(); },
+            AlFijar = FijarSitio,
             AlSeguir = () => { if (Ahora.Cola.Count > 0) _ = SeguirPlan(); else if (_seguir is { } s) _ = Explorador.Iniciar(s.mapa, Explorador.Modo); },
             // 3.7: el aviso sale en el propio cuadro del juego (el del panel no se ve con el juego delante) y explica que el código
             // corto es normal: se convierte en enlace al enviarlo
@@ -40,7 +41,9 @@ public partial class Panel
             AlVotar = Votar,
         };
         _menu = new MenuJuego();
-        Closed += (_, _) => { _guia?.Close(); _menu?.Close(); };
+        Closed += (_, _) => { _guia?.Close(); _menu?.Close(); _grabadora.Parar(); };
+        Explorador.PuntoPasado += PuntoHecho;
+        Closed += (_, _) => Explorador.PuntoPasado -= PuntoHecho;
     }
 
     /// <summary>3.7: lo de copiar un punto de ruta, donde se vea: en el cuadro del juego (14 s, que hay que leerlo) o en el panel.</summary>
@@ -63,9 +66,10 @@ public partial class Panel
         if (Explorador.Activo || _menu.IsVisible) _ = LeerHechos(j.Personaje);
         bool ver = !(_ajustes.OcultarConMapa && j.MapaAbierto) && !(_ajustes.OcultarEnCombate && j.EnCombate) && !_menu.IsVisible;   // con el menú abierto, el cuadro no estorba
         var paso = _ajustes.GuiaEnJuego && !EsCompetitivo(j) ? PasoGuia.Ahora(j) : null;
+        MirarJuego(j, paso);   // 3.8
         bool algo = _guia.Pintar(paso, paso?.Estado == EstadoGuia.Terminado ? TextoSeguir() : null) && ver;
         // Al acabar, un rato para pulsar «Seguir» y se quita solo
-        if (paso?.Estado != EstadoGuia.Terminado || _guia.IsMouseOver || (Explorador.Cita is { } ci && DateTime.UtcNow < ci.empieza)) _terminadoDesde = null;   // 3.4: esperando un evento, sigue la cuenta atrás
+        if (paso?.Estado != EstadoGuia.Terminado || _guia.IsMouseOver || (Explorador.Cita is { } ci && (DateTime.UtcNow < ci.empieza || !Explorador.SitioExacto && DateTime.UtcNow < ci.empieza.AddMinutes(8) && DateTime.UtcNow < ci.acaba))) _terminadoDesde = null;   // 3.4: esperando un evento, sigue la cuenta atrás
         else if (algo)
         {
             _terminadoDesde ??= DateTime.UtcNow;
@@ -106,6 +110,7 @@ public partial class Panel
             _ajustes.FlechasMal.Insert(0, linea);
             if (_ajustes.FlechasMal.Count > 50) _ajustes.FlechasMal.RemoveAt(_ajustes.FlechasMal.Count - 1);
             Registro.Escribir("Flecha 👎: " + linea);
+            _grabadora.Apuntar(j, p, Explorador.Actual, DateTime.UtcNow, "👎 La flecha apuntaba mal");   // 3.8
         }
         _ajustes.Guardar();
         _guia?.PedirVoto(false);
@@ -160,6 +165,7 @@ public partial class Panel
             var tq = pj ? ClienteGw2.MisionesHechas(personaje) : Task.FromResult<HashSet<int>?>(null);
             var h = await th; var d = await ClienteGw2.DominioHechos(); var q = await tq;
             Explorador.Confirmar(personaje, h, d);
+            if (q is not null && _crono.MisionHecha(q, DateTime.UtcNow)) _ajustes.Guardar();   // 3.8
             if (q is not null || _misionesDe != personaje) { _misionesHechas = q; _misionesDe = personaje; Ahora.Misiones = (personaje, q); }
             if (_menu is { IsVisible: true }) _repintarMenu?.Invoke();
         }
@@ -230,8 +236,9 @@ public partial class Panel
         var ideas = Ahora.Ideas(_ajustes.AhoraMinutos, soloFlechas: true);   // en el juego, solo lo que se hace en el juego
         if (QueHago.Actual(ideas, clave) is not { } i) { _menu!.Pagina("¿Qué hago ahora?", Array.Empty<Mosaico>(), "No encuentro nada para ese rato: prueba con más tiempo.", MenuTiempo); return; }
         _repintarMenu = () => MenuIdea(i.Clave);
-        var l = new List<Mosaico> { new(i.Icono, i.Titulo, $"{i.Porque} · unos {i.Minutos} min", i.Color, () => IrAIdea(i)) };
+        var l = new List<Mosaico> { new(i.Icono, i.Titulo, $"{i.Porque} · {i.Cuanto}", i.Color, () => IrAIdea(i)) };
         if (ideas.Count > 1) l.Add(new("↻", "Otra idea", "", "#B4C0B4", () => { Ahora.Saltada(i); MenuIdea(QueHago.Siguiente(ideas, i.Clave)?.Clave); }));
+        l.Add(new("✕", "No me interesa", $"no te lo propongo en {QueHago.DiasSinProponer} días", "#B4C0B4", () => { Ahora.NoInteresa(i); MenuIdea(null); }));
         if (_ajustes.AhoraMinutos >= 60 && QueHago.Plan(ideas, _ajustes.AhoraMinutos) is { Count: >= 2 } plan)
             l.Add(new("🗺", "Plan de 1 hora", Ahora.TextoPlan(plan), "#62A4DA", async () =>
             {
@@ -308,6 +315,9 @@ public partial class Panel
                 if (_ajustes.Silencio) { _colaAvisos.Clear(); _guia?.QuitarOferta(); }
                 MenuMas();
             }),
+            _grabadora.Grabando ? new Mosaico("■", "Parar de grabar", "grabando…", "#FF6B6B", () => { PararGrabacion(); _menu.Hide(); })
+                : new Mosaico("⏺", "Grabar partida", "para repetirla", "#FF6B6B", () => { EmpezarGrabacion(); _menu.Hide(); }),
+            new Mosaico("✓", "Probar", "prueba guiada", "#62A4DA", () => { EmpezarPrueba(); _menu.Hide(); }),
             new Mosaico("⌂", "Abrir Alfa Wars", "la ventana", "#8BE04E", () => { _menu.Hide(); TraerVentana(); }),
             new Mosaico("⚙", "Ajustes", "del juego", "#B4C0B4", () => { _menu.Hide(); TraerVentana(); _ventana?.IrAComando("tab:Ajustes"); }),
         }, null, MenuPrincipal, Siguiendo());

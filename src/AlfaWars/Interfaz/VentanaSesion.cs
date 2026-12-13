@@ -53,9 +53,9 @@ public partial class VentanaAlfa
             }
             var cifras = new RejillaAdaptable { Columnas = 4 };
             cifras.Children.Add(Cifra("SESIÓN", Estado.Duracion(b.Duracion), Datos.Privacidad.Texto(s.Nombre) + " · tiempo jugado", "#62A4DA"));
-            cifras.Children.Add(Cifra("GANADO", Signo(b.Total), $"oro {Signo(b.Oro)} · objetos {Signo(b.ObjetosYa)}", b.Total >= 0 ? "#8BE04E" : "#E0674B"));
-            cifras.Children.Add(Cifra("POR HORA", b.PorHora is long h ? Signo(h) : "—", b.PorHora is null ? "en cuanto pasen unos minutos" : "vendiendo ya lo que sacaste", "#E0B04B"));
-            cifras.Children.Add(Cifra("SI LO PONES A LA VENTA", Signo(b.TotalListado), "a un precio que se paga, ya sin el 15 %", "#B57BFF"));
+            cifras.Children.Add(Cifra("GANADO", Signo(b.Total), $"oro {Signo(b.Oro)} · objetos {Signo(b.ObjetosYa)}", b.Total >= 0 ? "#8BE04E" : "#E0674B", Origen.Cuenta, c.Fecha));
+            cifras.Children.Add(Cifra("POR HORA", b.PorHora is long h ? Signo(h) : "—", b.PorHora is null ? "aún midiendo: sale a los 15 min" : "vendiendo ya lo que sacaste", "#E0B04B", Origen.Medido, c.Fecha));
+            cifras.Children.Add(Cifra("SI LO PONES A LA VENTA", Signo(b.TotalListado), "a un precio que se paga, ya sin el 15 %", "#B57BFF", Origen.Estimado));
             p.Children.Add(cifras);
 
             var botones = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -64,7 +64,7 @@ public partial class VentanaAlfa
             var descartar = new Button { Content = "Descartar" };
             void Bloquear() { actualizar.IsEnabled = terminar.IsEnabled = descartar.IsEnabled = false; }   // uno a la vez
             actualizar.Click += async (_, _) => { Bloquear(); await Estado.Actualizar(); _ = PintarOro(); };
-            terminar.Click += async (_, _) => { Bloquear(); await Sesiones.Terminar(Estado.Cuenta, Estado.Catalogo); PieEstado.Text = "■ Sesión guardada en tu historial"; _ = PintarOro(); };
+            terminar.Click += async (_, _) => { Bloquear(); await Sesiones.Terminar(Estado.Cuenta, Estado.Catalogo); PieEstado.Text = "■ Sesión guardada. Si no sigues jugando, en unos 5 min la corrijo con la última lectura de tu cuenta"; _ = PintarOro(); };
             descartar.Click += (_, _) =>
             {
                 if (MessageBox.Show(this, "¿Descartar esta sesión sin guardarla en el historial?", "Alfa Wars", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
@@ -119,7 +119,7 @@ public partial class VentanaAlfa
             DockPanel.SetDock(der, Dock.Right);
             var izq = new StackPanel();
             izq.Children.Add(new TextBlock { Text = Datos.Privacidad.Texto(h.Nombre) + (h.PorHora == mejor && mejor is not null && hechas.Count > 1 ? "  ★ la que más rinde" : ""), TextTrimming = TextTrimming.CharacterEllipsis });
-            izq.Children.Add(new TextBlock { Text = $"{h.Inicio.ToLocalTime():dd/MM HH:mm} · {Estado.Duracion(h.Duracion)}" + (h.Total is long tt ? $" · total {Signo(tt)}" : " · sin datos de la cuenta"), FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
+            izq.Children.Add(new TextBlock { Text = $"{h.Inicio.ToLocalTime():dd/MM HH:mm} · {Estado.Duracion(h.Duracion)}" + (h.Total is long tt ? $" · total {Signo(tt)}" : " · sin datos de la cuenta") + (h.Cerrando ? " · esperando la última lectura" : ""), FontSize = 11, Foreground = (Brush)FindResource("Tenue") });
             f.Children.Add(borrar); f.Children.Add(der); f.Children.Add(izq);
             t.Children.Add(f);
         }

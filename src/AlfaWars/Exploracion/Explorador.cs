@@ -39,23 +39,31 @@ public static class Explorador
     // ---------------- 3.6: mapas que ya tienes al 100 % ----------------
 
     /// <summary>
-    /// ¿Tienes ese mapa completo? Porque lo dijiste («Ya lo tengo al 100 %») o porque tus logros «Explorador» dicen que exploraste
-    /// todas sus zonas (salvo que dijeras que aún te falta algo). Con el mapa completo, todos sus puntos cuentan como hechos.
+    /// ¿Tienes ese mapa completo con ese personaje? Solo si lo dijiste tú («Ya lo tengo al 100 %»). 3.8: antes bastaba con los logros
+    /// «Explorador», pero son de toda la cuenta y solo cuentan zonas: un personaje nuevo salía con todos los mapas al 100 %.
     /// </summary>
     public static bool Completo(int mapa) => Completo(mapa, Personaje);
     public static bool Completo(int mapa, string personaje)
     {
         if (A.MapasIncompletos.TryGetValue(personaje, out var no) && no.Contains(mapa)) return false;
         if (A.MapasCompletos.TryGetValue(personaje, out var si) && si.Contains(mapa)) return true;
-        return Exploradores.Completo(mapa, Estado.Cuenta) == true;
+        return false;
     }
 
-    /// <summary>Por qué se da por completo: «lo marcaste» o «según tus logros» (null si no lo está).</summary>
-    public static string? PorQueCompleto(int mapa)
-    {
-        if (!Completo(mapa)) return null;
-        return A.MapasCompletos.TryGetValue(Personaje, out var si) && si.Contains(mapa) ? "lo marcaste tú" : "según tus logros de exploración";
-    }
+    /// <summary>
+    /// 3.8: tus logros dicen que alguien de tu cuenta exploró todas sus zonas y no has dicho nada de este personaje. Es una pista: no se
+    /// propone ese mapa por su cuenta, pero sus puntos no se dan por hechos.
+    /// </summary>
+    public static bool Sugerido(int mapa) => Sugerido(mapa, Personaje);
+    public static bool Sugerido(int mapa, string personaje) => Sugerido(mapa, personaje, Estado.Cuenta);
+    internal static bool Sugerido(int mapa, string personaje, Api.DatosCuenta? cuenta) => !Completo(mapa, personaje)
+        && !(A.MapasIncompletos.TryGetValue(personaje, out var no) && no.Contains(mapa)) && Exploradores.Completo(mapa, cuenta) == true;
+
+    /// <summary>Por qué se da por completo (null si no lo está).</summary>
+    public static string? PorQueCompleto(int mapa) => Completo(mapa) ? "lo marcaste tú" : null;
+
+    /// <summary>¿Se da ese punto por hecho porque el mapa está completo? Lo que la API sabe (puntos de héroe) lo dice ella.</summary>
+    private static bool PorMapa(Punto p) => CuentaParaMapa(p) && !Confirmado(p.Tipo);
 
     /// <summary>«Ya lo tengo al 100 %» (true) o «Aún me falta algo» (false), para el personaje de ahora.</summary>
     public static void MarcarCompleto(int mapa, bool completo)
@@ -149,7 +157,7 @@ public static class Explorador
     public static bool EsDuda(int mapa, Punto p) => !SegunApi(p) && A.SinConfirmar.Contains(ClaveDuda(mapa, p));
 
     public static bool EstaHecho(int mapa, Punto p) => p.Tipo == TipoPunto.Destino ? _visitados.Contains(p.Clave)
-        : SegunApi(p) || Marcados(mapa)?.Contains(p.Clave) == true || CuentaParaMapa(p) && Completo(mapa);
+        : SegunApi(p) || Marcados(mapa)?.Contains(p.Clave) == true || PorMapa(p) && Completo(mapa);
 
     /// <summary>Lo que queda de la ruta, en orden; lo que dejaste para luego, al final.</summary>
     public static List<Punto> Pendientes()
@@ -157,7 +165,7 @@ public static class Explorador
         if (Mapa is not { } m) return new();
         var h = Marcados(m.Id);   // una vez por pregunta, no una por punto: se pregunta 10 veces por segundo
         bool completo = Modo is not (TipoRuta.Mision or TipoRuta.Destino) && Completo(m.Id);   // 3.6
-        var l = Ruta.Where(p => p.Tipo == TipoPunto.Destino ? !_visitados.Contains(p.Clave) : !(h?.Contains(p.Clave) == true || SegunApi(p) || completo && CuentaParaMapa(p))).ToList();
+        var l = Ruta.Where(p => p.Tipo == TipoPunto.Destino ? !_visitados.Contains(p.Clave) : !(h?.Contains(p.Clave) == true || SegunApi(p) || completo && PorMapa(p))).ToList();
         return _saltados.Count == 0 ? l : l.Where(p => !_saltados.Contains(p.Clave)).Concat(l.Where(p => _saltados.Contains(p.Clave)).OrderBy(p => _saltados.IndexOf(p.Clave))).ToList();
     }
 
@@ -190,7 +198,10 @@ public static class Explorador
         if (!DatosMapas.Mapas.TryGetValue(desde, out var aqui) || aqui.Continente != 1) aqui = DatosMapas.Mapas.GetValueOrDefault(18);
         var region = Mapas.Buscar((uint)desde)?.Region;
         (double x, double y) c0 = aqui is null ? (0, 0) : ((aqui.X0 + aqui.X1) / 2, (aqui.Y0 + aqui.Y1) / 2);
-        return lista.Where(m => m.Id != desde && m.NivelMin <= nivel && DatosMapas.SePuedeVisitar(m.Id, m.Nombre))
+        // 3.8: ni mapas de expansiones que no tienes ni, explorando, los que tus logros dicen que ya exploraste
+        var exp = Estado.Cuenta?.Expansiones;
+        bool mirarLogros = modo != TipoRuta.Heroe && modo != TipoRuta.Dominio;
+        return lista.Where(m => m.Id != desde && m.NivelMin <= nivel && DatosMapas.SePuedeVisitar(m.Id, m.Nombre) && Expansion.Tienes(Expansion.De(m), exp) && !(mirarLogros && Sugerido(m.Id)))
             .Select(m => (m, q: Quedan(m.Id, modo).quedan, d: DatosMapas.Mapas[m.Id])).Where(x => x.q > 0)
             .OrderByDescending(x => x.m.Region == region).ThenBy(x => Math.Pow((x.d.X0 + x.d.X1) / 2 - c0.x, 2) + Math.Pow((x.d.Y0 + x.d.Y1) / 2 - c0.y, 2))
             .Select(x => ((MapaInfo, int)?)(x.m, x.q)).FirstOrDefault();
@@ -232,13 +243,20 @@ public static class Explorador
     }
 
     /// <summary>Te lleva a un sitio suelto: el punto de ruta de un evento, por ejemplo.</summary>
-    public static bool IniciarDestino(string nombre, int mapa, Punto p, DateTime? empiezaUtc = null, DateTime? acabaUtc = null)
+    /// <param name="evento">3.8: «grupo|evento», para poder fijar su sitio estando allí.</param>
+    public static bool IniciarDestino(string nombre, int mapa, Punto p, DateTime? empiezaUtc = null, DateTime? acabaUtc = null, string? evento = null)
     {
         if (Mapas.Buscar((uint)mapa) is not { } m) return false;
         _cita = empiezaUtc is { } i && acabaUtc is { } f ? (i, f) : null;
+        EventoDestino = evento; AlturaDestino = p.Altura;
         IniciarParadas(TipoRuta.Destino, new() { (m.Id, false, p.X, p.Y, nombre, p.Chat, 1) }, null, nombre);
         return true;
     }
+
+    /// <summary>3.8: el evento al que te lleva («grupo|evento») y la altura de su sitio. Con altura, el sitio es el exacto; sin ella, es su punto de ruta.</summary>
+    public static string? EventoDestino { get; private set; }
+    public static float? AlturaDestino { get; private set; }
+    public static bool SitioExacto => AlturaDestino is not null;
 
     private static readonly HashSet<string> _soloMapa = new();
 
@@ -251,7 +269,7 @@ public static class Explorador
         _peticion++;
         Modo = modo; Mision = q; NombreDestino = nombre;
         _visitados.Clear(); _saltados.Clear(); _soloMapa.Clear(); _mapaDeParada = new(); _cerca = null;
-        Ruta = paradas.Select(x => new Punto(TipoPunto.Destino, x.id, x.nombre, x.x, x.y, 0, x.chat)).ToList();
+        Ruta = paradas.Select(x => new Punto(TipoPunto.Destino, x.id, x.nombre, x.x, x.y, 0, x.chat) { Altura = modo == TipoRuta.Destino ? AlturaDestino : null }).ToList();
         for (int i = 0; i < paradas.Count; i++)
         {
             _mapaDeParada[Ruta[i].Clave] = paradas[i].mapa;
@@ -288,12 +306,14 @@ public static class Explorador
             if (ocultos.Count > 0 && ocultos.Contains(p.Tipo.ToString())) continue;
             if (p.Tipo is TipoPunto.Maestria or TipoPunto.Destino) continue;   // el juego no los cuenta para completar el mapa
             total++;
-            if (completo || h.Contains(p.Clave) || SegunApi(p)) hechos++;
+            if (completo && PorMapa(p) || h.Contains(p.Clave) || SegunApi(p)) hechos++;
         }
         return (hechos, total);
     }
 
     public static event Action? Cambio;
+    /// <summary>3.8: estuviste un rato en un punto de los que hay que hacer y te vas: seguramente lo hiciste (para medir cuánto tardas).</summary>
+    public static event Action<Punto>? PuntoPasado;
 
     /// <summary>Empieza (o sigue) la exploración de un mapa, ordenando desde donde estás si estás en él.</summary>
     /// <returns>true si empezó; false si no se pudieron leer sus puntos; null si mientras tanto se pidió otro mapa (o se paró).</returns>
@@ -400,12 +420,15 @@ public static class Explorador
         if (PasarDeLargo(j) is { } pasado) nuevos.Add(pasado);
         int avisados = nuevos.Count;
         var h = Hechos(Mapa.Id);
+        // 3.8: la altura de lo que tienes debajo de los pies, para la próxima vez
+        if (_cerca is { } en && en.desde == DateTime.MinValue && Actual is { } aqui && aqui.Clave == en.clave && Mapas.Cerca(j, aqui)) Alturas.Anotar(Mapa.Id, aqui, j.Y, j.Montura);
         foreach (var p in Ruta)
             // Antes las vistas se marcaban al pasar por debajo (las coordenadas del mapa no tienen altura): ahora con «Hecho»
             if (!h.Contains(p.Clave) && p.SeDescubreAlLlegar && Mapas.Cerca(j, p))
             {
                 h.Add(p.Clave);
                 nuevos.Add(p);
+                Alturas.Anotar(Mapa.Id, p, j.Y, j.Montura);
             }
         if (nuevos.Count > avisados) { A.Guardar(); Cambio?.Invoke(); }
         return nuevos;
@@ -434,6 +457,7 @@ public static class Explorador
         {
             _cerca = null;
             if (!estuviste) return null;   // pasaste de largo en la montura
+            PuntoPasado?.Invoke(p);
             // Un corazón puede quedar a medias, y lo que sabe la API lo dice ella: vuelve a salir al final
             if (p.Tipo == TipoPunto.Corazon || Confirmado(p.Tipo)) { Saltar(); return null; }
             Marcar(p, true);

@@ -47,6 +47,20 @@ public sealed class Progreso
     public Dictionary<string, int> Usos { get; set; } = new();   // qué pestañas y botones usas (solo en tu PC)
     public Dictionary<string, int> IdeasElegidas { get; set; } = new();   // «¿Qué hago ahora?»: tipo → veces que lo elegiste
     public Dictionary<string, int> IdeasSaltadas { get; set; } = new();   // tipo → veces que pediste otra
+    // 3.8
+    public DateTime IdeasFecha { get; set; }                              // desde cuándo cuentan (cada 30 días, lo de antes pesa la mitad)
+    public Dictionary<string, DateTime> IdeasNo { get; set; } = new();    // «No me interesa»: qué y desde cuándo (30 días sin proponerlo)
+    public Dictionary<string, AlfaWars.Datos.Medida> Tiempos { get; set; } = new();   // lo que tardas de verdad (solo en tu PC)
+    public Dictionary<string, double[]> SitiosEventos { get; set; } = new();          // «grupo|evento» → mapa, x, y, altura: los que fijaste tú
+    public DateTime FarmeoDesde { get; set; }                             // cuándo empezó el farmeo que sigues (UTC)
+    public DateTime FarmeoFinVuelta { get; set; }                         // cuándo acabó la última vuelta (UTC): hasta que la API lo vea, no se mide
+    public int FarmeoPorVuelta { get; set; }                              // tu media por vuelta con la última lectura buena (0: aún no se sabe)
+    public Dictionary<string, string> PruebaJuego { get; set; } = new();  // la prueba guiada: paso → «bien|3.8.0» o «mal|3.8.0»
+    public AlfaWars.Datos.Partida? UltimaPartida { get; set; }            // el resumen de la última partida
+    public uint BuildJuego { get; set; }                                  // la versión de GW2 de la última vez
+    public DateTime? ParcheVisto { get; set; }                            // cuándo se vio una versión nueva de GW2 (hasta revisar los datos)
+    public bool DatosAlDia { get; set; } = true;                          // descargar de GitHub los datos corregidos
+    public DateTime UltimosDatos { get; set; }                            // la última vez que se miró (UTC)
     public List<string> FlechasMal { get; set; } = new();        // 👎: «fecha|mapa|punto|metros»
     public HashSet<string> FlechasVotadas { get; set; } = new(); // rutas en las que ya se preguntó
     public string? VersionAnterior { get; set; }         // la versión que había antes de actualizar (para volver a ella)
@@ -421,6 +435,8 @@ public static class Rutas
     private static string? _creada;
     public static string GuiasUsuario => Crear(Path.Combine(Datos, "guias"));
     public static string GuiasIncluidas => Path.Combine(AppContext.BaseDirectory, "contenido");
+    /// <summary>3.8: un archivo de datos: el corregido que se descargó, si es más nuevo que el de esta versión y está entero; si no, el incluido.</summary>
+    public static string Contenido(string nombre) => AlfaWars.Datos.DatosNuevos.Ruta(nombre) ?? Path.Combine(GuiasIncluidas, nombre);
     private static string Crear(string r) { Directory.CreateDirectory(r); return r; }
 }
 

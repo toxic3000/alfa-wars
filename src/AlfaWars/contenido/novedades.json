@@ -1,5 +1,15 @@
 [
   {
+    "version": "3.8.0",
+    "titulo": "Más precisa y a tu ritmo",
+    "puntos": [
+      "Flechas más finas: dicen si el punto está más arriba o más abajo (cuando ya se sabe su altura), «¿Atascado?» te ofrece otro camino si llevas 2 minutos sin acercarte, y hay 24 eventos con su sitio exacto. Si falta uno, «📍 Es aquí» lo guarda para la próxima. Mientras esperas a un evento, te propone algo cerca y te avisa para volver.",
+      "«¿Qué hago ahora?» cuenta lo que tardas en llegar, usa tus propios tiempos a la tercera vez, no te manda a mapas de expansiones que no tienes y aprende con «No me interesa». Al cerrar el juego, en Inicio queda el resumen de tu partida.",
+      "Cuentas más justas: el farmeo no cuenta lo que compras, el oro por hora espera 15 minutos, lo que vendes a montones se calcula con las ofertas de verdad, y las cifras principales dicen de dónde salen.",
+      "En el lobo → Más: «Probar» (una prueba guiada, paso a paso) y «Grabar partida» para repetirla en el mapa sin abrir el juego. En Ajustes → Salud: los datos se corrigen solos desde GitHub y, si GW2 se actualiza, te dice qué puede estar viejo."
+    ]
+  },
+  {
     "version": "3.7.0",
     "titulo": "El camino, en el mapa",
     "puntos": [

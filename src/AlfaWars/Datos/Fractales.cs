@@ -43,7 +43,7 @@ public static class Fractales
         _leido = true;
         try
         {
-            var ruta = Path.Combine(Rutas.GuiasIncluidas, "fractales.json");
+            var ruta = Guias.Rutas.Contenido("fractales.json");
             if (File.Exists(ruta))
                 _datos = JsonSerializer.Deserialize<Archivo>(File.ReadAllText(ruta), new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         }

@@ -42,7 +42,7 @@ public static class CargadorGuias
 
     private static readonly HashSet<string> NoSonGuias = new(StringComparer.OrdinalIgnoreCase)
     {
-        "desbloqueos.json", "eventos.json", "eventos-es.json", "eventos-sitios.json", "forja.json", "fuentes-wiki.json", "mapas-puntos.json", "misiones.json", "novedades.json", "recetas-aprender.json", "tiendas-monedas.json",
+        "datos-indice.json", "desbloqueos.json", "eventos.json", "eventos-es.json", "eventos-sitios.json", "forja.json", "fuentes-wiki.json", "mapas-puntos.json", "misiones.json", "novedades.json", "recetas-aprender.json", "tiendas-monedas.json",
     };
 
     public static List<Guia> CargarTodas(params string[] carpetas)

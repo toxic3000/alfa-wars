@@ -139,6 +139,8 @@ public partial class VentanaAlfa : Window
         if (Estado.Catalogo is null) _ = PrepararDatos();
         // 3.2: ¿versión nueva? Un poco después de abrir, para no frenar el arranque (y como mucho cada 6 h)
         _ = Task.Delay(TimeSpan.FromSeconds(8)).ContinueWith(_ => Dispatcher.BeginInvoke(async () => await BuscarVersionNueva()));
+        // 3.8: los datos corregidos, una vez al día (si no se puede, se queda con los que hay)
+        _ = Task.Delay(TimeSpan.FromSeconds(20)).ContinueWith(_ => Dispatcher.BeginInvoke(async () => await MirarDatos()));
         // 0.9.7 · teclado: lo que antes solo se hacía con doble clic, también con Intro
         ListaGuias.KeyDown += (o, k) => { if (k.Key == Key.Enter) { UsarGuia_Click(o, k); k.Handled = true; } };
         Arbol.KeyDown += (o, k) => { if (k.Key == Key.Enter) { Arbol_DobleClic(o, null!); k.Handled = true; } };
@@ -1425,6 +1427,10 @@ public partial class VentanaAlfa : Window
         var t = Farmeo.Resumen(Estado.Cuenta);
         ObjFarmeo.Visibility = t.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ObjFarmeoTexto.Text = t;
+        if (t.Length == 0) return;
+        // 3.8: la media, ¿tuya o la típica?
+        var o = Farmeo.Cuenta(Estado.Cuenta) is { Medido: true } ? Origen.Medido : Origen.Wiki;
+        ObjFarmeoTexto.Inlines.Add(new System.Windows.Documents.Run("   " + MarcaOrigen.De(o).signo + " " + MarcaOrigen.De(o).nombre) { FontSize = 10.5, Foreground = Textos.Pincel(MarcaOrigen.De(o).color), ToolTip = MarcaOrigen.Ayuda(o, o == Origen.Medido ? Estado.Cuenta?.Fecha : null) });
     }
 
     private void FarmeoLlevar_Click(object s, RoutedEventArgs e)
@@ -2287,12 +2293,13 @@ public partial class VentanaAlfa : Window
 
     // ---------------- piezas visuales ----------------
 
-    private Border Cifra(string etiqueta, string valor, string sub, string color)
+    private Border Cifra(string etiqueta, string valor, string sub, string color, Origen? origen = null, DateTime? fecha = null)
     {
         var s = new StackPanel();
         s.Children.Add(new TextBlock { Text = etiqueta, Style = (Style)FindResource("Etiqueta"), Foreground = Textos.Pincel(color) });
         s.Children.Add(new TextBlock { Text = valor, Style = (Style)FindResource("Cifra"), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 4, 0, 0) });
         s.Children.Add(new TextBlock { Text = sub, Style = (Style)FindResource("TextoTenue") });
+        if (origen is { } de) s.Children.Add(MarcaOrigen.Crear(de, fecha));   // 3.8
         return new Border { Style = (Style)FindResource("TarjetaAlfa"), BorderBrush = Textos.Pincel(color), BorderThickness = new Thickness(0, 2, 0, 0), Child = s };
     }
 
@@ -2961,8 +2968,8 @@ public partial class VentanaAlfa : Window
         var sw = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-            var build = await http.GetStringAsync("https://api.guildwars2.com/v2/build");
+            using var http = HttpApi.Crear(15);
+            await http.GetStringAsync("build");
             lineas.Add($"✔ API de GW2 responde ({sw.ElapsedMilliseconds} ms)");
         }
         catch (Exception ex) { lineas.Add("✖ La API de GW2 no responde: " + Textos.Error(ex)); Registro.Escribir("Diagnóstico (API): " + ex.Message); }

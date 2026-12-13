@@ -231,6 +231,7 @@ public static class Calendario
     /// <summary>Id del punto de interés de un código de chat de mapa ([&amp;B…]): byte 0x04 y el id en 4 bytes.</summary>
     public static int? IdDeChat(string? chat)
     {
+        chat = chat?.Trim();   // 3.8: en la wiki, alguno lleva un espacio delante (y ese evento se quedaba sin flecha)
         if (chat is null || !chat.StartsWith("[&") || !chat.EndsWith("]")) return null;
         try
         {
@@ -320,7 +321,7 @@ public static class Calendario
             if (_es is not null) return _es;
             try
             {
-                var ruta = Path.Combine(Rutas.GuiasIncluidas, "eventos-es.json");
+                var ruta = Rutas.Contenido("eventos-es.json");
                 _es = File.Exists(ruta) ? LeerTablaEs(File.ReadAllText(ruta)) : new();
             }
             catch (Exception ex) { Registro.Escribir("eventos-es.json: " + ex.Message); _es = new(); }

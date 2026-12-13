@@ -1,53 +1,147 @@
 {
- "_fuente": "ArenaNet, API oficial v1/event_details (centro de cada jefe) pasado a coordenadas del continente: [mapa, x, y]",
- "Admiral Taidha Covington": [
+ "_fuente": "ArenaNet, API oficial v1/event_details (centro de cada evento) pasado a coordenadas del continente: «grupo|evento»: [mapa, x, y, altura en metros]. Solo los que pasan siempre en el mismo sitio",
+ "core-wb|Admiral Taidha Covington": [
   73,
   48870.8,
-  33547.1
+  33547.1,
+  22.2
  ],
- "Svanir Shaman Chief": [
+ "core-wb|Svanir Shaman Chief": [
   28,
   56082.1,
-  29387.5
+  29387.5,
+  71.3
  ],
- "Megadestroyer": [
+ "core-wb|Megadestroyer": [
   39,
   51936.6,
-  39388.3
+  39388.3,
+  10.8
  ],
- "Fire Elemental": [
+ "core-wb|Fire Elemental": [
   35,
   40349.8,
-  33744.5
+  33744.5,
+  21.6
  ],
- "The Shatterer": [
+ "core-wb|The Shatterer": [
   20,
   62521.2,
-  29060.9
+  29060.9,
+  2.1
  ],
- "Great Jungle Wurm": [
-  34,
-  42366.7,
-  33177.1
- ],
- "Shadow Behemoth": [
+ "core-wb|Shadow Behemoth": [
   15,
   44825.8,
-  30045.2
+  30045.2,
+  2.2
  ],
- "Claw of Jormag": [
+ "core-wb|Claw of Jormag": [
   30,
   55877.4,
-  25415.4
+  25415.4,
+  15.6
  ],
- "Golem Mark II": [
+ "core-wb|Golem Mark II": [
   39,
   53988.8,
-  38924.3
+  38924.3,
+  -19.8
  ],
- "Tequatl the Sunless": [
+ "core-hwb|Tequatl the Sunless": [
   53,
   48440.4,
-  38557.6
+  38557.6,
+  -0.5
+ ],
+ "core-wb|Modniir Ulgoth": [
+  17,
+  48899.7,
+  26238.8,
+  30.3
+ ],
+ "core-wb|Great Jungle Wurm": [
+  34,
+  42366.7,
+  33177.1,
+  -0.1
+ ],
+ "core-la|Timberline Falls": [
+  29,
+  52369.3,
+  36658.5,
+  70.6
+ ],
+ "core-la|Iron Marches": [
+  25,
+  60572.7,
+  29238.5,
+  113.2
+ ],
+ "hot-ab|Battle in Tarir (Octovine)": [
+  1043,
+  34303.0,
+  33918.6,
+  53.5
+ ],
+ "lws3-ld|Saidra's Haven": [
+  1185,
+  45549.6,
+  26784.0,
+  45.8
+ ],
+ "lws3-ld|New Loamhurst": [
+  1185,
+  45604.0,
+  27554.4,
+  31.6
+ ],
+ "lws3-ld|Noran's Homestead": [
+  1185,
+  45286.7,
+  25673.3,
+  90.2
+ ],
+ "pof-co|Rounds 1 to 3": [
+  1210,
+  58349.2,
+  43614.4,
+  37.3
+ ],
+ "pof-co|Pinata/Reset": [
+  1210,
+  58698.1,
+  43747.1,
+  0.8
+ ],
+ "pof-er|Doppelganger": [
+  1228,
+  60483.5,
+  45438.2,
+  172.6
+ ],
+ "pof-td|Maws of Torment": [
+  1226,
+  59166.1,
+  51324.4,
+  283.4
+ ],
+ "pof-td|Junundu Rising": [
+  1226,
+  60964.2,
+  51541.4,
+  283.8
+ ],
+ "lws4-jb|Death-Branded Shatterer": [
+  1301,
+  64265.7,
+  56893.8,
+  36.0
+ ],
+ "lws5-bm|Defend Jora's Keep": [
+  1343,
+  58727.4,
+  18299.3,
+  87.1
  ]
 }

@@ -23,7 +23,8 @@ public sealed record EstadoJugador(
     float MapaCentroX = 0, float MapaCentroY = 0, float MapaEscala = 0,
     int BrujulaAncho = 0, int BrujulaAlto = 0, float BrujulaGiro = 0, bool BrujulaArriba = false, bool BrujulaRota = false,
     // 3.3: la cámara, para pintar el camino en el suelo
-    float CamX = 0, float CamY = 0, float CamZ = 0, float MiraY = 0, float Fov = 0)
+    float CamX = 0, float CamY = 0, float CamZ = 0, float MiraY = 0, float Fov = 0,
+    uint Build = 0)                      // 3.8: la versión del juego (para saber si hubo parche)
 {
     /// <summary>Metros por unidad de continente (1 unidad = 24 pulgadas).</summary>
     public const float MetrosPorUnidad = 0.6096f;
@@ -166,7 +167,7 @@ public sealed class EnlaceMumble : IDisposable
             MapaCentroX: F(Contexto + 68), MapaCentroY: F(Contexto + 72), MapaEscala: F(Contexto + 76),
             BrujulaAncho: BitConverter.ToUInt16(b, Contexto + 52), BrujulaAlto: BitConverter.ToUInt16(b, Contexto + 54), BrujulaGiro: F(Contexto + 56),
             BrujulaArriba: (ui & 0x02) != 0, BrujulaRota: (ui & 0x04) != 0,
-            CamX: F(556), CamY: F(560), CamZ: F(564), MiraY: F(572), Fov: id.Fov);
+            CamX: F(556), CamY: F(560), CamZ: F(564), MiraY: F(572), Fov: id.Fov, Build: U(Contexto + 44));
     }
 
     private static string Texto(byte[] b, int inicio, int caracteres)

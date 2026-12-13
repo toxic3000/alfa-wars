@@ -50,6 +50,9 @@ public sealed class MapaDibujo : FrameworkElement
         Dibujar();
     }
 
+    /// <summary>3.8: por dónde fuiste de verdad (al repetir una partida).</summary>
+    public IReadOnlyList<(double x, double y)> Andado { get; set; } = Array.Empty<(double, double)>();
+
     // ---------------- dónde cae cada cosa ----------------
 
     /// <summary>Encaja el mapa entero en el hueco, centrado. Píxeles por unidad del continente y la esquina.</summary>
@@ -164,6 +167,21 @@ public sealed class MapaDibujo : FrameworkElement
             }
             dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(0xA0, 0, 0, 0)), 6) { LineJoin = PenLineJoin.Round }, g);
             dc.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(0xE0, _color.R, _color.G, _color.B)), 3) { LineJoin = PenLineJoin.Round }, g);
+        }
+        if (Andado.Count > 1)
+        {
+            var g = new StreamGeometry();
+            using (var c = g.Open())
+            {
+                c.BeginFigure(En(Andado[0].x, Andado[0].y), false, false);
+                for (int i = 1; i < Andado.Count; i++)
+                {
+                    // Un punto de ruta no se anda: sin raya
+                    double s = Math.Abs(Andado[i].x - Andado[i - 1].x) + Math.Abs(Andado[i].y - Andado[i - 1].y);
+                    c.LineTo(En(Andado[i].x, Andado[i].y), s < 250, true);
+                }
+            }
+            dc.DrawGeometry(null, new Pen(Brushes.White, 2) { LineJoin = PenLineJoin.Round }, g);
         }
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         double r = _puntos.Count > 45 ? 9 : 12;

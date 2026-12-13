@@ -14,7 +14,7 @@ public static class Farmeo
 {
     public sealed record Ruta(string Clave, string Nombre, int Mapa, string Chat, float X, float Y, int Minutos, string Que);
     public sealed record Opcion(Ruta Ruta, int PorVuelta);
-    public sealed record Avance(int Ganado, int Faltan, int PorVuelta, bool Medido, int VueltasMas);
+    public sealed record Avance(int Ganado, int Faltan, int PorVuelta, bool Medido, int VueltasMas, int Comprado = 0, bool Esperando = false);
 
     private static Dictionary<string, Ruta>? _rutas;
     private static Dictionary<int, List<Opcion>> _materiales = new();
@@ -26,7 +26,7 @@ public static class Farmeo
         _rutas = new();
         try
         {
-            var ruta = Path.Combine(Guias.Rutas.GuiasIncluidas, "farmeo.json");
+            var ruta = Guias.Rutas.Contenido("farmeo.json");
             if (File.Exists(ruta)) Cargar(File.ReadAllText(ruta));
         }
         catch (Exception ex) { Registro.Escribir("farmeo.json: " + ex.Message); }
@@ -72,6 +72,7 @@ public static class Farmeo
     {
         A.FarmeoObjeto = objeto; A.FarmeoRuta = o.Ruta.Clave; A.FarmeoFaltaban = Math.Max(1, faltan);
         A.FarmeoInicio = cuenta?.Cantidad(objeto) ?? 0; A.FarmeoVueltas = 0;
+        A.FarmeoDesde = DateTime.UtcNow; A.FarmeoFinVuelta = default; A.FarmeoPorVuelta = 0; _bazar = 0;
         A.Guardar();
         return Llevar();
     }
@@ -85,7 +86,7 @@ public static class Farmeo
         return Explorador.IniciarDestino($"Farmear {nombre}: {r.Nombre}", r.Mapa, new Punto(TipoPunto.Destino, 0, r.Nombre, r.X, r.Y, 0, r.Chat));
     }
 
-    public static void OtraVuelta() { if (Actual is null) return; A.FarmeoVueltas++; A.Guardar(); Llevar(); }
+    public static void OtraVuelta() { if (Actual is null) return; A.FarmeoVueltas++; A.FarmeoFinVuelta = DateTime.UtcNow; A.Guardar(); Llevar(); }
 
     public static void Parar()
     {
@@ -99,16 +100,45 @@ public static class Farmeo
     {
         if (Actual is not { } f) return null;
         int tienes = cuenta?.Cantidad(f.objeto) ?? A.FarmeoInicio;
-        return Calcular(A.FarmeoInicio, tienes, A.FarmeoFaltaban, A.FarmeoVueltas, f.opcion.PorVuelta);
+        // 3.8: la API tarda unos 5 min en ver lo que sacas: hasta entonces, la media es la de antes (antes salía baja al acabar cada vuelta)
+        bool esperando = A.FarmeoVueltas > 0 && (cuenta is null || cuenta.Fecha.ToUniversalTime() < A.FarmeoFinVuelta + Retraso);
+        var a = Calcular(A.FarmeoInicio, tienes, A.FarmeoFaltaban, A.FarmeoVueltas, f.opcion.PorVuelta, _bazar, esperando, A.FarmeoPorVuelta);
+        if (a.Medido && !esperando && _medida != A.FarmeoFinVuelta) { _medida = A.FarmeoFinVuelta; if (A.FarmeoPorVuelta != a.PorVuelta) { A.FarmeoPorVuelta = a.PorVuelta; A.Guardar(); } }
+        // Con la vuelta siguiente a medias, la media es la que se tomó al acabar la anterior
+        return a.Medido && A.FarmeoPorVuelta > 0 ? a with { PorVuelta = A.FarmeoPorVuelta, VueltasMas = Vueltas(a.Faltan, A.FarmeoPorVuelta) } : a;
     }
 
-    internal static Avance Calcular(int inicio, int tienes, int faltaban, int vueltas, int estimado)
+    internal static readonly TimeSpan Retraso = TimeSpan.FromMinutes(5);
+    private static DateTime _medida;
+    private static int _bazar;   // lo que entró (+) o salió (−) por el Bazar desde que empezaste
+
+    /// <param name="bazar">Lo comprado menos lo vendido o puesto a la venta desde que empezaste: no es farmeo.</param>
+    /// <param name="esperando">La última vuelta aún no se ve en la API: se usa la media anterior (o lo típico).</param>
+    internal static Avance Calcular(int inicio, int tienes, int faltaban, int vueltas, int estimado, int bazar = 0, bool esperando = false, int anterior = 0)
     {
-        int ganado = Math.Max(0, tienes - inicio);
-        int faltan = Math.Max(0, faltaban - ganado);
-        bool medido = vueltas > 0 && ganado > 0;
-        int porVuelta = medido ? Math.Max(1, (int)Math.Round(ganado / (double)vueltas)) : estimado;
-        return new Avance(ganado, faltan, porVuelta, medido, Vueltas(faltan, porVuelta));
+        int ganado = Math.Max(0, tienes - inicio - bazar);
+        int faltan = Math.Max(0, faltaban - Math.Max(0, ganado + bazar));   // lo comprado también cuenta para la meta, no para la media
+        bool medido = esperando ? anterior > 0 : vueltas > 0 && ganado > 0;
+        int porVuelta = !medido ? estimado : esperando ? anterior : Math.Max(1, (int)Math.Round(ganado / (double)vueltas));
+        return new Avance(ganado, faltan, porVuelta, medido, Vueltas(faltan, porVuelta), Math.Max(0, bazar), esperando);
+    }
+
+    /// <summary>Lo que entró por el Bazar desde una fecha, menos lo vendido y lo que sigue puesto a la venta.</summary>
+    internal static int PorElBazar(int objeto, DateTime desde, IEnumerable<Comercio.Transaccion> historial, IEnumerable<Comercio.Orden> ordenes) =>
+        historial.Where(t => t.Id == objeto && t.Compra && t.Fecha.ToUniversalTime() >= desde).Sum(t => t.Cantidad)
+        // Una venta cuenta cuando la pusiste: las de órdenes de antes de empezar ya no estaban en tu cuenta
+        - ordenes.Where(o => o.Id == objeto && !o.Compra && o.Creada.ToUniversalTime() >= desde).Sum(o => o.Cantidad);
+
+    /// <summary>3.8: tras leer la cuenta, mira qué compraste (sin el permiso del Bazar no se puede saber).</summary>
+    public static async Task LeerBazar()
+    {
+        if (Actual is not { } f || A.FarmeoDesde == default) return;
+        try
+        {
+            var h = await Comercio.Bazar.Historial(); var o = await Comercio.Bazar.Ordenes();
+            if (Actual?.objeto == f.objeto) _bazar = PorElBazar(f.objeto, A.FarmeoDesde, h, o);
+        }
+        catch (Exception ex) { Registro.Escribir("Farmeo (compras del Bazar): " + ex.Message); }
     }
 
     /// <summary>Una línea para la meta: «Farmeando oricalco en Ribera Maldita · +120 de 424 · vuelta 3 · ~5 vueltas más».</summary>
@@ -119,7 +149,8 @@ public static class Farmeo
         if (a.Faltan == 0) return $"🌾 ¡Ya tienes todo el {nombre} que faltaba! Puedes parar de farmear.";
         return $"🌾 Farmeando {nombre} en {f.opcion.Ruta.Nombre} · llevas +{a.Ganado:N0} de {A.FarmeoFaltaban:N0} · "
             + (A.FarmeoVueltas > 0 ? $"{A.FarmeoVueltas} {(A.FarmeoVueltas == 1 ? "vuelta" : "vueltas")} hechas · " : "")
+            + (a.Comprado > 0 ? $"{a.Comprado:N0} comprados aparte · " : "")
             + $"~{a.VueltasMas} {(a.VueltasMas == 1 ? "vuelta" : "vueltas")} más ({(a.Medido ? "te da" : "suele dar")} ~{a.PorVuelta} por vuelta"
-            + (a.Medido ? ")" : "; tras tu primera vuelta lo ajusto con lo que saques)");
+            + (a.Esperando ? "; la última vuelta se verá en unos minutos)" : a.Medido ? ")" : "; tras tu primera vuelta lo ajusto con lo que saques)");
     }
 }

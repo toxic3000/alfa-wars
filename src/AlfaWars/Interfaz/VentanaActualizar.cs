@@ -76,6 +76,7 @@ public partial class VentanaAlfa
             if (p.Detalle.Length > 0) t.Inlines.Add(new System.Windows.Documents.Run("\n     " + p.Detalle) { Foreground = (System.Windows.Media.Brush)FindResource("Tenue"), FontSize = 12 });
             SaludLista.Children.Add(t);
         }
+        PintarSalud38();
     }
 
     /// <summary>3.5: «Volver a la versión anterior», si al actualizar se guardó.</summary>

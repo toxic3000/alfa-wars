@@ -13,7 +13,8 @@ public sealed record PrecioBazar(int Id, int Compra, int Venta, int Demanda, int
 {
     /// <summary>Lo que te llevas si vendes ya a la mejor oferta (menos el 15 % de comisión).</summary>
     // 0.9.11: como mucho lo que piden (antes 1.000 trofeos con 120 pedidos se contaban como si se vendieran los 1.000 a la mejor oferta)
-    public long NetoRapido(int n) => (long)Math.Floor((long)Compra * Math.Min(n, Math.Max(0, Demanda)) * 0.85);
+    /// <remarks>3.8: si se leyeron las ofertas (cantidades grandes), recorriéndolas de la mejor a la peor; si no, todo a la mejor.</remarks>
+    public long NetoRapido(int n) => n > 1 && Bazar.Ofertas(Id) is { } o ? Bazar.VenderYa(o, n).neto : (long)Math.Floor((long)Compra * Math.Min(n, Math.Max(0, Demanda)) * 0.85);
     /// <summary>Lo que te llevas si pones a la venta al precio más barato (menos el 15 %).</summary>
     public long NetoVenta(int n) => (long)Math.Floor((long)Venta * n * 0.85);
     /// <summary>
@@ -203,6 +204,47 @@ public static class Bazar
         {
             foreach (var i in lista) if (_precios.TryGetValue(i, out var p)) Estado.Precios[i] = p.Venta;
             return lista.Where(_precios.ContainsKey).ToDictionary(i => i, i => _precios[i]);
+        }
+    }
+
+    // ---- 3.8: ofertas de compra de verdad, para cantidades grandes
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, (DateTime fecha, List<(int precio, int cantidad)> ofertas)> _ofertas = new();
+    private static readonly TimeSpan ValenOfertas = TimeSpan.FromMinutes(15);
+    /// <summary>Las ofertas de compra leídas hace poco (null: no se han leído).</summary>
+    public static List<(int precio, int cantidad)>? Ofertas(int id) => _ofertas.TryGetValue(id, out var x) && DateTime.UtcNow - x.fecha < ValenOfertas ? x.ofertas : null;
+    internal static void PonerOfertas(int id, List<(int precio, int cantidad)> l) => _ofertas[id] = (DateTime.UtcNow, l);
+
+    /// <summary>Lo que te dan vendiendo <paramref name="n"/> ahora mismo, ya sin el 15 %: llena la mejor oferta, luego la siguiente… Y cuántos se venden.</summary>
+    public static (long neto, int vendidos) VenderYa(IEnumerable<(int precio, int cantidad)> ofertas, int n)
+    {
+        long bruto = 0; int quedan = n;
+        foreach (var (precio, cantidad) in ofertas.OrderByDescending(o => o.precio))
+        {
+            if (quedan <= 0) break;
+            int k = Math.Min(quedan, cantidad);
+            bruto += (long)precio * k; quedan -= k;
+        }
+        return ((long)Math.Floor(bruto * 0.85), n - Math.Max(0, quedan));
+    }
+
+    /// <summary>De cuáles merece la pena leer las ofertas: varios de algo y que, a la mejor oferta, valgan al menos 1 de oro.</summary>
+    internal static List<int> ParaMirarOfertas(IEnumerable<(PrecioBazar precio, int n)> l) =>
+        l.Where(x => x.n >= 10 && (long)x.precio.Compra * Math.Min(x.n, x.precio.Demanda) >= 10_000).OrderByDescending(x => (long)x.precio.Compra * Math.Min(x.n, x.precio.Demanda))
+            .Select(x => x.precio.Id).Distinct().Take(400).ToList();
+
+    /// <summary>Lee las ofertas de las cantidades grandes (de 200 en 200). Si falla, se queda la cuenta de siempre.</summary>
+    public static async Task LeerOfertas(IEnumerable<(PrecioBazar precio, int n)> l)
+    {
+        foreach (var lote in ParaMirarOfertas(l).Where(id => Ofertas(id) is null).Chunk(200))
+        {
+            if (EnPausa) return;
+            try
+            {
+                using var doc = JsonDocument.Parse(await Http.GetStringAsync("commerce/listings?ids=" + string.Join(",", lote)));
+                foreach (var e in doc.RootElement.EnumerateArray())
+                    PonerOfertas(e.GetProperty("id").GetInt32(), e.GetProperty("buys").EnumerateArray().Select(x => (x.GetProperty("unit_price").GetInt32(), x.GetProperty("quantity").GetInt32())).ToList());
+            }
+            catch (Exception ex) { Registro.Escribir("Bazar (ofertas): " + ex.Message); return; }
         }
     }
 

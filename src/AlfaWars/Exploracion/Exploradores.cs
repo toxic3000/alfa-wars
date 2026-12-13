@@ -22,7 +22,7 @@ public static class Exploradores
         _porMapa = new();
         try
         {
-            var ruta = Path.Combine(Guias.Rutas.GuiasIncluidas, "exploradores.json");
+            var ruta = Guias.Rutas.Contenido("exploradores.json");
             if (File.Exists(ruta)) Cargar(File.ReadAllText(ruta));
         }
         catch (Exception ex) { Registro.Escribir("exploradores.json: " + ex.Message); }

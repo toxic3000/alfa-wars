@@ -70,7 +70,13 @@ public sealed class GuiaJuego : VentanaJuego
     private EstadoGuia? _estadoBotones;
     private bool _haySeguir, _varios;
 
-    public Action? AlHecho, AlSaltar, AlParar, AlSeguir;
+    public Action? AlHecho, AlSaltar, AlParar, AlSeguir, AlFijar;
+    // 3.8: una pregunta con sus botones debajo de la ruta (no la tapa): la prueba guiada y «¿Atascado?»
+    private readonly Border _cajaPregunta;
+    private readonly TextBlock _preguntaTitulo, _preguntaTexto;
+    private readonly UniformGrid _preguntaBotones = new() { Columns = 2, Margin = new Thickness(0, 8, -6, -6) };
+    private DateTime _preguntaHasta;
+    private bool _fijar;
     public Action<bool>? AlVotar;   // 3.5: 👍 / 👎 a la flecha
     private readonly Border _voto;
     public Action<Punto>? AlCopiar;
@@ -113,10 +119,15 @@ public sealed class GuiaJuego : VentanaJuego
         no.Margin = new Thickness(8, 0, 0, 0);
         _cajaOferta = new Border { Visibility = Visibility.Collapsed, Child = new StackPanel { Children = { _ofertaTexto, new UniformGrid { Rows = 1, Margin = new Thickness(0, 10, 0, 0), Children = { si, no } } } } };
 
+        _preguntaTitulo = Texto(14, Blanco, true); _preguntaTitulo.TextWrapping = TextWrapping.Wrap;
+        _preguntaTexto = Texto(12.5, Tenue); _preguntaTexto.TextWrapping = TextWrapping.Wrap; _preguntaTexto.Margin = new Thickness(0, 3, 0, 0);
+        _cajaPregunta = new Border { Background = Fondo, CornerRadius = new CornerRadius(12), BorderBrush = Pincel("#62A4DA"), BorderThickness = new Thickness(1.5), Padding = new Thickness(13, 10, 13, 11), Margin = new Thickness(0, 6, 0, 0),
+            Visibility = Visibility.Collapsed, Child = new StackPanel { Children = { _preguntaTitulo, _preguntaTexto, _preguntaBotones } } };
+
         _marco = new Border { Background = Fondo, CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1.5), Padding = new Thickness(13, 11, 13, 11), Child = new StackPanel { Children = { _ruta, _cajaOferta } }, Cursor = Cursors.SizeAll };
         _aviso = Texto(13.5, Blanco, true); _aviso.TextWrapping = TextWrapping.Wrap;
         _cajaAviso = new Border { Background = Fondo, CornerRadius = new CornerRadius(10), BorderBrush = Pincel("#E0B04B"), BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 6, 0, 0), Child = _aviso, Visibility = Visibility.Collapsed };
-        Content = new StackPanel { Children = { _marco, _cajaAviso } };
+        Content = new StackPanel { Children = { _marco, _cajaPregunta, _cajaAviso } };
 
         MouseEnter += (_, _) => VerBotones(true);
         MouseLeave += (_, _) => VerBotones(false);
@@ -139,12 +150,14 @@ public sealed class GuiaJuego : VentanaJuego
     private void PonerBotones(EstadoGuia e, string? seguir)
     {
         bool varios = Explorador.Pendientes().Count > 1;
-        if (_estadoBotones == e && _haySeguir == seguir is not null && _varios == varios) return;
-        _estadoBotones = e; _haySeguir = seguir is not null; _varios = varios;
+        bool fijar = e == EstadoGuia.Terminado && AlFijar is not null && PuedeFijar;
+        if (_estadoBotones == e && _haySeguir == seguir is not null && _varios == varios && _fijar == fijar) return;
+        _fijar = fijar; _estadoBotones = e; _haySeguir = seguir is not null; _varios = varios;
         _botones.Children.Clear();
         void Uno(string t, string ayuda, Action a) { var b = Boton(Centro(t, "#FFFFFF"), a, ayuda); b.Margin = new Thickness(_botones.Children.Count == 0 ? 0 : 6, 0, 0, 0); _botones.Children.Add(b); }
         if (e == EstadoGuia.Terminado)
         {
+            if (fijar) Uno("📍 Es aquí", "Estás en el sitio del evento: la próxima vez la flecha te trae justo aquí", () => AlFijar?.Invoke());
             if (seguir is not null) Uno("▶ Seguir", seguir, () => AlSeguir?.Invoke());
             Uno("✕ Cerrar", "Quitar la ruta", () => AlParar?.Invoke());
         }
@@ -155,6 +168,23 @@ public sealed class GuiaJuego : VentanaJuego
             Uno("■ Parar", "Dejar de guiarme", () => AlParar?.Invoke());
         }
     }
+
+    /// <summary>3.8: estás en el mapa del evento al que te llevó: se puede fijar su sitio.</summary>
+    public bool PuedeFijar { get; set; }
+
+    public void Preguntar(string titulo, string texto, IEnumerable<(string rotulo, string ayuda, Action al)> botones, TimeSpan dura)
+    {
+        _preguntaTitulo.Text = titulo; _preguntaTexto.Text = texto; _preguntaTexto.Visibility = texto.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        _preguntaBotones.Children.Clear();
+        foreach (var (rotulo, ayuda, al) in botones)
+        {
+            var b = Boton(Centro(rotulo, "#FFFFFF"), () => { QuitarPregunta(); al(); }, ayuda);
+            b.Margin = new Thickness(0, 0, 6, 6); _preguntaBotones.Children.Add(b);
+        }
+        _preguntaHasta = dura == TimeSpan.MaxValue ? DateTime.MaxValue : DateTime.UtcNow + dura;
+    }
+    public bool Preguntando => DateTime.UtcNow < _preguntaHasta;
+    public void QuitarPregunta() => _preguntaHasta = DateTime.MinValue;
 
     /// <summary>3.5: enseña o quita la pregunta «¿Te llevó bien la flecha?».</summary>
     public void PedirVoto(bool ver)
@@ -181,10 +211,11 @@ public sealed class GuiaJuego : VentanaJuego
     {
         bool oferta = (p is null || p.Estado == EstadoGuia.Terminado) && DateTime.UtcNow < _ofertaHasta;
         if (oferta) p = null;   // entraste en otro mapa: la pregunta, en vez del «¡terminado!» del anterior
+        _cajaPregunta.Visibility = Preguntando ? Visibility.Visible : Visibility.Collapsed;
         _ruta.Visibility = p is null ? Visibility.Collapsed : Visibility.Visible;
         _cajaOferta.Visibility = oferta ? Visibility.Visible : Visibility.Collapsed;
         _marco.Visibility = p is not null || oferta ? Visibility.Visible : Visibility.Collapsed;
-        if (p is null) { _marco.BorderBrush = Pincel("#668BE04E"); return oferta || _cajaAviso.Visibility == Visibility.Visible; }
+        if (p is null) { _marco.BorderBrush = Pincel("#668BE04E"); return oferta || Preguntando || _cajaAviso.Visibility == Visibility.Visible; }
         var color = Pincel(p.Tipo is { } t ? VisualRuta.Color(t) : "#8BE04E");
         bool ir = p.Estado == EstadoGuia.Ir;
         _aro.Stroke = color; _flecha.Fill = color; _metros.Foreground = color; _barra.Background = color;
@@ -193,11 +224,11 @@ public sealed class GuiaJuego : VentanaJuego
         _icono.Visibility = ir ? Visibility.Collapsed : Visibility.Visible;
         _icono.Text = p.Estado == EstadoGuia.OtroMapa ? "➤" : p.Icono; _icono.Foreground = color;
         _giro.Angle = p.Angulo;
-        _metros.Text = p.Metros < 8 ? "¡Es aquí!" : p.Metros >= 1000 ? $"{p.Metros / 1000:0.0} km" : $"{p.Metros:0} m";
+        _metros.Text = p.Metros < 8 ? (p.Altura.Length > 0 && p.Altura[0] is '▲' or '▼' ? "Justo aquí, en otra altura" : "¡Es aquí!") : p.Metros >= 1000 ? $"{p.Metros / 1000:0.0} km" : $"{p.Metros:0} m";
         _metros.Visibility = ir ? Visibility.Visible : Visibility.Collapsed;
         _donde.Text = p.Estado == EstadoGuia.OtroMapa ? "Ve a " + p.Donde : ir ? $"{p.Icono}  {p.Donde}" : p.Donde;
         // De lejos basta con adónde; qué hacer allí, al llegar
-        _que.Text = string.Join("\n", new[] { p.Reloj, !ir || (p.Metros < 40 && p.Reloj.Length == 0) ? p.Que : "" }.Where(x => x.Length > 0));
+        _que.Text = string.Join("\n", new[] { p.Reloj, p.Altura, !ir || (p.Metros < 40 && p.Reloj.Length == 0) ? p.Que : "" }.Where(x => x.Length > 0));
         _que.Visibility = _que.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _copiar = p.Atajo;
         _atajo.Visibility = p.Atajo is null ? Visibility.Collapsed : Visibility.Visible;

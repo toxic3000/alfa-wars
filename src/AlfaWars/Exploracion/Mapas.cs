@@ -15,6 +15,9 @@ public sealed record MapaInfo(int Id, string Nombre, string Region, int Continen
 /// <summary>Un punto a descubrir o completar, en coordenadas del continente (las de la API).</summary>
 public sealed record Punto(TipoPunto Tipo, int Id, string Nombre, float X, float Y, int Nivel = 0, string? Chat = null)
 {
+    /// <summary>3.8: a qué altura está, en metros (como la del personaje), si se sabe: la API de los mapas no la da.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public float? Altura { get; init; }
+
     public string Clave => $"{(int)Tipo}:{Id}";
 
     /// <summary>Puntos de ruta, de interés y vistas se descubren al llegar; corazones, desafíos y maestrías hay que hacerlos.</summary>

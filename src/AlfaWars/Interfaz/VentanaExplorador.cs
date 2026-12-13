@@ -148,6 +148,8 @@ public partial class VentanaAlfa
         var porQue = Explorador.PorQueCompleto(m.Id);
         if (porQue is not null && _puntosFicha.Count > 0)
             MapaInfoTexto.Text = $"✔ Lo tienes completo ({porQue}). Si en el juego aún te falta algo, pulsa «Aún me falta algo».";
+        else if (Explorador.Sugerido(m.Id) && _puntosFicha.Count > 0)   // 3.8: los logros son de la cuenta: solo se pregunta
+            MapaInfoTexto.Text += $". Según tus logros (de toda la cuenta), ya exploraste sus zonas: si {(Explorador.Personaje == "(sin personaje)" ? "este personaje" : Datos.Privacidad.Personaje(Explorador.Personaje))} lo tiene completo, pulsa «Ya lo tengo al 100 %».";
         BotonCompleto.Content = porQue is null ? "✔ Ya lo tengo al 100 %" : "Aún me falta algo";
         BotonCompleto.ToolTip = porQue is null ? "Si en el juego ya tienes este mapa completo, no te lo vuelvo a pedir con este personaje"
             : "Vuelve a contar los puntos de este mapa como pendientes";

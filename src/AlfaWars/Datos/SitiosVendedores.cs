@@ -21,7 +21,7 @@ public static class SitiosVendedores
             _sitios = new(StringComparer.OrdinalIgnoreCase);
             try
             {
-                var ruta = Path.Combine(Guias.Rutas.GuiasIncluidas, "vendedores-sitios.json");
+                var ruta = Guias.Rutas.Contenido("vendedores-sitios.json");
                 if (File.Exists(ruta)) Cargar(File.ReadAllText(ruta));
             }
             catch (Exception ex) { Registro.Escribir("vendedores-sitios.json: " + ex.Message); }

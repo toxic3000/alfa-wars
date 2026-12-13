@@ -29,9 +29,11 @@ public sealed class SesionFarmeo
     public long? Total { get; set; }
     public long? TotalListado { get; set; }
     public long? Oro { get; set; }
+    /// <summary>3.8: terminada, a la espera de una lectura que ya vea lo último que conseguiste.</summary>
+    public bool Cerrando { get; set; }
 
     public TimeSpan Duracion => TimeSpan.FromSeconds(Segundos);
-    public long? PorHora => Total is long t && Segundos >= 180 ? (long)(t / (Segundos / 3600)) : null;
+    public long? PorHora => Total is long t && Segundos >= Balance.MinimoPorHora.TotalSeconds ? (long)(t / (Segundos / 3600)) : null;
 }
 
 /// <summary>Un objeto que entró (cantidad positiva) o salió (negativa) y lo que vale.</summary>
@@ -43,8 +45,10 @@ public sealed record Balance(TimeSpan Duracion, long Oro, long ObjetosYa, long O
     /// <summary>Oro + objetos vendiéndolos ya a la mejor oferta (ya sin el 15 %).</summary>
     public long Total => Oro + ObjetosYa;
     public long TotalListado => Oro + ObjetosListado;
-    /// <summary>Por hora (null con menos de 3 minutos de juego: con tan poco la cifra no dice nada).</summary>
-    public long? PorHora => Duracion.TotalHours >= 0.05 ? (long)(Total / Duracion.TotalHours) : null;
+    /// <summary>3.8: 15 minutos (antes 3): la API va unos 5 min por detrás, y con menos la cifra engañaba.</summary>
+    public static readonly TimeSpan MinimoPorHora = TimeSpan.FromMinutes(15);
+    /// <summary>Por hora (null: aún midiendo).</summary>
+    public long? PorHora => Duracion >= MinimoPorHora ? (long)(Total / Duracion.TotalHours) : null;
     public int SinPrecio => Objetos.Count(o => o.SinPrecio);
 }
 
@@ -80,7 +84,7 @@ public static class Sesiones
                 var con = g.Where(h => h.Total is not null && h.Segundos > 0).ToList();
                 double horas = g.Sum(h => h.Segundos) / 3600.0;
                 double horasCon = con.Sum(h => h.Segundos) / 3600.0;
-                long? media = horasCon >= 0.05 ? (long)(con.Sum(h => h.Total!.Value) / horasCon) : null;
+                long? media = horasCon >= Balance.MinimoPorHora.TotalHours ? (long)(con.Sum(h => h.Total!.Value) / horasCon) : null;
                 return (g.First().Nombre.Trim(), g.Count(), media, g.Select(h => h.PorHora).Where(x => x is not null).Max(), horas);
             })
             .OrderByDescending(x => x.Item3 ?? long.MinValue).ToList();
@@ -182,6 +186,9 @@ public static class Sesiones
     /// <summary>Tras cada lectura de la cuenta: el tiempo jugado y el balance de la sesión activa, para el panel.</summary>
     public static async Task Refrescar(DatosCuenta? c, Catalogo? cat, bool jugando)
     {
+        // 3.8: si sigues jugando tras terminarla, la última lectura traería también lo de después: se queda como estaba
+        foreach (var h in A.Hechas.Where(h => h.Cerrando && SiguioJugando(h.Fin ?? DateTime.MinValue, DateTime.UtcNow, jugando)).ToList()) { Limpiar(h); Guardar(); }
+        if (c is not null) await CerrarPendientes(c, cat);
         if (Activa is not { } s) return;
         Tic(s, DateTime.UtcNow, jugando);
         if (DateTime.UtcNow - _guardada > TimeSpan.FromMinutes(5)) Guardar();   // el tiempo jugado, de vez en cuando (no cada minuto)
@@ -202,10 +209,36 @@ public static class Sesiones
         if (!ReferenceEquals(s, A.Activa)) return;   // la descartaron mientras tanto
         if (b is not null) { s.Total = b.Total; s.TotalListado = b.TotalListado; s.Oro = b.Oro; }
         s.Fin = DateTime.UtcNow;
-        s.Objetos0 = new(); s.Cartera0 = new();   // lo que ya no hace falta para el historial (era lo que más ocupaba)
+        // 3.8: lo de los últimos minutos aún no está en la API: la foto del principio se guarda un rato más y, con la primera lectura que
+        // ya lo vea, se corrige el resultado (solo si no seguiste jugando: si no, contaría lo de después)
+        s.Cerrando = c is not null;
+        if (!s.Cerrando) Limpiar(s);
         A.Hechas.Insert(0, s);
         while (A.Hechas.Count > 50) A.Hechas.RemoveAt(A.Hechas.Count - 1);
         Cerrar();
+    }
+
+    private static void Limpiar(SesionFarmeo s) { s.Cerrando = false; s.Objetos0 = new(); s.Cartera0 = new(); }   // lo que más ocupa, y ya no hace falta
+
+    /// <summary>La lectura que cierra la sesión: pasados 5 min del final, para que la API ya lo sepa todo, y antes de 12 (después es otra cosa).</summary>
+    internal static bool? EsLaFinal(DateTime fin, DateTime lectura) => lectura < fin.AddMinutes(5) ? null : lectura <= fin.AddMinutes(12);
+
+    internal static bool SiguioJugando(DateTime fin, DateTime ahora, bool jugando) => jugando && ahora > fin.AddMinutes(2);
+
+    private static async Task CerrarPendientes(DatosCuenta c, Catalogo? cat)
+    {
+        foreach (var s in A.Hechas.Where(h => h.Cerrando).ToList())
+        {
+            if (c.Guardada || EsLaFinal(s.Fin ?? DateTime.MinValue, c.Fecha.ToUniversalTime()) is not { } vale) continue;
+            if (vale && A.Activa is null)
+                try
+                {
+                    Bazar.OlvidarOrdenes();
+                    if (await Calcular(s, c, cat) is { } b) { s.Total = b.Total; s.TotalListado = b.TotalListado; s.Oro = b.Oro; }
+                }
+                catch (Exception ex) { Registro.Escribir("Sesión de farmeo (última lectura): " + ex.Message); }
+            Limpiar(s); Guardar();
+        }
     }
 
     public static void Descartar() => Cerrar();

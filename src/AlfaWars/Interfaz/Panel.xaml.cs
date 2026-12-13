@@ -30,6 +30,7 @@ public partial class Panel : Window
     private Superposicion? _superposicion;
     /// <summary>3.2: lo de dentro del juego (para calibrar desde Ajustes).</summary>
     internal Superposicion? EnJuego => _superposicion;
+    internal bool Grabando => _grabadora.Grabando;   // 3.8
     /// <summary>3.2: ¿funciona Ctrl+Alt+C? (otro programa puede tenerlo, o chocar con AltGr). Sin él no se puede calibrar.</summary>
     internal bool CalibrarPosible => !_atajosOcupados.Contains(11) && !_atajosChocan.Contains(11);
 
@@ -206,6 +207,7 @@ public partial class Panel : Window
         var antes = _jugador?.Personaje;
         bool estabaFuera = _jugador is null;
         _jugador = _enlace.Leer();
+        SeguirPartida(_jugador, _enlace.Cargando);   // 3.8
         var ritmo = TimeSpan.FromMilliseconds(_jugador is null ? 500 : 100);
         if (_reloj.Interval != ritmo) _reloj.Interval = ritmo;
         // Al volver al juego (o abrirlo) con la cuenta leída hace más de un minuto: se lee ya, sin esperar al reloj
@@ -258,6 +260,7 @@ public partial class Panel : Window
         RevisarMapa();
         foreach (var punto in Explorador.Actualizar(_jugador))
         {
+            if (punto.SeDescubreAlLlegar || punto.Tipo == TipoPunto.Destino) PuntoHecho(punto);   // 3.8: los demás avisan al irte de ellos
             Avisar(Explorador.Mapa is { } mh && Explorador.EsDuda(mh.Id, punto) ? $"¿Hecho? {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre} (si no, búscalo en Rutas)" : $"✔ {Punto.NombreTipo(punto.Tipo)}: {punto.Nombre}");
             Sonar();
         }
@@ -362,6 +365,7 @@ public partial class Panel : Window
             if (_primeraLectura) Diagnostico.Marca("api: avisos del Bazar");
             _primeraLectura = false;
             var despues = ObjetivoPasosPendientes();
+            await CuentaLeida();   // 3.8
             if (antes is int a && despues is int d && d < a) Avisar($"✔ Avanzaste en tu meta: " + (d == 1 ? "queda 1 paso" : $"quedan {d} pasos"));
             Pintar();
             }
@@ -430,7 +434,7 @@ public partial class Panel : Window
         if (_ajustes.ExplorarAlEntrar) { _ = Explorador.Iniciar(m); return; }
         if (!_ajustes.OfrecerExploracion || _ajustes.Silencio) return;   // 3.5: en silencio, tampoco
         // 3.1: los mapas que ya tienes completos (lo dijiste, o marcaste todos sus puntos) no se vuelven a ofrecer
-        if (Explorador.Completo(m.Id, _jugador.Personaje)) return;   // 3.6: también si tus logros dicen que lo exploraste entero
+        if (Explorador.Completo(m.Id, _jugador.Personaje) || Explorador.Sugerido(m.Id, _jugador.Personaje)) return;   // 3.6: también si tus logros dicen que lo exploraste entero
         if (Mapas.PuntosEnCache(m.Id) is { Count: > 0 } pts && Explorador.Cuenta(m.Id, pts) is var (h, tot) && tot > 0 && h >= tot) return;
         _ofrecido = m;
         OfertaTexto.Text = $"{m.Nombre} (niveles {m.NivelMin}–{m.NivelMax}). ¿Te guío para explorarlo?";
@@ -458,7 +462,7 @@ public partial class Panel : Window
     }
 
     // 0.9.10: sin exploración en marcha (o con el mapa ya hecho) no suenan ni dicen «hecho» (antes, siempre)
-    private void ExpHecho_Click(object s, RoutedEventArgs e) { if (!Explorador.Activo || Explorador.Actual is null) return; Explorador.Hecho(); PasoCumplido(); }
+    private void ExpHecho_Click(object s, RoutedEventArgs e) { if (!Explorador.Activo || Explorador.Actual is not { } p) return; PuntoHecho(p); Explorador.Hecho(); PasoCumplido(); }
     private void ExpSaltar_Click(object s, RoutedEventArgs e) => Explorador.Saltar();
     private void ExpRecalcular_Click(object s, RoutedEventArgs e) { if (!Explorador.Activo || Explorador.Actual is null) return; Explorador.Recalcular(); Avisar("⟳ Ruta reordenada desde aquí"); }
 

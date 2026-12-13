@@ -11,6 +11,8 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
 {
     /// <summary>3.4: de camino a un evento, cuánto falta para que empiece («⏰ Empieza en 4 min»).</summary>
     public string Reloj { get; init; } = "";
+    /// <summary>3.8: cuánto más arriba o más abajo está, si se sabe.</summary>
+    public string Altura { get; init; } = "";
 
     /// <summary>El paso de ahora, o null si no sigues ninguna ruta.</summary>
     public static PasoGuia? Ahora(EstadoJugador? j)
@@ -32,7 +34,8 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
             var (donde, que) = Explorador.Modo switch
             {
                 TipoRuta.Mision => ("¡Ya estás!", "Sigue la estrella verde del juego"),
-                TipoRuta.Destino when Explorador.Cita is { } c => ("¡Es aquí!", ahora < c.empieza ? "Espera por esta zona" : "Busca el círculo naranja del mapa"),
+                TipoRuta.Destino when Explorador.Cita is { } c => Explorador.SitioExacto ? ("¡Es aquí!", ahora < c.empieza ? "Espera por esta zona" : "Busca el círculo naranja del mapa")
+                    : ("Es por aquí cerca", "Busca el círculo naranja del mapa"),   // 3.8: no decir «es aquí» donde no es
                 // 3.6: farmeando, al llegar: qué hacer en el mapa
                 TipoRuta.Destino when Objetivos.Farmeo.Actual is { } f && Explorador.NombreDestino?.StartsWith("Farmear ", StringComparison.Ordinal) == true
                     => ("¡A farmear!", f.opcion.Ruta.Que),
@@ -51,7 +54,7 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
             return new(EstadoGuia.OtroMapa, p.Icono, p.Tipo, m.Nombre, "Abre el mapa (M): te marco el camino y dónde viajar", 0, 0, Explorador.SoloMapa(p) ? "" : nombre, avance, DelEvento(p) ?? PuntoDeRutaDe(m.Id, p)) { Reloj = reloj };
         var luego = pend.Count > 1 ? (SinNombre(pend[1]) ? Punto.NombreTipo(pend[1].Tipo) : pend[1].Nombre) : "";
         var (metros, ang) = Mapas.Rumbo(j, p);
-        return new(EstadoGuia.Ir, p.Icono, p.Tipo, nombre, Que1(p), metros, ang, luego, avance, Explorador.Atajo(j)) { Reloj = reloj };
+        return new(EstadoGuia.Ir, p.Icono, p.Tipo, nombre, Que1(p), metros, ang, luego, avance, Explorador.Atajo(j)) { Reloj = reloj, Altura = p.Tipo == TipoPunto.Corazon || p.Tipo == TipoPunto.Destino && p.Altura is null ? "" : Alturas.Texto(j.Y, Alturas.De(m.Id, p), metros) };
     }
 
     /// <summary>Los que se llaman como su tipo («Punto de héroe», «Vista 3»): el nombre no dice nada que no diga el icono.</summary>
