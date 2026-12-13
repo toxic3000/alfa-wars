@@ -33,10 +33,7 @@
       "bloques": [
         {"t": "intro", "texto": "O Alfa Wars é um programa para Windows que acompanha você enquanto joga Guild Wars 2: diz o que vale a pena fazer hoje, quando começa cada world boss, quanto vale o que você tem, como chegar às suas metas e que caminho seguir para conseguir qualquer item, de um material a uma lendária. Dentro do jogo, um lobo ao lado dos ícones do canto superior esquerdo abre o menu dele: você escolhe o que fazer e segue as setas no chão."},
         {"t": "ilustracion", "id": "flujo", "e": {"juego": "Guild Wars 2", "juego_tx": "Seu jogo, sem mexer nele", "mumble": "MumbleLink: mapa, posição e personagem", "alfa": "Alfa Wars", "alfa_tx": "A janela, o lobo e o menu dele, no seu PC", "api": "API oficial: sua conta (com sua chave)", "anet": "ArenaNet", "anet_tx": "A API oficial do Guild Wars 2", "nunca": "O Alfa Wars só lê: nunca escreve no jogo nem aperta teclas por você."}, "pie": "De onde o Alfa Wars tira o que sabe."},
-        {
-          "t": "nota",
-          "texto": "**O que há de novo até a 3.6.** Desde a 2.0 chegaram: as **maestrias** (o que seus pontos não gastos já pagam e as conquistas que dão mastery point mais próximas), o **arsenal lendário** (os slots que faltam, o que mais te serve e a lendária mais próxima), **revisar o equipamento** dos seus personagens e os **aniversários** deles, **rotas** de lendárias sem buracos nem centenas de baús diários, o **meta evento de que você precisa** e, na 3.0, **Tu cuenta en un vistazo** (Sua conta num relance), em Inicio. **Na 3.1:** o Alfa Wars **dentro do jogo**: o lobo ao lado dos ícones do jogo abre o menu dele (o que antes era o painel) e a rota do seu guia é desenhada sobre o mapa e o minimapa; a aba **Metas** (fazer ouro, subir de nível, lendárias e coleções); **Para ti** (Para você), em Inicio; **Preparando Alfa Wars**, que baixa os dados antes de tudo; uma janela só, e cartões e abas mais claros. **Na 3.2:** o Alfa Wars **se atualiza sozinho** (um aviso no alto da janela, com **Actualizar ahora**, Atualizar agora), **Calibrar con el juego** (calibrar com o jogo) para a rota cair no lugar, o **relatório de saúde** em Ajustes, e o lobo não cobre mais o ícone da Black Lion Trading Company. **Na 3.3:** **setas no chão** do jogo até o seu destino, rotas do que você quiser (hero points, missões, eventos…), e **Inicio** e **Guías** (Guias) muito mais visuais. **Na 3.4:** **abre sem espera**, o botão **¿Qué hago ahora?** (O que faço agora?) e **Llévame** (Me leve) até os eventos. **Na 3.5:** menos coisas e nada que incomode: **7 grupos** em vez de 12 abas, **Ajustes** em dois níveis, só 3 atalhos, um modo **Silencio** (Silêncio), no máximo 3 sugestões por sessão e **Volver a la versión anterior** (Voltar à versão anterior); e o **¿Qué hago ahora?** aprende com o que você escolhe e monta um **plano de 1 hora**. **Na 3.6:** cada passo das suas metas te leva ao **vendedor**, ao **Bazar** ou a **farmar** (com as voltas que faltam), os mapas que você já tem em 100 % não são mais sugeridos, e o lobo se parece com os ícones do jogo."
-        },
+        {"t": "nota", "texto": "**Na 3.7:** ao abrir o mapa do jogo, uma **linha pontilhada** até os destinos de outro mapa. **Na 3.8:** setas com **altura**, **¿Atascado?** (Travou?) e **Es aquí** (É aqui); o **¿Qué hago ahora?** conta a viagem e o tempo que você leva de verdade; o resumo de **Tu última partida** (Sua última sessão); contas de ouro mais justas; dados que se corrigem sozinhos, e **Probar** (Testar) e **Grabar partida** (Gravar sessão) no menu do lobo."},
         {"t": "h", "texto": "O que ele faz e o que não faz"},
         {
           "t": "tarjetas",
@@ -68,6 +65,10 @@
           "pie": "Cada grupo, com o nome exatamente como aparece na tela."
         },
         {"t": "consejo", "texto": "Não sabe onde está algo? Aperte [[Ctrl]]+[[K]] (**Buscar o ir a…**, Buscar ou ir a…) e digite o que procura em espanhol: «vender», «jefes», «karma», «copia»… Ele leva você ao grupo, à ação ou ao item. Com «qué es» (o que é) ele explica termos do jogo."},
+        {
+          "t": "nota",
+          "texto": "**O que há de novo até a 3.6.** Desde a 2.0 chegaram: as **maestrias** (o que seus pontos não gastos já pagam e as conquistas que dão mastery point mais próximas), o **arsenal lendário** (os slots que faltam, o que mais te serve e a lendária mais próxima), **revisar o equipamento** dos seus personagens e os **aniversários** deles, **rotas** de lendárias sem buracos nem centenas de baús diários, o **meta evento de que você precisa** e, na 3.0, **Tu cuenta en un vistazo** (Sua conta num relance), em Inicio. **Na 3.1:** o Alfa Wars **dentro do jogo**: o lobo ao lado dos ícones do jogo abre o menu dele (o que antes era o painel) e a rota do seu guia é desenhada sobre o mapa e o minimapa; a aba **Metas** (fazer ouro, subir de nível, lendárias e coleções); **Para ti** (Para você), em Inicio; **Preparando Alfa Wars**, que baixa os dados antes de tudo; uma janela só, e cartões e abas mais claros. **Na 3.2:** o Alfa Wars **se atualiza sozinho** (um aviso no alto da janela, com **Actualizar ahora**, Atualizar agora), **Calibrar con el juego** (calibrar com o jogo) para a rota cair no lugar, o **relatório de saúde** em Ajustes, e o lobo não cobre mais o ícone da Black Lion Trading Company. **Na 3.3:** **setas no chão** do jogo até o seu destino, rotas do que você quiser (hero points, missões, eventos…), e **Inicio** e **Guías** (Guias) muito mais visuais. **Na 3.4:** **abre sem espera**, o botão **¿Qué hago ahora?** (O que faço agora?) e **Llévame** (Me leve) até os eventos. **Na 3.5:** menos coisas e nada que incomode: **7 grupos** em vez de 12 abas, **Ajustes** em dois níveis, só 3 atalhos, um modo **Silencio** (Silêncio), no máximo 3 sugestões por sessão e **Volver a la versión anterior** (Voltar à versão anterior); e o **¿Qué hago ahora?** aprende com o que você escolhe e monta um **plano de 1 hora**. **Na 3.6:** cada passo das suas metas te leva ao **vendedor**, ao **Bazar** ou a **farmar** (com as voltas que faltam), os mapas que você já tem em 100 % não são mais sugeridos, e o lobo se parece com os ícones do jogo."
+        },
         {
           "t": "teclas",
           "titulo": "Atalhos de teclado (na janela)",
@@ -168,7 +169,7 @@
                 "**Explorar el mapa** (explorar o mapa), **Puntos de héroe** (hero points) ou **Puntos de dominio** (mastery points): começa no seu mapa; se não faltar mais nada ali, leva você a outro.",
                 "**Misión** (missão): as próximas da sua história, ou busque outra pelo nome.",
                 "**Ir a un evento** (ir a um evento): os próximos, direto para lá.",
-                "**Más** (mais): **Puntos de ruta** (waypoints), **Vistas**, **Corazones** (corações), **Silencio** (silêncio: dentro do jogo, nada que você não peça), **Abrir Alfa Wars** e **Ajustes** (configurações).",
+                "**Más** (mais): **Puntos de ruta** (waypoints), **Vistas**, **Corazones** (corações), **Silencio** (silêncio: dentro do jogo, nada que você não peça), **Grabar partida** (gravar sessão) e **Probar** (testar; explicados no capítulo de configurações), **Abrir Alfa Wars** e **Ajustes** (configurações).",
                 "Se ele já está guiando você, **Parar** remove a rota."
               ]
             }
@@ -206,7 +207,7 @@
             }
           ]
         },
-        {"t": "nota", "texto": "O caminho vai sempre em linha reta: não contorna montanhas nem sabe se é preciso subir ou descer a uma caverna. Se der de cara com uma parede, procure você a passagem. No PvP e no WvW ele não aparece."},
+        {"t": "nota", "texto": "O caminho é sempre em linha reta: não contorna montanhas. **A altura** («32 m más arriba», 32 m acima; «12 m más abajo», 12 m abaixo) aparece no quadrinho a partir da segunda vez: o GW2 não a publica, então o Alfa Wars a anota quando você passa a pé pelo ponto. Se ele não souber e você estiver em cima sem ver o ponto, avisa que pode estar em outro andar. Em PvP e WvW o caminho não aparece."},
         {"t": "h", "texto": "O quadrinho"},
         {
           "t": "dos",
@@ -227,6 +228,8 @@
             }
           ]
         },
+        {"t": "h", "texto": "¿Atascado? (Travou?)"},
+        {"t": "dos", "img": "juego-atascado", "lado": "der", "prop": "40", "pie": "Um ponto que fica mais acima e as quatro saídas (desenho de exemplo).", "bloques": [{"t": "lista", "titulo": "Se você está há 2 minutos se movendo sem chegar mais perto, o quadrinho pergunta, uma única vez por ponto:", "items": ["**Otro camino** (outro caminho): copia o código de outro waypoint próximo.", "**Ver en la wiki** (ver na wiki): abre a wiki do GW2 para buscar esse ponto ou o mapa dele.", "**Al final** (no final): deixa para o final e segue para o próximo.", "**Ya llego** (já chego): você continua como estava."]}]},
         {"t": "h", "texto": "Sem incomodar"},
         {
           "t": "dos",
@@ -259,6 +262,7 @@
           ]
         },
         {"t": "nota", "texto": "A rota só aparece no mapa do guia que você segue. A posição de cada ponto é calculada com o que o jogo publica (MumbleLink); se no seu PC os pontos não batem com o mapa, calibre com o jogo ou use o ajuste da escala."},
+        {"t": "p", "texto": "**Se o destino está em outro mapa**, abra o mapa do jogo ([[M]]): uma **linha pontilhada** vai do seu personagem até lá, com o waypoint para onde viajar marcado em dourado."},
         {"t": "h", "texto": "Calibrar com o jogo"},
         {"t": "p", "texto": "**Na primeira vez** que você abre o mapa grande com uma rota em andamento, a calibração começa sozinha: ponha o mouse em cima da seta do seu personagem e aperte [[Ctrl]]+[[Alt]]+[[C]], ou feche o mapa se não quiser."},
         {"t": "img", "img": "ajustes-juego", "pie": "Ajustes → Más opciones → Dentro del juego: o ajuste da escala da rota e, embaixo, «Calibrar con el juego…»."},
@@ -320,7 +324,11 @@
           "texto": "Com **1 hora**, o **¿Qué hago ahora?** (O que faço agora?) também oferece um **Plan de 1 hora** (Plano de 1 hora): até três coisas diferentes que cabem juntas (um boss que vai começar, sua história, uma rota…). O que tem horário vem primeiro e, ao terminar cada uma, as setas passam sozinhas para a próxima. E ele aprende: o que você costuma escolher com **Llévame** (Me leve) sobe, e o que você pula com **Otra idea** (Outra ideia) desce (fica salvo só no seu PC)."
         },
         {"t": "img", "img": "inicio-plan", "pie": "«¿Qué hago ahora?» com 1 hora e, embaixo, o plano: um boss e depois sua história."},
+        {"t": "lista", "titulo": "Desde a 3.8, também:", "items": ["**Conta a viagem**: não sugere eventos que acabam antes de você chegar.", "**Seus tempos**: a partir da terceira vez, os minutos são os que você leva, não uma estimativa. São medidos enquanto você joga e ficam no seu PC.", "**No me interesa** (não me interessa; no jogo e na janela) remove uma sugestão por 30 dias.", "**Enquanto você espera** um evento, ele oferece algo por perto que dê tempo de fazer e avisa a hora de voltar."]},
         {"t": "nota", "texto": "Tudo o que ficava em Inicio continua lá, em **Ver todos mis datos**: **Tu plan de hoy** (seu plano de hoje), **Tu cuenta en un vistazo** (sua conta num relance) e **Para ti** (para você), explicados mais abaixo."},
+        {"t": "h", "texto": "Tu última partida (Sua última sessão)"},
+        {"t": "p", "texto": "Ao fechar o jogo, **Para ti** (Para você) resume a sessão: quanto durou, por quantos pontos você passou, a quais eventos foi, a mudança no ouro, quanto suas metas avançaram e por onde continuar. O **×** remove o resumo."},
+        {"t": "img", "img": "inicio-partida", "pie": "«Tu última partida», em Para ti (com dados inventados)."},
         {"t": "h", "texto": "Cartões recolhíveis"},
         {"t": "img", "img": "hoy-plegadas", "pie": "Hoy com dois cartões recolhidos: «Cofres de mapa» (Baús de mapa) e «Mazmorras» (Masmorras)."},
         {"t": "lista", "titulo": "Quase tudo na janela fica em cartões, e os que você não usa podem ser recolhidos:", "items": ["clique no título de um cartão para recolher ou expandir (pelo teclado, [[Enter]] ou [[Espaço]] sobre o título);", "funciona em todas as abas com cartões: Hoy, Cuenta, Oro, Personajes…;", "ele fica como você deixou, mesmo se fechar o Alfa Wars;", "um cartão recolhido não ocupa a altura do que está ao lado;", "em **Hoy**, o botão **Desplegar N tarjetas plegadas** (Expandir N cartões recolhidos) expande os que você recolheu ali;", "se o **Ir →** do seu plano leva a um cartão recolhido, ele se expande sozinho."]},
@@ -472,6 +480,8 @@
           {"icono": "buscar", "titulo": "Filtros e calendário", "texto": "Por expansão, só favoritos, ocultar o que já fez hoje, nomes em inglês e uma busca. **Exportar favoritos (.ics)** leva tudo para sua agenda."}
         ]},
         {"t": "p", "texto": "O botão **LFG** de cada evento copia um texto curto para procurar grupo: o evento, quando começa e o waypoint. Cole no chat do jogo."},
+        {"t": "h", "texto": "O lugar exato de cada evento"},
+        {"t": "dos", "img": "juego-fijar", "lado": "izq", "prop": "40", "pie": "Ao chegar a um evento do qual só se conhece o waypoint (desenho de exemplo).", "bloques": [{"t": "lista", "items": ["**24 eventos** levam você até o lugar exato.", "Os demais deixam você no waypoint, e o quadrinho avisa: «Es por aquí cerca» (é por aqui).", "Quando estiver no lugar, clique em **Es aquí** (é aqui): da próxima vez a seta leva você direto até lá."]}]},
         {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[E]] abre esta aba a partir do jogo. Clique num evento para ver todos os horários dele hoje."}
       ]
     },
@@ -602,6 +612,7 @@
           "**Revender**: seu orçamento, o que você investe e o que ganharia."
         ]},
         {"t": "nota", "texto": "A API oficial não diz quanto se vende de cada item, então **Revender** mede isso comparando duas leituras do Trading Post com 10 minutos ou mais entre elas. Na primeira vez lê o Trading Post inteiro (uns 10–15 segundos)."},
+        {"t": "p", "texto": "**De onde vem cada número.** Os principais têm uma marca: da sua conta, medido por você, do Trading Post, da wiki ou estimado; passe o mouse para ver a explicação. E se for vender muitas unidades, **Qué vender** (o que vender) percorre as ofertas de compra reais, em vez de supor que todas pagam o mesmo que a melhor."},
         {"t": "h", "texto": "Tu valor día a día (Seu valor dia a dia)"},
         {"t": "lista", "titulo": "Em **Resumen** (Resumo), o cartão **Tu valor día a día** (Seu valor dia a dia) mostra num gráfico quanto vale sua conta em **7 días**, **30 días**, **90 días** ou **1 año** (7, 30 ou 90 dias, ou 1 ano):", "items": ["embaixo aparecem seu melhor e seu pior dia e o total do período (só soma dias seguidos contados do mesmo jeito);", "passe o mouse sobre o gráfico para ver quanto sua conta valia em cada dia;", "uma linha tracejada marca os dias em que a forma de contar (ou a conta) mudou: essa diferença não é ouro ganho nem perdido;", "mais abaixo continuam os 7 últimos dias, cada um com quanto mudou."]},
         {"t": "h", "texto": "Sesión de farmeo (Sessão de farm)"},
@@ -616,7 +627,7 @@
           ]
         },
         {"t": "p", "texto": "Sessões com o mesmo nome se juntam em **Por farmeo** (Por farm): a média real de ouro por hora (todo o ouro dividido por todas as horas), a melhor sessão e o total de horas. Assim você vê qual farm rende mais, não só uma sessão de sorte."},
-        {"t": "nota", "texto": "O tempo só conta com o jogo aberto: deixar a sessão rodando a noite toda não estraga o ouro por hora. A API leva alguns minutos para refletir o que você consegue, então os números mudam aos poucos. Comprar ou anunciar no Trading Post durante a sessão conta como se você vendesse na hora (com os 15 %). A sessão fica salva no seu PC mesmo que você feche o jogo ou o Alfa Wars."}
+        {"t": "nota", "texto": "O ouro por hora aparece depois de 15 minutos: antes disso, o número enganaria. O tempo só conta com o jogo aberto: deixar a sessão rodando a noite toda não estraga o ouro por hora. A API leva alguns minutos para refletir o que você consegue, então os números mudam aos poucos. Comprar ou anunciar no Trading Post durante a sessão conta como se você vendesse na hora (com os 15 %). A sessão fica salva no seu PC mesmo que você feche o jogo ou o Alfa Wars."}
       ]
     },
     {
@@ -671,7 +682,7 @@
         {"t": "h", "texto": "Comprar, ir ao vendedor ou farmar"},
         {
           "t": "p",
-          "texto": "Desde a 3.6, cada passo da rota tem botões: **Leve-me ao vendedor** (a seta do jogo te leva à área dele), **Copiar para o Bazar** (copia o nome: no jogo aperte O e cole) e **Farmar**, se você não quiser comprar: diz em qual mapa sai, quanto cada volta rende e quantas voltas faltam, e te leva ao waypoint. Acima da rota você vê seu progresso; aperte **Volta feita** ao terminar cada uma e, desde a primeira, a conta se ajusta ao que você realmente consegue."
+          "texto": "Desde a 3.6, cada passo da rota tem botões: **Leve-me ao vendedor** (a seta do jogo te leva à área dele), **Copiar para o Bazar** (copia o nome: no jogo aperte O e cole) e **Farmar**, se você não quiser comprar: diz em qual mapa sai, quanto cada volta rende e quantas voltas faltam, e te leva ao waypoint. Acima da rota você vê seu progresso; aperte **Volta feita** ao terminar cada uma e, desde a primeira, a conta se ajusta ao que você realmente consegue. O que você compra no Trading Post não conta como farmado (se a sua chave tiver a permissão `tradingpost`)."
         },
         {"t": "h", "texto": "Notas da wiki nas rotas"},
         {
@@ -729,7 +740,7 @@
         {"t": "intro", "texto": "Em **Metas → Rutas** (Metas → Rotas) você escolhe um mapa ou uma missão e o Alfa Wars leva você com setas dentro do jogo. No alto, à esquerda, há duas listas: **Mapas** e **Misiones** (missões)."},
         {"t": "img", "img": "guias", "pie": "Rutas (Rotas): a lista de mapas e, à direita, o mapa oficial com sua rota desenhada."},
         {"t": "pasos", "items": ["Em **Mapas**, escolha um. Dá para filtrar por região ou marcar «Para mi nivel» (para meu nível).", "Escolha a rota: **Todo el mapa** (o mapa todo), **Puntos de héroe** (hero points), **Puntos de dominio** (mastery points), **Vistas**, **Corazones** (corações) ou **Puntos de ruta** (waypoints). Cada botão diz quantos faltam, e a rota é desenhada no mapa.", "Aperte o botão verde **Guiarme** (me guie), entre no jogo e siga as setas.", "Waypoints, points of interest e vistas se marcam sozinhos ao chegar. Os corações você marca com **Hecho** (feito) no quadrinho ou com [[Ctrl]]+[[Alt]]+[[J]].", "Algum está difícil? **Luego** (depois, [[Ctrl]]+[[Alt]]+[[→]]) deixa para o final e [[Ctrl]]+[[Alt]]+[[R]] reordena o que falta a partir de onde você está. Ao terminar, **Seguir** leva você ao próximo mapa."]},
-        {"t": "nota", "texto": "O progresso é salvo por personagem e por mapa; se parar no meio, continua ao voltar. Em **Ajustes → Más opciones → Exploración** você escolhe o que acontece ao entrar num mapa novo: nada, perguntar ou iniciar o guia sem perguntar."},
+        {"t": "nota", "texto": "O progresso é salvo por personagem e por mapa; se parar no meio, continua ao voltar. Em **Ajustes → Más opciones → Exploración** você escolhe o que acontece ao entrar num mapa novo: nada, perguntar ou iniciar o guia sem perguntar. Os mapas que a sua conta já completou não são sugeridos, mas com outro personagem os pontos aparecem sem marcar: o jogo só diz que algum dos seus personagens os fez."},
         {"t": "h", "texto": "Hero points e mastery points"},
         {"t": "p", "texto": "Os **mastery points** que você tem ele sabe pela API, se sua chave tiver a permissão `progression`. Os **hero points**, não: hoje a API responde «nenhum» para todos os personagens. O Alfa Wars os dá como feitos quando você para em cima e vai embora, ou quando aperta **Hecho** (feito)."},
         {"t": "h", "texto": "Misiones (missões)"},
@@ -783,6 +794,12 @@
           ]
         },
         {"t": "p", "texto": "O que não vai bem aparece em âmbar, com o que fazer. Se precisar de ajuda, **Copiar informe** (copiar relatório, em **Diagnóstico**, logo abaixo) junta tudo para você colar ao pedir ajuda, sem sua chave de API."},
+        {"t": "h", "texto": "Dados em dia"},
+        {"t": "p", "texto": "Os dados que vêm com o Alfa Wars (vendedores, farm, missões, mapas, lugares dos eventos…) são corrigidos sem instalar outra versão: uma vez por dia ele olha no GitHub se há correções, confere e usa na próxima vez que você abrir. Ele só baixa e não envia nada seu; **No buscarlos** (não buscar) desliga isso. E quando o GW2 é atualizado, avisa uma vez o que pode ter ficado desatualizado."},
+        {"t": "h", "texto": "Testar e gravar, dentro do jogo"},
+        {"t": "lista", "items": ["**Probar** (testar; lobo → **Más**): um teste guiado de 13 passos. Você responde **Bien** (bem) ou **Mal**, e alguns se marcam sozinhos. O resultado aparece em **Ajustes → Salud** (Configurações → Saúde), e **Copiar** o deixa pronto para colar.", "**Grabar partida** (gravar sessão; lobo → **Más**): guarda por onde você vai e o que a seta diz, sem o seu nome nem o chat e só no seu PC. Até 2 horas por gravação; ficam as 10 últimas. **Repetir**, em **Ajustes → Salud**, mostra tudo no mapa."]},
+        {"t": "img", "img": "ajustes-salud-juego", "pie": "Ajustes → Salud: os dados, o teste guiado, as sessões gravadas e o que ele aprendeu enquanto você jogava (com dados inventados)."},
+        {"t": "img", "img": "salud-repetir", "ancho": "media", "pie": "Repetir uma sessão: por onde você foi, para onde a seta apontava e, à direita, os momentos (com dados inventados)."},
         {"t": "h", "texto": "Modo para transmissão"},
         {"t": "p", "texto": "Se você joga ao vivo ou compartilha a tela, ative o **Modo para retransmitir** (modo para transmissão, Ajustes → Lo básico): sua conta, seus personagens («Personaje 1», «Personaje 2»…) e sua guilda não aparecem nem na janela nem no menu do jogo, e a chave é colada oculta. As capturas deste manual foram feitas assim."},
         {"t": "h", "texto": "Texto para o OBS"},
@@ -796,7 +813,7 @@
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "candado", "titulo": "Sua chave, criptografada", "texto": "É salva criptografada com seu usuário do Windows (DPAPI): outro usuário ou outro computador não consegue lê-la."},
           {"icono": "carpeta", "titulo": "Seus dados, no seu PC", "texto": "Tudo fica em `%APPDATA%\\AlfaWars`. **Abrir la carpeta de datos** (abrir a pasta de dados) está em Ajustes → Diagnóstico."},
-          {"icono": "nube", "titulo": "Só fontes oficiais", "texto": "Conecta-se à API oficial do GW2 e à wiki oficial do Guild Wars 2 (para a Mystic Forge, os vendedores, o horário dos eventos e os fractals do dia)."},
+          {"icono": "nube", "titulo": "Só fontes oficiais", "texto": "Conecta-se à API oficial do GW2 e à wiki oficial do Guild Wars 2 (para a Mystic Forge, os vendedores, o horário dos eventos e os fractals do dia). No GitHub, ele só olha se há versão nova ou dados corrigidos."},
           {"icono": "copia", "titulo": "Também offline", "texto": "Guarda a última leitura boa: ao abrir você vê sua conta na hora e, se a API não responder, segue com esses dados e diz de que horário são."}
         ]}
       ]

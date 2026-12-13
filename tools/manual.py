@@ -48,7 +48,7 @@ LOGO_XAML = RAIZ / "src" / "AlfaWars" / "Interfaz" / "Logo.xaml"
 
 # La versión que se publica con este manual. Si el .csproj dice una menor (porque aún no
 # se subió el número), la portada dice esta; si dice una mayor, manda la del .csproj.
-PUBLICACION = "3.5.0"
+PUBLICACION = "3.8.0"
 REPO = "https://github.com/toxic3000/alfa-wars"
 
 # idioma: (archivo PDF, etiqueta HTML, letra para su escritura)
@@ -108,6 +108,10 @@ CAPTURAS = {
     "juego-menu": "capt340/juego-menu.png", "juego-cuadro": "capt330/juego-cuadro.png",
     # 3.5: los grupos, Ajustes en dos niveles, el asistente de dos preguntas, el plan de 1 hora y el 👍/👎 de la flecha
     "inicio-plan": "capt350/d2-plan.png", "juego-voto": "capt350/e3-voto.png",
+    # 3.8: el resumen de la partida, los datos y la prueba en Salud, repetir una partida y dos dibujos del juego
+    "inicio-partida": "capt380/inicio-partida.png", "ajustes-salud-juego": "capt380/salud.png",
+    "salud-repetir": "capt380/repetir.png", "juego-atascado": "capt380/juego-atascado.png",
+    "juego-fijar": "capt380/juego-fijar.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -168,6 +172,8 @@ RECORTES = {
     "inicio-version": (20, 108, 1340, 166),          # 3.2: el aviso de versión nueva, arriba de Inicio
     "ajustes-juego": (15, 425, 720, 745),            # 3.5: buscando «calibrar»: «Dentro del juego» con «Calibrar con el juego…»
     "ajustes-salud": (15, 590, 710, 850),            # 3.5: «Salud de Alfa Wars y versión», con la memoria y lo que usas
+    "inicio-partida": (30, 300, 2510, 945),          # 3.8: «Hola», «Tu última partida» y ¿Qué hago ahora?
+    "ajustes-salud-juego": (30, 1312, 1420, 1900),   # 3.8: datos, prueba guiada, partidas grabadas y lo aprendido
 }
 # Llamadas numeradas sobre una captura: (id, juego) -> [(x, y)] en pixeles de la captura
 # ORIGINAL (antes del recorte). El JSON trae la leyenda en el mismo orden.

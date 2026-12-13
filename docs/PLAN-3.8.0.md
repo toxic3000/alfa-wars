@@ -58,6 +58,6 @@
 - **Aún no se ha visto dentro del juego.** Para eso está la prueba guiada: lo que más conviene mirar es la altura, «¿Atascado?» (los 2 minutos pueden ser pocos o muchos) y la vuelta al evento tras «mientras esperas».
 - Los eventos que no están entre los 24 siguen llevando a su punto de ruta. La marca de origen está en las cifras principales, no en todas.
 - El aviso de parche compara la versión que dice el juego; no sabe qué cambió, solo qué puede haber quedado viejo.
-- El manual en PDF aún no cuenta lo nuevo de esta versión.
+- El manual en PDF, en 10 idiomas, ya cuenta lo nuevo de esta versión (se actualizó después de publicarla). Las traducciones no las ha revisado nadie nativo.
 
 <sub>Alfa Wars solo lee la API oficial y MumbleLink: no toca el juego ni hace nada por ti.</sub>

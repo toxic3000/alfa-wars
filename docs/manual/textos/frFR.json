@@ -57,10 +57,7 @@
           },
           "pie": "D'où Alfa Wars tire ce qu'il sait."
         },
-        {
-          "t": "nota",
-          "texto": "**Les nouveautés jusqu'à la 3.6.** Depuis la 2.0 : les **maîtrises** (ce que permettent tes points non dépensés et les succès qui donnent un point de maîtrise les plus proches), l'**arsenal légendaire** (les emplacements qui te manquent, ce qui te sert le plus et la légendaire la plus proche), la **vérification de l'équipement** de tes personnages et leurs **anniversaires**, des **itinéraires** de légendaires sans trous ni centaines de coffres quotidiens, le **méta-événement dont tu as besoin** et, en 3.0, **Tu cuenta en un vistazo** (Ton compte en un coup d'œil), dans Inicio. **En 3.1 :** Alfa Wars **en jeu** : le loup à côté des icônes du jeu ouvre son menu (l'ancien panneau) et la route de ton guide se dessine sur la carte et la minicarte ; l'onglet **Metas** (Objectifs : faire de l'or, monter de niveau, légendaires et collections) ; **Para ti** (Pour toi), dans Inicio ; **Preparando Alfa Wars**, qui télécharge les données avant tout ; une seule fenêtre, et des cartes et onglets plus clairs. **En 3.2 :** Alfa Wars **se met à jour tout seul** (un avis en haut de la fenêtre, avec **Actualizar ahora**, Mettre à jour), **Calibrar con el juego** (calibrer avec le jeu) pour que la route tombe au bon endroit, le **rapport de santé** dans Ajustes, et le loup ne cache plus l'icône de la Compagnie commerciale du Lion noir. **En 3.3 :** des **flèches au sol**, en jeu, jusqu'à ta destination, des routes pour ce que tu veux (points de héros, missions, événements…), et des onglets **Inicio** et **Guías** bien plus visuels. **Dans la 3.4 :** **ouverture sans attente**, le bouton **¿Qué hago ahora?** (Je fais quoi maintenant ?) et **Llévame** (Emmène-moi) jusqu'aux événements. **Dans la 3.5 :** moins de choses et rien qui dérange : **7 groupes** au lieu de 12 onglets, **Ajustes** sur deux niveaux, seulement 3 raccourcis, un mode **Silencio** (Silence), au plus 3 propositions par session de jeu et **Volver a la versión anterior** (revenir à la version précédente) ; et **¿Qué hago ahora?** apprend de tes choix et prépare un **plan d'1 heure**. **Dans la 3.6 :** chaque étape de tes objectifs t'emmène au **marchand**, au **Comptoir** ou à **farmer** (avec les tours qu'il te manque), les cartes déjà à 100 % ne sont plus proposées, et le loup ressemble aux icônes du jeu."
-        },
+        {"t": "nota", "texto": "**Dans la 3.7 :** quand tu ouvres la carte du jeu, une **ligne pointillée** jusqu'aux destinations d'une autre carte. **Dans la 3.8 :** des flèches avec l'**altitude**, **¿Atascado?** (Bloqué ?) et **Es aquí** (C'est ici) ; **¿Qué hago ahora?** compte le trajet et le temps que tu mets vraiment ; le résumé de **Tu última partida** (Ta dernière session) ; des calculs d'or plus justes ; des données qui se corrigent toutes seules, et **Probar** (Tester) et **Grabar partida** (Enregistrer la session) dans le menu du loup."},
         {
           "t": "h",
           "texto": "Ce qu'il fait et ce qu'il ne fait pas"
@@ -107,6 +104,10 @@
           "pie": "Chaque groupe, avec son nom tel qu'il apparaît à l'écran."
         },
         {"t": "consejo", "texto": "Tu ne trouves pas quelque chose ? [[Ctrl]]+[[K]] (**Buscar o ir a…**, chercher ou aller à…), puis tape en espagnol : « vender », « jefes », « karma », « copia »… Ça t'emmène au groupe, à l'action ou à l'objet. « qué es » explique les mots du jeu."},
+        {
+          "t": "nota",
+          "texto": "**Les nouveautés jusqu'à la 3.6.** Depuis la 2.0 : les **maîtrises** (ce que permettent tes points non dépensés et les succès qui donnent un point de maîtrise les plus proches), l'**arsenal légendaire** (les emplacements qui te manquent, ce qui te sert le plus et la légendaire la plus proche), la **vérification de l'équipement** de tes personnages et leurs **anniversaires**, des **itinéraires** de légendaires sans trous ni centaines de coffres quotidiens, le **méta-événement dont tu as besoin** et, en 3.0, **Tu cuenta en un vistazo** (Ton compte en un coup d'œil), dans Inicio. **En 3.1 :** Alfa Wars **en jeu** : le loup à côté des icônes du jeu ouvre son menu (l'ancien panneau) et la route de ton guide se dessine sur la carte et la minicarte ; l'onglet **Metas** (Objectifs : faire de l'or, monter de niveau, légendaires et collections) ; **Para ti** (Pour toi), dans Inicio ; **Preparando Alfa Wars**, qui télécharge les données avant tout ; une seule fenêtre, et des cartes et onglets plus clairs. **En 3.2 :** Alfa Wars **se met à jour tout seul** (un avis en haut de la fenêtre, avec **Actualizar ahora**, Mettre à jour), **Calibrar con el juego** (calibrer avec le jeu) pour que la route tombe au bon endroit, le **rapport de santé** dans Ajustes, et le loup ne cache plus l'icône de la Compagnie commerciale du Lion noir. **En 3.3 :** des **flèches au sol**, en jeu, jusqu'à ta destination, des routes pour ce que tu veux (points de héros, missions, événements…), et des onglets **Inicio** et **Guías** bien plus visuels. **Dans la 3.4 :** **ouverture sans attente**, le bouton **¿Qué hago ahora?** (Je fais quoi maintenant ?) et **Llévame** (Emmène-moi) jusqu'aux événements. **Dans la 3.5 :** moins de choses et rien qui dérange : **7 groupes** au lieu de 12 onglets, **Ajustes** sur deux niveaux, seulement 3 raccourcis, un mode **Silencio** (Silence), au plus 3 propositions par session de jeu et **Volver a la versión anterior** (revenir à la version précédente) ; et **¿Qué hago ahora?** apprend de tes choix et prépare un **plan d'1 heure**. **Dans la 3.6 :** chaque étape de tes objectifs t'emmène au **marchand**, au **Comptoir** ou à **farmer** (avec les tours qu'il te manque), les cartes déjà à 100 % ne sont plus proposées, et le loup ressemble aux icônes du jeu."
+        },
         {
           "t": "teclas",
           "titulo": "Raccourcis clavier (dans la fenêtre)",
@@ -310,7 +311,7 @@
                 "**Explorar el mapa** (explorer la carte), **Puntos de héroe** (points de héros) ou **Puntos de dominio** (points de maîtrise) : il commence sur ta carte ; s'il n'y reste rien, il t'emmène sur une autre.",
                 "**Misión** (mission) : la suite de ton histoire, ou cherches-en une autre par son nom.",
                 "**Ir a un evento** (aller à un événement) : les prochains, tout droit.",
-                "**Más** (plus) : **Puntos de ruta** (points de passage), **Vistas** (panoramas), **Corazones** (cœurs), **Silencio** (Silence : en jeu, rien que tu n'aies demandé), **Abrir Alfa Wars** (ouvrir) et **Ajustes** (réglages).",
+                "**Más** (plus) : **Puntos de ruta** (points de passage), **Vistas** (panoramas), **Corazones** (cœurs), **Silencio** (Silence : en jeu, rien que tu n'aies demandé), **Grabar partida** (enregistrer la session) et **Probar** (tester ; expliqués au chapitre des réglages), **Abrir Alfa Wars** (ouvrir) et **Ajustes** (réglages).",
                 "S'il te guide déjà, **Parar** (arrêter) retire la route."
               ]
             }
@@ -353,7 +354,7 @@
         },
         {
           "t": "nota",
-          "texto": "Le chemin est toujours en ligne droite : il ne contourne pas les montagnes et ne sait pas s'il faut monter ou descendre dans une grotte. Face à un mur, trouve toi-même le passage. Il ne s'affiche ni en JcJ ni en McM."
+          "texto": "Le chemin est toujours en ligne droite : il ne contourne pas les montagnes. **L'altitude** (« 32 m más arriba », 32 m plus haut ; « 12 m más abajo », 12 m plus bas) apparaît dans le petit cadre dès la deuxième fois : GW2 ne la publie pas, alors Alfa Wars la note quand tu passes à pied par le point. S'il ne la connaît pas et que tu es dessus sans le voir, il te prévient qu'il peut être à un autre étage. Le chemin n'apparaît ni en JcJ ni en McM."
         },
         {
           "t": "h",
@@ -378,6 +379,8 @@
             }
           ]
         },
+        {"t": "h", "texto": "¿Atascado? (Bloqué ?)"},
+        {"t": "dos", "img": "juego-atascado", "lado": "der", "prop": "40", "pie": "Un point situé plus haut et les quatre solutions (dessin d'exemple).", "bloques": [{"t": "lista", "titulo": "Si tu bouges depuis 2 minutes sans te rapprocher, le cadre te pose la question, une seule fois par point :", "items": ["**Otro camino** (autre chemin) : copie le code d'un autre point de passage proche.", "**Ver en la wiki** (voir sur le wiki) : ouvre le wiki de GW2 pour chercher ce point ou sa carte.", "**Al final** (à la fin) : le garde pour la fin et passe au suivant.", "**Ya llego** (j'arrive) : tu continues comme avant."]}]},
         {"t": "h", "texto": "Pour ne pas déranger"},
         {
           "t": "dos",
@@ -416,6 +419,7 @@
           "t": "nota",
           "texto": "La route ne s'affiche que sur la carte du guide que tu suis. La place de chaque point est calculée avec ce que publie le jeu (MumbleLink) ; si chez toi les points ne coïncident pas avec la carte, calibre avec le jeu ou utilise le réglage d'échelle."
         },
+        {"t": "p", "texto": "**Si la destination est sur une autre carte**, ouvre la carte du jeu ([[M]]) : une **ligne pointillée** va de ton personnage jusque-là, avec le point de passage à prendre marqué en doré."},
         {
           "t": "h",
           "texto": "Calibrer avec le jeu"
@@ -516,10 +520,14 @@
           "texto": "Avec **1 hora** (1 heure), **¿Qué hago ahora?** (Je fais quoi maintenant ?) te propose aussi un **Plan de 1 hora** (plan d'1 heure) : jusqu'à trois choses différentes qui tiennent ensemble (un boss qui va commencer, ton histoire, une route…). Ce qui a une heure passe en premier et, quand tu finis chacune, les flèches passent toutes seules à la suivante. Et il apprend : ce que tu choisis souvent avec **Llévame** (Emmène-moi) monte, et ce que tu sautes avec **Otra idea** (Autre idée) descend (enregistré seulement sur ton PC)."
         },
         {"t": "img", "img": "inicio-plan", "pie": "« ¿Qué hago ahora? » avec 1 heure et, en dessous, le plan : un boss puis ton histoire."},
+        {"t": "lista", "titulo": "Depuis la 3.8, en plus :", "items": ["**Il compte le trajet** : il ne propose pas d'événements qui finissent avant ton arrivée.", "**Tes temps** : dès la troisième fois, les minutes sont celles que tu mets vraiment, pas une estimation. Elles se mesurent en jouant et restent sur ton PC.", "**No me interesa** (pas intéressé ; en jeu et dans la fenêtre) retire une proposition pendant 30 jours.", "**En attendant** un événement, il te propose quelque chose de proche que tu as le temps de faire et te prévient pour revenir."]},
         {
           "t": "nota",
           "texto": "Tout ce qui était dans Inicio est toujours là, sous **Ver todos mis datos** : **Tu plan de hoy** (ton plan du jour), **Tu cuenta en un vistazo** (ton compte en un coup d'œil) et **Para ti** (pour toi), expliqués plus bas."
         },
+        {"t": "h", "texto": "Tu última partida (Ta dernière session)"},
+        {"t": "p", "texto": "Quand tu fermes le jeu, **Para ti** (Pour toi) résume ta session : sa durée, le nombre de points visités, les événements où tu es allé, la variation de ton or, l'avancée de tes objectifs et par où reprendre. Le **×** le retire."},
+        {"t": "img", "img": "inicio-partida", "pie": "« Tu última partida », dans Para ti (données inventées)."},
         {
           "t": "h",
           "texto": "Cartes repliables"
@@ -929,6 +937,8 @@
           "t": "p",
           "texto": "Le bouton **LFG** de chaque événement copie un court texte pour chercher un groupe : l'événement, quand il commence et son point de passage. Colle-le dans le chat du jeu."
         },
+        {"t": "h", "texto": "L'endroit exact de chaque événement"},
+        {"t": "dos", "img": "juego-fijar", "lado": "izq", "prop": "40", "pie": "En arrivant à un événement dont on ne connaît que le point de passage (dessin d'exemple).", "bloques": [{"t": "lista", "items": ["**24 événements** te mènent à leur endroit exact.", "Les autres te laissent à leur point de passage, et le cadre le dit : « Es por aquí cerca » (c'est par ici).", "Une fois sur place, clique sur **Es aquí** (c'est ici) : la prochaine fois, la flèche t'y mènera tout droit."]}]},
         {
           "t": "consejo",
           "texto": "[[Ctrl]]+[[Alt]]+[[E]] ouvre cet onglet depuis le jeu. Clique sur un événement pour voir toutes ses heures du jour."
@@ -1379,6 +1389,7 @@
           "t": "nota",
           "texto": "L'API officielle ne dit pas combien se vend chaque objet : **Revender** le mesure en comparant deux lectures du Comptoir à 10 minutes ou plus d'écart. La première fois, il lit tout le Comptoir (10–15 secondes)."
         },
+        {"t": "p", "texto": "**D'où vient chaque chiffre.** Les principaux portent une marque : de ton compte, mesuré par toi, du Comptoir, du wiki ou estimé ; passe la souris dessus pour lire l'explication. Et si tu vends de grandes quantités, **Qué vender** (quoi vendre) parcourt les vraies offres d'achat, au lieu de faire comme si toutes payaient autant que la meilleure."},
         {
           "t": "h",
           "texto": "Tu valor día a día (Ta valeur jour après jour)"
@@ -1417,7 +1428,7 @@
         },
         {
           "t": "nota",
-          "texto": "Le temps ne compte que jeu ouvert : laisser la session en cours toute la nuit ne fausse pas l'or par heure. L'API met quelques minutes à refléter ton butin, donc les chiffres changent par paliers. Acheter ou mettre en vente au Comptoir pendant la session compte comme une vente immédiate (avec les 15 %). La session est enregistrée sur ton PC même si tu fermes le jeu ou Alfa Wars."
+          "texto": "L'or par heure apparaît au bout de 15 minutes : avant, le chiffre serait trompeur. Le temps ne compte que jeu ouvert : laisser la session en cours toute la nuit ne fausse pas l'or par heure. L'API met quelques minutes à refléter ton butin, donc les chiffres changent par paliers. Acheter ou mettre en vente au Comptoir pendant la session compte comme une vente immédiate (avec les 15 %). La session est enregistrée sur ton PC même si tu fermes le jeu ou Alfa Wars."
         }
       ]
     },
@@ -1525,7 +1536,7 @@
         {"t": "h", "texto": "Acheter, aller au marchand ou farmer"},
         {
           "t": "p",
-          "texto": "Depuis la 3.6, chaque étape de la route a des boutons : **Emmène-moi au marchand** (la flèche du jeu te conduit à sa zone), **Copier pour le Comptoir** (copie le nom : en jeu, appuie sur O et colle-le) et **Le farmer**, si tu ne veux pas l'acheter : il te dit sur quelle carte il se trouve, combien rapporte chaque tour et combien de tours il te manque, et t'emmène au point de passage. Au-dessus de la route, tu vois ta progression ; appuie sur **Tour fait** après chacun et, dès le premier, le calcul s'ajuste à ce que tu obtiens vraiment."
+          "texto": "Depuis la 3.6, chaque étape de la route a des boutons : **Emmène-moi au marchand** (la flèche du jeu te conduit à sa zone), **Copier pour le Comptoir** (copie le nom : en jeu, appuie sur O et colle-le) et **Le farmer**, si tu ne veux pas l'acheter : il te dit sur quelle carte il se trouve, combien rapporte chaque tour et combien de tours il te manque, et t'emmène au point de passage. Au-dessus de la route, tu vois ta progression ; appuie sur **Tour fait** après chacun et, dès le premier, le calcul s'ajuste à ce que tu obtiens vraiment. Ce que tu achètes au Comptoir ne compte pas comme farmé (si ta clé a la permission `tradingpost`)."
         },
         {
           "t": "h",
@@ -1625,7 +1636,7 @@
             "Un point résiste ? **Luego** (plus tard, [[Ctrl]]+[[Alt]]+[[→]]) le garde pour la fin et [[Ctrl]]+[[Alt]]+[[R]] réordonne le reste depuis ta position. À la fin, **Seguir** (continuer) te mène à la carte suivante."
           ]
         },
-        {"t": "nota", "texto": "La progression est enregistrée par personnage et par carte ; si tu t'arrêtes en cours, tu reprends au retour. Dans **Ajustes → Más opciones → Exploración**, tu choisis quoi faire en entrant dans une nouvelle carte : rien, te demander ou lancer le guide directement."},
+        {"t": "nota", "texto": "La progression est enregistrée par personnage et par carte ; si tu t'arrêtes en cours, tu reprends au retour. Dans **Ajustes → Más opciones → Exploración**, tu choisis quoi faire en entrant dans une nouvelle carte : rien, te demander ou lancer le guide directement. Les cartes que ton compte a déjà terminées ne te sont pas proposées, mais avec un autre personnage leurs points apparaissent non cochés : le jeu dit seulement que l'un de tes personnages les a faits."},
         {
           "t": "h",
           "texto": "Points de héros et de maîtrise"
@@ -1741,6 +1752,12 @@
           "t": "p",
           "texto": "Ce qui ne va pas s'affiche en ambre, avec quoi faire. Si tu as besoin d'aide, **Copiar informe** (copier le rapport, dans **Diagnóstico** juste en dessous) rassemble tout pour le coller quand tu demandes de l'aide, sans ta clé d'API."
         },
+        {"t": "h", "texto": "Des données à jour"},
+        {"t": "p", "texto": "Les données fournies avec Alfa Wars (marchands, farm, missions, cartes, lieux des événements…) se corrigent sans installer une autre version : une fois par jour, il regarde sur GitHub s'il y a des corrections, les vérifie et les utilise à la prochaine ouverture. Il ne fait que télécharger et n'envoie rien de toi ; **No buscarlos** (ne pas les chercher) le désactive. Et quand GW2 est mis à jour, il te signale une fois ce qui peut être périmé."},
+        {"t": "h", "texto": "Tester et enregistrer, en jeu"},
+        {"t": "lista", "items": ["**Probar** (tester ; loup → **Más**) : un test guidé en 13 étapes. Tu réponds **Bien** (bien) ou **Mal** (mal), et certaines se cochent toutes seules. Le résultat apparaît dans **Ajustes → Salud** (Réglages → Santé), et **Copiar** (copier) le prépare à coller.", "**Grabar partida** (enregistrer la session ; loup → **Más**) : garde par où tu passes et ce que dit la flèche, sans ton nom ni le chat et seulement sur ton PC. Jusqu'à 2 heures par enregistrement ; les 10 derniers sont gardés. **Repetir** (revoir), dans **Ajustes → Salud**, le montre sur la carte."]},
+        {"t": "img", "img": "ajustes-salud-juego", "pie": "Ajustes → Salud : les données, le test guidé, les sessions enregistrées et ce qu'il a appris en jeu (données inventées)."},
+        {"t": "img", "img": "salud-repetir", "ancho": "media", "pie": "Revoir une session : par où tu es passé, où pointait la flèche et, à droite, les moments clés (données inventées)."},
         {
           "t": "h",
           "texto": "Mode streaming"
@@ -1783,7 +1800,7 @@
             {
               "icono": "nube",
               "titulo": "Sources officielles seules",
-              "texto": "API officielle de GW2 et wiki officiel de Guild Wars 2 (Forge mystique, marchands, horaires d'événements, fractales du jour)."
+              "texto": "API officielle de GW2 et wiki officiel de Guild Wars 2 (Forge mystique, marchands, horaires d'événements, fractales du jour). Sur GitHub, il regarde seulement s'il y a une nouvelle version ou des données corrigées."
             },
             {
               "icono": "copia",

@@ -33,10 +33,7 @@
       "bloques": [
         {"t": "intro", "texto": "Alfa Wars is a Windows program that keeps you company while you play Guild Wars 2: it tells you what's worth doing today, when each world boss starts, how much your stuff is worth, how to reach your goals and which path to follow to get any item, from a material to a legendary. Inside the game, a wolf next to the icons at the top left opens its menu: you pick what to do and follow the arrows on the ground."},
         {"t": "ilustracion", "id": "flujo", "e": {"juego": "Guild Wars 2", "juego_tx": "Your game, untouched", "mumble": "MumbleLink: map, position and character", "alfa": "Alfa Wars", "alfa_tx": "The window, the wolf and its menu, on your computer", "api": "Official API: your account (with your key)", "anet": "ArenaNet", "anet_tx": "The official Guild Wars 2 API", "nunca": "Alfa Wars only reads: it never writes to the game or presses keys for you."}, "pie": "Where Alfa Wars gets what it knows."},
-        {
-          "t": "nota",
-          "texto": "**What's new up to 3.6.** Since 2.0: **masteries** (what your unspent points are enough for and the mastery-point achievements you're closest to), the **legendary armory** (the slots you're missing, what helps you most and your closest legendary), **gear review** for your characters and their **birthdays**, legendary **routes** without gaps or hundreds of daily chests, the **meta event you need** and, in 3.0, **Tu cuenta en un vistazo** (Your account at a glance) in **Inicio** (Home). **New in 3.1:** Alfa Wars **inside the game**: the wolf next to the game's icons opens its menu (what used to be the panel) and your guide's route is drawn on the map and the minimap; the **Metas** (Goals) tab (making gold, leveling up, legendaries and collections); **Para ti** (For you) in Inicio; **Preparando Alfa Wars** (Getting Alfa Wars ready), which downloads the data before anything else; a single window, and clearer cards and tabs. **New in 3.2:** Alfa Wars **updates itself** (a notice at the top of the window, with **Actualizar ahora**, Update now), **Calibrar con el juego** (Calibrate with the game) so the route lands in place, the **health report** in Ajustes (Settings), and the wolf no longer covers the Black Lion Trading Company icon. **New in 3.3:** **arrows on the ground** inside the game all the way to your destination, routes for whatever you want (hero points, story missions, events…), and far more visual **Inicio** and **Guías** (Guides) tabs. **New in 3.4:** it **opens with no waiting**, the **¿Qué hago ahora?** (What do I do now?) button, and **Llévame** (Take me there) to reach events. **New in 3.5:** less clutter and fewer interruptions: **7 groups** instead of 12 tabs, **Ajustes** in two levels, only 3 shortcuts, a **Silencio** (Quiet) mode, at most 3 suggestions per session and **Volver a la versión anterior** (Go back to the previous version); and **¿Qué hago ahora?** learns from what you pick and builds a **1-hour plan**. **In 3.6:** every step of your goals takes you to the **vendor**, the **Trading Post** or to **farm it** (with the runs you still need), maps you already have at 100% are no longer suggested, and the wolf looks like the game's icons."
-        },
+        {"t": "nota", "texto": "**In 3.7:** when you open the game map, a **dotted line** to destinations on another map. **In 3.8:** arrows with **height**, **¿Atascado?** (Stuck?) and **Es aquí** (It's here); **¿Qué hago ahora?** counts travel and how long you really take; the **Tu última partida** (Your last session) summary; fairer gold figures; data that corrects itself, and **Probar** (Test) and **Grabar partida** (Record session) in the wolf's menu."},
         {"t": "h", "texto": "What it does and doesn't do"},
         {
           "t": "tarjetas",
@@ -68,6 +65,10 @@
           "pie": "Each group, with its name exactly as shown on screen."
         },
         {"t": "consejo", "texto": "Can't find something? Press [[Ctrl]]+[[K]] (**Buscar o ir a…**, Search or go to) and type what you're looking for, in Spanish: «vender» (sell), «jefes» (bosses), «karma», «copia» (backup)… It takes you to the group, action or item. With «qué es» (what is) it explains game terms."},
+        {
+          "t": "nota",
+          "texto": "**What's new up to 3.6.** Since 2.0: **masteries** (what your unspent points are enough for and the mastery-point achievements you're closest to), the **legendary armory** (the slots you're missing, what helps you most and your closest legendary), **gear review** for your characters and their **birthdays**, legendary **routes** without gaps or hundreds of daily chests, the **meta event you need** and, in 3.0, **Tu cuenta en un vistazo** (Your account at a glance) in **Inicio** (Home). **New in 3.1:** Alfa Wars **inside the game**: the wolf next to the game's icons opens its menu (what used to be the panel) and your guide's route is drawn on the map and the minimap; the **Metas** (Goals) tab (making gold, leveling up, legendaries and collections); **Para ti** (For you) in Inicio; **Preparando Alfa Wars** (Getting Alfa Wars ready), which downloads the data before anything else; a single window, and clearer cards and tabs. **New in 3.2:** Alfa Wars **updates itself** (a notice at the top of the window, with **Actualizar ahora**, Update now), **Calibrar con el juego** (Calibrate with the game) so the route lands in place, the **health report** in Ajustes (Settings), and the wolf no longer covers the Black Lion Trading Company icon. **New in 3.3:** **arrows on the ground** inside the game all the way to your destination, routes for whatever you want (hero points, story missions, events…), and far more visual **Inicio** and **Guías** (Guides) tabs. **New in 3.4:** it **opens with no waiting**, the **¿Qué hago ahora?** (What do I do now?) button, and **Llévame** (Take me there) to reach events. **New in 3.5:** less clutter and fewer interruptions: **7 groups** instead of 12 tabs, **Ajustes** in two levels, only 3 shortcuts, a **Silencio** (Quiet) mode, at most 3 suggestions per session and **Volver a la versión anterior** (Go back to the previous version); and **¿Qué hago ahora?** learns from what you pick and builds a **1-hour plan**. **In 3.6:** every step of your goals takes you to the **vendor**, the **Trading Post** or to **farm it** (with the runs you still need), maps you already have at 100% are no longer suggested, and the wolf looks like the game's icons."
+        },
         {
           "t": "teclas",
           "titulo": "Keyboard shortcuts (in the window)",
@@ -168,7 +169,7 @@
                 "**Explorar el mapa** (Explore the map), **Puntos de héroe** (Hero points) or **Puntos de dominio** (Mastery points): it starts on your map; if nothing is left there, it takes you to another.",
                 "**Misión** (Mission): what's next in your story, or search for another by name.",
                 "**Ir a un evento** (Go to an event): the upcoming ones, straight there.",
-                "**Más** (More): **Puntos de ruta** (Waypoints), **Vistas**, **Corazones** (Hearts), **Silencio** (Quiet: inside the game, nothing you don't ask for), **Abrir Alfa Wars** (Open Alfa Wars) and **Ajustes** (Settings).",
+                "**Más** (More): **Puntos de ruta** (Waypoints), **Vistas**, **Corazones** (Hearts), **Silencio** (Quiet: inside the game, nothing you don't ask for), **Grabar partida** (Record session) and **Probar** (Test; both explained in the Settings chapter), **Abrir Alfa Wars** (Open Alfa Wars) and **Ajustes** (Settings).",
                 "If it's already guiding you, **Parar** (Stop) removes the route."
               ]
             }
@@ -206,7 +207,7 @@
             }
           ]
         },
-        {"t": "nota", "texto": "The path is always a straight line: it doesn't go around mountains or know whether you have to climb up or go down into a cave. If you hit a wall, find the way around yourself. It isn't shown in PvP or WvW."},
+        {"t": "nota", "texto": "The path is always a straight line: it doesn't go around mountains. **The height** («32 m más arriba», 32 m higher; «12 m más abajo», 12 m lower) shows in the small box from the second time on: GW2 doesn't publish it, so Alfa Wars notes it when you walk past the point. If it doesn't know it and you're right on top without seeing it, it warns you that it may be on another level. The path doesn't show in PvP or WvW."},
         {"t": "h", "texto": "The small box"},
         {
           "t": "dos",
@@ -227,6 +228,8 @@
             }
           ]
         },
+        {"t": "h", "texto": "¿Atascado? (Stuck?)"},
+        {"t": "dos", "img": "juego-atascado", "lado": "der", "prop": "40", "pie": "A point that is higher up, and the four ways out (sample drawing).", "bloques": [{"t": "lista", "titulo": "If you've been moving for 2 minutes without getting any closer, the box asks you, only once per point:", "items": ["**Otro camino** (Another way): copies the code of another nearby waypoint.", "**Ver en la wiki** (See on the wiki): opens the GW2 wiki to look up that point or its map.", "**Al final** (At the end): leaves it for last and moves on to the next one.", "**Ya llego** (Almost there): you carry on as you were."]}]},
         {"t": "h", "texto": "Staying out of your way"},
         {
           "t": "dos",
@@ -259,6 +262,7 @@
           ]
         },
         {"t": "nota", "texto": "The route only shows on the map of the guide you're following. Where each point goes is calculated from what the game shares (MumbleLink); if on your setup the points don't line up with the map, calibrate with the game or use the scale adjustment."},
+        {"t": "p", "texto": "**If the destination is on another map**, open the game map ([[M]]): a **dotted line** runs from your character to it, with the waypoint to travel to marked in gold."},
         {"t": "h", "texto": "Calibrate with the game"},
         {"t": "p", "texto": "**The first time** you open the big map with a route running, calibration starts by itself: put the mouse over your character's arrow and press [[Ctrl]]+[[Alt]]+[[C]], or close the map if you don't want to."},
         {"t": "img", "img": "ajustes-juego", "pie": "Ajustes → Más opciones → Dentro del juego (Settings → More options → In-game): the route scale adjustment and, below it, «Calibrar con el juego…»."},
@@ -320,7 +324,11 @@
           "texto": "With **1 hora** (1 hour), **¿Qué hago ahora?** (What do I do now?) also offers you a **Plan de 1 hora** (1-hour plan): up to three different things that fit together (a boss about to start, your story, a route…). Anything with a set time goes first and, as you finish each one, the arrows move on to the next by themselves. And it learns: what you usually pick with **Llévame** (Take me there) moves up, and what you skip with **Otra idea** (Another idea) moves down (saved only on your PC)."
         },
         {"t": "img", "img": "inicio-plan", "pie": "«¿Qué hago ahora?» with 1 hour and, below it, the plan: a boss and then your story."},
+        {"t": "lista", "titulo": "Since 3.8, also:", "items": ["**It counts travel**: it doesn't suggest events that end before you can get there.", "**Your own times**: from the third time on, the minutes are what you actually take, not an estimate. They're measured as you play and stay on your PC.", "**No me interesa** (Not interested; in the game and in the window) removes a suggestion for 30 days.", "**While you wait** for an event, it offers something nearby that you have time for and alerts you to come back."]},
         {"t": "nota", "texto": "Everything you used to see in Inicio is still there, under **Ver todos mis datos**: **Tu plan de hoy** (Today's plan), **Tu cuenta en un vistazo** (Your account at a glance) and **Para ti** (For you), all explained below."},
+        {"t": "h", "texto": "Tu última partida (Your last session)"},
+        {"t": "p", "texto": "When you close the game, **Para ti** (For you) sums up your session: how long it lasted, how many points you passed, which events you went to, the change in gold, how far your goals moved and where to pick up. The **×** removes it."},
+        {"t": "img", "img": "inicio-partida", "pie": "«Tu última partida», in Para ti (made-up data)."},
         {"t": "h", "texto": "Foldable cards"},
         {"t": "img", "img": "hoy-plegadas", "pie": "Hoy with two folded cards: «Cofres de mapa» (Map chests) and «Mazmorras» (Dungeons)."},
         {"t": "lista", "titulo": "Almost everything in the window comes in cards, and you can fold the ones you don't use:", "items": ["click a card's title to fold or unfold it (with the keyboard, [[Enter]] or [[Space]] on the title);", "it works on every tab with cards: Hoy, Cuenta, Oro, Personajes…;", "it stays the way you left it, even if you close Alfa Wars;", "a folded card doesn't take up the height of the one beside it;", "in **Hoy**, the **Desplegar N tarjetas plegadas** (Unfold N folded cards) button unfolds the ones you folded there;", "if your plan's **Ir →** (Go) takes you to a folded card, it unfolds by itself."]},
@@ -410,6 +418,8 @@
           {"icono": "buscar", "titulo": "Filters and calendar", "texto": "By expansion, favorites only, hide what's done today, English names and a search box. **Exportar favoritos (.ics)** (Export favorites) sends them to your calendar."}
         ]},
         {"t": "p", "texto": "The **LFG** button on each event copies a short text to look for a group: the event, when it starts and its waypoint. Paste it in game chat."},
+        {"t": "h", "texto": "The exact spot of each event"},
+        {"t": "dos", "img": "juego-fijar", "lado": "izq", "prop": "40", "pie": "On reaching an event whose waypoint is all that's known (sample drawing).", "bloques": [{"t": "lista", "items": ["**24 events** take you to their exact spot.", "The rest leave you at their waypoint, and the box says so: «Es por aquí cerca» (It's around here).", "Once you're at the spot, press **Es aquí** (It's here): next time the arrow takes you right there."]}]},
         {"t": "consejo", "texto": "[[Ctrl]]+[[Alt]]+[[E]] opens this tab from the game. Click an event to see all its times today."}
       ]
     },
@@ -525,6 +535,7 @@
           "**Revender**: your budget, what you invest and what you'd earn."
         ]},
         {"t": "nota", "texto": "The official API doesn't say how much of each item sells, so **Revender** measures it by comparing two Trading Post reads 10 minutes or more apart. The first time it reads the whole Trading Post (about 10–15 seconds)."},
+        {"t": "p", "texto": "**Where each figure comes from.** The main ones carry a mark: from your account, measured by you, from the Trading Post, from the wiki or estimated; hover to see the explanation. And if you're selling many units, **Qué vender** (What to sell) goes through the real buy orders instead of assuming they all pay as much as the best one."},
         {"t": "h", "texto": "Tu valor día a día (Your value day by day)"},
         {"t": "lista", "titulo": "In **Resumen** (Summary), the **Tu valor día a día** (Your value day by day) card charts what your account is worth over **7 días**, **30 días**, **90 días** or **1 año** (7, 30 or 90 days, or 1 year):", "items": ["below it you get your best and worst day and the total for the period (it only adds up consecutive days counted the same way);", "hover over the chart to see what your account was worth each day;", "a dashed line marks the days when the way of counting (or the account) changed: that difference isn't gold gained or lost;", "further down, the last 7 days are still listed, each with how much it changed."]},
         {"t": "h", "texto": "Sesión de farmeo (Farming session)"},
@@ -539,7 +550,7 @@
           ]
         },
         {"t": "p", "texto": "Sessions with the same name are grouped under **Por farmeo** (By farm): their real average gold per hour (all the gold over all the hours), the best session and the total hours. That way you see which farm pays best, not just one lucky session."},
-        {"t": "nota", "texto": "Time only counts while the game is open: leaving the session running overnight doesn't spoil your gold per hour. The API takes a few minutes to reflect your loot, so the numbers update in steps. Buying or listing on the Trading Post during the session counts as if you sold now (with the 15 %). The session is saved on your PC even if you close the game or Alfa Wars."}
+        {"t": "nota", "texto": "Gold per hour appears after 15 minutes: any earlier and the figure would be misleading. Time only counts while the game is open: leaving the session running overnight doesn't spoil your gold per hour. The API takes a few minutes to reflect your loot, so the numbers update in steps. Buying or listing on the Trading Post during the session counts as if you sold now (with the 15 %). The session is saved on your PC even if you close the game or Alfa Wars."}
       ]
     },
     {
@@ -576,7 +587,7 @@
         {"t": "h", "texto": "Buy, go to the vendor or farm it"},
         {
           "t": "p",
-          "texto": "Since 3.6, every step of the route has buttons: **Take me to the vendor** (the in-game arrow takes you to its area), **Copy for the Trading Post** (copies the name: press O in game and paste it) and **Farm it**, if you'd rather not buy it: it tells you which map it comes from, how much each run gives and how many runs you still need, and takes you to the waypoint. Above the route you see your progress; press **Run done** after each one and, from the first, the count adjusts to what you really get."
+          "texto": "Since 3.6, every step of the route has buttons: **Take me to the vendor** (the in-game arrow takes you to its area), **Copy for the Trading Post** (copies the name: press O in game and paste it) and **Farm it**, if you'd rather not buy it: it tells you which map it comes from, how much each run gives and how many runs you still need, and takes you to the waypoint. Above the route you see your progress; press **Run done** after each one and, from the first, the count adjusts to what you really get. What you buy on the Trading Post doesn't count as farmed (if your key has the `tradingpost` permission)."
         },
         {"t": "h", "texto": "Notes from the wiki in the routes"},
         {"t": "dos", "img": "ficha-nota", "lado": "der", "prop": "50", "pie": "The Reclaimed Metal Plate: the note says where it comes from (salvaged from reclaimed weapons).", "bloques": [{"t": "p", "texto": "Since 2.5, once the wiki has been consulted, legendary routes no longer have «no se sabe de dónde sale» (nobody knows where it comes from) steps. 50 new notes, checked on the wiki, tell you where each thing comes from; you see them in the **Cómo se consigue** (How to get it) tree and in your goal's route."}, {"t": "lista", "titulo": "For example:", "items": ["the PvP legendary armor (the Glorious Hero's pieces): it comes in an armor box bought with PvP tournament tickets;", "Aurora's runestones and Vision's meditation logs (where to sit on each map and who to hand the book to);", "Legendary Insight, Gift of the Warclaw, the fractal collection items, Legendary Spike and more."]}]},
@@ -624,7 +635,7 @@
         {"t": "intro", "texto": "In **Metas → Rutas** (Goals → Routes) you pick a map or a mission and Alfa Wars leads you with arrows inside the game. At the top left there are two lists: **Mapas** (Maps) and **Misiones** (Missions)."},
         {"t": "img", "img": "guias", "pie": "Rutas (Routes): the list of maps and, on the right, the official map with your route drawn on it."},
         {"t": "pasos", "items": ["In **Mapas**, pick one. You can filter by region or check «Para mi nivel» (For my level).", "Choose the route: **Todo el mapa** (Whole map), **Puntos de héroe** (Hero points), **Puntos de dominio** (Mastery points), **Vistas**, **Corazones** (Hearts) or **Puntos de ruta** (Waypoints). Each button says how many you have left, and the route is drawn on the map.", "Press the green **Guiarme** (Guide me) button, go into the game and follow the arrows.", "Waypoints, points of interest and vistas are marked automatically when you arrive. Mark hearts with **Hecho** (Done) in the small box or with [[Ctrl]]+[[Alt]]+[[J]].", "Stuck on one? **Luego** (Later, [[Ctrl]]+[[Alt]]+[[→]]) leaves it for the end and [[Ctrl]]+[[Alt]]+[[R]] reorders what's left from where you are. When you finish, **Seguir** (Continue) takes you to the next map."]},
-        {"t": "nota", "texto": "Progress is saved per character and per map; if you stop halfway, it picks up when you return. In **Ajustes → Más opciones → Exploración** (Settings → More options → Exploration) you choose what happens when you enter a new map: nothing, ask you or start the guide without asking."},
+        {"t": "nota", "texto": "Progress is saved per character and per map; if you stop halfway, it picks up when you return. In **Ajustes → Más opciones → Exploración** (Settings → More options → Exploration) you choose what happens when you enter a new map: nothing, ask you or start the guide without asking. Maps your account has already completed aren't suggested, but on another character their points show unmarked: the game only says that one of your characters did them."},
         {"t": "h", "texto": "Hero points and mastery points"},
         {"t": "p", "texto": "It knows which **mastery points** you have from the API, if your key has the `progression` permission. **Hero points**, no: right now the API answers «none» for every character. Alfa Wars counts them as done when you stop on them and leave, or when you press **Hecho** (Done)."},
         {"t": "h", "texto": "Misiones (Missions)"},
@@ -678,6 +689,12 @@
           ]
         },
         {"t": "p", "texto": "Whatever isn't right shows in amber, with what to do. If you need help, **Copiar informe** (Copy report, in **Diagnóstico** just below) gathers everything so you can paste it when asking for help, without your API key."},
+        {"t": "h", "texto": "Up-to-date data"},
+        {"t": "p", "texto": "The data that comes with Alfa Wars (vendors, farming, missions, maps, event spots…) is corrected without installing another version: once a day it checks GitHub for corrections, verifies them and uses them the next time you open it. It only downloads and sends nothing of yours; **No buscarlos** (Don't look for them) turns it off. And when GW2 updates, it tells you once what may be out of date."},
+        {"t": "h", "texto": "Test and record, inside the game"},
+        {"t": "lista", "items": ["**Probar** (Test; wolf → **Más**): a guided test in 13 steps. You answer **Bien** (Good) or **Mal** (Bad), and some tick themselves. The result shows in **Ajustes → Salud** (Settings → Health), and **Copiar** (Copy) gets it ready to paste.", "**Grabar partida** (Record session; wolf → **Más**): saves where you go and what the arrow says, without your name or the chat and only on your PC. Up to 2 hours per recording; the last 10 are kept. **Repetir** (Replay), in **Ajustes → Salud**, shows it on the map."]},
+        {"t": "img", "img": "ajustes-salud-juego", "pie": "Ajustes → Salud: the data, the guided test, the recorded sessions and what it learned as you played (made-up data)."},
+        {"t": "img", "img": "salud-repetir", "ancho": "media", "pie": "Replaying a session: where you went, where the arrow pointed and, on the right, the key moments (made-up data)."},
         {"t": "h", "texto": "Streaming mode"},
         {"t": "p", "texto": "If you stream or share your screen, turn on **Modo para retransmitir** (Streaming mode, in Ajustes → Lo básico): your account, your characters («Personaje 1», «Personaje 2»…) and your guild aren't shown in the window or in the in-game menu, and the key is pasted hidden. The screenshots in this manual were taken that way."},
         {"t": "h", "texto": "Text for OBS"},
@@ -691,7 +708,7 @@
         {"t": "tarjetas", "cols": 2, "items": [
           {"icono": "candado", "titulo": "Your key, encrypted", "texto": "It's stored encrypted with your Windows user (DPAPI): another user or another computer can't read it."},
           {"icono": "carpeta", "titulo": "Your data, on your PC", "texto": "Everything lives in `%APPDATA%\\AlfaWars`. **Abrir la carpeta de datos** (Open data folder) is in Ajustes → Diagnóstico."},
-          {"icono": "nube", "titulo": "Official sources only", "texto": "It connects to the official GW2 API and the official Guild Wars 2 wiki (for the Mystic Forge, vendors, the event schedule and the daily fractals)."},
+          {"icono": "nube", "titulo": "Official sources only", "texto": "It connects to the official GW2 API and the official Guild Wars 2 wiki (for the Mystic Forge, vendors, the event schedule and the daily fractals). On GitHub it only checks for a new version or corrected data."},
           {"icono": "copia", "titulo": "Offline too", "texto": "It keeps the last good read: when you open it you see your account right away and, if the API doesn't respond, it keeps going with that data and tells you what time it's from."}
         ]}
       ]
