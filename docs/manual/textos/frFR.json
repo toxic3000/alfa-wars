@@ -57,7 +57,7 @@
           },
           "pie": "D'où Alfa Wars tire ce qu'il sait."
         },
-        {"t": "nota", "texto": "**Dans la 3.7 :** quand tu ouvres la carte du jeu, une **ligne pointillée** jusqu'aux destinations d'une autre carte. **Dans la 3.8 :** des flèches avec l'**altitude**, **¿Atascado?** (Bloqué ?) et **Es aquí** (C'est ici) ; **¿Qué hago ahora?** compte le trajet et le temps que tu mets vraiment ; le résumé de **Tu última partida** (Ta dernière session) ; des calculs d'or plus justes ; des données qui se corrigent toutes seules, et **Probar** (Tester) et **Grabar partida** (Enregistrer la session) dans le menu du loup."},
+        {"t": "nota", "texto": "**Dans la 3.9 :** le **Plan de 1 hora** (plan d'une heure) s'affiche enfin ; **¿Qué hago ahora?** tient compte de ton objectif et de ce que tu joues, et le trajet compte la marche ; **Tus rutas** (Tes itinéraires), faits à partir d'une session enregistrée ; **Tu semana** (Ta semaine) dans Para ti, et l'encadré et le menu du jeu grandissent avec l'interface. **Dans la 3.7 :** quand tu ouvres la carte du jeu, une **ligne pointillée** jusqu'aux destinations d'une autre carte. **Dans la 3.8 :** des flèches avec l'**altitude**, **¿Atascado?** (Bloqué ?) et **Es aquí** (C'est ici) ; **¿Qué hago ahora?** compte le trajet et le temps que tu mets vraiment ; le résumé de **Tu última partida** (Ta dernière session) ; des calculs d'or plus justes ; des données qui se corrigent toutes seules, et **Probar** (Tester) et **Grabar partida** (Enregistrer la session) dans le menu du loup."},
         {
           "t": "h",
           "texto": "Ce qu'il fait et ce qu'il ne fait pas"
@@ -311,7 +311,7 @@
                 "**Explorar el mapa** (explorer la carte), **Puntos de héroe** (points de héros) ou **Puntos de dominio** (points de maîtrise) : il commence sur ta carte ; s'il n'y reste rien, il t'emmène sur une autre.",
                 "**Misión** (mission) : la suite de ton histoire, ou cherches-en une autre par son nom.",
                 "**Ir a un evento** (aller à un événement) : les prochains, tout droit.",
-                "**Más** (plus) : **Puntos de ruta** (points de passage), **Vistas** (panoramas), **Corazones** (cœurs), **Silencio** (Silence : en jeu, rien que tu n'aies demandé), **Grabar partida** (enregistrer la session) et **Probar** (tester ; expliqués au chapitre des réglages), **Abrir Alfa Wars** (ouvrir) et **Ajustes** (réglages).",
+                "**Más** (plus) : **Puntos de ruta** (points de passage), **Vistas** (panoramas), **Corazones** (cœurs), **Silencio** (Silence : en jeu, rien que tu n'aies demandé), **Grabar partida** (enregistrer la session) et **Probar** (tester ; expliqués au chapitre des réglages), **Tus rutas** (Tes itinéraires : tes tours enregistrés, avec des flèches), **Abrir Alfa Wars** (ouvrir) et **Ajustes** (réglages).",
                 "S'il te guide déjà, **Parar** (arrêter) retire la route."
               ]
             }
@@ -372,7 +372,7 @@
               "items": [
                 "Il dit seulement **où tu vas et ce qui suit**, avec la distance et une flèche.",
                 "Quand tu approches ou au survol, les boutons apparaissent : **Hecho** (fait, au suivant), **Luego** (plus tard, à la fin) et **Parar** (arrêter, retire la route).",
-                "Fais-le glisser où tu veux.",
+                "Fais-le glisser où tu veux.", "Il grandit avec ton échelle et la taille de l'interface du jeu, comme le menu.",
                 "Les avis s'affichent juste en dessous.",
                 "À désactiver dans **Ajustes → Más opciones → Dentro del juego** → **Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)** (afficher le petit cadre)."
               ]
@@ -517,10 +517,11 @@
         },
         {
           "t": "p",
-          "texto": "Avec **1 hora** (1 heure), **¿Qué hago ahora?** (Je fais quoi maintenant ?) te propose aussi un **Plan de 1 hora** (plan d'1 heure) : jusqu'à trois choses différentes qui tiennent ensemble (un boss qui va commencer, ton histoire, une route…). Ce qui a une heure passe en premier et, quand tu finis chacune, les flèches passent toutes seules à la suivante. Et il apprend : ce que tu choisis souvent avec **Llévame** (Emmène-moi) monte, et ce que tu sautes avec **Otra idea** (Autre idée) descend (enregistré seulement sur ton PC)."
+          "texto": "Avec **1 hora** (1 heure), **¿Qué hago ahora?** (Je fais quoi maintenant ?) te propose aussi un **Plan de 1 hora** (plan d'1 heure) : jusqu'à trois choses différentes qui tiennent ensemble (un boss qui va commencer, ton histoire, une route…). Ce qui a une heure passe en premier et, quand tu finis chacune, les flèches passent toutes seules à la suivante. Et il apprend : ce que tu choisis souvent avec **Llévame** (Emmène-moi) monte, et ce que tu sautes avec **Otra idea** (Autre idée) descend (enregistré seulement sur ton PC). Depuis la 3.9, un long itinéraire (ou un farm) est découpé pour que plusieurs choses tiennent : il entre avec un morceau et s'allonge avec le temps qui reste. Dans le jeu, une fois les points de ce morceau faits, les flèches passent toutes seules à la suite."
         },
         {"t": "img", "img": "inicio-plan", "pie": "« ¿Qué hago ahora? » avec 1 heure et, en dessous, le plan : un boss puis ton histoire."},
         {"t": "lista", "titulo": "Depuis la 3.8, en plus :", "items": ["**Il compte le trajet** : il ne propose pas d'événements qui finissent avant ton arrivée.", "**Tes temps** : dès la troisième fois, les minutes sont celles que tu mets vraiment, pas une estimation. Elles se mesurent en jouant et restent sur ton PC.", "**No me interesa** (pas intéressé ; en jeu et dans la fenêtre) retire une proposition pendant 30 jours.", "**En attendant** un événement, il te propose quelque chose de proche que tu as le temps de faire et te prévient pour revenir."]},
+        {"t": "lista", "titulo": "Depuis la 3.9 :", "items": ["**Ton objectif** : le méta-événement qui donne ce qui manque à ton objectif passe devant et le dit, et il te propose de **farmer** le matériau qui te manque (le farm que tu suis déjà passe en premier). Il utilise les objectifs dont tu as déjà ouvert l'itinéraire dans **Metas** (Objectifs).", "**Ce que tu joues** (ce que tu as coché dans l'assistant) : sans monde ouvert, il ne t'envoie ni vers les boss ni en exploration ; il te propose fractales, McM ou JcJ dans la fenêtre.", "**Le vrai trajet** : il compte les mètres à parcourir jusqu'au lieu (depuis toi ou depuis le point de passage le plus proche) et ta vitesse, mesurée pendant que tu bouges. Tant qu'elle n'est pas mesurée, il compte environ 400 m par minute."]},
         {
           "t": "nota",
           "texto": "Tout ce qui était dans Inicio est toujours là, sous **Ver todos mis datos** : **Tu plan de hoy** (ton plan du jour), **Tu cuenta en un vistazo** (ton compte en un coup d'œil) et **Para ti** (pour toi), expliqués plus bas."
@@ -528,6 +529,9 @@
         {"t": "h", "texto": "Tu última partida (Ta dernière session)"},
         {"t": "p", "texto": "Quand tu fermes le jeu, **Para ti** (Pour toi) résume ta session : sa durée, le nombre de points visités, les événements où tu es allé, la variation de ton or, l'avancée de tes objectifs et par où reprendre. Le **×** le retire."},
         {"t": "img", "img": "inicio-partida", "pie": "« Tu última partida », dans Para ti (données inventées)."},
+        {"t": "h", "texto": "Tu semana (Ta semaine)"},
+        {"t": "p", "texto": "Avec au moins deux sessions en 7 jours, **Para ti** (Pour toi) affiche **Tu semana** : combien de sessions et d'heures, l'or, l'avancée de tes objectifs, les points de carte, les événements et **la session qui a le mieux payé** par heure. La **×** la masque jusqu'à la semaine suivante. Elle reste sur ton PC, et si tu passes ta clé à un autre compte, son or n'est pas mélangé."},
+        {"t": "img", "img": "inicio-semana", "pie": "« Tu semana » dans Para ti (données inventées)."},
         {
           "t": "h",
           "texto": "Cartes repliables"
@@ -1536,7 +1540,7 @@
         {"t": "h", "texto": "Acheter, aller au marchand ou farmer"},
         {
           "t": "p",
-          "texto": "Depuis la 3.6, chaque étape de la route a des boutons : **Emmène-moi au marchand** (la flèche du jeu te conduit à sa zone), **Copier pour le Comptoir** (copie le nom : en jeu, appuie sur O et colle-le) et **Le farmer**, si tu ne veux pas l'acheter : il te dit sur quelle carte il se trouve, combien rapporte chaque tour et combien de tours il te manque, et t'emmène au point de passage. Au-dessus de la route, tu vois ta progression ; appuie sur **Tour fait** après chacun et, dès le premier, le calcul s'ajuste à ce que tu obtiens vraiment. Ce que tu achètes au Comptoir ne compte pas comme farmé (si ta clé a la permission `tradingpost`)."
+          "texto": "Depuis la 3.6, chaque étape de la route a des boutons : **Emmène-moi au marchand** (la flèche du jeu te conduit à sa zone), **Copier pour le Comptoir** (copie le nom : en jeu, appuie sur O et colle-le) et **Le farmer**, si tu ne veux pas l'acheter : il te dit sur quelle carte il se trouve, combien rapporte chaque tour et combien de tours il te manque, et t'emmène au point de passage. Au-dessus de la route, tu vois ta progression ; appuie sur **Tour fait** après chacun et, dès le premier, le calcul s'ajuste à ce que tu obtiens vraiment. Ce que tu achètes au Comptoir ne compte pas comme farmé (si ta clé a la permission `tradingpost`). Depuis la 3.9, si tu as enregistré ton tour comme itinéraire, il te guide sur tout le tour (voir le chapitre Réglages)."
         },
         {
           "t": "h",
@@ -1758,6 +1762,8 @@
         {"t": "lista", "items": ["**Probar** (tester ; loup → **Más**) : un test guidé en 13 étapes. Tu réponds **Bien** (bien) ou **Mal** (mal), et certaines se cochent toutes seules. Le résultat apparaît dans **Ajustes → Salud** (Réglages → Santé), et **Copiar** (copier) le prépare à coller.", "**Grabar partida** (enregistrer la session ; loup → **Más**) : garde par où tu passes et ce que dit la flèche, sans ton nom ni le chat et seulement sur ton PC. Jusqu'à 2 heures par enregistrement ; les 10 derniers sont gardés. **Repetir** (revoir), dans **Ajustes → Salud**, le montre sur la carte."]},
         {"t": "img", "img": "ajustes-salud-juego", "pie": "Ajustes → Salud : les données, le test guidé, les sessions enregistrées et ce qu'il a appris en jeu (données inventées)."},
         {"t": "img", "img": "salud-repetir", "ancho": "media", "pie": "Revoir une session : par où tu es passé, où pointait la flèche et, à droite, les moments clés (données inventées)."},
+        {"t": "h", "texto": "Tus rutas (Tes itinéraires)"},
+        {"t": "dos", "img": "juego-misrutas", "lado": "der", "prop": "40", "pie": "« Tus rutas » dans le menu du loup (dessin d'exemple).", "bloques": [{"t": "lista", "items": ["Dans **Repetir** (Rejouer), **Guardar como ruta tuya** (Enregistrer comme ton itinéraire) transforme la session enregistrée en étapes avec des flèches : le départ, une tous les 150 m, l'endroit où tu apparais après un voyage, et l'arrivée (60 au maximum).", "Dans le jeu, suis-les avec loup → **Más** (Plus) → **Tus rutas**. Les 20 derniers sont gardés, seulement sur ton PC.", "Si un de tes itinéraires commence là où tu farmes (à moins de 300 m), **Farmearlo** (Le farmer) te guide sur tout ton tour, pas seulement jusqu'au départ."]}]},
         {
           "t": "h",
           "texto": "Mode streaming"

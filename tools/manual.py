@@ -112,6 +112,8 @@ CAPTURAS = {
     "inicio-partida": "capt380/inicio-partida.png", "ajustes-salud-juego": "capt380/salud.png",
     "salud-repetir": "capt380/repetir.png", "juego-atascado": "capt380/juego-atascado.png",
     "juego-fijar": "capt380/juego-fijar.png",
+    # 3.9: «Tu semana» en Para ti y «Tus rutas» en el menú del lobo
+    "inicio-semana": "capt390/inicio-semana.png", "juego-misrutas": "capt390/juego-misrutas.png",
 }
 INSTALADOR = (0, 0, 624, 431)       # la ventana del instalador, sin el borde negro de la captura
 # Recortes que se aplican al armar: id -> (x0, y0, x1, y1) en pixeles de la captura.
@@ -174,6 +176,7 @@ RECORTES = {
     "ajustes-salud": (15, 590, 710, 850),            # 3.5: «Salud de Alfa Wars y versión», con la memoria y lo que usas
     "inicio-partida": (30, 300, 2510, 945),          # 3.8: «Hola», «Tu última partida» y ¿Qué hago ahora?
     "ajustes-salud-juego": (30, 1312, 1420, 1900),   # 3.8: datos, prueba guiada, partidas grabadas y lo aprendido
+    "inicio-semana": (30, 300, 2510, 870),           # 3.9: «Hola» y «Tu semana»
 }
 # Llamadas numeradas sobre una captura: (id, juego) -> [(x, y)] en pixeles de la captura
 # ORIGINAL (antes del recorte). El JSON trae la leyenda en el mismo orden.

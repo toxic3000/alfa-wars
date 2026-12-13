@@ -33,7 +33,7 @@
       "bloques": [
         {"t": "intro", "texto": "O Alfa Wars é um programa para Windows que acompanha você enquanto joga Guild Wars 2: diz o que vale a pena fazer hoje, quando começa cada world boss, quanto vale o que você tem, como chegar às suas metas e que caminho seguir para conseguir qualquer item, de um material a uma lendária. Dentro do jogo, um lobo ao lado dos ícones do canto superior esquerdo abre o menu dele: você escolhe o que fazer e segue as setas no chão."},
         {"t": "ilustracion", "id": "flujo", "e": {"juego": "Guild Wars 2", "juego_tx": "Seu jogo, sem mexer nele", "mumble": "MumbleLink: mapa, posição e personagem", "alfa": "Alfa Wars", "alfa_tx": "A janela, o lobo e o menu dele, no seu PC", "api": "API oficial: sua conta (com sua chave)", "anet": "ArenaNet", "anet_tx": "A API oficial do Guild Wars 2", "nunca": "O Alfa Wars só lê: nunca escreve no jogo nem aperta teclas por você."}, "pie": "De onde o Alfa Wars tira o que sabe."},
-        {"t": "nota", "texto": "**Na 3.7:** ao abrir o mapa do jogo, uma **linha pontilhada** até os destinos de outro mapa. **Na 3.8:** setas com **altura**, **¿Atascado?** (Travou?) e **Es aquí** (É aqui); o **¿Qué hago ahora?** conta a viagem e o tempo que você leva de verdade; o resumo de **Tu última partida** (Sua última sessão); contas de ouro mais justas; dados que se corrigem sozinhos, e **Probar** (Testar) e **Grabar partida** (Gravar sessão) no menu do lobo."},
+        {"t": "nota", "texto": "**Na 3.9:** o **Plan de 1 hora** (plano de 1 hora) finalmente aparece; o **¿Qué hago ahora?** olha sua meta e o que você joga, e a viagem conta a caminhada; **Tus rutas** (Suas rotas), feitas de uma sessão gravada; **Tu semana** (Sua semana) em Para ti, e o quadro e o menu do jogo crescem com a interface. **Na 3.7:** ao abrir o mapa do jogo, uma **linha pontilhada** até os destinos de outro mapa. **Na 3.8:** setas com **altura**, **¿Atascado?** (Travou?) e **Es aquí** (É aqui); o **¿Qué hago ahora?** conta a viagem e o tempo que você leva de verdade; o resumo de **Tu última partida** (Sua última sessão); contas de ouro mais justas; dados que se corrigem sozinhos, e **Probar** (Testar) e **Grabar partida** (Gravar sessão) no menu do lobo."},
         {"t": "h", "texto": "O que ele faz e o que não faz"},
         {
           "t": "tarjetas",
@@ -169,7 +169,7 @@
                 "**Explorar el mapa** (explorar o mapa), **Puntos de héroe** (hero points) ou **Puntos de dominio** (mastery points): começa no seu mapa; se não faltar mais nada ali, leva você a outro.",
                 "**Misión** (missão): as próximas da sua história, ou busque outra pelo nome.",
                 "**Ir a un evento** (ir a um evento): os próximos, direto para lá.",
-                "**Más** (mais): **Puntos de ruta** (waypoints), **Vistas**, **Corazones** (corações), **Silencio** (silêncio: dentro do jogo, nada que você não peça), **Grabar partida** (gravar sessão) e **Probar** (testar; explicados no capítulo de configurações), **Abrir Alfa Wars** e **Ajustes** (configurações).",
+                "**Más** (mais): **Puntos de ruta** (waypoints), **Vistas**, **Corazones** (corações), **Silencio** (silêncio: dentro do jogo, nada que você não peça), **Grabar partida** (gravar sessão) e **Probar** (testar; explicados no capítulo de configurações), **Tus rutas** (Suas rotas: suas voltas gravadas, com setas), **Abrir Alfa Wars** e **Ajustes** (configurações).",
                 "Se ele já está guiando você, **Parar** remove a rota."
               ]
             }
@@ -221,7 +221,7 @@
               "items": [
                 "Só diz **aonde você vai e o que vem depois**, com a distância e uma seta.",
                 "Ao chegar perto ou passar o mouse aparecem os botões: **Hecho** (feito, vai ao próximo), **Luego** (depois, deixa para o final) e **Parar** (remove a rota).",
-                "Arraste para onde quiser.",
+                "Arraste para onde quiser.", "Cresce com a sua escala e com o tamanho da interface do jogo, igual ao menu.",
                 "Os avisos aparecem logo abaixo.",
                 "Para desligar: **Ajustes → Más opciones → Dentro del juego** → **Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)** (mostrar o quadrinho)."
               ]
@@ -321,14 +321,18 @@
         },
         {
           "t": "p",
-          "texto": "Com **1 hora**, o **¿Qué hago ahora?** (O que faço agora?) também oferece um **Plan de 1 hora** (Plano de 1 hora): até três coisas diferentes que cabem juntas (um boss que vai começar, sua história, uma rota…). O que tem horário vem primeiro e, ao terminar cada uma, as setas passam sozinhas para a próxima. E ele aprende: o que você costuma escolher com **Llévame** (Me leve) sobe, e o que você pula com **Otra idea** (Outra ideia) desce (fica salvo só no seu PC)."
+          "texto": "Com **1 hora**, o **¿Qué hago ahora?** (O que faço agora?) também oferece um **Plan de 1 hora** (Plano de 1 hora): até três coisas diferentes que cabem juntas (um boss que vai começar, sua história, uma rota…). O que tem horário vem primeiro e, ao terminar cada uma, as setas passam sozinhas para a próxima. E ele aprende: o que você costuma escolher com **Llévame** (Me leve) sobe, e o que você pula com **Otra idea** (Outra ideia) desce (fica salvo só no seu PC). Desde a 3.9, uma rota longa (ou um farm) é dividida para caber mais de uma coisa: entra com um trecho e se estende com o tempo que sobrar. No jogo, ao fazer os pontos desse trecho, as setas passam sozinhas para a próxima coisa."
         },
         {"t": "img", "img": "inicio-plan", "pie": "«¿Qué hago ahora?» com 1 hora e, embaixo, o plano: um boss e depois sua história."},
         {"t": "lista", "titulo": "Desde a 3.8, também:", "items": ["**Conta a viagem**: não sugere eventos que acabam antes de você chegar.", "**Seus tempos**: a partir da terceira vez, os minutos são os que você leva, não uma estimativa. São medidos enquanto você joga e ficam no seu PC.", "**No me interesa** (não me interessa; no jogo e na janela) remove uma sugestão por 30 dias.", "**Enquanto você espera** um evento, ele oferece algo por perto que dê tempo de fazer e avisa a hora de voltar."]},
+        {"t": "lista", "titulo": "Desde a 3.9:", "items": ["**Sua meta**: o metaevento que dá algo que falta à sua meta vai para a frente e avisa, e sugere **farmar** o material que falta (o farm que você já segue vem primeiro). Usa as metas cuja rota você já abriu em **Metas**.", "**O que você joga** (o que marcou no assistente): sem mundo aberto, não manda você para chefes nem para explorar; sugere fractais, WvW ou PvP na janela.", "**A viagem de verdade**: conta os metros que se anda até o local (a partir de você ou do waypoint mais próximo) e a sua velocidade, medida enquanto você se move. Até medir, supõe uns 400 m por minuto."]},
         {"t": "nota", "texto": "Tudo o que ficava em Inicio continua lá, em **Ver todos mis datos**: **Tu plan de hoy** (seu plano de hoje), **Tu cuenta en un vistazo** (sua conta num relance) e **Para ti** (para você), explicados mais abaixo."},
         {"t": "h", "texto": "Tu última partida (Sua última sessão)"},
         {"t": "p", "texto": "Ao fechar o jogo, **Para ti** (Para você) resume a sessão: quanto durou, por quantos pontos você passou, a quais eventos foi, a mudança no ouro, quanto suas metas avançaram e por onde continuar. O **×** remove o resumo."},
         {"t": "img", "img": "inicio-partida", "pie": "«Tu última partida», em Para ti (com dados inventados)."},
+        {"t": "h", "texto": "Tu semana (Sua semana)"},
+        {"t": "p", "texto": "Com duas sessões ou mais em 7 dias, **Para ti** (Para você) mostra **Tu semana**: quantas sessões e horas, o ouro, quanto suas metas avançaram, os pontos de mapa, os eventos e **a sessão que pagou melhor** por hora. O **×** esconde até a semana seguinte. Fica no seu PC e, se você trocar a chave para outra conta, o ouro dela não se mistura."},
+        {"t": "img", "img": "inicio-semana", "pie": "«Tu semana», em Para ti (dados inventados)."},
         {"t": "h", "texto": "Cartões recolhíveis"},
         {"t": "img", "img": "hoy-plegadas", "pie": "Hoy com dois cartões recolhidos: «Cofres de mapa» (Baús de mapa) e «Mazmorras» (Masmorras)."},
         {"t": "lista", "titulo": "Quase tudo na janela fica em cartões, e os que você não usa podem ser recolhidos:", "items": ["clique no título de um cartão para recolher ou expandir (pelo teclado, [[Enter]] ou [[Espaço]] sobre o título);", "funciona em todas as abas com cartões: Hoy, Cuenta, Oro, Personajes…;", "ele fica como você deixou, mesmo se fechar o Alfa Wars;", "um cartão recolhido não ocupa a altura do que está ao lado;", "em **Hoy**, o botão **Desplegar N tarjetas plegadas** (Expandir N cartões recolhidos) expande os que você recolheu ali;", "se o **Ir →** do seu plano leva a um cartão recolhido, ele se expande sozinho."]},
@@ -682,7 +686,7 @@
         {"t": "h", "texto": "Comprar, ir ao vendedor ou farmar"},
         {
           "t": "p",
-          "texto": "Desde a 3.6, cada passo da rota tem botões: **Leve-me ao vendedor** (a seta do jogo te leva à área dele), **Copiar para o Bazar** (copia o nome: no jogo aperte O e cole) e **Farmar**, se você não quiser comprar: diz em qual mapa sai, quanto cada volta rende e quantas voltas faltam, e te leva ao waypoint. Acima da rota você vê seu progresso; aperte **Volta feita** ao terminar cada uma e, desde a primeira, a conta se ajusta ao que você realmente consegue. O que você compra no Trading Post não conta como farmado (se a sua chave tiver a permissão `tradingpost`)."
+          "texto": "Desde a 3.6, cada passo da rota tem botões: **Leve-me ao vendedor** (a seta do jogo te leva à área dele), **Copiar para o Bazar** (copia o nome: no jogo aperte O e cole) e **Farmar**, se você não quiser comprar: diz em qual mapa sai, quanto cada volta rende e quantas voltas faltam, e te leva ao waypoint. Acima da rota você vê seu progresso; aperte **Volta feita** ao terminar cada uma e, desde a primeira, a conta se ajusta ao que você realmente consegue. O que você compra no Trading Post não conta como farmado (se a sua chave tiver a permissão `tradingpost`). Desde a 3.9, se você salvou sua volta como rota sua, ele leva você pela volta inteira (explicado no capítulo de Configurações)."
         },
         {"t": "h", "texto": "Notas da wiki nas rotas"},
         {
@@ -800,6 +804,8 @@
         {"t": "lista", "items": ["**Probar** (testar; lobo → **Más**): um teste guiado de 13 passos. Você responde **Bien** (bem) ou **Mal**, e alguns se marcam sozinhos. O resultado aparece em **Ajustes → Salud** (Configurações → Saúde), e **Copiar** o deixa pronto para colar.", "**Grabar partida** (gravar sessão; lobo → **Más**): guarda por onde você vai e o que a seta diz, sem o seu nome nem o chat e só no seu PC. Até 2 horas por gravação; ficam as 10 últimas. **Repetir**, em **Ajustes → Salud**, mostra tudo no mapa."]},
         {"t": "img", "img": "ajustes-salud-juego", "pie": "Ajustes → Salud: os dados, o teste guiado, as sessões gravadas e o que ele aprendeu enquanto você jogava (com dados inventados)."},
         {"t": "img", "img": "salud-repetir", "ancho": "media", "pie": "Repetir uma sessão: por onde você foi, para onde a seta apontava e, à direita, os momentos (com dados inventados)."},
+        {"t": "h", "texto": "Tus rutas (Suas rotas)"},
+        {"t": "dos", "img": "juego-misrutas", "lado": "der", "prop": "40", "pie": "«Tus rutas» no menu do lobo (desenho de exemplo).", "bloques": [{"t": "lista", "items": ["Em **Repetir** (Repetir), **Guardar como ruta tuya** (Salvar como sua rota) transforma a sessão gravada em paradas com setas: a saída, uma a cada 150 m, onde você aparece depois de viajar e o final (60 no máximo).", "No jogo, siga-as com lobo → **Más** (Mais) → **Tus rutas**. Ficam salvas as 20 últimas, só no seu PC.", "Se uma rota sua começa onde você farma (a menos de 300 m), o **Farmearlo** (Farmar) leva você pela volta inteira, não só até o começo."]}]},
         {"t": "h", "texto": "Modo para transmissão"},
         {"t": "p", "texto": "Se você joga ao vivo ou compartilha a tela, ative o **Modo para retransmitir** (modo para transmissão, Ajustes → Lo básico): sua conta, seus personagens («Personaje 1», «Personaje 2»…) e sua guilda não aparecem nem na janela nem no menu do jogo, e a chave é colada oculta. As capturas deste manual foram feitas assim."},
         {"t": "h", "texto": "Texto para o OBS"},

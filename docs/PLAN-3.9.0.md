@@ -43,6 +43,6 @@
 - Probado: 967 pruebas automáticas (23 nuevas) y las ventanas nuevas dibujadas con datos inventados.
 - **Aún no se ha visto dentro del juego.** Lo que más conviene mirar: que el plan pase solo a lo siguiente al acabar su trozo, el tamaño del cuadro con la interfaz grande y seguir una ruta tuya.
 - La velocidad empieza estimada (400 m/min) hasta que se mide jugando. Lo de tu meta solo usa las metas cuya ruta ya está calculada (las que abriste en Metas).
-- El manual en PDF aún no cuenta lo nuevo de la 3.9.
+- El manual en PDF, en 10 idiomas, ya cuenta lo nuevo de esta versión (se actualizó después de publicarla). Las traducciones no las ha revisado nadie nativo.
 
 <sub>Alfa Wars solo lee la API oficial y MumbleLink: no toca el juego ni hace nada por ti.</sub>

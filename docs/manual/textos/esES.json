@@ -33,7 +33,7 @@
       "bloques": [
         {"t": "intro", "texto": "Alfa Wars es un programa para Windows que te acompaña mientras juegas Guild Wars 2: te dice qué te conviene hacer hoy, cuándo empieza cada jefe del mundo, cuánto vale lo que tienes, cómo llegar a tus metas y qué camino seguir para conseguir cualquier objeto, desde un material hasta una legendaria. Dentro del juego, un lobo junto a los iconos de arriba a la izquierda abre su menú: eliges qué hacer y sigues las flechas del suelo."},
         {"t": "ilustracion", "id": "flujo", "e": {"juego": "Guild Wars 2", "juego_tx": "Tu juego, sin tocarlo", "mumble": "MumbleLink: mapa, posición y personaje", "alfa": "Alfa Wars", "alfa_tx": "La ventana, el lobo y su menú, en tu ordenador", "api": "API oficial: tu cuenta (con tu clave)", "anet": "ArenaNet", "anet_tx": "La API oficial de Guild Wars 2", "nunca": "Alfa Wars solo lee: nunca escribe en el juego ni pulsa teclas por ti."}, "pie": "De dónde saca Alfa Wars lo que sabe."},
-        {"t": "nota", "texto": "**En la 3.7:** al abrir el mapa del juego, una **línea punteada** hasta los destinos de otro mapa. **En la 3.8:** flechas con **altura**, **¿Atascado?** y **Es aquí**; **¿Qué hago ahora?** cuenta el viaje y lo que tardas tú; el resumen de **Tu última partida**; cuentas de oro más justas; datos que se corrigen solos, y **Probar** y **Grabar partida** en el menú del lobo."},
+        {"t": "nota", "texto": "**En la 3.9:** el **Plan de 1 hora** ya sale; **¿Qué hago ahora?** mira tu meta y lo que juegas, y el viaje cuenta lo que andas; **Tus rutas**, hechas de una partida grabada; **Tu semana** en Para ti, y el cuadro y el menú del juego crecen con la interfaz. **En la 3.7:** al abrir el mapa del juego, una **línea punteada** hasta los destinos de otro mapa. **En la 3.8:** flechas con **altura**, **¿Atascado?** y **Es aquí**; **¿Qué hago ahora?** cuenta el viaje y lo que tardas tú; el resumen de **Tu última partida**; cuentas de oro más justas; datos que se corrigen solos, y **Probar** y **Grabar partida** en el menú del lobo."},
         {"t": "h", "texto": "Lo que hace y lo que no"},
         {
           "t": "tarjetas",
@@ -169,7 +169,7 @@
                 "**Explorar el mapa**, **Puntos de héroe** o **Puntos de dominio**: empieza en tu mapa; si ahí ya no te queda nada, te lleva a otro.",
                 "**Misión**: las que siguen en tu historia, o busca otra por su nombre.",
                 "**Ir a un evento**: los próximos, para ir directo.",
-                "**Más**: **Puntos de ruta**, **Vistas**, **Corazones**, **Silencio** (dentro del juego, nada que no pidas), **Grabar partida** y **Probar** (los explica el capítulo de Ajustes), **Abrir Alfa Wars** y **Ajustes**.",
+                "**Más**: **Puntos de ruta**, **Vistas**, **Corazones**, **Silencio** (dentro del juego, nada que no pidas), **Grabar partida** y **Probar** (los explica el capítulo de Ajustes), **Tus rutas** (tus vueltas grabadas, con flechas), **Abrir Alfa Wars** y **Ajustes**.",
                 "Si ya te está guiando, **Parar** quita la ruta."
               ]
             }
@@ -221,7 +221,7 @@
               "items": [
                 "Solo dice **adónde vas y qué sigue**, con la distancia y una flecha.",
                 "Al acercarte o pasar el ratón salen los botones: **Hecho** (al siguiente), **Luego** (lo deja para el final) y **Parar** (quita la ruta).",
-                "Arrástralo a donde quieras.",
+                "Arrástralo a donde quieras.", "Crece con tu escala y la de la interfaz del juego, igual que el menú.",
                 "Los avisos salen justo debajo.",
                 "Se quita en **Ajustes → Más opciones → Dentro del juego** → **Enseñar el cuadro pequeño: adónde ir y qué sigue (arrástralo para moverlo)**."
               ]
@@ -305,14 +305,18 @@
         {"t": "lista", "titulo": "Los ocho botones:", "items": ["**Explorar un mapa**, **Puntos de héroe**, **Puntos de dominio** y **Hacer una misión** abren **Rutas**: eliges y sigues las flechas en el juego;", "**Mi meta** abre la ruta de lo que sigues, e **Ir a un evento**, los próximos eventos;", "**Tareas de hoy** abre **Hoy**, y **Ganar oro**, la pestaña **Oro**."]},
         {
           "t": "p",
-          "texto": "Con **1 hora**, **¿Qué hago ahora?** te ofrece también un **Plan de 1 hora**: hasta tres cosas distintas que caben juntas (un jefe que va a empezar, tu historia, una ruta…). Lo que tiene hora va primero y, al acabar cada una, las flechas pasan solas a la siguiente. Y aprende: lo que sueles elegir con **Llévame** sube, y lo que saltas con **Otra idea** baja (se guarda solo en tu PC)."
+          "texto": "Con **1 hora**, **¿Qué hago ahora?** te ofrece también un **Plan de 1 hora**: hasta tres cosas distintas que caben juntas (un jefe que va a empezar, tu historia, una ruta…). Lo que tiene hora va primero y, al acabar cada una, las flechas pasan solas a la siguiente. Y aprende: lo que sueles elegir con **Llévame** sube, y lo que saltas con **Otra idea** baja (se guarda solo en tu PC). Desde la 3.9, una ruta larga (o un farmeo) se parte para que quepa más de una cosa: entra con un trozo y se estira con lo que sobre. En el juego, al hacer los puntos de su trozo, las flechas pasan solas a lo siguiente."
         },
         {"t": "img", "img": "inicio-plan", "pie": "«¿Qué hago ahora?» con 1 hora y, debajo, el plan: un jefe y luego tu historia."},
         {"t": "lista", "titulo": "Desde la 3.8, además:", "items": ["**Cuenta el viaje**: no propone eventos que acaban antes de que llegues.", "**Tus tiempos**: a la tercera vez, los minutos son los que tardas tú, no una estimación. Se miden jugando y se quedan en tu PC.", "**No me interesa** (en el juego y en la ventana) quita una propuesta durante 30 días.", "**Mientras esperas** a un evento, te ofrece algo cercano que dé tiempo a hacer y te avisa para volver."]},
+        {"t": "lista", "titulo": "Desde la 3.9:", "items": ["**Tu meta**: el metaevento que da algo que le falta a tu meta pasa delante y lo dice, y te propone **farmear** el material que te falta (el farmeo que ya sigues va primero). Usa las metas cuya ruta ya abriste en **Metas**.", "**Lo que juegas** (lo que marcaste en el asistente): si no marcaste mundo abierto, no te manda a jefes ni a explorar; te propone fractales, McM o JcJ en la ventana.", "**El viaje, de verdad**: cuenta los metros que se andan hasta el sitio (desde ti o desde el punto de ruta más cercano) y tu velocidad, medida mientras te mueves. Hasta medirla, supone unos 400 m por minuto."]},
         {"t": "nota", "texto": "Todo lo que antes veías en Inicio sigue ahí, en **Ver todos mis datos**: **Tu plan de hoy**, **Tu cuenta en un vistazo** y **Para ti**, que se explican más abajo."},
         {"t": "h", "texto": "Tu última partida"},
         {"t": "p", "texto": "Al cerrar el juego, **Para ti** te resume la partida: cuánto duró, por cuántos puntos pasaste, a qué eventos fuiste, el cambio de oro, cuánto avanzaron tus metas y por dónde seguir. La **×** lo quita."},
         {"t": "img", "img": "inicio-partida", "pie": "«Tu última partida», en Para ti (con datos inventados)."},
+        {"t": "h", "texto": "Tu semana"},
+        {"t": "p", "texto": "Con dos partidas o más en 7 días, **Para ti** enseña **Tu semana**: cuántas partidas y cuántas horas, el oro, cuánto avanzaron tus metas, los puntos de mapa, los eventos y **la partida que mejor pagó** por hora. La **×** la quita hasta la semana siguiente. Se queda en tu PC, y si cambias de clave a otra cuenta, su oro no se mezcla."},
+        {"t": "img", "img": "inicio-semana", "pie": "«Tu semana», en Para ti (con datos inventados)."},
         {"t": "h", "texto": "Tarjetas plegables"},
         {"t": "img", "img": "hoy-plegadas", "pie": "Hoy con dos tarjetas plegadas: «Cofres de mapa» y «Mazmorras»."},
         {"t": "lista", "titulo": "Casi todo en la ventana va en tarjetas, y las que no usas las puedes plegar:", "items": ["haz clic en el título de una tarjeta para plegarla o desplegarla (con el teclado, [[Intro]] o [[Espacio]] sobre el título);", "vale en todas las pestañas con tarjetas: Hoy, Cuenta, Oro, Personajes…;", "se queda como la dejaste, aunque cierres Alfa Wars;", "una tarjeta plegada no ocupa el alto de la de al lado;", "en **Hoy**, el botón **Desplegar N tarjetas plegadas** despliega las que plegaste allí;", "si **Ir →** de tu plan te lleva a una tarjeta plegada, se despliega sola."]},
@@ -666,7 +670,7 @@
         {"t": "h", "texto": "Comprar, ir al vendedor o farmear"},
         {
           "t": "p",
-          "texto": "Desde la 3.6, cada paso de la ruta tiene botones: **Llévame al vendedor** (la flecha del juego te lleva a la zona donde está), **Copiar para el Bazar** (copia el nombre: en el juego pulsa O y pégalo) y **Farmearlo**, si no quieres comprarlo: te dice en qué mapa se saca, cuánto da cada vuelta y cuántas vueltas te faltan, y te lleva al punto de ruta. Arriba de la ruta ves lo que llevas; pulsa **Vuelta hecha** al terminar cada una y, desde la primera, la cuenta se ajusta con lo que sacas de verdad. Lo que compras en el Bazar no cuenta como farmeado (si tu clave tiene el permiso `tradingpost`)."
+          "texto": "Desde la 3.6, cada paso de la ruta tiene botones: **Llévame al vendedor** (la flecha del juego te lleva a la zona donde está), **Copiar para el Bazar** (copia el nombre: en el juego pulsa O y pégalo) y **Farmearlo**, si no quieres comprarlo: te dice en qué mapa se saca, cuánto da cada vuelta y cuántas vueltas te faltan, y te lleva al punto de ruta. Arriba de la ruta ves lo que llevas; pulsa **Vuelta hecha** al terminar cada una y, desde la primera, la cuenta se ajusta con lo que sacas de verdad. Lo que compras en el Bazar no cuenta como farmeado (si tu clave tiene el permiso `tradingpost`). Desde la 3.9, si guardaste tu vuelta como ruta tuya, te lleva por toda la vuelta (lo explica el capítulo de Ajustes)."
         },
         {"t": "h", "texto": "Notas de la wiki en las rutas"},
         {
@@ -792,6 +796,8 @@
         {"t": "lista", "items": ["**Probar** (lobo → **Más**): una prueba guiada de 13 pasos. Contestas **Bien** o **Mal**, y algunos se marcan solos. El resultado sale en **Ajustes → Salud**, y **Copiar** lo deja listo para pegar.", "**Grabar partida** (lobo → **Más**): guarda por dónde vas y lo que dice la flecha, sin tu nombre ni el chat y solo en tu PC. Hasta 2 horas por grabación; se quedan las 10 últimas. **Repetir**, en **Ajustes → Salud**, la enseña sobre el mapa."]},
         {"t": "img", "img": "ajustes-salud-juego", "pie": "Ajustes → Salud: los datos, la prueba guiada, las partidas grabadas y lo aprendido jugando (con datos inventados)."},
         {"t": "img", "img": "salud-repetir", "ancho": "media", "pie": "Repetir una partida: por dónde fuiste, adónde apuntaba la flecha y, a la derecha, los momentos (con datos inventados)."},
+        {"t": "h", "texto": "Tus rutas"},
+        {"t": "dos", "img": "juego-misrutas", "lado": "der", "prop": "40", "pie": "«Tus rutas», en el menú del lobo (dibujo de muestra).", "bloques": [{"t": "lista", "items": ["En **Repetir**, **Guardar como ruta tuya** convierte la partida grabada en paradas con flechas: la salida, una cada 150 m, donde apareces tras viajar y el final (60 como mucho).", "Se siguen en el juego con lobo → **Más** → **Tus rutas**. Se guardan las 20 últimas, solo en tu PC.", "Si una ruta tuya empieza donde farmeas (a menos de 300 m), **Farmearlo** te lleva por toda tu vuelta, no solo hasta el principio."]}]},
         {"t": "h", "texto": "Modo para retransmitir"},
         {"t": "p", "texto": "Si juegas en directo o compartes pantalla, activa el **Modo para retransmitir** (Ajustes → Lo básico): tu cuenta, tus personajes («Personaje 1», «Personaje 2»…) y tu gremio no se enseñan ni en la ventana ni en el menú del juego, y la clave se pega oculta. Las capturas de este manual están hechas así."},
         {"t": "h", "texto": "Texto para OBS"},
