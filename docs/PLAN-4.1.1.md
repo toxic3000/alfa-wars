@@ -15,3 +15,4 @@ Arreglos de la prueba en el juego de la 4.1.
 - Probado en el juego: el aro dorado y la línea en el mapa grande.
 - El código para el chat es correcto (comprobado con los datos del juego), pero pegarlo no enseña el nombre: eso lo hace el juego solo al enviar el mensaje. Por eso el camino principal es el mapa.
 - 1008 pruebas automáticas.
+- El manual en PDF, en 10 idiomas, ya cuenta lo de esta versión (se actualizó después de publicarla). Las traducciones no las ha revisado nadie nativo.
