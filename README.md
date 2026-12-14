@@ -30,6 +30,7 @@ Flechas en el suelo que te llevan a donde quieras, tus diarios y la Bóveda del 
 - **Atajos con montura:** con grifo o skyscale, el salto a una parada de más adelante llega hasta 2 km.
 - **Explorar cuenta tus puntos de ruta** y **las monedas de mapa suman aparte** en tus sesiones de farmeo, como estimado.
 - **6 eventos más con su sitio exacto** (30) y el resultado de la prueba guiada se copia para mandarlo.
+- **4.1.1 · Llegar a otro mapa:** en el mapa grande (M), la línea va de ti al aro dorado (doble clic y viajas) y de ahí al evento; te avisa al llegar y cuando empieza. El lobo, más claro.
 
 ## 🌾 Nuevo en la 4.0: rutas para tu gremio, misiones enteras y farmeo desde el juego
 

@@ -29,8 +29,12 @@ public sealed record Viaje(float X, float Y, string Titulo, string Mapa, string 
         var lineas = new List<string> { Titulo == Mapa || Mapa.Length == 0 ? Titulo : $"{Titulo} · {Mapa}" };
         var cuanto = $"{Texto(MetrosDesde(contX, contY))} de ti en línea recta";
         lineas.Add(Reloj.Length > 0 ? $"{Reloj} · {cuanto}" : cuanto);
-        // Una sola etiqueta (con dos, se pisaban cuando el punto de ruta está cerca del destino)
-        if (Atajo is { } w && MetrosDesdeAtajo is { } a) lineas.Add($"✈ Viaja al aro dorado: {w.Nombre} · luego {Texto(a)} a pie");
+        // Una sola etiqueta (con dos, se pisaban cuando el punto de ruta está cerca del destino). 4.1.1: por pasos, qué hacer y en qué orden
+        if (Atajo is { } w && MetrosDesdeAtajo is { } a)
+        {
+            lineas.Add($"① Doble clic en el aro dorado ✈ {w.Nombre}");
+            lineas.Add($"② Luego {Texto(a)} a pie (línea dorada): al llegar te aviso");
+        }
         return string.Join("\n", lineas);
     }
 

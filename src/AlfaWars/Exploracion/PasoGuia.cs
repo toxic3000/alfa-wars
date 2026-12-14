@@ -51,7 +51,12 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
         var p = pend[0];
         string nombre = SinNombre(p) ? Punto.NombreTipo(p.Tipo) : p.Nombre;
         if (j is null || !Mapas.Es(j.MapaId, m.Id) || Explorador.SoloMapa(p))
-            return new(EstadoGuia.OtroMapa, p.Icono, p.Tipo, m.Nombre, "Abre el mapa (M): te marco el camino y dónde viajar", 0, 0, Explorador.SoloMapa(p) ? "" : nombre, avance, DelEvento(p) ?? PuntoDeRutaDe(m.Id, p)) { Reloj = reloj };
+        {
+            // 4.1.1: lo primero es el mapa: ahí está el aro dorado del punto de ruta (doble clic y viajas), sin pasar por el chat
+            var viajar = DelEvento(p) ?? PuntoDeRutaDe(m.Id, p);
+            return new(EstadoGuia.OtroMapa, p.Icono, p.Tipo, m.Nombre, viajar is null ? "Abre el mapa (M): te marco el camino y dónde viajar" : AbreElMapa,
+                0, 0, Explorador.SoloMapa(p) ? "" : nombre + APie(viajar, p), avance, viajar) { Reloj = reloj };
+        }
         var luego = pend.Count > 1 ? (SinNombre(pend[1]) ? Punto.NombreTipo(pend[1].Tipo) : pend[1].Nombre) : "";
         var (metros, ang) = Mapas.Rumbo(j, p);
         return new(EstadoGuia.Ir, p.Icono, p.Tipo, nombre, Que1(p), metros, ang, luego, avance, Explorador.Atajo(j)) { Reloj = reloj, Altura = p.Tipo == TipoPunto.Corazon || p.Tipo == TipoPunto.Destino && p.Altura is null ? "" : Alturas.Texto(j.Y, Alturas.De(m.Id, p), metros) };
@@ -63,6 +68,21 @@ public sealed record PasoGuia(EstadoGuia Estado, string Icono, TipoPunto? Tipo, 
     /// <summary>Qué hacer al llegar, en pocas palabras.</summary>
     /// <summary>4.1: delante de una nota tuya (el cuadro del juego la enseña todo el camino, no solo al llegar).</summary>
     public const string MarcaNota = "✎ ";
+
+    /// <summary>4.1.1: en otro mapa, cómo llegar sin el chat (el código copiado solo es enlace tras enviarlo).</summary>
+    public const string AbreElMapa = "Mapa (M): doble clic en el aro dorado";
+
+    /// <summary>4.1.1: «· 130 m a pie»: lo que se camina desde el punto de ruta hasta el destino (nada si no se sabe dónde está).</summary>
+    public static string APie(Punto? viajar, Punto destino) =>
+        viajar is { } w && (destino.X != 0 || destino.Y != 0) ? $" · {Viaje.Texto(Viaje.Distancia(w.X, w.Y, destino.X, destino.Y))} a pie" : "";
+
+    /// <summary>4.1.1: el aviso al entrar en el mapa del destino (venías de otro).</summary>
+    public static string AlLlegar(string mapa, PasoGuia p) =>
+        $"📣 Ya estás en {mapa}. Sigue la flecha: {Viaje.Texto(p.Metros)} hasta {p.Donde}" + (p.Reloj.Length > 0 ? $" · {p.Reloj}" : "");
+
+    /// <summary>4.1.1: el aviso cuando empieza el evento al que vas.</summary>
+    public static string AlEmpezar(string nombre, bool llegaste) =>
+        $"📣 ¡Empieza {nombre}!" + (llegaste ? " Busca el círculo naranja del mapa" : " Date prisa: sigue la guía");
 
     public static string Que1(Punto p) => Explorador.NotaDe(p) is { } nota ? MarcaNota + nota : p.Tipo switch   // 4.1: tu nota de esa parada
     {

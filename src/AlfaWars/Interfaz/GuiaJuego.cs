@@ -246,7 +246,7 @@ public sealed class GuiaJuego : VentanaJuego
         _que.Visibility = _que.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         _copiar = p.Atajo;
         _atajo.Visibility = p.Atajo is null ? Visibility.Collapsed : Visibility.Visible;
-        if (p.Atajo is { } w) _atajoTexto.Text = "⚡ " + (ir ? "Más rápido: " : "Copiar código: ") + w.Nombre;
+        if (p.Atajo is { } w) _atajoTexto.Text = ir ? "⚡ Más rápido: " + w.Nombre : "✈ Viaja a: " + w.Nombre;   // 4.1.1: en otro mapa, el camino es el aro dorado (al pulsar, se copia su código por si lo quieres en el chat)
         var luego = seguir is not null ? seguir : p.Luego.Length == 0 ? "" : (p.Estado == EstadoGuia.OtroMapa ? "Allí: " : "Luego: ") + p.Luego;
         _luego.Text = luego; _luego.Visibility = luego.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
         _barra.Width = (Ancho - 29) * Math.Clamp(p.Avance, 0, 1);

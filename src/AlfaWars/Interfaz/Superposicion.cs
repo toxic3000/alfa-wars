@@ -297,10 +297,11 @@ public sealed class IconoLobo : Window
         "M5.2,4.6 L7.1,7.2 L5.9,8.6 Z M18.8,4.6 L16.9,7.2 L18.1,8.6 Z";
 
     // Los iconos del juego son de un blanco roto, con un poco de degradado hacia abajo
-    private static readonly Brush PincelReposo = Congelar(new LinearGradientBrush(Color.FromRgb(0xCF, 0xC8, 0xB4), Color.FromRgb(0x9A, 0x92, 0x7E), 90));   // tan apagado como ellos
+    // 4.1.1: más claro y con menos caída hacia abajo: al lado de los del juego se veía oscuro y descolorido
+    private static readonly Brush PincelReposo = Congelar(new LinearGradientBrush(Color.FromRgb(0xE4, 0xDD, 0xC9), Color.FromRgb(0xBF, 0xB6, 0x9F), 90));
     private static readonly Brush PincelEncima = Congelar(new LinearGradientBrush(Color.FromRgb(0xFF, 0xFB, 0xF0), Color.FromRgb(0xE6, 0xD3, 0xA6), 90));
     private static Brush Congelar(Brush b) { b.Freeze(); return b; }
-    internal const double OpacidadReposo = 0.82;
+    internal const double OpacidadReposo = 0.95;   // 4.1.1: con 0,82 el fondo (cielo, agua) se colaba y lo apagaba
 
     public IconoLobo(Action alPulsar)
     {
@@ -496,7 +497,8 @@ public sealed class CapaRuta : Window
             _lienzo.Children.Add(new Line { X1 = p0.X, Y1 = p0.Y, X2 = p1.X, Y2 = p1.Y, Stroke = Sombra, StrokeThickness = grosor + 3, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
             _lienzo.Children.Add(new Line { X1 = p0.X, Y1 = p0.Y, X2 = p1.X, Y2 = p1.Y, Stroke = color, StrokeThickness = grosor, StrokeDashArray = new DoubleCollection { 1.6, 1.4 }, StrokeDashCap = PenLineCap.Round });
         }
-        Linea(yo, destino, acento, 4);
+        // 4.1.1: con punto de ruta, el camino de verdad: de ti al aro dorado (viajas) y de ahí al destino (a pie)
+        Linea(yo, wp ?? destino, acento, 4);
         if (wp is { } wpp) Linea(wpp, destino, Oro, 3.5);
 
         // Tú: un aro, para ver dónde empieza la línea
@@ -512,6 +514,9 @@ public sealed class CapaRuta : Window
             double lado = destino.x >= wq.x ? -1 : 1;
             Canvas.SetLeft(avion, wq.x + lado * 24 - (lado < 0 ? avion.DesiredSize.Width : 0)); Canvas.SetTop(avion, wq.y - avion.DesiredSize.Height / 2);
             _lienzo.Children.Add(avion);
+            // 4.1.1: lejos del destino, el aro dice él mismo qué hacer (del lado contrario a la etiqueta del destino, para no pisarla)
+            if (Math.Abs(destino.x - wq.x) + Math.Abs(destino.y - wq.y) > 160)
+                Etiqueta(wq, "① Doble clic aquí para viajar", Oro, 46, lado: (int)lado);
         }
         // El destino: una diana; fuera de la vista, una flecha en el borde
         var texto = v.Etiqueta(j.ContX, j.ContY);
@@ -546,13 +551,14 @@ public sealed class CapaRuta : Window
         }
 
         // Una etiqueta junto a un punto (a la derecha; si no cabe, a la izquierda), siempre dentro de la vista
-        void Etiqueta((double x, double y) c, string t, Brush color, double separacion, bool haciaDentro = false)
+        void Etiqueta((double x, double y) c, string t, Brush color, double separacion, bool haciaDentro = false, int lado = 0)
         {
             var tb = new TextBlock { Text = t, Foreground = Brushes.White, FontSize = 13, TextWrapping = TextWrapping.Wrap, MaxWidth = 340 };
             var caja = new Border { Background = FondoEtiqueta, BorderBrush = color, BorderThickness = new Thickness(2, 1, 1, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 4, 8, 5), Child = tb };
             caja.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             var s = caja.DesiredSize;
             double x = haciaDentro ? (c.x > w / 2 ? c.x - separacion - s.Width : c.x + separacion)
+                : lado > 0 ? c.x + separacion : lado < 0 ? c.x - separacion - s.Width   // 4.1.1: un lado pedido
                 : c.x + separacion + s.Width <= w - 4 ? c.x + separacion : c.x - separacion - s.Width;
             double y = haciaDentro ? (c.y > h / 2 ? c.y - separacion - s.Height : c.y + separacion) : c.y - s.Height / 2;
             Canvas.SetLeft(caja, Math.Clamp(x, 4, Math.Max(4, w - s.Width - 4)));

@@ -29,7 +29,7 @@ public static class PruebaGuiada
         new("altura", "Ve a un punto que esté en una cueva o en alto", "El cuadro avisa de que puede estar en otro piso o, si ya lo hiciste, de cuántos metros más arriba está"),
         new("ahora", "Lobo → «¿Qué hago ahora?» → 30 minutos", "Propone algo a lo que sí llegas, y a un mapa que tienes"),
         new("evento", "Lobo → «Ir a un evento» y ve hasta él", "La flecha te deja en el sitio o te dice que solo conoce su punto de ruta"),
-        new("codigo", "Con la flecha a otro mapa, pulsa «Copiar código» y pégalo en el chat", "Sale un enlace y, al pulsarlo, se abre el mapa en ese punto de ruta"),
+        new("codigo", "Con el destino en otro mapa, pulsa «✈ Viaja a…», pégalo y pulsa Enter", "Al enviarlo sale el enlace y, al pulsarlo, se abre el mapa en ese punto de ruta"),
         // 4.0: lo de la 3.9 y la 4.0, que no se había visto en el juego
         new("plan", "Lobo → «¿Qué hago ahora?» → 1 hora → «Plan de 1 hora»", "Al acabar el trozo de la primera cosa, la flecha pasa sola a la siguiente"),
         new("escala", "En el juego, cambia el tamaño de la interfaz a «Más grande» (Opciones → Gráficos)", "El cuadro de la flecha y el menú del lobo crecen, como el panel"),

@@ -93,7 +93,8 @@ public class PruebasVersion370
         Assert.Contains("Megadestructor · Monte Vorágine", t);
         Assert.Contains("⏰ Empieza en 7 min", t);
         Assert.Contains("3,4 km de ti", t);        // 5500 unidades × 0,6096 m
-        Assert.Contains("✈ Viaja al aro dorado: Punto de Ruta de Vorágine · luego 300 m a pie", t);   // 500 × 0,6096 ≈ 305 → 300
+        Assert.Contains("① Doble clic en el aro dorado ✈ Punto de Ruta de Vorágine", t);   // 4.1.1: por pasos
+        Assert.Contains("② Luego 300 m a pie", t);   // 500 × 0,6096 ≈ 305 → 300
         Assert.Equal("4,2 km", Viaje.Texto(4180));
     }
 

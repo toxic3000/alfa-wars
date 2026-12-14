@@ -37,7 +37,8 @@ public partial class Panel
             AlCopiar = p =>
             {
                 if (Textos.CodigoChat(p.Chat) is not { } chat) return;
-                AvisarCopiado(Textos.Copiar(chat) ? Textos.ComoPegar(chat, p.Nombre) : "No se pudo copiar: otro programa está usando el portapapeles. Pulsa otra vez.");
+                // 4.1.1: sin chat también se llega: con el mapa abierto, el aro dorado marca este mismo punto de ruta
+                AvisarCopiado(Textos.Copiar(chat) ? Textos.ComoPegar(chat, p.Nombre) + "\nSin chat: abre el mapa (M) y haz doble clic en el aro dorado." : "No se pudo copiar: otro programa está usando el portapapeles. Pulsa otra vez.");
             },
             AlVotar = Votar,
         };
@@ -52,6 +53,29 @@ public partial class Panel
     {
         if (!IsVisible && _guia is not null) _guia.Aviso(texto, TimeSpan.FromSeconds(14));
         else Avisar(texto.Replace("\n", " · "));
+    }
+
+    private EstadoGuia? _estadoAntes;
+    private DateTime? _citaPorEmpezar;
+
+    /// <summary>
+    /// 4.1.1: lo que se anuncia (en el cuadro y con sonido, si lo tienes): al entrar en el mapa del destino después de viajar,
+    /// y cuando empieza el evento al que vas (solo si lo viste antes de empezar: no al elegir uno que ya va).
+    /// </summary>
+    private void Anunciar(PasoGuia? paso)
+    {
+        if (_guia is null) return;
+        if (paso is { Estado: EstadoGuia.Ir } && _estadoAntes == EstadoGuia.OtroMapa && Explorador.Mapa is { } m)
+        { _guia.Aviso(PasoGuia.AlLlegar(m.Nombre, paso), TimeSpan.FromSeconds(10)); Sonar(); }
+        _estadoAntes = paso?.Estado;
+        if (paso is null || Explorador.Cita is not { } c) { _citaPorEmpezar = null; return; }
+        var ahora = DateTime.UtcNow;
+        if (ahora < c.empieza) _citaPorEmpezar = c.empieza;
+        else if (_citaPorEmpezar == c.empieza && ahora < c.acaba)
+        {
+            _citaPorEmpezar = null;
+            _guia.Aviso(PasoGuia.AlEmpezar(Explorador.NombreDestino ?? "el evento", paso.Estado == EstadoGuia.Terminado), TimeSpan.FromSeconds(10)); Sonar(true);
+        }
     }
 
     /// <summary>En cada lectura del juego: el cuadro pequeño, y el menú si está abierto.</summary>
@@ -71,6 +95,7 @@ public partial class Panel
         // 4.0: por tu vuelta grabada, al llegar al final la vuelta se cuenta sola y vuelves a empezar
         if (paso?.Estado == EstadoGuia.Terminado && Objetivos.Farmeo.GuiandoVueltaMia) { VueltaHecha(); paso = PasoGuia.Ahora(j); }
         MirarJuego(j, paso);   // 3.8
+        Anunciar(paso);   // 4.1.1
         if (Ahora.LimiteCumplido()) { Ahora.Limite = null; _ = SeguirPlan(); }   // 3.9: en un plan, lo que tocaba de esta ruta ya está
         bool algo = _guia.Pintar(paso, paso?.Estado == EstadoGuia.Terminado ? TextoSeguir() : null) && ver;
         // Al acabar, un rato para pulsar «Seguir» y se quita solo

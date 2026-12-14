@@ -1,5 +1,15 @@
 [
   {
+    "version": "4.1.1",
+    "titulo": "Llegar a otro mapa sin pelearte con el chat, y el lobo más claro",
+    "puntos": [
+      "Con el destino en otro mapa, el cuadro te dice lo más directo: abre el mapa (M) y haz doble clic en el aro dorado para viajar.",
+      "El cuadro dice a qué punto de ruta viajar y cuánto se camina después («✈ Viaja a…», «Allí: … · 130 m a pie»). En el mapa, el aro dorado lleva su propia etiqueta: «① Doble clic aquí para viajar».",
+      "En el mapa grande, el camino por pasos: la línea va de ti al aro dorado (① viaja) y de ahí, en dorado, hasta el objetivo (② a pie).",
+      "Avisos con sonido: al llegar al mapa del destino (cuánto queda y por dónde) y cuando empieza el evento al que vas.",
+      "El lobo de arriba a la izquierda, más claro, a la par de los iconos del juego."
+    ]
+  },  {
     "version": "4.1.0",
     "titulo": "Rutas con notas, atajos con montura y lo que valen tus monedas",
     "puntos": [

@@ -139,8 +139,8 @@ public static class Textos
     /// </summary>
     public static string ComoPegar(string chat, string? nombre = null) =>
         $"⧉ Copiado {chat}{(nombre is { Length: > 0 } ? $" ({nombre})" : "")}\n" +
-        "En el juego: Enter, Ctrl+V y Enter otra vez. Al enviarlo, el código se convierte en el enlace" +
-        (nombre is { Length: > 0 } ? $" [{nombre}]" : "") + ": haz clic en él y el mapa se abre allí. Para viajar, doble clic en el punto de ruta.";
+        "En el juego: Enter, Ctrl+V y Enter otra vez. Hasta enviarlo se ve el código tal cual: es normal, el juego lo convierte en el enlace" +
+        (nombre is { Length: > 0 } ? $" [{nombre}]" : "") + " al enviarlo (lo ve el canal donde escribes). Clic en el enlace: el mapa se abre allí.";
 
     /// <summary>3.7: el código de chat limpio (la wiki trae alguno con un espacio delante) o null si no es un código.</summary>
     public static string? CodigoChat(string? chat) => chat?.Trim() is { Length: >= 5 } c && c.StartsWith("[&", StringComparison.Ordinal) && c.EndsWith(']') ? c : null;
